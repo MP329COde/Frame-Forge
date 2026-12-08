@@ -5,9 +5,10 @@ Mis à jour le 8 décembre 2026.
 ## État
 
 - Étape 0 — Initialisation : terminée localement.
-- Étape 1 — Core : en cours (validation des noms de projet uniquement).
+- Étape 1 — Core : en cours (catalogue, validation de données et analyse locale ; planification et moteur d'exécution manquants).
 - Étapes 2 à 9 : non commencées.
-- Produits réellement opérationnels : `frameforge --help`, `frameforge --version` et la validation partagée des noms de projets.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `--help`, `--version` ; validation des noms ; analyse déterministe des mots-clés et négations Docker.
+- Les trois fiches du catalogue sont `reference` et ne sont pas générables. Les commandes affichées sont documentaires uniquement.
 
 ## Environnement et décisions
 
@@ -22,15 +23,17 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln --no-build --no-restore` : réussi, 12 tests.
+- `dotnet test FrameForge.sln --no-build --no-restore` : réussi, 24 tests.
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
+- Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
+- Analyse : description de projet française et négation Docker exercées en texte et JSON.
 - Plateforme testée : environnement de développement macOS arm64 uniquement ; CI multiplateforme non exécutée.
 
 ## Travail restant
 
-- Ajouter les modèles métier, le catalogue local et la planification sécurisée.
-- Implémenter les commandes `catalog`, `describe` et `doctor`.
+- Ajouter la résolution des dépendances de modules et le plan de génération complet.
+- Implémenter le moteur transactionnel sécurisé et la commande `doctor`.
 - Ajouter la génération de projet sécurisée avec recettes réelles et tests.
 - Construire ensuite l'application desktop, le serveur et le site dans des étapes dédiées.
 

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "aspnet-core",
+    "name": "ASP.NET Core",
+    "language": "C#",
+    "category": "Web API",
+    "description": "Framework multiplateforme .NET pour créer des applications web et des API.",
+    "documentationUrl": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore-10.0",
+    "creationCommand": "dotnet new webapi",
+    "supportLevel": "reference"
+  },
+  {
+    "id": "avalonia",
+    "name": "Avalonia UI",
+    "language": "C#",
+    "category": "Bureau",
+    "description": "Framework d'interface utilisateur .NET multiplateforme pour les applications de bureau.",
+    "documentationUrl": "https://docs.avaloniaui.net/docs/get-started/install-avalonia",
+    "creationCommand": "dotnet new avalonia.app -o TestApp",
+    "supportLevel": "reference"
+  },
+  {
+    "id": "react",
+    "name": "React",
+    "language": "TypeScript",
+    "category": "Interface web",
+    "description": "Bibliothèque JavaScript pour construire des interfaces utilisateur web.",
+    "documentationUrl": "https://react.dev/learn/build-a-react-app-from-scratch",
+    "creationCommand": "npm create vite@latest my-app -- --template react-ts",
+    "supportLevel": "reference"
+  }
+]

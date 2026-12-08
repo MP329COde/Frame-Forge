@@ -1,0 +1,111 @@
+using System.Text;
+using FrameForge.Core;
+
+namespace FrameForge.Core.Tests;
+
+public sealed class FrameworkCatalogTests
+{
+    [Fact]
+    public void LoadAndSearch_FindsFrameworksAcrossFieldsCaseInsensitively()
+    {
+        using var stream = CreateCatalog(
+            Framework("aspnet-core", "ASP.NET Core", "C#", "Web API"),
+            Framework("react", "React", "TypeScript", "Interface web"));
+
+        var catalog = FrameworkCatalog.Load(stream);
+        var results = catalog.Search("TYPESCRIPT");
+
+        Assert.Single(results);
+        Assert.Equal("react", results[0].Id);
+    }
+
+    [Fact]
+    public void Load_RejectsDuplicateIdentifiers()
+    {
+        using var stream = CreateCatalog(
+            Framework("aspnet-core", "ASP.NET Core", "C#", "Web API"),
+            Framework("aspnet-core", "Another framework", "C#", "Web"));
+
+        var error = Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(stream));
+
+        Assert.Contains("dupliqué", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("../outside", "https://example.com")]
+    [InlineData("Invalid-id", "file:///tmp/docs")]
+    [InlineData("asp--net", "https://example.com/docs")]
+    public void Load_RejectsUnsafeIdentifiersAndNonHttpDocumentation(string id, string documentationUrl)
+    {
+        using var stream = CreateCatalog(
+            Framework(id, "Example", "C#", "Web API", documentationUrl));
+
+        Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(stream));
+    }
+
+    [Fact]
+    public void FindById_IsCaseInsensitive()
+    {
+        using var stream = CreateCatalog(
+            Framework("aspnet-core", "ASP.NET Core", "C#", "Web API"));
+
+        var catalog = FrameworkCatalog.Load(stream);
+
+        Assert.Equal("aspnet-core", catalog.FindById("ASPNET-CORE")?.Id);
+    }
+
+    [Fact]
+    public void Load_RejectsNullEntries()
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes("[null]"));
+
+        Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(stream));
+    }
+
+    [Fact]
+    public void Load_RejectsUnknownFields()
+    {
+        var json = """
+            [{
+              "id": "react",
+              "name": "React",
+              "language": "TypeScript",
+              "category": "Web",
+              "description": "Description",
+              "documentationUrl": "https://example.com/docs",
+              "creationCommand": "npm create vite",
+              "supportLevel": "reference",
+              "unexpected": true
+            }]
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+
+        Assert.Throws<System.Text.Json.JsonException>(() => FrameworkCatalog.Load(stream));
+    }
+
+    private static MemoryStream CreateCatalog(params FrameworkDefinition[] frameworks)
+    {
+        var options = new System.Text.Json.JsonSerializerOptions
+        {
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter<FrameworkSupportLevel>() }
+        };
+        var json = System.Text.Json.JsonSerializer.Serialize(frameworks, options);
+        return new MemoryStream(Encoding.UTF8.GetBytes(json));
+    }
+
+    private static FrameworkDefinition Framework(
+        string id,
+        string name,
+        string language,
+        string category,
+        string documentationUrl = "https://example.com/docs") =>
+        new(
+            id,
+            name,
+            language,
+            category,
+            "Framework description",
+            documentationUrl,
+            "tool create project",
+            FrameworkSupportLevel.Reference);
+}

@@ -14,4 +14,8 @@
     <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
