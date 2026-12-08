@@ -2,7 +2,7 @@
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="FontFamily" Value="Inter" />
+    <Setter Property="FontFamily" Value="{StaticResource SansFontFamily}" />
   </Style>
   <Style Selector="Grid.shell">
     <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
@@ -14,19 +14,19 @@
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="TextBlock.page-title">
-    <Setter Property="FontSize" Value="32" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize32}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="TextBlock.brand-title">
-    <Setter Property="FontSize" Value="16" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize16}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="TextBlock.section-title">
-    <Setter Property="FontSize" Value="20" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize20}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="TextBlock.caption">
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize12}" />
   </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
@@ -34,63 +34,63 @@
   <Style Selector="Border.header">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderBottom1}" />
   </Style>
   <Style Selector="Border.status-bar">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderTop1}" />
     <Setter Property="MinHeight" Value="{StaticResource StatusBarHeight}" />
   </Style>
   <Style Selector="Border.sidebar">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderRight1}" />
   </Style>
   <Style Selector="Border.hero">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space24}" />
   </Style>
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space20}" />
   </Style>
   <Style Selector="Border.framework-card">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space20}" />
   </Style>
   <Style Selector="Border.empty-state">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space24}" />
   </Style>
   <Style Selector="Border.error-card">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space16}" />
   </Style>
   <Style Selector="Button">
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlMedium}" />
     <Setter Property="Padding" Value="12,6" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
   </Style>
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Button.primary:pointerover">
     <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
@@ -103,7 +103,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
   </Style>
   <Style Selector="Button.nav:pointerover">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
@@ -112,8 +112,8 @@
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="BorderThickness" Value="2,0,0,0" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderLeft2}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Button.nav-current:pointerover">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
@@ -121,7 +121,7 @@
   <Style Selector="Border.segmented">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
     <Setter Property="Padding" Value="{StaticResource Space4}" />
   </Style>
@@ -129,13 +129,13 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlSmall}" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x4}" />
   </Style>
   <Style Selector="Button.segmented-option.selected">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Button.segmented-option:pointerover">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -144,35 +144,35 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlSmall}" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x4}" />
   </Style>
   <Style Selector="Button.segmented.selected">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Button.theme-option">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlSmall}" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x4}" />
   </Style>
   <Style Selector="Button.theme-option.theme-current">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Button.theme-current">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Border.palette-panel">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space16}" />
   </Style>
@@ -193,8 +193,8 @@
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
   </Style>
   <Style Selector="TextBox.filter">
-    <Setter Property="MinHeight" Value="40" />
-    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlLarge}" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
   </Style>
   <Style Selector="ComboBox">
@@ -203,11 +203,11 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
   </Style>
   <Style Selector="ComboBox.theme-selector">
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlMedium}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
   </Style>
   <Style Selector="ComboBox.theme">
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlMedium}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
   </Style>
   <Style Selector="ListBox">
