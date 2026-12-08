@@ -43,7 +43,7 @@ public static partial class ProjectDescriptionAnalyzer
         if (ContainsAny(normalizedDescription, "asp.net", "aspnet", ".net", "api", "backend", "back-end", "serveur web"))
         {
             recommendations.Add(new FrameworkRecommendation(
-                "aspnet-core",
+                "asp-net-core",
                 "La description indique une API ou un service .NET."));
         }
 

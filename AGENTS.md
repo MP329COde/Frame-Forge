@@ -12,6 +12,7 @@
 ## Architecture
 
 - `FrameForge.Core` contient le domaine et ne dépend ni de l'interface ni du réseau.
+- `FrameForge.Infrastructure` contient les adaptateurs de processus et de fichiers.
 - La CLI, le bureau, le serveur et le générateur de site réutilisent les règles du Core.
 - Les recettes sont des données déclaratives validées ; elles ne peuvent pas exécuter de scripts arbitraires.
 - Les processus sont lancés avec un exécutable et des arguments séparés, jamais via une chaîne shell assemblée.

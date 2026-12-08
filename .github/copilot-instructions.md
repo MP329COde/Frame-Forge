@@ -7,6 +7,7 @@ FrameForge est un ensemble local-first pour créer et gérer des projets de dév
 - Lire `AGENTS.md` et `docs/AVANCEMENT.md` avant toute reprise.
 - .NET 10 / C# ; versions NuGet centralisées dans `Directory.Packages.props`.
 - Le domaine appartient à `src/FrameForge.Core` et ne dépend pas des interfaces.
+- Les processus et les écritures transactionnelles appartiennent à `src/FrameForge.Infrastructure`.
 - Interface utilisateur et documentation en français ; identifiants et code en anglais.
 - Aucun service distant obligatoire, aucune télémétrie, aucun secret en clair.
 - Recettes déclaratives seulement : pas de scripts arbitraires ni de shell construit à partir d'une entrée utilisateur.

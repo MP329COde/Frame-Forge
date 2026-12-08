@@ -24,15 +24,25 @@ La CLI permet de consulter le catalogue local et d'analyser une description avec
 ```sh
 dotnet run --project src/FrameForge.Cli -- catalog list
 dotnet run --project src/FrameForge.Cli -- catalog search react --json
-dotnet run --project src/FrameForge.Cli -- catalog show aspnet-core
+dotnet run --project src/FrameForge.Cli -- catalog show asp-net-core
 dotnet run --project src/FrameForge.Cli -- describe "Application web sans Docker avec une API en ASP.NET"
+dotnet run --project src/FrameForge.Cli -- new demo --template asp-net-core --dry-run
+dotnet run --project src/FrameForge.Cli -- new desktop-demo --template avalonia --dry-run
+dotnet run --project src/FrameForge.Cli -- new web-demo --template react --allow-network --dry-run
 ```
 
-Les trois fiches initiales sont de niveau `reference` : elles sont informatives et ne génèrent pas de projets. Les autres commandes CLI et les produits desktop, serveur et site restent à construire.
+La génération réelle est disponible pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
+
+```sh
+dotnet new install Avalonia.Templates@12.2.1
+```
+
+Les autres commandes CLI et les produits desktop, serveur et site restent à construire.
 
 ## Architecture visée
 
 - `FrameForge.Core` : domaine indépendant des interfaces.
+- `FrameForge.Infrastructure` : exécution contrôlée des processus et génération transactionnelle.
 - `FrameForge.Cli` : interface en ligne de commande.
 - `catalog/` : fiches locales ASP.NET Core, Avalonia et React avec leurs liens documentaires.
 - Les projets de bureau, serveur et génération du site seront ajoutés lorsqu'ils auront des fonctions opérationnelles.

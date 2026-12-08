@@ -5,14 +5,17 @@ Mis à jour le 8 décembre 2026.
 ## État
 
 - Étape 0 — Initialisation : terminée localement.
-- Étape 1 — Core : en cours (catalogue, validation de données et analyse locale ; planification et moteur d'exécution manquants).
-- Étapes 2 à 9 : non commencées.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `--help`, `--version` ; validation des noms ; analyse déterministe des mots-clés et négations Docker.
-- Les trois fiches du catalogue sont `reference` et ne sont pas générables. Les commandes affichées sont documentaires uniquement.
+- Étape 1 — Core : en cours (catalogue, validation de données, analyse, planification et moteur transactionnel présents ; résolution de modules et format de recette déclaratif manquants).
+- Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; aide, doctor et autres commandes CLI manquants.
+- Étapes 3 à 9 : non commencées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle.
+- Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
 
 - SDK .NET 10.0.404 installé et disponible ; .NET 11 est également présent sur la machine, mais `global.json` sélectionne .NET 10.
+- Avalonia.Templates 12.2.1 installé comme modèle utilisateur ; Node.js 24.21.0 et npm 11.19.0 sont disponibles. Le générateur React est `create-vite@9.4.0` (Node requis : `^20.19.0 || >=22.12.0`).
+- Versions stables .NET et NuGet vérifiées via l'API officielle NuGet : System.CommandLine 3.0.0, Spectre.Console 0.57.2, xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0, xUnit runner 4.0.2.
 - Le dépôt local utilise le format d'objets Git SHA-256 ; les requêtes SourceLink sont désactivées en développement local car le SDK .NET 10 les rejette. La CI conserve leur comportement par défaut.
 - Les maquettes desktop fournies dans `FrameForge desktop-project/` et les trois logos sont des références visuelles, pas du code de production.
 - Le dossier `reference/` et le catalogue JSON initial mentionnés dans le cahier des charges ne sont pas présents à la racine.
@@ -23,20 +26,24 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln --no-build --no-restore` : réussi, 24 tests.
+- `dotnet test FrameForge.sln --no-build --no-restore` : réussi, 34 tests (30 Core, 4 infrastructure).
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
 - Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
 - Analyse : description de projet française et négation Docker exercées en texte et JSON.
+- `frameforge new demo --template asp-net-core --dry-run` : aucun fichier créé.
+- Génération via FrameForge des projets ASP.NET Core, Avalonia et React : réussie ; restauration et compilation .NET, `npm install` et `npm run build` ont tous réussi.
+- Le projet React a nécessité l'autorisation `--allow-network` pour télécharger le générateur épinglé ; l'installation de ses dépendances a été lancée séparément.
+- Les tests d'intégration génèrent un vrai projet Web API sans restauration, vérifient `frameforge.json`, refusent une cible existante, testent l'annulation et bloquent les téléchargements sans consentement.
 - Plateforme testée : environnement de développement macOS arm64 uniquement ; CI multiplateforme non exécutée.
 
 ## Travail restant
 
-- Ajouter la résolution des dépendances de modules et le plan de génération complet.
-- Implémenter le moteur transactionnel sécurisé et la commande `doctor`.
-- Ajouter la génération de projet sécurisée avec recettes réelles et tests.
+- Ajouter la résolution des dépendances de modules et le format versionné des recettes.
+- Ajouter la validation de la disponibilité de `Avalonia.Templates` et des outils requis avant génération.
+- Implémenter la commande `doctor`, les outils manquants et les erreurs complètes de génération.
 - Construire ensuite l'application desktop, le serveur et le site dans des étapes dédiées.
 
 ## Prochaine tâche
 
-Poursuivre l'étape 1 en ajoutant les modèles de catalogue et le planificateur ; ne commencer l'exécution des recettes qu'après avoir testé les contrôles de chemins.
+Compléter l'étape 1 avec le schéma versionné et les modules ; poursuivre l'étape 2 avec les recettes Avalonia et React, en conservant la confirmation explicite avant tout téléchargement réseau.

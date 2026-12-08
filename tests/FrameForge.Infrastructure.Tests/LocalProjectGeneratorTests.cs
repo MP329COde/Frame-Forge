@@ -1,0 +1,136 @@
+using System.Text.Json;
+using FrameForge.Core;
+using FrameForge.Infrastructure;
+
+namespace FrameForge.Infrastructure.Tests;
+
+public sealed class LocalProjectGeneratorTests
+{
+    [Fact]
+    public async Task GenerateAsync_CreatesWebApiAndManifestWithoutRestoringPackages()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var generator = CreateGenerator();
+            var plan = ProjectGenerationPlanner.CreatePlan("asp-net-core", "DemoApi", root);
+
+            var result = await generator.GenerateAsync(plan);
+            var projectFilePath = Path.Combine(result.ProjectPath, "DemoApi.csproj");
+            var sourceFilePath = Path.Combine(result.ProjectPath, "Program.cs");
+            var manifestPath = Path.Combine(result.ProjectPath, "frameforge.json");
+
+            Assert.True(File.Exists(projectFilePath));
+            Assert.True(File.Exists(sourceFilePath));
+            Assert.True(File.Exists(manifestPath));
+            Assert.Contains("<TargetFramework>net10.0</TargetFramework>", await File.ReadAllTextAsync(projectFilePath));
+
+            await using var manifestStream = File.OpenRead(manifestPath);
+            var manifest = await JsonSerializer.DeserializeAsync<FrameForgeProjectManifest>(
+                manifestStream,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+            Assert.NotNull(manifest);
+            Assert.Equal(1, manifest.SchemaVersion);
+            Assert.Equal("asp-net-core", manifest.TemplateId);
+            Assert.Empty(manifest.Modules);
+            Assert.Empty(manifest.Variables);
+            Assert.DoesNotContain(
+                Directory.GetDirectories(root),
+                path => Path.GetFileName(path).StartsWith(".DemoApi.frameforge-", StringComparison.Ordinal));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task GenerateAsync_RefusesExistingDestinationWithoutChangingIt()
+    {
+        var root = CreateTemporaryDirectory();
+        var target = Path.Combine(root, "Existing");
+        Directory.CreateDirectory(target);
+        var marker = Path.Combine(target, "keep.txt");
+        await File.WriteAllTextAsync(marker, "preserve");
+
+        try
+        {
+            var generator = CreateGenerator();
+            var plan = ProjectGenerationPlanner.CreatePlan("asp-net-core", "Existing", root);
+
+            await Assert.ThrowsAsync<IOException>(() => generator.GenerateAsync(plan));
+
+            Assert.Equal("preserve", await File.ReadAllTextAsync(marker));
+            Assert.DoesNotContain(
+                Directory.GetDirectories(root),
+                path => Path.GetFileName(path).StartsWith(".Existing.frameforge-", StringComparison.Ordinal));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task GenerateAsync_HonorsCancellationBeforeCreatingStagingDirectory()
+    {
+        var root = CreateTemporaryDirectory();
+        using var cancellationSource = new CancellationTokenSource();
+        await cancellationSource.CancelAsync();
+
+        try
+        {
+            var generator = CreateGenerator();
+            var plan = ProjectGenerationPlanner.CreatePlan("asp-net-core", "Cancelled", root);
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                generator.GenerateAsync(plan, cancellationToken: cancellationSource.Token));
+
+            Assert.Empty(Directory.GetDirectories(root));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task GenerateAsync_RequiresExplicitPermissionForNetworkTemplates()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var generator = CreateGenerator();
+            var plan = ProjectGenerationPlanner.CreatePlan("react", "WebDemo", root);
+
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                generator.GenerateAsync(plan));
+
+            Assert.Contains("--allow-network", error.Message, StringComparison.Ordinal);
+            Assert.Empty(Directory.GetDirectories(root));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    private static LocalProjectGenerator CreateGenerator() =>
+        new(Path.Combine(AppContext.BaseDirectory, "global.json"));
+
+    private static string CreateTemporaryDirectory()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"frameforge-tests-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    private static void DeleteTemporaryDirectory(string path)
+    {
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, recursive: true);
+        }
+    }
+}

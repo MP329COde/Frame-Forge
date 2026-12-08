@@ -1,0 +1,327 @@
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using FrameForge.Core;
+
+namespace FrameForge.Infrastructure;
+
+public sealed record ProjectGenerationResult(string ProjectPath, string StandardOutput, string StandardError);
+
+public sealed class LocalProjectGenerator
+{
+    private static readonly TimeSpan LocalProcessTimeout = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan NetworkProcessTimeout = TimeSpan.FromMinutes(5);
+    private static readonly JsonSerializerOptions ManifestOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true
+    };
+
+    private readonly string sdkConfigurationPath;
+
+    public LocalProjectGenerator(string sdkConfigurationPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sdkConfigurationPath);
+        this.sdkConfigurationPath = Path.GetFullPath(sdkConfigurationPath);
+        ValidateSdkConfiguration(this.sdkConfigurationPath);
+    }
+
+    public async Task<ProjectGenerationResult> GenerateAsync(
+        ProjectGenerationPlan plan,
+        bool allowNetwork = false,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ValidatePlan(plan);
+        if (plan.RequiresNetwork && !allowNetwork)
+        {
+            throw new InvalidOperationException(
+                "Cette recette télécharge un outil depuis Internet ; passez --allow-network après avoir vérifié le plan.");
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parentDirectory = Path.GetDirectoryName(plan.TargetPath);
+        if (parentDirectory is null)
+        {
+            throw new ArgumentException("La destination n'est pas valide.", nameof(plan));
+        }
+
+        if (!Directory.Exists(parentDirectory))
+        {
+            throw new DirectoryNotFoundException($"Le dossier de sortie n'existe pas : {parentDirectory}");
+        }
+
+        if (EntryExists(plan.TargetPath))
+        {
+            throw new IOException($"La destination existe déjà ; aucun fichier ne sera écrasé : {plan.TargetPath}");
+        }
+
+        if (EntryExists(plan.StagingPath))
+        {
+            throw new IOException($"Le dossier temporaire existe déjà : {plan.StagingPath}");
+        }
+
+        try
+        {
+            Directory.CreateDirectory(plan.StagingPath);
+            if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
+            {
+                File.Copy(
+                    sdkConfigurationPath,
+                    Path.Combine(plan.StagingPath, "global.json"),
+                    overwrite: false);
+            }
+
+            var (standardOutput, standardError) = await RunTemplateAsync(plan, cancellationToken);
+            if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
+            {
+                File.Delete(Path.Combine(plan.StagingPath, "global.json"));
+            }
+
+            var missingFiles = plan.ExpectedFiles
+                .Where(file => !File.Exists(Path.Combine(plan.StagingPath, file)))
+                .ToArray();
+            if (missingFiles.Length > 0)
+            {
+                throw new ProjectGenerationException(
+                    $"Le modèle n'a pas produit les fichiers attendus : {string.Join(", ", missingFiles)}.",
+                    null,
+                    standardOutput,
+                    standardError);
+            }
+
+            if (string.Equals(plan.TemplateId, "react", StringComparison.Ordinal))
+            {
+                await SetReactPackageNameAsync(plan, cancellationToken);
+            }
+
+            await WriteManifestAsync(plan, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            Directory.Move(plan.StagingPath, plan.TargetPath);
+
+            return new ProjectGenerationResult(plan.TargetPath, standardOutput, standardError);
+        }
+        catch (Exception generationException)
+        {
+            if (Directory.Exists(plan.StagingPath))
+            {
+                try
+                {
+                    Directory.Delete(plan.StagingPath, recursive: true);
+                }
+                catch (Exception cleanupException) when (cleanupException is IOException or UnauthorizedAccessException)
+                {
+                    throw new ProjectGenerationException(
+                        $"La génération a échoué et le dossier temporaire n'a pas pu être supprimé : {plan.StagingPath}",
+                        new AggregateException(generationException, cleanupException));
+                }
+            }
+
+            throw;
+        }
+    }
+
+    private static async Task<(string StandardOutput, string StandardError)> RunTemplateAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = plan.Executable,
+            WorkingDirectory = plan.StagingPath,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+
+        foreach (var argument in plan.Arguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        using var process = new Process { StartInfo = startInfo };
+        if (!process.Start())
+        {
+            throw new ProjectGenerationException("Le processus dotnet n'a pas pu démarrer.", null, "", "");
+        }
+
+        var standardOutputTask = process.StandardOutput.ReadToEndAsync();
+        var standardErrorTask = process.StandardError.ReadToEndAsync();
+        var processTimeout = plan.RequiresNetwork ? NetworkProcessTimeout : LocalProcessTimeout;
+        using var timeoutSource = new CancellationTokenSource(processTimeout);
+        using var linkedSource = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            timeoutSource.Token);
+
+        try
+        {
+            await process.WaitForExitAsync(linkedSource.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            await process.WaitForExitAsync(CancellationToken.None);
+            await Task.WhenAll(standardOutputTask, standardErrorTask);
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+
+            throw new TimeoutException($"La commande {plan.Executable} a dépassé le délai de {processTimeout.TotalMinutes:0} minutes.");
+        }
+
+        var standardOutput = await standardOutputTask;
+        var standardError = await standardErrorTask;
+
+        if (process.ExitCode != 0)
+        {
+            throw new ProjectGenerationException(
+                $"La commande {plan.Executable} a échoué avec le code {process.ExitCode}.",
+                process.ExitCode,
+                standardOutput,
+                standardError);
+        }
+
+        return (standardOutput, standardError);
+    }
+
+    private static async Task WriteManifestAsync(ProjectGenerationPlan plan, CancellationToken cancellationToken)
+    {
+        var manifest = new FrameForgeProjectManifest(
+            SchemaVersion: 1,
+            TemplateId: plan.TemplateId,
+            RecipeVersion: "1.0.0",
+            Modules: Array.Empty<string>(),
+            Variables: new Dictionary<string, string>());
+        var manifestPath = Path.Combine(plan.StagingPath, "frameforge.json");
+
+        await using var stream = new FileStream(
+            manifestPath,
+            FileMode.CreateNew,
+            FileAccess.Write,
+            FileShare.None);
+        await JsonSerializer.SerializeAsync(stream, manifest, ManifestOptions, cancellationToken);
+    }
+
+    private static async Task SetReactPackageNameAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        var packagePath = Path.Combine(plan.StagingPath, "package.json");
+        var packageDocument = JsonNode.Parse(await File.ReadAllTextAsync(packagePath, cancellationToken)) as JsonObject
+            ?? throw new InvalidDataException("Le modèle React a produit un package.json invalide.");
+        var packageName = plan.ProjectName
+            .ToLowerInvariant()
+            .Replace('.', '-')
+            .Replace('_', '-');
+
+        while (packageName.Contains("--", StringComparison.Ordinal))
+        {
+            packageName = packageName.Replace("--", "-", StringComparison.Ordinal);
+        }
+
+        packageDocument["name"] = packageName.Trim('-');
+        await File.WriteAllTextAsync(
+            packagePath,
+            packageDocument.ToJsonString(ManifestOptions),
+            cancellationToken);
+    }
+
+    private static bool EntryExists(string path)
+    {
+        if (File.Exists(path) || Directory.Exists(path))
+        {
+            return true;
+        }
+
+        try
+        {
+            return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+        }
+        catch (FileNotFoundException)
+        {
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    private static void ValidatePlan(ProjectGenerationPlan plan)
+    {
+        var nameError = ProjectNameValidator.GetValidationError(plan.ProjectName);
+        if (nameError is not null)
+        {
+            throw new ArgumentException(nameError, nameof(plan));
+        }
+
+        if (plan.Arguments is null || plan.ExpectedFiles is null)
+        {
+            throw new ArgumentException("Le plan de génération est incomplet.", nameof(plan));
+        }
+
+        var parentDirectory = Path.GetDirectoryName(Path.GetFullPath(plan.TargetPath));
+        if (parentDirectory is null)
+        {
+            throw new ArgumentException("La destination n'est pas valide.", nameof(plan));
+        }
+
+        var expectedTarget = Path.GetFullPath(Path.Combine(parentDirectory, plan.ProjectName));
+        var expectedPlan = ProjectGenerationPlanner.CreatePlan(
+            plan.TemplateId,
+            plan.ProjectName,
+            parentDirectory);
+        var pathComparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!string.Equals(expectedTarget, Path.GetFullPath(plan.TargetPath), pathComparison)
+            || !string.Equals(expectedPlan.TargetPath, Path.GetFullPath(plan.TargetPath), pathComparison)
+            || !string.Equals(Path.GetDirectoryName(Path.GetFullPath(plan.StagingPath)), parentDirectory, pathComparison))
+        {
+            throw new ArgumentException("Le plan sort du dossier de destination autorisé.", nameof(plan));
+        }
+
+        var expectedStagingPrefix = $".{plan.ProjectName}.frameforge-";
+        var stagingName = Path.GetFileName(plan.StagingPath);
+        if (!stagingName.StartsWith(expectedStagingPrefix, StringComparison.Ordinal)
+            || !stagingName.EndsWith(".tmp", StringComparison.Ordinal)
+            || !Guid.TryParseExact(stagingName[expectedStagingPrefix.Length..^4], "N", out _))
+        {
+            throw new ArgumentException("Le dossier temporaire du plan n'est pas valide.", nameof(plan));
+        }
+
+        var expectedArguments = expectedPlan.Arguments
+            .Select(argument => string.Equals(argument, expectedPlan.StagingPath, StringComparison.Ordinal)
+                ? plan.StagingPath
+                : argument);
+
+        if (!string.Equals(plan.Executable, expectedPlan.Executable, StringComparison.Ordinal)
+            || plan.RequiresNetwork != expectedPlan.RequiresNetwork
+            || !plan.ExpectedFiles.SequenceEqual(expectedPlan.ExpectedFiles, StringComparer.Ordinal)
+            || !plan.Arguments.SequenceEqual(expectedArguments, StringComparer.Ordinal))
+        {
+            throw new ArgumentException("Le plan contient des opérations qui ne sont pas autorisées pour cette recette.", nameof(plan));
+        }
+    }
+
+    private static void ValidateSdkConfiguration(string path)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        if (!document.RootElement.TryGetProperty("sdk", out var sdk)
+            || !sdk.TryGetProperty("version", out var versionElement)
+            || versionElement.ValueKind != JsonValueKind.String
+            || !Version.TryParse(versionElement.GetString(), out var version)
+            || version.Major != 10)
+        {
+            throw new InvalidDataException("Le générateur exige un fichier global.json qui épingle le SDK .NET 10.");
+        }
+    }
+}

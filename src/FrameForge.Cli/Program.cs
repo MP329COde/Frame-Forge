@@ -1,7 +1,9 @@
 using System.CommandLine;
+using System.ComponentModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FrameForge.Core;
+using FrameForge.Infrastructure;
 using Spectre.Console;
 
 namespace FrameForge.Cli;
@@ -22,12 +24,34 @@ internal static class Program
         var rootCommand = new RootCommand("FrameForge — boîte à outils locale pour projets de développement.");
         var catalogCommand = new Command("catalog", "Consulter le catalogue local de frameworks.");
         var describeCommand = new Command("describe", "Analyser localement une description de projet.");
+        var newCommand = new Command("new", "Générer un projet à partir d'une recette disponible.");
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
         var showCommand = new Command("show", "Afficher une fiche du catalogue.");
         var queryArgument = new Argument<string>("query");
         var idArgument = new Argument<string>("id");
         var descriptionArgument = new Argument<string>("description");
+        var projectNameArgument = new Argument<string>("name");
+        var templateOption = new Option<string>("--template")
+        {
+            Description = "Identifiant du modèle de projet."
+        };
+        var directoryOption = new Option<string?>("--dir")
+        {
+            Description = "Dossier parent de destination. Par défaut : dossier courant."
+        };
+        var dryRunOption = new Option<bool>("--dry-run")
+        {
+            Description = "Afficher le plan sans créer de fichiers."
+        };
+        var allowNetworkOption = new Option<bool>("--allow-network")
+        {
+            Description = "Autoriser explicitement le téléchargement du générateur React depuis npm."
+        };
+        var yesOption = new Option<bool>("--yes")
+        {
+            Description = "Confirmer la génération après affichage du plan."
+        };
         var listJsonOption = new Option<bool>("--json")
         {
             Description = "Afficher les résultats au format JSON."
@@ -52,6 +76,12 @@ internal static class Program
         showCommand.Options.Add(showJsonOption);
         describeCommand.Arguments.Add(descriptionArgument);
         describeCommand.Options.Add(describeJsonOption);
+        newCommand.Arguments.Add(projectNameArgument);
+        newCommand.Options.Add(templateOption);
+        newCommand.Options.Add(directoryOption);
+        newCommand.Options.Add(dryRunOption);
+        newCommand.Options.Add(allowNetworkOption);
+        newCommand.Options.Add(yesOption);
 
         listCommand.SetAction(parseResult =>
         {
@@ -184,14 +214,36 @@ internal static class Program
             return 0;
         });
 
+        newCommand.SetAction(parseResult =>
+        {
+            var projectName = parseResult.GetValue(projectNameArgument);
+            var templateId = parseResult.GetValue(templateOption);
+            var outputDirectory = parseResult.GetValue(directoryOption) ?? Environment.CurrentDirectory;
+
+            if (string.IsNullOrWhiteSpace(projectName) || string.IsNullOrWhiteSpace(templateId))
+            {
+                AnsiConsole.MarkupLine("[red]Les arguments name et --template sont obligatoires.[/]");
+                return Task.FromResult(2);
+            }
+
+            return RunGenerationAsync(
+                projectName,
+                templateId,
+                outputDirectory,
+                parseResult.GetValue(dryRunOption),
+                parseResult.GetValue(allowNetworkOption),
+                parseResult.GetValue(yesOption));
+        });
+
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
         catalogCommand.Subcommands.Add(showCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
+        rootCommand.Subcommands.Add(newCommand);
 
         rootCommand.SetAction(_ =>
-            AnsiConsole.MarkupLine("FrameForge — commandes disponibles : [bold]catalog[/] et [bold]describe[/]."));
+            AnsiConsole.MarkupLine("FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/] et [bold]new[/]."));
 
         return rootCommand.Parse(args).InvokeAsync();
     }
@@ -260,4 +312,160 @@ internal static class Program
         DockerIntent.Excluded => "exclu par la description",
         _ => throw new ArgumentOutOfRangeException(nameof(dockerIntent), dockerIntent, null)
     };
+
+    private static async Task<int> RunGenerationAsync(
+        string projectName,
+        string templateId,
+        string outputDirectory,
+        bool dryRun,
+        bool allowNetwork,
+        bool yes)
+    {
+        var catalog = LoadCatalog();
+        if (catalog is null)
+        {
+            return 1;
+        }
+
+        var framework = catalog.FindById(templateId);
+        if (framework is null)
+        {
+            AnsiConsole.MarkupLine($"[red]Modèle inconnu : {Markup.Escape(templateId)}[/]");
+            return 2;
+        }
+
+        ProjectGenerationPlan plan;
+        try
+        {
+            plan = ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory);
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de préparer le projet : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+
+        if (!Directory.Exists(outputDirectory))
+        {
+            AnsiConsole.MarkupLine($"[red]Le dossier de sortie n'existe pas : {Markup.Escape(Path.GetFullPath(outputDirectory))}[/]");
+            return 2;
+        }
+
+        if (Directory.Exists(plan.TargetPath) || File.Exists(plan.TargetPath))
+        {
+            AnsiConsole.MarkupLine($"[red]La destination existe déjà : {Markup.Escape(plan.TargetPath)}[/]");
+            return 2;
+        }
+
+        DisplayPlan(plan, framework.SupportLevel);
+        if (dryRun)
+        {
+            AnsiConsole.MarkupLine("Simulation terminée ; aucun fichier n'a été créé.");
+            return 0;
+        }
+
+        if (plan.RequiresNetwork && !allowNetwork)
+        {
+            AnsiConsole.MarkupLine("[red]Ce modèle télécharge create-vite depuis npm. Relancez avec --allow-network après avoir vérifié le plan.[/]");
+            return 2;
+        }
+
+        if (!yes)
+        {
+            if (Console.IsInputRedirected || Console.IsOutputRedirected)
+            {
+                AnsiConsole.MarkupLine("[red]L'exécution non interactive exige --yes après l'affichage du plan.[/]");
+                return 2;
+            }
+
+            if (!AnsiConsole.Confirm($"Créer le projet dans « {plan.TargetPath} » ?"))
+            {
+                AnsiConsole.MarkupLine("Création annulée.");
+                return 3;
+            }
+        }
+
+        using var cancellationSource = new CancellationTokenSource();
+        ConsoleCancelEventHandler cancelHandler = (_, eventArgs) =>
+        {
+            eventArgs.Cancel = true;
+            cancellationSource.Cancel();
+        };
+        Console.CancelKeyPress += cancelHandler;
+
+        try
+        {
+            AnsiConsole.MarkupLine("[yellow]Génération en cours ; les paquets ne sont pas restaurés automatiquement.[/]");
+            var generator = new LocalProjectGenerator(Path.Combine(AppContext.BaseDirectory, "global.json"));
+            var result = await generator.GenerateAsync(plan, allowNetwork, cancellationSource.Token);
+
+            if (!string.IsNullOrWhiteSpace(result.StandardOutput))
+            {
+                Console.WriteLine(result.StandardOutput.TrimEnd());
+            }
+
+            AnsiConsole.MarkupLine($"[green]Projet créé : {Markup.Escape(result.ProjectPath)}[/]");
+            AnsiConsole.MarkupLine("Les dépendances du projet ne sont pas téléchargées automatiquement ; utilisez dotnet restore ou npm install.");
+            return 0;
+        }
+        catch (OperationCanceledException)
+        {
+            AnsiConsole.MarkupLine("[yellow]Génération annulée ; les fichiers temporaires ont été nettoyés.[/]");
+            return 130;
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or TimeoutException
+                or Win32Exception
+                or JsonException
+                or InvalidOperationException
+                or ProjectGenerationException)
+        {
+            AnsiConsole.MarkupLine($"[red]Échec de la génération : {Markup.Escape(exception.Message)}[/]");
+            if (exception is ProjectGenerationException generationException)
+            {
+                if (!string.IsNullOrWhiteSpace(generationException.StandardOutput))
+                {
+                    Console.Error.WriteLine(generationException.StandardOutput);
+                }
+
+                if (!string.IsNullOrWhiteSpace(generationException.StandardError))
+                {
+                    Console.Error.WriteLine(generationException.StandardError);
+                }
+            }
+
+            return 1;
+        }
+        finally
+        {
+            Console.CancelKeyPress -= cancelHandler;
+        }
+    }
+
+    private static void DisplayPlan(ProjectGenerationPlan plan, FrameworkSupportLevel supportLevel)
+    {
+        AnsiConsole.Write(new Rule("Plan de génération"));
+        AnsiConsole.MarkupLine(
+            $"Modèle : [bold]{Markup.Escape(plan.TemplateId)}[/] ({Markup.Escape(FormatSupport(supportLevel))})");
+        AnsiConsole.MarkupLine($"Destination : {Markup.Escape(plan.TargetPath)}");
+        AnsiConsole.MarkupLine(
+            plan.RequiresNetwork
+                ? "Ce plan télécharge create-vite@9.4.0 depuis npm ; les dépendances du projet ne seront pas téléchargées."
+                : "Ce plan n'accède pas au réseau ; les dépendances du projet ne seront pas restaurées.");
+        AnsiConsole.MarkupLine("Aucune commande shell n'est utilisée.");
+
+        var commandTable = new Table()
+            .AddColumn("Élément")
+            .AddColumn("Valeur");
+        commandTable.AddRow("Exécutable", Markup.Escape(plan.Executable));
+
+        for (var index = 0; index < plan.Arguments.Count; index++)
+        {
+            commandTable.AddRow($"Argument {index + 1}", Markup.Escape(plan.Arguments[index]));
+        }
+
+        AnsiConsole.Write(commandTable);
+    }
 }

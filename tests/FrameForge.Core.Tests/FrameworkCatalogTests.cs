@@ -9,7 +9,7 @@ public sealed class FrameworkCatalogTests
     public void LoadAndSearch_FindsFrameworksAcrossFieldsCaseInsensitively()
     {
         using var stream = CreateCatalog(
-            Framework("aspnet-core", "ASP.NET Core", "C#", "Web API"),
+            Framework("asp-net-core", "ASP.NET Core", "C#", "Web API"),
             Framework("react", "React", "TypeScript", "Interface web"));
 
         var catalog = FrameworkCatalog.Load(stream);
@@ -23,8 +23,8 @@ public sealed class FrameworkCatalogTests
     public void Load_RejectsDuplicateIdentifiers()
     {
         using var stream = CreateCatalog(
-            Framework("aspnet-core", "ASP.NET Core", "C#", "Web API"),
-            Framework("aspnet-core", "Another framework", "C#", "Web"));
+            Framework("asp-net-core", "ASP.NET Core", "C#", "Web API"),
+            Framework("asp-net-core", "Another framework", "C#", "Web"));
 
         var error = Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(stream));
 
@@ -47,11 +47,11 @@ public sealed class FrameworkCatalogTests
     public void FindById_IsCaseInsensitive()
     {
         using var stream = CreateCatalog(
-            Framework("aspnet-core", "ASP.NET Core", "C#", "Web API"));
+            Framework("asp-net-core", "ASP.NET Core", "C#", "Web API"));
 
         var catalog = FrameworkCatalog.Load(stream);
 
-        Assert.Equal("aspnet-core", catalog.FindById("ASPNET-CORE")?.Id);
+        Assert.Equal("asp-net-core", catalog.FindById("ASP-NET-CORE")?.Id);
     }
 
     [Fact]

@@ -10,7 +10,7 @@ public sealed class ProjectDescriptionAnalyzerTests
         var analysis = ProjectDescriptionAnalyzer.Analyze(
             "Je veux une application web avec une API en ASP.NET.");
 
-        Assert.Equal(["react", "aspnet-core"], analysis.Recommendations.Select(item => item.FrameworkId));
+        Assert.Equal(["react", "asp-net-core"], analysis.Recommendations.Select(item => item.FrameworkId));
     }
 
     [Fact]

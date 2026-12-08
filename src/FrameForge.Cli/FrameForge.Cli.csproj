@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <AssemblyName>frameforge</AssemblyName>
     <Version>0.1.0</Version>
   </PropertyGroup>
 
@@ -12,10 +13,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
+    <ProjectReference Include="../FrameForge.Infrastructure/FrameForge.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../global.json" Link="global.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
   </ItemGroup>
 
 </Project>
