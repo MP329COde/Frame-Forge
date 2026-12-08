@@ -41,11 +41,14 @@ public sealed class ProjectGenerationPlan
 
 public static class ProjectGenerationPlanner
 {
-    private const string CreateViteVersion = "9.4.0";
+    private static readonly Lazy<RecipeCatalog> EmbeddedRecipes = new(RecipeCatalog.LoadEmbedded);
 
     public static ProjectGenerationPlan CreatePlan(string templateId, string projectName, string outputDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(templateId);
+        var recipe = EmbeddedRecipes.Value.FindById(templateId)
+            ?? throw new NotSupportedException(
+                $"La génération du modèle « {templateId} » n'est pas disponible. Consultez son niveau de support dans le catalogue.");
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
 
@@ -76,58 +79,51 @@ public static class ProjectGenerationPlanner
         }
 
         var stagingPath = Path.Combine(fullOutputDirectory, $".{projectName}.frameforge-{Guid.NewGuid():N}.tmp");
-        var (executable, arguments, expectedFiles, requiresNetwork) = templateId switch
+        var (executable, arguments, expectedFiles, requiresNetwork) = recipe.Generator switch
         {
-            "asp-net-core" =>
+            DotnetTemplateGenerator generator =>
                 ("dotnet", new[]
                 {
                     "new",
-                    "webapi",
+                    generator.TemplateName,
                     "--name",
                     projectName,
                     "--output",
                     stagingPath,
                     "--framework",
-                    "net10.0",
+                    generator.TargetFramework,
                     "--no-restore"
-                }, new[] { $"{projectName}.csproj", "Program.cs" }, false),
-            "avalonia" =>
-                ("dotnet", new[]
-                {
-                    "new",
-                    "avalonia.app",
-                    "--name",
-                    projectName,
-                    "--output",
-                    stagingPath,
-                    "--framework",
-                    "net10.0",
-                    "--no-restore"
-                }, new[] { $"{projectName}.csproj", "Program.cs" }, false),
-            "react" =>
+                }, ReplaceProjectName(generator.ExpectedFiles, projectName), false),
+            CreateViteGenerator generator =>
                 ("npm", new[]
                 {
                     "exec",
                     "--yes",
-                    $"--package=create-vite@{CreateViteVersion}",
+                    $"--package=create-vite@{generator.PackageVersion}",
                     "--",
                     "create-vite",
                     ".",
                     "--template",
-                    "react-ts"
-                }, new[] { "package.json", "index.html", Path.Combine("src", "main.tsx") }, true),
-            _ => throw new NotSupportedException(
-                $"La génération du modèle « {templateId} » n'est pas disponible. Consultez son niveau de support dans le catalogue.")
+                    generator.TemplateName
+                }, Array.AsReadOnly(generator.ExpectedFiles.ToArray()), true),
+            _ => throw new NotSupportedException($"Le générateur de « {recipe.Id} » n'est pas pris en charge.")
         };
 
         return new ProjectGenerationPlan(
-            templateId,
+            recipe.Id,
             projectName,
             targetPath,
             stagingPath,
             executable,
             Array.AsReadOnly(arguments),
-            Array.AsReadOnly(expectedFiles),
+            expectedFiles,
             requiresNetwork);
     }
+
+    private static IReadOnlyList<string> ReplaceProjectName(IReadOnlyList<string> expectedFiles, string projectName) =>
+        Array.AsReadOnly(expectedFiles
+            .Select(file => file
+                .Replace("{projectName}", projectName, StringComparison.Ordinal)
+                .Replace('/', Path.DirectorySeparatorChar))
+            .ToArray());
 }

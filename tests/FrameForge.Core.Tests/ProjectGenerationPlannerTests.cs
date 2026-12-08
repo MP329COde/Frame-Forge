@@ -56,4 +56,19 @@ public sealed class ProjectGenerationPlannerTests
         Assert.True(reactPlan.RequiresNetwork);
         Assert.Contains("--package=create-vite@9.4.0", reactPlan.Arguments);
     }
+
+    [Fact]
+    public void CreatePlan_UsesTheEmbeddedRecipeCatalog()
+    {
+        var catalog = RecipeCatalog.LoadEmbedded();
+        var recipe = catalog.FindById("asp-net-core");
+        var generator = Assert.IsType<DotnetTemplateGenerator>(recipe?.Generator);
+
+        var plan = ProjectGenerationPlanner.CreatePlan("asp-net-core", "Demo", "/tmp");
+
+        Assert.Equal(generator.TemplateName, plan.Arguments[1]);
+        Assert.Equal(
+            generator.ExpectedFiles.Select(file => file.Replace("{projectName}", "Demo", StringComparison.Ordinal)),
+            plan.ExpectedFiles);
+    }
 }

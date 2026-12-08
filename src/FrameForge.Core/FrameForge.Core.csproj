@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../../catalog/frameworks.json">
+      <LogicalName>FrameForge.Core.catalog.frameworks.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../../catalog/recipes/*.json">
+      <LogicalName>FrameForge.Core.catalog.recipes.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>
