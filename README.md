@@ -31,19 +31,20 @@ dotnet run --project src/FrameForge.Cli -- new desktop-demo --template avalonia 
 dotnet run --project src/FrameForge.Cli -- new web-demo --template react --allow-network --dry-run
 ```
 
-La génération réelle est disponible pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
+La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
 
 ```sh
 dotnet new install Avalonia.Templates@12.2.1
 ```
 
-Les autres commandes CLI et les produits desktop, serveur et site restent à construire.
+L'application desktop Avalonia possède une première coquille compilable : navigation, recherche du catalogue local, analyse de description et thèmes sombre/clair/contraste élevé/système. La création de projets depuis l'interface et le reste des fonctions bureau restent à construire ; le rendu n'a pas encore été vérifié visuellement. Les autres commandes CLI, le serveur et le site restent à construire.
 
 ## Architecture visée
 
 - `FrameForge.Core` : domaine indépendant des interfaces.
 - `FrameForge.Infrastructure` : exécution contrôlée des processus et génération transactionnelle.
 - `FrameForge.Cli` : interface en ligne de commande.
+- `FrameForge.Desktop` : interface Avalonia multiplateforme.
 - `catalog/` : fiches locales ASP.NET Core, Avalonia et React avec leurs liens documentaires.
 - Les projets de bureau, serveur et génération du site seront ajoutés lorsqu'ils auront des fonctions opérationnelles.
 

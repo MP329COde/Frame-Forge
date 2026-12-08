@@ -7,8 +7,9 @@ Mis à jour le 8 décembre 2026.
 - Étape 0 — Initialisation : terminée localement.
 - Étape 1 — Core : en cours (catalogue, validation de données, analyse, planification et moteur transactionnel présents ; résolution de modules et format de recette déclaratif manquants).
 - Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; aide, doctor et autres commandes CLI manquants.
-- Étapes 3 à 9 : non commencées.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle.
+- Étape 3 — Application desktop : première coquille Avalonia compilable ; l'interface et les flux de création restent à compléter et à vérifier visuellement.
+- Étapes 4 à 9 : non commencées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit une navigation Accueil/Description/Catalogue/Détail, la recherche locale, l'analyse de description et les thèmes sombre/clair/contraste élevé/système.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -26,8 +27,10 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln --no-build --no-restore` : réussi, 34 tests (30 Core, 4 infrastructure).
+- `dotnet test FrameForge.sln` : réussi, 37 tests (30 Core, 4 infrastructure, 3 desktop).
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
+- `dotnet build FrameForge.sln --no-restore` : réussi après l'ajout du projet desktop.
+- L'application Avalonia compile avec zéro avertissement ; l'exécution et le rendu visuel n'ont pas encore été vérifiés.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
 - Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
 - Analyse : description de projet française et négation Docker exercées en texte et JSON.
@@ -42,8 +45,9 @@ Mis à jour le 8 décembre 2026.
 - Ajouter la résolution des dépendances de modules et le format versionné des recettes.
 - Ajouter la validation de la disponibilité de `Avalonia.Templates` et des outils requis avant génération.
 - Implémenter la commande `doctor`, les outils manquants et les erreurs complètes de génération.
-- Construire ensuite l'application desktop, le serveur et le site dans des étapes dédiées.
+- Terminer le flux desktop, notamment la création de projets depuis l'interface, puis le vérifier visuellement et sur les plateformes cibles.
+- Construire le serveur auto-hébergé et le site statique.
 
 ## Prochaine tâche
 
-Compléter l'étape 1 avec le schéma versionné et les modules ; poursuivre l'étape 2 avec les recettes Avalonia et React, en conservant la confirmation explicite avant tout téléchargement réseau.
+Poursuivre l'étape 3 en intégrant les flux de génération depuis l'interface desktop sans contourner les contrôles du moteur local.

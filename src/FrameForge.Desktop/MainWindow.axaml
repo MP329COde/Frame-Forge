@@ -1,0 +1,307 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FrameForge.Desktop.ViewModels"
+        x:Class="FrameForge.Desktop.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="True"
+        Title="FrameForge"
+        Width="{StaticResource DefaultWindowWidth}"
+        Height="{StaticResource DefaultWindowHeight}"
+        MinWidth="{StaticResource MinimumWindowWidth}"
+        MinHeight="{StaticResource MinimumWindowHeight}"
+        SizeChanged="HandleSizeChanged">
+  <Grid RowDefinitions="Auto,*,Auto"
+        ColumnDefinitions="Auto,*">
+    <Border Grid.Row="0"
+            Grid.ColumnSpan="2"
+            MinHeight="{StaticResource HeaderHeight}"
+            Classes="header">
+      <Grid ColumnDefinitions="Auto,*,Auto"
+            Margin="{StaticResource Space12}">
+        <StackPanel Grid.Column="0"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Width="{Binding SidebarWidth}"
+                    VerticalAlignment="Center">
+          <Viewbox Width="{StaticResource BrandMarkSize}"
+                   Height="{StaticResource BrandMarkSize}">
+            <Border Width="64"
+                    Height="64"
+                    Background="{DynamicResource AccentBrush}"
+                    CornerRadius="14">
+              <Canvas>
+                <Border Canvas.Left="20"
+                        Canvas.Top="16"
+                        Width="8"
+                        Height="32"
+                        Background="{DynamicResource BackgroundBrush}"
+                        CornerRadius="2" />
+                <Border Canvas.Left="20"
+                        Canvas.Top="16"
+                        Width="26"
+                        Height="8"
+                        Background="{DynamicResource BackgroundBrush}"
+                        CornerRadius="2" />
+                <Border Canvas.Left="20"
+                        Canvas.Top="30"
+                        Width="16"
+                        Height="8"
+                        Background="{DynamicResource BackgroundBrush}"
+                        CornerRadius="2" />
+                <Border Canvas.Left="38"
+                        Canvas.Top="40"
+                        Width="8"
+                        Height="8"
+                        Background="{DynamicResource BackgroundBrush}"
+                        CornerRadius="2" />
+              </Canvas>
+            </Border>
+          </Viewbox>
+          <TextBlock Text="FrameForge"
+                     Classes="brand-title"
+                     IsVisible="{Binding IsSidebarExpanded}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Grid.Column="1"
+                   Text="{Binding CurrentPageTitle}"
+                   Classes="muted"
+                   VerticalAlignment="Center" />
+        <ComboBox Grid.Column="2"
+                  Width="{StaticResource ThemeSelectorWidth}"
+                  ItemsSource="{Binding ThemeOptions}"
+                  SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                  MinHeight="{StaticResource HeaderHeight}"
+                  VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1"
+            Grid.Column="0"
+            Width="{Binding SidebarWidth}"
+            MinHeight="{StaticResource HeaderHeight}"
+            Classes="sidebar">
+      <StackPanel Margin="{StaticResource Space12}"
+                  Spacing="8">
+        <TextBlock Text="CRÉER"
+                   Classes="muted caption"
+                   FontWeight="SemiBold"
+                   Margin="{StaticResource Space8}"
+                   IsVisible="{Binding IsSidebarExpanded}" />
+        <Button Classes="nav"
+                Command="{Binding NavigateHomeCommand}"
+                ToolTip.Tip="Accueil">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="A" FontWeight="SemiBold" />
+            <TextBlock Text="Accueil" IsVisible="{Binding IsSidebarExpanded}" />
+          </StackPanel>
+        </Button>
+        <Button Classes="nav"
+                Command="{Binding NavigateToDescriptionCommand}"
+                ToolTip.Tip="Décrire un projet">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="D" FontWeight="SemiBold" />
+            <TextBlock Text="Décrire un projet" IsVisible="{Binding IsSidebarExpanded}" />
+          </StackPanel>
+        </Button>
+
+        <TextBlock Text="GÉRER"
+                   Classes="muted caption"
+                   FontWeight="SemiBold"
+                   Margin="{StaticResource Space8}"
+                   IsVisible="{Binding IsSidebarExpanded}" />
+        <Button Classes="nav"
+                Command="{Binding NavigateToCatalogCommand}"
+                ToolTip.Tip="Catalogue">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="C" FontWeight="SemiBold" />
+            <TextBlock Text="Catalogue" IsVisible="{Binding IsSidebarExpanded}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="1"
+                  Grid.Column="1">
+      <Grid Margin="{StaticResource Space24}"
+            RowDefinitions="Auto,Auto">
+        <Border Grid.Row="0"
+                Classes="error-card"
+                IsVisible="{Binding HasCatalogError}"
+                Margin="{StaticResource SpaceBelow16}">
+          <TextBlock Text="{Binding CatalogError}"
+                     TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Grid.Row="1"
+                    Spacing="24"
+                    IsVisible="{Binding IsHomePage}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Que voulez-vous construire ?"
+                       Classes="page-title" />
+            <TextBlock Text="Décrivez votre idée. L'analyse est locale et déterministe."
+                       Classes="muted" />
+          </StackPanel>
+
+          <Border Classes="card">
+            <StackPanel Spacing="16">
+              <TextBox Text="{Binding ProjectDescription, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="Ex. une application web sans Docker avec une API en ASP.NET"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="96" />
+              <Button Content="Analyser la description"
+                      Classes="primary"
+                      HorizontalAlignment="Left"
+                      Command="{Binding AnalyzeDescriptionCommand}"
+                      IsEnabled="{Binding CanAnalyze}" />
+              <TextBlock Text="{Binding AnalysisMessage}"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding HasAnalysisMessage}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card"
+                  IsVisible="{Binding HasCatalogCount}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding FrameworkCount}"
+                           Classes="section-title" />
+                <TextBlock Text="frameworks documentés dans le catalogue local"
+                           Classes="muted" />
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Content="Parcourir le catalogue"
+                      Command="{Binding NavigateToCatalogCommand}"
+                      VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Spacing="24"
+                    IsVisible="{Binding IsDescriptionPage}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Décrire un projet"
+                       Classes="page-title" />
+            <TextBlock Text="Les suggestions sont calculées sur cet appareil, sans service distant."
+                       Classes="muted" />
+          </StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="16">
+              <TextBox Text="{Binding ProjectDescription, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="Décrivez le projet et les outils souhaités"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="120" />
+              <Button Content="Analyser la description"
+                      Classes="primary"
+                      HorizontalAlignment="Left"
+                      Command="{Binding AnalyzeDescriptionCommand}"
+                      IsEnabled="{Binding CanAnalyze}" />
+              <TextBlock Text="{Binding AnalysisMessage}"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding HasAnalysisMessage}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Spacing="16"
+                    IsVisible="{Binding IsCatalogPage}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Catalogue"
+                       Classes="page-title" />
+            <TextBlock Text="Les niveaux de support indiquent si une génération a été vérifiée."
+                       Classes="muted" />
+          </StackPanel>
+          <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="Rechercher par framework, langage ou catégorie" />
+          <TextBlock Text="Aucun framework ne correspond à cette recherche."
+                     Classes="muted"
+                     IsVisible="{Binding HasNoSearchResults}" />
+          <ListBox ItemsSource="{Binding FilteredFrameworks}"
+                   SelectedItem="{Binding SelectedFramework, Mode=TwoWay}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                <Border Classes="card"
+                        Margin="{StaticResource SpaceBelow8}">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Framework.Name}"
+                                 Classes="section-title" />
+                      <Border Grid.Column="1"
+                              Background="{DynamicResource RaisedSurfaceBrush}"
+                              CornerRadius="{StaticResource RadiusSmall}"
+                                      Padding="{StaticResource Space8}">
+                        <TextBlock Text="{Binding SupportLabel}"
+                                   Classes="caption" />
+                      </Border>
+                    </Grid>
+                    <TextBlock Text="{Binding Framework.Description}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Framework.Language}"
+                               Classes="muted" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Spacing="20"
+                    IsVisible="{Binding IsDetailPage}">
+          <Button Content="Retour au catalogue"
+                  Command="{Binding NavigateBackToCatalogCommand}"
+                  HorizontalAlignment="Left" />
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding SelectedFrameworkName}"
+                       Classes="page-title" />
+            <TextBlock Text="{Binding SelectedFrameworkCategory}"
+                       Classes="muted" />
+          </StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="16">
+              <TextBlock Text="{Binding SelectedFrameworkDescription}"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedFrameworkSupportLabel}"
+                         FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedFrameworkSupportDescription}"
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="Commande officielle"
+                         Classes="section-title" />
+              <Border Background="{DynamicResource RaisedSurfaceBrush}"
+                      CornerRadius="{StaticResource RadiusSmall}"
+                      Padding="{StaticResource Space12}">
+                <TextBlock Text="{Binding SelectedFrameworkCreationCommand}"
+                           FontFamily="monospace"
+                           TextWrapping="Wrap" />
+              </Border>
+              <TextBlock Text="{Binding SelectedFrameworkDocumentationUrl}"
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <Border Grid.Row="2"
+            Grid.ColumnSpan="2"
+            MinHeight="{StaticResource StatusBarHeight}"
+            Classes="header">
+      <Grid ColumnDefinitions="*,Auto"
+            Margin="{StaticResource Space8}">
+        <TextBlock Text="{Binding StatusText}"
+                   Classes="muted caption"
+                   VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding FrameworkCount}"
+                   Classes="muted caption"
+                   VerticalAlignment="Center"
+                   IsVisible="{Binding HasCatalogCount}" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
