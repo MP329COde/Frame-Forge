@@ -1,7 +1,10 @@
 # Architecture cible
 
-Le dépôt commence par un noyau .NET compilable et testable. Les projets métier
-ne seront ajoutés qu'avec un comportement concret et des tests associés.
+Le dépôt commence par un noyau .NET compilable et testable. Core définit le
+niveau de support et valide les métadonnées d'une fiche framework ainsi que
+l'exécutable et les arguments séparés de sa commande officielle. Il ne charge
+pas encore de catalogue et n'exécute pas de commandes. Les autres projets
+métier ne seront ajoutés qu'avec un comportement concret et des tests associés.
 
 La cible du cahier des charges sépare :
 

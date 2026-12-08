@@ -50,6 +50,39 @@ Mis à jour le 8 décembre 2026.
 
 ### Prochaine tâche
 
-Commencer l'étape 1 : définir les contrats versionnés du catalogue et des
-recettes, leur validation stricte, la résolution des dépendances de modules et
-les tests ciblés sur les données invalides et chemins hostiles.
+## Étape 1 — Core, formats et planification
+
+**Statut :** en cours.
+
+### Réalisé
+
+- Enumération du niveau de support avec `Reference` comme valeur par défaut.
+- Création validée d'une fiche framework : champs requis, identifiant ASCII
+  kebab-case, URL de documentation HTTPS et listes non vides copiées à la
+  création.
+- Représentation de commande en exécutable simple et arguments séparés ; aucun
+  lancement de processus n'est implémenté.
+- Tests couvrant niveau par défaut, copie des collections, identifiants
+  invalides, URL non HTTPS, rejet de chemins d'exécutable et conservation des
+  arguments séparés.
+
+### Vérifications exécutées pour cette tranche
+
+- `dotnet test tests/FrameForge.Core.Tests/FrameForge.Core.Tests.csproj --configuration Release` : 12 tests passés.
+- `dotnet build FrameForge.sln --configuration Release --no-restore` : réussi,
+  zéro avertissement et zéro erreur.
+- `dotnet format FrameForge.sln --verify-no-changes` : réussi.
+- Vérification locale sur Ubuntu 24.04, `linux-x64` ; pas de résultat Windows ou
+  macOS pour cette tranche.
+
+### Manquant
+
+- Contrats JSON versionnés et schémas validés, modules et résolution transitive,
+  détection des conflits, recettes et planificateur d'exécution.
+- Tests de sécurité pour traversées de chemin, liens symboliques, exécution et
+  recettes hostiles.
+
+### Prochaine tâche
+
+Définir et valider le schéma versionné des recettes, puis implémenter la
+résolution des modules et le calcul du plan avant toute génération de fichiers.

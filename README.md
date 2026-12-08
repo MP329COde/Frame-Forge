@@ -6,9 +6,10 @@ des recettes partageables. **Aucun produit utilisable n'est encore livré.**
 
 ## État actuel
 
-Le dépôt contient uniquement le socle de développement .NET 10 et deux tests du
-niveau de support Core. La CLI, l'application de bureau, le serveur, le site, le
-catalogue et les recettes ne sont pas encore implémentés. Les références de
+Le dépôt contient le socle de développement .NET 10 et un modèle Core validé
+pour les métadonnées de frameworks. La CLI, l'application de bureau, le serveur,
+le site, le catalogue chargeable et les recettes ne sont pas encore
+implémentés. Les références de
 prototype et de design mentionnées dans le cahier des charges sont absentes du
 dépôt.
 
