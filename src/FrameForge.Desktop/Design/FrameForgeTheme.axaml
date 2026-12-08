@@ -11,6 +11,7 @@
       <SolidColorBrush x:Key="MutedTextBrush" Color="#9AA1AE" />
       <SolidColorBrush x:Key="AccentBrush" Color="#FF7A3D" />
       <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF8B57" />
+      <SolidColorBrush x:Key="AccentActiveBrush" Color="#FF6923" />
       <SolidColorBrush x:Key="AccentTextBrush" Color="#0F1115" />
       <SolidColorBrush x:Key="InfoBrush" Color="#5AA9FF" />
       <SolidColorBrush x:Key="SuccessBrush" Color="#3DD68C" />
@@ -26,6 +27,7 @@
       <SolidColorBrush x:Key="MutedTextBrush" Color="#5B6270" />
       <SolidColorBrush x:Key="AccentBrush" Color="#D9531A" />
       <SolidColorBrush x:Key="AccentHoverBrush" Color="#E55D23" />
+      <SolidColorBrush x:Key="AccentActiveBrush" Color="#E2561B" />
       <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="InfoBrush" Color="#1F6FD1" />
       <SolidColorBrush x:Key="SuccessBrush" Color="#12874F" />
@@ -34,18 +36,19 @@
     </ResourceDictionary>
     <ResourceDictionary x:Key="{x:Static design:FrameForgeThemeVariants.HighContrast}">
       <SolidColorBrush x:Key="BackgroundBrush" Color="#000000" />
-      <SolidColorBrush x:Key="SurfaceBrush" Color="#000000" />
-      <SolidColorBrush x:Key="RaisedSurfaceBrush" Color="#101010" />
-      <SolidColorBrush x:Key="BorderBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#0B0D12" />
+      <SolidColorBrush x:Key="RaisedSurfaceBrush" Color="#14171E" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#5C6370" />
       <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="MutedTextBrush" Color="#E0E0E0" />
-      <SolidColorBrush x:Key="AccentBrush" Color="#FFBF00" />
-      <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFDD55" />
+      <SolidColorBrush x:Key="MutedTextBrush" Color="#D0D5DE" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#FF8A52" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFA070" />
+      <SolidColorBrush x:Key="AccentActiveBrush" Color="#FF7A3D" />
       <SolidColorBrush x:Key="AccentTextBrush" Color="#000000" />
-      <SolidColorBrush x:Key="InfoBrush" Color="#6FCBFF" />
-      <SolidColorBrush x:Key="SuccessBrush" Color="#75FF9A" />
-      <SolidColorBrush x:Key="WarningBrush" Color="#FFDD55" />
-      <SolidColorBrush x:Key="DangerBrush" Color="#FF7777" />
+      <SolidColorBrush x:Key="InfoBrush" Color="#73B8FF" />
+      <SolidColorBrush x:Key="SuccessBrush" Color="#3DD68C" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#F5B83D" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FF7080" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
