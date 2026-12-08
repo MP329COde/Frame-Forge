@@ -55,6 +55,25 @@ public sealed class LocalPreferencesStoreTests
     }
 
     [Fact]
+    public async Task SaveAsync_WithoutLegacyHistory_WritesOnlyThemeAndFavorites()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var filePath = Path.Combine(directory, "preferences.json");
+            await new LocalPreferencesStore(filePath).SaveAsync(new LocalPreferences("Clair", ["react"]));
+
+            using var json = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(filePath));
+            Assert.Equal(["theme", "favoriteFrameworkIds"],
+                json.RootElement.EnumerateObject().Select(property => property.Name));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task LoadAsync_WhenRecentProjectsAreMissingFromOlderPreferences_ReturnsEmptyHistory()
     {
         var directory = CreateTestDirectory();
@@ -115,7 +134,7 @@ public sealed class LocalPreferencesStoreTests
 
     private static string CreateTestDirectory()
     {
-        var directory = Path.Combine(Path.GetTempPath(), $"frameforge-preferences-{Guid.NewGuid():N}");
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-preferences-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         return directory;
     }

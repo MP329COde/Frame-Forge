@@ -47,9 +47,10 @@ public sealed record PaletteEntryViewModel(
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    private const int RecentProjectLimit = 10;
     private const int CatalogPageSize = 12;
     private const string HomePage = "Accueil";
+    private const string ProjectsPage = "Projets";
+    private const string AllProjectTemplates = "Tous les modèles";
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
     private const string DetailPage = "Détail";
@@ -59,6 +60,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly FrameworkCatalog? catalog;
     private readonly IProjectGenerationService projectGenerationService;
     private readonly LocalPreferencesStore? preferencesStore;
+    private readonly IProjectHistoryStore? projectHistoryStore;
+    private IReadOnlyList<RecentProject>? legacyProjects;
     private readonly Stack<PageState> backHistory = new();
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
@@ -153,24 +156,39 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string? preferencesError;
 
+    [ObservableProperty]
+    private string? projectHistoryError;
+
+    [ObservableProperty]
+    private string projectSearchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string selectedProjectTemplateFilter = AllProjectTemplates;
+
+    [ObservableProperty]
+    private RecentProject? selectedProject;
+
     public MainWindowViewModel(
         FrameworkCatalog? catalog,
         string? catalogError,
         IProjectGenerationService projectGenerationService,
         LocalPreferencesStore? preferencesStore = null,
         LocalPreferences? preferences = null,
-        string? preferencesError = null)
+        string? preferencesError = null,
+        IProjectHistoryStore? projectHistoryStore = null)
     {
         this.catalog = catalog;
         this.projectGenerationService = projectGenerationService;
         this.preferencesStore = preferencesStore;
+        this.projectHistoryStore = projectHistoryStore;
+        legacyProjects = preferencesError is null ? preferences?.RecentProjects ?? [] : null;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         PagedFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
-        RecentProjects = new ObservableCollection<RecentProject>(preferences?.RecentProjects ?? []);
+        RecentProjects = new ObservableCollection<RecentProject>();
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
         CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
             .Select(framework => framework.Category)
@@ -225,6 +243,27 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<RecentProject> RecentProjects { get; }
 
+    public ObservableCollection<RecentProject> FilteredProjects { get; } = new();
+
+    public ObservableCollection<string> ProjectTemplateFilters { get; } = new([AllProjectTemplates]);
+
+    public bool HasSelectedProject => SelectedProject is not null;
+
+    public bool HasNoProjectResults => FilteredProjects.Count == 0 && !HasProjectHistoryError;
+
+    public string ProjectHistorySummary => $"{FilteredProjects.Count} / {RecentProjects.Count} projet(s) dans l’historique local";
+
+    public string SelectedProjectGeneratedAt =>
+        SelectedProject?.GeneratedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty;
+
+    public bool CanReuseSelectedProject => SelectedProject is not null
+        && AvailableTemplates.Any(template => template.Framework.Id == SelectedProject.TemplateId)
+        && !string.IsNullOrWhiteSpace(Path.GetDirectoryName(SelectedProject.ProjectPath));
+
+    public bool CanRemoveSelectedProject => SelectedProject is not null
+        && !HasProjectHistoryError
+        && projectHistoryStore is not null;
+
     public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
 
     public bool HasRecentProjects => RecentProjects.Count > 0;
@@ -254,6 +293,27 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool HasPreferencesError => !string.IsNullOrWhiteSpace(PreferencesError);
 
+    public bool HasProjectHistoryError => !string.IsNullOrWhiteSpace(ProjectHistoryError);
+
+    public async Task LoadProjectHistoryAsync()
+    {
+        if (projectHistoryStore is null)
+        {
+            return;
+        }
+
+        try
+        {
+            ReplaceRecentProjects(await projectHistoryStore.LoadAsync(legacyProjects));
+            legacyProjects = [];
+            ProjectHistoryError = null;
+        }
+        catch (ProjectHistoryException exception)
+        {
+            ProjectHistoryError = $"Impossible de lire ou migrer l’historique local : {exception.Message}";
+        }
+    }
+
     public bool HasCatalogCount => catalog is not null;
 
     public bool HasNoSearchResults =>
@@ -263,6 +323,10 @@ public partial class MainWindowViewModel : ObservableObject
         && FilteredFrameworks.Count == 0;
 
     public bool IsHomePage => CurrentPage == HomePage;
+
+    public bool IsProjectsPage => CurrentPage == ProjectsPage;
+
+    public bool CanStartProjectFromHeader => IsHomePage || IsProjectsPage;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
 
@@ -346,6 +410,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "EXPLORER",
+        ProjectsPage => "GÉRER",
         _ => "FRAMEFORGE"
     };
 
@@ -373,6 +438,7 @@ public partial class MainWindowViewModel : ObservableObject
         paletteEntries.AddRange(
         [
             new("Ouvrir : Accueil", "Page", "home", NavigateHomeCommand),
+            new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand),
             new("Ouvrir : Décrire un projet", "Page", "describe", NavigateToDescriptionCommand),
             new("Ouvrir : Catalogue", "Page", "catalog", NavigateToCatalogCommand),
             new("Ouvrir : Comparer", "Page", "compare", NavigateToCompareCommand),
@@ -446,6 +512,37 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateHome()
     {
         NavigateToPage(HomePage);
+    }
+
+    [RelayCommand]
+    private void NavigateToProjects()
+    {
+        NavigateToPage(ProjectsPage);
+    }
+
+    [RelayCommand]
+    private Task RefreshProjectHistoryAsync() => LoadProjectHistoryAsync();
+
+    [RelayCommand(CanExecute = nameof(CanReuseSelectedProject))]
+    private void ReuseSelectedProject() => UseRecentProjectSetup(SelectedProject);
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSelectedProject))]
+    private async Task RemoveSelectedProjectAsync()
+    {
+        if (SelectedProject is null || projectHistoryStore is null)
+        {
+            return;
+        }
+
+        try
+        {
+            ReplaceRecentProjects(await projectHistoryStore.RemoveAsync(SelectedProject.ProjectPath));
+            ProjectHistoryError = null;
+        }
+        catch (ProjectHistoryException exception)
+        {
+            ProjectHistoryError = $"Impossible de retirer le projet de l’historique local : {exception.Message}";
+        }
     }
 
     [RelayCommand]
@@ -745,12 +842,11 @@ public partial class MainWindowViewModel : ObservableObject
             GenerationMessage = $"Projet créé : {result.ProjectPath}";
             GenerationOutput = FormatProcessOutput(result.StandardOutput, result.StandardError);
             StatusText = "Projet créé.";
-            AddRecentProject(new RecentProject(
+            await RecordRecentProjectAsync(new RecentProject(
                 plan.ProjectName,
                 plan.TemplateId,
                 result.ProjectPath,
                 DateTimeOffset.UtcNow));
-            await SavePreferencesAsync();
             pendingPlan = null;
         }
         catch (OperationCanceledException)
@@ -876,6 +972,8 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnCurrentPageChanged(string value)
     {
         OnPropertyChanged(nameof(IsHomePage));
+        OnPropertyChanged(nameof(IsProjectsPage));
+        OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));
         OnPropertyChanged(nameof(IsDetailPage));
@@ -1010,6 +1108,27 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasPreferencesError));
     }
 
+    partial void OnProjectHistoryErrorChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasProjectHistoryError));
+        OnPropertyChanged(nameof(HasNoProjectResults));
+        RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnProjectSearchQueryChanged(string value) => RefreshFilteredProjects();
+
+    partial void OnSelectedProjectTemplateFilterChanged(string value) => RefreshFilteredProjects();
+
+    partial void OnSelectedProjectChanged(RecentProject? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedProject));
+        OnPropertyChanged(nameof(SelectedProjectGeneratedAt));
+        OnPropertyChanged(nameof(CanReuseSelectedProject));
+        ReuseSelectedProjectCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanRemoveSelectedProject));
+        RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
+    }
+
     partial void OnIsSidebarExpandedChanged(bool value)
     {
         OnPropertyChanged(nameof(SidebarWidth));
@@ -1139,7 +1258,7 @@ public partial class MainWindowViewModel : ObservableObject
             var preferences = new LocalPreferences(
                 SelectedTheme,
                 favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray(),
-                RecentProjects.ToArray());
+                legacyProjects);
             await preferencesStore.SaveAsync(preferences);
             PreferencesError = null;
         }
@@ -1154,27 +1273,68 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private void AddRecentProject(RecentProject project)
+    private async Task RecordRecentProjectAsync(RecentProject project)
     {
-        var pathComparison = OperatingSystem.IsWindows()
-            ? StringComparison.OrdinalIgnoreCase
-            : StringComparison.Ordinal;
-
-        for (var index = RecentProjects.Count - 1; index >= 0; index--)
+        if (projectHistoryStore is null)
         {
-            if (string.Equals(RecentProjects[index].ProjectPath, project.ProjectPath, pathComparison))
-            {
-                RecentProjects.RemoveAt(index);
-            }
+            return;
         }
 
-        RecentProjects.Insert(0, project);
-        while (RecentProjects.Count > RecentProjectLimit)
+        try
         {
-            RecentProjects.RemoveAt(RecentProjects.Count - 1);
+            ReplaceRecentProjects(await projectHistoryStore.RecordAsync(project));
+            ProjectHistoryError = null;
+        }
+        catch (ProjectHistoryException exception)
+        {
+            ProjectHistoryError = $"Le projet a été créé, mais impossible d’enregistrer l’historique local : {exception.Message}";
+            StatusText = "Projet créé ; historique non sauvegardé.";
+        }
+    }
+
+    private void ReplaceRecentProjects(IReadOnlyList<RecentProject> projects)
+    {
+        RecentProjects.Clear();
+        foreach (var project in projects)
+        {
+            RecentProjects.Add(project);
         }
 
+        ProjectTemplateFilters.Clear();
+        ProjectTemplateFilters.Add(AllProjectTemplates);
+        foreach (var templateId in projects.Select(project => project.TemplateId).Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal))
+        {
+            ProjectTemplateFilters.Add(templateId);
+        }
+
+        if (!ProjectTemplateFilters.Contains(SelectedProjectTemplateFilter))
+        {
+            SelectedProjectTemplateFilter = AllProjectTemplates;
+        }
+
+        RefreshFilteredProjects();
         OnPropertyChanged(nameof(HasRecentProjects));
+    }
+
+    private void RefreshFilteredProjects()
+    {
+        var selectedPath = SelectedProject?.ProjectPath;
+        var query = ProjectSearchQuery.Trim();
+        FilteredProjects.Clear();
+        foreach (var project in RecentProjects.Where(project =>
+            (SelectedProjectTemplateFilter == AllProjectTemplates || project.TemplateId == SelectedProjectTemplateFilter)
+            && (project.ProjectName.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || project.ProjectPath.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || project.TemplateId.Contains(query, StringComparison.CurrentCultureIgnoreCase))))
+        {
+            FilteredProjects.Add(project);
+        }
+
+        SelectedProject = FilteredProjects.FirstOrDefault(project => project.ProjectPath == selectedPath)
+            ?? FilteredProjects.FirstOrDefault();
+        OnPropertyChanged(nameof(HasNoProjectResults));
+        OnPropertyChanged(nameof(ProjectHistorySummary));
     }
 
     private void InvalidatePendingPlan()

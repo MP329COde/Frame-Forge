@@ -44,7 +44,8 @@ public sealed class LocalPreferencesStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
-        WriteIndented = true
+        WriteIndented = true,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
 
     private readonly string filePath;
@@ -119,7 +120,14 @@ public sealed class LocalPreferencesStore
                 bufferSize: 4096,
                 useAsync: true))
             {
-                await JsonSerializer.SerializeAsync(stream, preferences, JsonOptions, cancellationToken);
+                // Retain legacy records only until SQLite has successfully imported them.
+                var storedPreferences = new
+                {
+                    preferences.Theme,
+                    preferences.FavoriteFrameworkIds,
+                    RecentProjects = preferences.RecentProjects.Count > 0 ? preferences.RecentProjects : null
+                };
+                await JsonSerializer.SerializeAsync(stream, storedPreferences, JsonOptions, cancellationToken);
                 await stream.FlushAsync(cancellationToken);
             }
 

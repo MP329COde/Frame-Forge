@@ -4,6 +4,7 @@ using FrameForge.Core;
 using FrameForge.Desktop.Services;
 using FrameForge.Desktop.ViewModels;
 using FrameForge.Infrastructure;
+using Microsoft.Data.Sqlite;
 
 namespace FrameForge.Desktop.Tests;
 
@@ -39,6 +40,7 @@ public sealed class MainWindowViewModelTests
 
     [Theory]
     [InlineData("Accueil")]
+    [InlineData("Projets")]
     [InlineData("Décrire un projet")]
     [InlineData("Catalogue")]
     [InlineData("Comparer")]
@@ -533,12 +535,15 @@ public sealed class MainWindowViewModelTests
         {
             var service = new FakeProjectGenerationService();
             var store = new LocalPreferencesStore(Path.Combine(outputDirectory, "preferences.json"));
+            var historyPath = Path.Combine(outputDirectory, "history.db");
             var viewModel = new MainWindowViewModel(
                 CreateCatalog(),
                 null,
                 service,
                 store,
-                await store.LoadAsync());
+                await store.LoadAsync(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            await viewModel.LoadProjectHistoryAsync();
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = outputDirectory;
 
@@ -561,7 +566,16 @@ public sealed class MainWindowViewModelTests
             Assert.Equal("DemoApi", recentProject.ProjectName);
             Assert.Equal("asp-net-core", recentProject.TemplateId);
             Assert.Equal(Path.Combine(outputDirectory, "DemoApi"), recentProject.ProjectPath);
-            Assert.Equal(recentProject, Assert.Single((await store.LoadAsync()).RecentProjects));
+            Assert.Equal(recentProject, Assert.Single(await new LocalProjectHistoryStore(historyPath).LoadAsync([])));
+            Assert.Empty((await store.LoadAsync()).RecentProjects);
+            Assert.False(File.Exists(Path.Combine(outputDirectory, "preferences.json")));
+
+            var reopened = new MainWindowViewModel(
+                CreateCatalog(), null, service,
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            await reopened.LoadProjectHistoryAsync();
+            Assert.Equal(recentProject, Assert.Single(reopened.RecentProjects));
+            Assert.True(reopened.HasRecentProjects);
 
             viewModel.UseRecentProjectSetupCommand.Execute(recentProject);
 
@@ -608,6 +622,255 @@ public sealed class MainWindowViewModelTests
         finally
         {
             Directory.Delete(outputDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ProjectsViewFiltersRealHistoryAndKeepsSelectionAndActionsTruthful()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var historyPath = Path.Combine(directory, "history.db");
+            var history = new LocalProjectHistoryStore(historyPath);
+            await history.LoadAsync([]);
+            var api = new RecentProject("DemoApi", "asp-net-core",
+                Path.Combine(directory, "backend", "DemoApi"), DateTimeOffset.UtcNow);
+            var web = new RecentProject("WebUi", "react",
+                Path.Combine(directory, "frontend", "WebUi"), DateTimeOffset.UtcNow.AddMinutes(1));
+            var unknown = new RecentProject("Archived", "removed-template",
+                Path.Combine(directory, "Archived"), DateTimeOffset.UtcNow.AddMinutes(2));
+            foreach (var project in new[] { api, web, unknown })
+            {
+                await history.RecordAsync(project);
+            }
+
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            await viewModel.LoadProjectHistoryAsync();
+            viewModel.NavigateToProjectsCommand.Execute(null);
+
+            Assert.True(viewModel.IsProjectsPage);
+            Assert.Equal("GÉRER", viewModel.CurrentPageSection);
+            Assert.Equal([unknown, web, api], viewModel.FilteredProjects);
+            Assert.Equal(unknown, viewModel.SelectedProject);
+            Assert.False(viewModel.ReuseSelectedProjectCommand.CanExecute(null));
+
+            viewModel.ProjectSearchQuery = "  FRONTEND  ";
+            Assert.Equal(web, Assert.Single(viewModel.FilteredProjects));
+            Assert.Equal(web, viewModel.SelectedProject);
+            Assert.True(viewModel.ReuseSelectedProjectCommand.CanExecute(null));
+            Assert.Equal(3, viewModel.RecentProjects.Count);
+
+            viewModel.ProjectSearchQuery = string.Empty;
+            Assert.Equal(web, viewModel.SelectedProject);
+            viewModel.SelectedProjectTemplateFilter = "asp-net-core";
+            Assert.Equal(api, Assert.Single(viewModel.FilteredProjects));
+            Assert.Equal(api, viewModel.SelectedProject);
+
+            viewModel.ProjectSearchQuery = "no matching project";
+            Assert.True(viewModel.HasNoProjectResults);
+            Assert.False(viewModel.HasSelectedProject);
+            Assert.False(viewModel.ReuseSelectedProjectCommand.CanExecute(null));
+
+            viewModel.ProjectSearchQuery = "demoapi";
+            viewModel.ReuseSelectedProjectCommand.Execute(null);
+            Assert.True(viewModel.IsNewProjectPage);
+            Assert.Equal(api.ProjectName, viewModel.NewProjectName);
+            Assert.Equal(Path.GetDirectoryName(api.ProjectPath), viewModel.OutputDirectory);
+            viewModel.NavigateBackCommand.Execute(null);
+            Assert.True(viewModel.IsProjectsPage);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ProjectsRefreshReadsSqliteWithoutReimportingStaleJson()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var historyPath = Path.Combine(directory, "history.db");
+            var legacy = new RecentProject("Legacy", "asp-net-core",
+                Path.Combine(directory, "Legacy"), DateTimeOffset.UtcNow);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                preferences: new LocalPreferences("Sombre", [], [legacy]),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            await viewModel.LoadProjectHistoryAsync();
+            var added = legacy with
+            {
+                ProjectName = "Added",
+                ProjectPath = Path.Combine(directory, "Added"),
+                GeneratedAt = legacy.GeneratedAt.AddMinutes(1)
+            };
+            await new LocalProjectHistoryStore(historyPath).RecordAsync(added);
+
+            await viewModel.RefreshProjectHistoryCommand.ExecuteAsync(null);
+
+            Assert.Equal([added, legacy], viewModel.RecentProjects);
+            Assert.Equal([added, legacy], viewModel.FilteredProjects);
+            Assert.Null(viewModel.ProjectHistoryError);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task RemovingProjectFromProjectsViewOnlyRemovesHistoryEntry()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var historyPath = Path.Combine(directory, "history.db");
+            var older = new RecentProject("Older", "asp-net-core",
+                Path.Combine(directory, "Older"), DateTimeOffset.UtcNow.AddMinutes(-1));
+            var newer = new RecentProject("Newer", "react",
+                Path.Combine(directory, "Newer"), DateTimeOffset.UtcNow);
+            Directory.CreateDirectory(older.ProjectPath);
+            Directory.CreateDirectory(newer.ProjectPath);
+            var history = new LocalProjectHistoryStore(historyPath);
+            await history.LoadAsync([]);
+            await history.RecordAsync(older);
+            await history.RecordAsync(newer);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+
+            await viewModel.LoadProjectHistoryAsync();
+            Assert.Equal(newer, viewModel.SelectedProject);
+
+            await viewModel.RemoveSelectedProjectCommand.ExecuteAsync(null);
+
+            Assert.Equal(older, Assert.Single(viewModel.RecentProjects));
+            Assert.Equal(older, Assert.Single(viewModel.FilteredProjects));
+            Assert.Equal(older, viewModel.SelectedProject);
+            Assert.True(Directory.Exists(older.ProjectPath));
+            Assert.True(Directory.Exists(newer.ProjectPath));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task HistoryReadFailureIsVisibleAndThemeWritesPreserveUnmigratedJson()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var preferencesPath = Path.Combine(directory, "preferences.json");
+            var preferencesStore = new LocalPreferencesStore(preferencesPath);
+            var legacy = new RecentProject("Legacy", "react",
+                Path.Combine(directory, "Legacy"), DateTimeOffset.UtcNow);
+            await preferencesStore.SaveAsync(new LocalPreferences("Sombre", ["react"], [legacy]));
+            var historyPath = Path.Combine(directory, "history.db");
+            const string corruptData = "Invalid SQLite data";
+            await File.WriteAllTextAsync(historyPath, corruptData);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                preferencesStore, await preferencesStore.LoadAsync(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+
+            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.SelectThemeCommand.ExecuteAsync("Clair");
+
+            Assert.True(viewModel.HasProjectHistoryError);
+            Assert.Contains("Impossible de lire ou migrer", viewModel.ProjectHistoryError, StringComparison.Ordinal);
+            Assert.Empty(viewModel.RecentProjects);
+            Assert.False(viewModel.HasNoProjectResults);
+            Assert.Equal(legacy, Assert.Single((await preferencesStore.LoadAsync()).RecentProjects));
+            Assert.Equal(corruptData, await File.ReadAllTextAsync(historyPath));
+
+            File.Delete(historyPath);
+            await viewModel.RefreshProjectHistoryCommand.ExecuteAsync(null);
+            Assert.False(viewModel.HasProjectHistoryError);
+            Assert.Equal(legacy, Assert.Single(viewModel.RecentProjects));
+            await viewModel.SelectThemeCommand.ExecuteAsync("Sombre");
+            Assert.Empty((await preferencesStore.LoadAsync()).RecentProjects);
+            Assert.DoesNotContain("recentProjects", await File.ReadAllTextAsync(preferencesPath), StringComparison.Ordinal);
+            Assert.Equal("react", Assert.Single((await preferencesStore.LoadAsync()).FavoriteFrameworkIds));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task HistoryMigrationFailureIsVisibleAndDoesNotDiscardLegacyProjects()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var legacy = new RecentProject("Invalid", "react", "relative/path", DateTimeOffset.UtcNow);
+            var historyPath = Path.Combine(directory, "history.db");
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                preferences: new LocalPreferences("Sombre", [], [legacy]),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+
+            await viewModel.LoadProjectHistoryAsync();
+
+            Assert.True(viewModel.HasProjectHistoryError);
+            Assert.Contains("migrer", viewModel.ProjectHistoryError, StringComparison.Ordinal);
+            await Assert.ThrowsAsync<ProjectHistoryException>(() =>
+                new LocalProjectHistoryStore(historyPath).RecordAsync(legacy with { ProjectPath = directory }));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task HistoryWriteFailurePreservesExistingListAndReportsGenerationAsSuccessful()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var historyPath = Path.Combine(directory, "history.db");
+            var legacy = new RecentProject("Legacy", "react",
+                Path.Combine(directory, "Legacy"), DateTimeOffset.UtcNow.AddMinutes(-1));
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                preferences: new LocalPreferences("Sombre", [], [legacy]),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            await viewModel.LoadProjectHistoryAsync();
+            viewModel.NewProjectName = "DemoApi";
+            viewModel.OutputDirectory = directory;
+            viewModel.PreviewProjectPlanCommand.Execute(null);
+            viewModel.IsPlanReviewed = true;
+            using (var blocker = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = historyPath,
+                Pooling = false
+            }.ToString()))
+            {
+                blocker.Open();
+                using var transaction = blocker.BeginTransaction();
+
+                await viewModel.GenerateProjectCommand.ExecuteAsync(null);
+
+                Assert.True(viewModel.HasProjectHistoryError);
+                Assert.Contains("impossible d’enregistrer", viewModel.ProjectHistoryError, StringComparison.Ordinal);
+                Assert.Contains("Projet créé", viewModel.GenerationMessage, StringComparison.Ordinal);
+                Assert.DoesNotContain("Échec", viewModel.GenerationMessage, StringComparison.Ordinal);
+                Assert.Equal(legacy, Assert.Single(viewModel.RecentProjects));
+            }
+
+            Assert.Equal(legacy, Assert.Single(await new LocalProjectHistoryStore(historyPath).LoadAsync([])));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -717,7 +980,7 @@ public sealed class MainWindowViewModelTests
 
     private static string CreateTemporaryDirectory()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"frameforge-desktop-tests-{Guid.NewGuid():N}");
+        var path = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-desktop-tests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }

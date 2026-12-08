@@ -25,13 +25,16 @@ public partial class App : Application
             var generationService = new LocalProjectGenerationService(generator);
             var preferencesStore = new LocalPreferencesStore();
             var (preferences, preferencesError) = LoadPreferences(preferencesStore);
-            desktop.MainWindow = new MainWindow(new MainWindowViewModel(
+            var viewModel = new MainWindowViewModel(
                 catalog,
                 error,
                 generationService,
                 preferencesError is null ? preferencesStore : null,
                 preferences,
-                preferencesError));
+                preferencesError,
+                new LocalProjectHistoryStore());
+            Task.Run(viewModel.LoadProjectHistoryAsync).GetAwaiter().GetResult();
+            desktop.MainWindow = new MainWindow(viewModel);
         }
 
         base.OnFrameworkInitializationCompleted();
