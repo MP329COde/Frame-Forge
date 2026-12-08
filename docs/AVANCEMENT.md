@@ -6,11 +6,11 @@ Mis à jour le 8 décembre 2026.
 
 - Étape 0 — Initialisation : terminée localement.
 - Étape 1 — Core : en cours (catalogue, validation de données, analyse, planification et moteur transactionnel présents ; résolution de modules et format de recette déclaratif manquants).
-- Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; aide, doctor et autres commandes CLI manquants.
+- Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; `doctor` diagnostique les prérequis sans modification ; les autres commandes CLI restent manquantes.
 - Étape 3 — Application desktop : design system, navigation et thèmes compilables.
 - Étape 4 — Interface et création : accueil, description, catalogue, fiches et première génération de projet via le planificateur et le moteur partagés avec la CLI ; comparaison, modules et assistant complet restent à construire.
-- Étapes 4 à 9 : non commencées.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit une navigation Accueil/Description/Catalogue/Détail/Nouveau projet, la recherche locale, l'analyse de description, le plan préalable vérifiable, la génération locale et les thèmes sombre/clair/contraste élevé/système.
+- Étapes 5 à 9 : non commencées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit une navigation Accueil/Description/Catalogue/Détail/Nouveau projet, la recherche locale, l'analyse de description, le plan préalable vérifiable, la génération locale et les thèmes sombre/clair/contraste élevé/système.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -33,6 +33,7 @@ Mis à jour le 8 décembre 2026.
 - `dotnet build FrameForge.sln --no-restore` : réussi après l'ajout du projet desktop.
 - L'application Avalonia et le flux de génération compilent avec zéro avertissement ; l'exécution et le rendu visuel n'ont pas encore été vérifiés.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
+- `dotnet run --project src/FrameForge.Cli -- doctor` et `doctor --json` : exécutés ; SDK .NET 10, modèle Avalonia, Node.js et npm détectés localement, sans modification de l'environnement.
 - Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
 - Analyse : description de projet française et négation Docker exercées en texte et JSON.
 - `frameforge new demo --template asp-net-core --dry-run` : aucun fichier créé.
@@ -44,11 +45,10 @@ Mis à jour le 8 décembre 2026.
 ## Travail restant
 
 - Ajouter la résolution des dépendances de modules et le format versionné des recettes.
-- Ajouter la validation de la disponibilité de `Avalonia.Templates` et des outils requis avant génération.
-- Implémenter la commande `doctor`, les outils manquants et les erreurs complètes de génération.
+- Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
 - Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), puis vérifier le rendu visuellement et sur les plateformes cibles.
 - Construire le serveur auto-hébergé et le site statique.
 
 ## Prochaine tâche
 
-Poursuivre l'étape 3 en intégrant les flux de génération depuis l'interface desktop sans contourner les contrôles du moteur local.
+Poursuivre les étapes CLI et desktop sans annoncer comme disponibles les fonctions encore absentes.
