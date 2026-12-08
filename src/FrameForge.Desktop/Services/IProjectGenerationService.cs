@@ -8,7 +8,8 @@ public interface IProjectGenerationService
     public Task<ProjectGenerationResult> GenerateAsync(
         ProjectGenerationPlan plan,
         bool allowNetwork,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        IProgress<ProjectGenerationOutput>? progress = null);
 }
 
 public sealed class LocalProjectGenerationService(LocalProjectGenerator generator) : IProjectGenerationService
@@ -16,6 +17,7 @@ public sealed class LocalProjectGenerationService(LocalProjectGenerator generato
     public Task<ProjectGenerationResult> GenerateAsync(
         ProjectGenerationPlan plan,
         bool allowNetwork,
-        CancellationToken cancellationToken) =>
-        generator.GenerateAsync(plan, allowNetwork, cancellationToken);
+        CancellationToken cancellationToken,
+        IProgress<ProjectGenerationOutput>? progress = null) =>
+        generator.GenerateAsync(plan, allowNetwork, cancellationToken, progress);
 }

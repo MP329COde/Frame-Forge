@@ -577,6 +577,41 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task GenerationStreamsOutputToTheLiveLog()
+    {
+        var outputDirectory = CreateTemporaryDirectory();
+        try
+        {
+            var service = new FakeProjectGenerationService { ReportOutput = true };
+            var viewModel = CreateViewModel(service);
+            viewModel.NewProjectName = "DemoApi";
+            viewModel.OutputDirectory = outputDirectory;
+            viewModel.PreviewProjectPlanCommand.Execute(null);
+            viewModel.IsPlanReviewed = true;
+
+            var logUpdated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            viewModel.GenerationLog.CollectionChanged += (_, _) =>
+            {
+                if (viewModel.GenerationLog.Count >= 2)
+                {
+                    logUpdated.TrySetResult();
+                }
+            };
+
+            await viewModel.GenerateProjectCommand.ExecuteAsync(null);
+            await logUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.True(viewModel.HasGenerationLog);
+            Assert.Contains("OUT · Sortie en cours", viewModel.GenerationLog);
+            Assert.Contains("ERR · Avertissement de test", viewModel.GenerationLog);
+        }
+        finally
+        {
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void NetworkTemplateRequiresSeparateExplicitPermission()
     {
         var outputDirectory = CreateTemporaryDirectory();
@@ -693,14 +728,23 @@ public sealed class MainWindowViewModelTests
 
         public bool LastAllowNetwork { get; private set; }
 
+        public bool ReportOutput { get; init; }
+
         public Task<ProjectGenerationResult> GenerateAsync(
             ProjectGenerationPlan plan,
             bool allowNetwork,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            IProgress<ProjectGenerationOutput>? progress = null)
         {
             cancellationToken.ThrowIfCancellationRequested();
             LastPlan = plan;
             LastAllowNetwork = allowNetwork;
+            if (ReportOutput)
+            {
+                progress?.Report(new(ProjectGenerationOutputStream.StandardOutput, "Sortie en cours"));
+                progress?.Report(new(ProjectGenerationOutputStream.StandardError, "Avertissement de test"));
+            }
+
             return Task.FromResult(new ProjectGenerationResult(plan.TargetPath, "Génération terminée.", string.Empty));
         }
     }

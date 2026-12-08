@@ -14,8 +14,9 @@ public sealed class LocalProjectGeneratorTests
         {
             var generator = CreateGenerator();
             var plan = ProjectGenerationPlanner.CreatePlan("asp-net-core", "DemoApi", root);
+            var progress = new RecordingProgress<ProjectGenerationOutput>();
 
-            var result = await generator.GenerateAsync(plan);
+            var result = await generator.GenerateAsync(plan, progress: progress);
             var projectFilePath = Path.Combine(result.ProjectPath, "DemoApi.csproj");
             var sourceFilePath = Path.Combine(result.ProjectPath, "Program.cs");
             var manifestPath = Path.Combine(result.ProjectPath, "frameforge.json");
@@ -35,6 +36,9 @@ public sealed class LocalProjectGeneratorTests
             Assert.Equal("asp-net-core", manifest.TemplateId);
             Assert.Empty(manifest.Modules);
             Assert.Empty(manifest.Variables);
+            Assert.NotEmpty(progress.Entries);
+            Assert.Contains(progress.Entries, entry =>
+                entry.Stream == ProjectGenerationOutputStream.StandardOutput);
             Assert.DoesNotContain(
                 Directory.GetDirectories(root),
                 path => Path.GetFileName(path).StartsWith(".DemoApi.frameforge-", StringComparison.Ordinal));
@@ -118,6 +122,13 @@ public sealed class LocalProjectGeneratorTests
 
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
+
+    private sealed class RecordingProgress<T> : IProgress<T>
+    {
+        public List<T> Entries { get; } = [];
+
+        public void Report(T value) => Entries.Add(value);
+    }
 
     private static string CreateTemporaryDirectory()
     {

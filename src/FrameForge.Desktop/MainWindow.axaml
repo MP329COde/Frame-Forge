@@ -731,10 +731,25 @@ xmlns:services="using:FrameForge.Desktop.Services"
                           IsVisible="{Binding HasPlanPreview}">
                   J'ai vérifié la destination et j'approuve ce plan
                 </CheckBox>
+                <ProgressBar IsVisible="{Binding IsGenerating}" IsIndeterminate="True"
+                             AutomationProperties.Name="Progression de la génération"/>
                 <TextBlock IsVisible="{Binding HasGenerationMessage}"
                            Text="{Binding GenerationMessage}" TextWrapping="Wrap"/>
-                <TextBlock IsVisible="{Binding HasGenerationOutput}"
-                           Text="{Binding GenerationOutput}" TextWrapping="Wrap"/>
+                <Border IsVisible="{Binding HasGenerationLog}" Classes="card" Padding="12">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Journal de génération" Classes="section-title"/>
+                    <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                      <ItemsControl ItemsSource="{Binding GenerationLog}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap"
+                                       FontFamily="Menlo, Consolas, monospace"/>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </StackPanel>
+                </Border>
                 <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
                   <Button Classes="primary" Command="{Binding GenerateProjectCommand}"
                           IsEnabled="{Binding CanGenerateProject}">

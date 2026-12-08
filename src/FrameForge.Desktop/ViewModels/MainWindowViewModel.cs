@@ -145,6 +145,9 @@ public partial class MainWindowViewModel : ObservableObject
     private string generationOutput = string.Empty;
 
     [ObservableProperty]
+    private ObservableCollection<string> generationLog = new();
+
+    [ObservableProperty]
     private string statusText = "Prêt";
 
     [ObservableProperty]
@@ -294,6 +297,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasGenerationMessage => !string.IsNullOrWhiteSpace(GenerationMessage);
 
     public bool HasGenerationOutput => !string.IsNullOrWhiteSpace(GenerationOutput);
+
+    public bool HasGenerationLog => GenerationLog.Count > 0;
 
     public bool CanAnalyze => catalog is not null && !string.IsNullOrWhiteSpace(ProjectDescription);
 
@@ -688,6 +693,8 @@ public partial class MainWindowViewModel : ObservableObject
             pendingPlan = plan;
             IsPlanReviewed = false;
             GenerationOutput = string.Empty;
+            GenerationLog.Clear();
+            OnPropertyChanged(nameof(HasGenerationLog));
             PlanPreviewText = FormatPlan(plan);
             GenerationMessage = "Vérifiez la destination et les opérations ci-dessous avant de confirmer.";
             StatusText = "Plan prêt à vérifier.";
@@ -725,13 +732,16 @@ public partial class MainWindowViewModel : ObservableObject
         IsGenerating = true;
         GenerationMessage = "Génération en cours. Les dépendances du projet ne seront pas installées automatiquement.";
         GenerationOutput = string.Empty;
+        GenerationLog.Clear();
+        OnPropertyChanged(nameof(HasGenerationLog));
         StatusText = "Génération en cours.";
         try
         {
             var result = await projectGenerationService.GenerateAsync(
                 plan,
                 AllowNetworkAccess,
-                generationCancellation.Token);
+                generationCancellation.Token,
+                new Progress<ProjectGenerationOutput>(AppendGenerationOutput));
             GenerationMessage = $"Projet créé : {result.ProjectPath}";
             GenerationOutput = FormatProcessOutput(result.StandardOutput, result.StandardError);
             StatusText = "Projet créé.";
@@ -788,6 +798,13 @@ public partial class MainWindowViewModel : ObservableObject
     private void CancelGeneration()
     {
         generationCancellation?.Cancel();
+    }
+
+    private void AppendGenerationOutput(ProjectGenerationOutput output)
+    {
+        var streamLabel = output.Stream == ProjectGenerationOutputStream.StandardError ? "ERR" : "OUT";
+        GenerationLog.Add($"{streamLabel} · {output.Text}");
+        OnPropertyChanged(nameof(HasGenerationLog));
     }
 
     [RelayCommand]

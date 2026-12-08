@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FrameForge.Core;
@@ -28,7 +29,8 @@ public sealed class LocalProjectGenerator
     public async Task<ProjectGenerationResult> GenerateAsync(
         ProjectGenerationPlan plan,
         bool allowNetwork = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IProgress<ProjectGenerationOutput>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ValidatePlan(plan);
@@ -72,7 +74,7 @@ public sealed class LocalProjectGenerator
                     overwrite: false);
             }
 
-            var (standardOutput, standardError) = await RunTemplateAsync(plan, cancellationToken);
+            var (standardOutput, standardError) = await RunTemplateAsync(plan, progress, cancellationToken);
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
             {
                 File.Delete(Path.Combine(plan.StagingPath, "global.json"));
@@ -123,6 +125,7 @@ public sealed class LocalProjectGenerator
 
     private static async Task<(string StandardOutput, string StandardError)> RunTemplateAsync(
         ProjectGenerationPlan plan,
+        IProgress<ProjectGenerationOutput>? progress,
         CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo
@@ -146,8 +149,14 @@ public sealed class LocalProjectGenerator
             throw new ProjectGenerationException("Le processus dotnet n'a pas pu démarrer.", null, "", "");
         }
 
-        var standardOutputTask = process.StandardOutput.ReadToEndAsync();
-        var standardErrorTask = process.StandardError.ReadToEndAsync();
+        var standardOutputTask = ReadProcessOutputAsync(
+            process.StandardOutput,
+            ProjectGenerationOutputStream.StandardOutput,
+            progress);
+        var standardErrorTask = ReadProcessOutputAsync(
+            process.StandardError,
+            ProjectGenerationOutputStream.StandardError,
+            progress);
         var processTimeout = plan.RequiresNetwork ? NetworkProcessTimeout : LocalProcessTimeout;
         using var timeoutSource = new CancellationTokenSource(processTimeout);
         using var linkedSource = CancellationTokenSource.CreateLinkedTokenSource(
@@ -189,6 +198,35 @@ public sealed class LocalProjectGenerator
         }
 
         return (standardOutput, standardError);
+    }
+
+    private static async Task<string> ReadProcessOutputAsync(
+        StreamReader reader,
+        ProjectGenerationOutputStream outputStream,
+        IProgress<ProjectGenerationOutput>? progress)
+    {
+        var output = new StringBuilder();
+        var firstLine = true;
+        string? line;
+
+        while ((line = await reader.ReadLineAsync()) is not null)
+        {
+            if (!firstLine)
+            {
+                output.AppendLine();
+            }
+
+            output.Append(line);
+            progress?.Report(new ProjectGenerationOutput(outputStream, line));
+            firstLine = false;
+        }
+
+        if (!firstLine)
+        {
+            output.AppendLine();
+        }
+
+        return output.ToString();
     }
 
     private static async Task WriteManifestAsync(ProjectGenerationPlan plan, CancellationToken cancellationToken)
