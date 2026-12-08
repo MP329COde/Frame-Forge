@@ -31,6 +31,7 @@ dotnet run --project src/FrameForge.Cli -- doctor --json
 dotnet run --project src/FrameForge.Cli -- new demo --template asp-net-core --dry-run
 dotnet run --project src/FrameForge.Cli -- new desktop-demo --template avalonia --dry-run
 dotnet run --project src/FrameForge.Cli -- new web-demo --template react --allow-network --dry-run
+dotnet run --project src/FrameForge.Site -- --output ./frameforge-site
 ```
 
 La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
@@ -39,7 +40,7 @@ La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia
 dotnet new install Avalonia.Templates@12.2.1
 ```
 
-La commande `doctor` vérifie en lecture seule le SDK .NET 10, les modèles Avalonia, Node.js et npm ; elle n'installe ni ne modifie rien. L'application desktop Avalonia propose une interface compilable pour naviguer dans le catalogue local, analyser une description et lancer un premier flux de création de projet. Le plan est affiché avant confirmation et la génération réutilise le moteur transactionnel de la CLI ; React requiert un consentement réseau explicite. L'assistant complet, les autres fonctions bureau, les autres commandes CLI, le serveur et le site restent à construire ; le rendu n'a pas encore été vérifié visuellement.
+La commande `doctor` vérifie en lecture seule le SDK .NET 10, les modèles Avalonia, Node.js et npm ; elle n'installe ni ne modifie rien. L'application desktop Avalonia propose une interface compilable pour naviguer dans le catalogue local, analyser une description et lancer un premier flux de création de projet. Le plan est affiché avant confirmation et la génération réutilise le moteur transactionnel de la CLI ; React requiert un consentement réseau explicite. Le générateur `FrameForge.Site` crée un site statique français (accueil, catalogue filtrable, fiches, compositeur, documentation, téléchargements et confidentialité) sans dépendance distante. La destination doit être inexistante et n'est jamais écrasée. L'assistant desktop complet, les autres fonctions bureau, les autres commandes CLI et le serveur restent à construire ; les rendus desktop et web n'ont pas encore été validés dans un navigateur.
 
 ## Architecture visée
 
@@ -47,7 +48,8 @@ La commande `doctor` vérifie en lecture seule le SDK .NET 10, les modèles Aval
 - `FrameForge.Infrastructure` : exécution contrôlée des processus et génération transactionnelle.
 - `FrameForge.Cli` : interface en ligne de commande.
 - `FrameForge.Desktop` : interface Avalonia multiplateforme.
+- `FrameForge.Site` : génération des pages statiques à partir du catalogue local.
 - `catalog/` : fiches locales ASP.NET Core, Avalonia et React avec leurs liens documentaires.
-- Le serveur auto-hébergé et le générateur du site restent à ajouter.
+- Le serveur auto-hébergé reste à ajouter.
 
 Voir [AGENTS.md](AGENTS.md), les [consignes Copilot](.github/copilot-instructions.md) et les [décisions d'architecture](docs/adr/).

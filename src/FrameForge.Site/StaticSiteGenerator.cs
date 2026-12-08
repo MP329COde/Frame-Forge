@@ -1,0 +1,533 @@
+using System.Net;
+using System.Text;
+using FrameForge.Core;
+
+namespace FrameForge.Site;
+
+public static class StaticSiteGenerator
+{
+    private static readonly UTF8Encoding Utf8WithoutBom = new(encoderShouldEmitUTF8Identifier: false);
+
+    public static void Generate(FrameworkCatalog catalog, string outputDirectory)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
+
+        var fullOutputDirectory = Path.GetFullPath(outputDirectory);
+        var parentDirectory = Path.GetDirectoryName(fullOutputDirectory);
+        if (parentDirectory is null || !Directory.Exists(parentDirectory))
+        {
+            throw new DirectoryNotFoundException("Le dossier parent de destination doit exister.");
+        }
+
+        if (Directory.Exists(fullOutputDirectory) || File.Exists(fullOutputDirectory))
+        {
+            throw new IOException($"La destination existe déjà ; aucun fichier ne sera écrasé : {fullOutputDirectory}");
+        }
+
+        var stagingDirectory = Path.Combine(
+            parentDirectory,
+            $".{Path.GetFileName(fullOutputDirectory)}.frameforge-{Guid.NewGuid():N}.tmp");
+        Directory.CreateDirectory(stagingDirectory);
+        try
+        {
+            WriteSite(stagingDirectory, catalog);
+            Directory.Move(stagingDirectory, fullOutputDirectory);
+        }
+        catch (Exception generationException) when (
+            generationException is IOException
+                or UnauthorizedAccessException
+                or ArgumentException
+                or InvalidOperationException)
+        {
+            if (Directory.Exists(stagingDirectory))
+            {
+                try
+                {
+                    Directory.Delete(stagingDirectory, recursive: true);
+                }
+                catch (Exception cleanupException) when (
+                    cleanupException is IOException
+                        or UnauthorizedAccessException)
+                {
+                    throw new IOException(
+                        $"La génération du site a échoué et le dossier temporaire n'a pas pu être supprimé : {stagingDirectory}",
+                        new AggregateException(generationException, cleanupException));
+                }
+            }
+
+            throw;
+        }
+    }
+
+    private static void WriteSite(string root, FrameworkCatalog catalog)
+    {
+        Directory.CreateDirectory(Path.Combine(root, "assets"));
+        WriteFile(root, "assets/site.css", SiteStyles);
+        WriteFile(root, "assets/site.js", SiteScript);
+        WriteFile(root, "assets/composer.js", ComposerScript);
+        WritePage(root, "index.html", "Des projets de développement, en toute maîtrise", HomePage(catalog), 0);
+        WritePage(root, "catalogue/index.html", "Catalogue", CatalogPage(catalog), 1);
+        WritePage(root, "composer/index.html", "Composer un projet", ComposerPage(catalog), 1, "composer.js");
+        WritePage(root, "documentation/index.html", "Documentation", DocumentationPage, 1);
+        WritePage(root, "downloads/index.html", "Téléchargements", DownloadsPage, 1);
+        WritePage(root, "confidentialite/index.html", "Confidentialité", PrivacyPage, 1);
+
+        foreach (var framework in catalog.Frameworks.OrderBy(item => item.Name, StringComparer.CurrentCulture))
+        {
+            WritePage(
+                root,
+                Path.Combine("frameworks", framework.Id, "index.html"),
+                framework.Name,
+                FrameworkPage(framework),
+                2);
+        }
+    }
+
+    private static void WritePage(
+        string root,
+        string relativePath,
+        string title,
+        string content,
+        int depth,
+        string? pageScript = null)
+    {
+        var prefix = depth == 0 ? "." : string.Join('/', Enumerable.Repeat("..", depth));
+        var script = pageScript is null
+            ? string.Empty
+            : $"<script src=\"{prefix}/assets/{Encode(pageScript)}\" defer></script>";
+        var html = $"""
+            <!doctype html>
+            <html lang="fr">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <meta name="description" content="FrameForge, une boîte à outils locale pour créer et gérer des projets de développement.">
+              <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+              <title>{Encode(title)} — FrameForge</title>
+              <link rel="stylesheet" href="{prefix}/assets/site.css">
+              <script src="{prefix}/assets/site.js" defer></script>
+              {script}
+            </head>
+            <body>
+              <header class="site-header">
+                <a class="brand" href="{prefix}/">FrameForge</a>
+                <nav aria-label="Navigation principale">
+                  <a href="{prefix}/catalogue/">Catalogue</a>
+                  <a href="{prefix}/composer/">Composer</a>
+                  <a href="{prefix}/documentation/">Documentation</a>
+                </nav>
+              </header>
+              <main>
+            {content}
+              </main>
+              <footer>
+                <span>FrameForge — local d'abord, sans télémétrie.</span>
+                <nav aria-label="Informations">
+                  <a href="{prefix}/downloads/">Téléchargements</a>
+                  <a href="{prefix}/confidentialite/">Confidentialité</a>
+                </nav>
+              </footer>
+            </body>
+            </html>
+            """;
+
+        WriteFile(root, relativePath, html);
+    }
+
+    private static string HomePage(FrameworkCatalog catalog)
+    {
+        var featured = catalog.Frameworks
+            .OrderBy(item => item.Name, StringComparer.CurrentCulture)
+            .Take(3)
+            .Select(item => FrameworkCard(item, "./"))
+            .ToArray();
+        return $"""
+            <section class="hero">
+              <p class="eyebrow">Une boîte à outils locale pour développeurs</p>
+              <h1>Choisissez vos outils. Gardez la maîtrise.</h1>
+              <p>Explorez des frameworks documentés et préparez un projet avec la CLI FrameForge. Les données restent sur votre appareil.</p>
+              <div class="actions">
+                <a class="button primary" href="./catalogue/">Explorer le catalogue</a>
+                <a class="button" href="./composer/">Composer une commande</a>
+              </div>
+              <p class="support-note">{catalog.Frameworks.Count} frameworks documentés dans le catalogue local.</p>
+            </section>
+            <section aria-labelledby="featured-title">
+              <div class="section-heading">
+                <div><p class="eyebrow">Catalogue local</p><h2 id="featured-title">Frameworks disponibles</h2></div>
+                <a href="./catalogue/">Tout afficher</a>
+              </div>
+              <div class="cards">{string.Join(Environment.NewLine, featured)}</div>
+            </section>
+            <section class="notice">
+              <h2>Pas de génération dans le navigateur</h2>
+              <p>Le compositeur affiche une commande pour la CLI locale. Vérifiez le plan avant de l'exécuter ; les prérequis et les accès réseau sont indiqués.</p>
+            </section>
+            """;
+    }
+
+    private static string CatalogPage(FrameworkCatalog catalog)
+    {
+        var categories = catalog.Frameworks
+            .Select(item => item.Category)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(item => item, StringComparer.CurrentCulture)
+            .ToArray();
+        var filters = string.Join(
+            Environment.NewLine,
+            categories.Select(category => $"<option value=\"{Encode(category)}\">{Encode(category)}</option>"));
+        var cards = string.Join(
+            Environment.NewLine,
+            catalog.Frameworks
+                .OrderBy(item => item.Name, StringComparer.CurrentCulture)
+                .Select(item => FrameworkCard(item, "../")));
+
+        return $"""
+            <section class="page-heading">
+              <p class="eyebrow">Fiches locales</p>
+              <h1>Catalogue de frameworks</h1>
+              <p>Le niveau de support indique l'étendue des vérifications effectuées par le projet.</p>
+            </section>
+            <section class="filters" aria-label="Filtres du catalogue">
+              <label>Rechercher <input type="search" data-catalog-search placeholder="Nom, langage ou catégorie"></label>
+              <label>Catégorie
+                <select data-catalog-category>
+                  <option value="">Toutes les catégories</option>
+                  {filters}
+                </select>
+              </label>
+              <p data-catalog-count aria-live="polite">{catalog.Frameworks.Count} résultats</p>
+            </section>
+            <div class="cards" data-catalog-list>
+              {cards}
+            </div>
+            <p class="empty-state" data-catalog-empty hidden>Aucun framework ne correspond à ces filtres.</p>
+            """;
+    }
+
+    private static string FrameworkCard(FrameworkDefinition framework, string pathPrefix)
+    {
+        var search = $"{framework.Name} {framework.Id} {framework.Language} {framework.Category}";
+        var frameworkPath = $"{pathPrefix}frameworks/{framework.Id}/";
+        return $"""
+            <article class="card framework-card"
+                     data-framework-card
+                     data-search="{Encode(search)}"
+                     data-category="{Encode(framework.Category)}">
+              <div class="card-heading">
+                <h2><a href="{Encode(frameworkPath)}">{Encode(framework.Name)}</a></h2>
+                <span class="badge">{Encode(FormatSupport(framework.SupportLevel))}</span>
+              </div>
+              <p class="meta">{Encode(framework.Language)} · {Encode(framework.Category)}</p>
+              <p>{Encode(framework.Description)}</p>
+              <a class="text-link" href="{Encode(frameworkPath)}">Consulter la fiche</a>
+            </article>
+            """;
+    }
+
+    private static string FrameworkPage(FrameworkDefinition framework) => $"""
+        <section class="page-heading">
+          <a class="text-link" href="../../catalogue/">← Retour au catalogue</a>
+          <p class="eyebrow">{Encode(framework.Language)} · {Encode(framework.Category)}</p>
+          <h1>{Encode(framework.Name)}</h1>
+          <span class="badge">{Encode(FormatSupport(framework.SupportLevel))}</span>
+        </section>
+        <section class="content-panel">
+          <h2>À propos</h2>
+          <p>{Encode(framework.Description)}</p>
+          <h2>Commande officielle</h2>
+          <pre><code>{Encode(framework.CreationCommand)}</code></pre>
+          <p class="notice compact">Une commande officielle est une référence, pas une recette vérifiée par FrameForge.</p>
+          <a class="button" href="{Encode(framework.DocumentationUrl)}" target="_blank" rel="noopener noreferrer">Documentation officielle ↗</a>
+        </section>
+        """;
+
+    private static string ComposerPage(FrameworkCatalog catalog)
+    {
+        var frameworkOptions = string.Join(
+            Environment.NewLine,
+            catalog.Frameworks
+                .OrderBy(item => item.Name, StringComparer.CurrentCulture)
+                .Select(framework => $"""
+                    <option value="{Encode(framework.Id)}"
+                            data-support="{Encode(framework.SupportLevel.ToString())}"
+                            data-command="{Encode(framework.CreationCommand)}">{Encode(framework.Name)} — {Encode(FormatSupport(framework.SupportLevel))}</option>
+                    """));
+
+        return $"""
+            <section class="page-heading">
+              <p class="eyebrow">Sans IA, sans exécution dans le navigateur</p>
+              <h1>Composer une commande</h1>
+              <p>Choisissez votre système et un framework. La commande reste affichée ici ; rien n'est lancé ni envoyé à un serveur.</p>
+              <p class="notice compact">Prérequis : clonez FrameForge et exécutez la commande depuis la racine du dépôt avec le SDK .NET 10.</p>
+            </section>
+            <form class="content-panel composer" data-composer>
+              <label>Framework
+                <select name="framework" data-composer-framework required>
+                  {frameworkOptions}
+                </select>
+              </label>
+              <label>Système
+                <select name="system" data-composer-system>
+                  <option value="macos">macOS / Linux (shell)</option>
+                  <option value="windows">Windows (PowerShell)</option>
+                </select>
+              </label>
+              <label>Nom du projet
+                <input name="name" data-composer-name value="demo" pattern="[A-Za-z][A-Za-z0-9._-]&#123;0,49&#125;" required>
+              </label>
+              <label>Dossier parent
+                <input name="directory" data-composer-directory value="." required>
+              </label>
+              <label class="checkbox" data-network-option hidden>
+                <input type="checkbox" data-composer-network>
+                Autoriser explicitement le téléchargement de create-vite@9.4.0 depuis npm.
+              </label>
+              <p class="notice compact" data-composer-message aria-live="polite">Vérifiez les prérequis affichés avant d'exécuter la commande.</p>
+              <div class="command-output">
+                <label for="generated-command">Commande à vérifier</label>
+                <pre><code id="generated-command" data-composer-output></code></pre>
+                <button class="button" type="button" data-composer-copy disabled>Copier la commande</button>
+              </div>
+              <p class="support-note">Vos choix ne quittent pas votre navigateur et ne sont pas enregistrés par le site.</p>
+            </form>
+            """;
+    }
+
+    private const string DocumentationPage = """
+        <section class="page-heading">
+          <p class="eyebrow">Aide locale</p>
+          <h1>Documentation</h1>
+          <p>Les guides de référence sont inclus dans le dépôt FrameForge, pas téléchargés par ce site statique.</p>
+        </section>
+        <section class="content-panel">
+          <h2>Utiliser la CLI</h2>
+          <pre><code>dotnet run --project src/FrameForge.Cli -- --help
+          dotnet run --project src/FrameForge.Cli -- catalog list
+          dotnet run --project src/FrameForge.Cli -- doctor</code></pre>
+          <h2>Créer un projet</h2>
+          <p>La CLI affiche un plan avant toute génération. Les recettes React demandent l'option <code>--allow-network</code>. Les dépendances du projet ne sont pas restaurées automatiquement.</p>
+          <h2>Limites</h2>
+          <p>Les recettes actuellement disponibles sont marquées expérimentales. Consultez le fichier <code>docs/AVANCEMENT.md</code> du dépôt pour connaître leur état de vérification.</p>
+        </section>
+        """;
+
+    private const string DownloadsPage = """
+        <section class="page-heading">
+          <p class="eyebrow">Distribution</p>
+          <h1>Téléchargements</h1>
+        </section>
+        <section class="content-panel">
+          <h2>Aucun binaire publié</h2>
+          <p>Les distributions autonomes ne sont pas encore disponibles. FrameForge ne publie ni ne télécharge de binaire depuis cette page.</p>
+          <p>Pour compiler depuis les sources, consultez le README du dépôt et utilisez le SDK .NET 10.</p>
+        </section>
+        """;
+
+    private const string PrivacyPage = """
+        <section class="page-heading">
+          <p class="eyebrow">Confidentialité</p>
+          <h1>Vos choix restent locaux</h1>
+        </section>
+        <section class="content-panel">
+          <h2>Aucune collecte par le site</h2>
+          <p>Ce site statique n'intègre ni télémétrie, ni compte utilisateur, ni script distant, ni stockage de formulaire. Le compositeur traite les choix dans la page et ne les enregistre pas.</p>
+          <h2>Liens externes</h2>
+          <p>Les fiches peuvent ouvrir la documentation officielle du framework choisi. Le navigateur ne contacte ces sites que si vous suivez ces liens.</p>
+          <h2>Commandes générées</h2>
+          <p>Une commande affichée n'est pas exécutée. Vérifiez son contenu et ses prérequis avant de la lancer dans votre terminal.</p>
+        </section>
+        """;
+
+    private const string SiteStyles = """
+        :root {
+          color-scheme: light dark;
+          --background: #0f1115;
+          --surface: #171a21;
+          --raised: #1f232c;
+          --border: #2a2f3a;
+          --text: #e8eaee;
+          --muted: #9aa1ae;
+          --accent: #ff7a3d;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--background); color: var(--text); line-height: 1.6; }
+        a { color: inherit; }
+        .site-header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem max(1.25rem, calc((100% - 72rem) / 2)); background: var(--surface); border-bottom: 1px solid var(--border); }
+        .site-header nav, footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .brand { color: var(--accent); font-weight: 750; font-size: 1.25rem; text-decoration: none; }
+        main { width: min(72rem, calc(100% - 2.5rem)); margin: 0 auto; min-height: 70vh; }
+        .hero { padding: clamp(4rem, 10vw, 8rem) 0 4rem; max-width: 52rem; }
+        h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -.04em; margin: .25rem 0 1rem; }
+        h2 { line-height: 1.2; }
+        .page-heading { padding: 3.5rem 0 2rem; }
+        .eyebrow, .meta, .support-note { color: var(--muted); }
+        .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 700; }
+        .actions, .section-heading, .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .actions { justify-content: flex-start; flex-wrap: wrap; margin: 1.5rem 0; }
+        .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--raised); color: var(--text); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+        .button.primary { background: var(--accent); color: #15171c; border-color: var(--accent); }
+        .button:disabled { opacity: .5; cursor: not-allowed; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin: 1.5rem 0 3rem; }
+        .card, .content-panel, .notice { padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+        .card h2 { margin: 0; font-size: 1.2rem; }
+        .card p { color: var(--muted); }
+        .card-heading { align-items: flex-start; }
+        .badge { flex: 0 0 auto; padding: .2rem .55rem; background: var(--raised); border: 1px solid var(--border); border-radius: 999px; font-size: .78rem; }
+        .text-link { color: var(--accent); }
+        .notice { margin: 2rem 0; border-left: 4px solid var(--accent); }
+        .notice h2 { margin-top: 0; }
+        .compact { margin: .5rem 0; padding: .8rem 1rem; }
+        .filters { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+        .filters p { margin: 0 0 .4rem auto; color: var(--muted); }
+        label { display: grid; gap: .4rem; font-weight: 650; }
+        input, select { width: 100%; min-height: 2.6rem; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--raised); color: var(--text); font: inherit; }
+        .filters input { min-width: min(20rem, 80vw); }
+        .filters select { min-width: 14rem; }
+        .composer { display: grid; gap: 1.1rem; max-width: 48rem; }
+        .composer .checkbox { display: flex; align-items: flex-start; gap: .7rem; }
+        .composer .checkbox input { width: 1.1rem; min-height: 1.1rem; margin-top: .3rem; }
+        .command-output pre, pre { max-width: 100%; overflow: auto; padding: 1rem; border-radius: .5rem; background: var(--raised); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .empty-state { color: var(--muted); }
+        footer { margin-top: 4rem; border-top: 1px solid var(--border); border-bottom: 0; color: var(--muted); }
+        @media (max-width: 42rem) {
+          .site-header, footer { align-items: flex-start; flex-direction: column; }
+          .site-header nav { gap: .7rem; }
+          .filters p { width: 100%; margin-left: 0; }
+        }
+        @media (prefers-contrast: more) {
+          :root { --border: #aaa; --muted: #d3d3d3; }
+          a, button, input, select { outline-offset: 3px; }
+        }
+        """;
+
+    private const string SiteScript = """
+        "use strict";
+        const search = document.querySelector("[data-catalog-search]");
+        const category = document.querySelector("[data-catalog-category]");
+        if (search && category) {
+          const cards = [...document.querySelectorAll("[data-framework-card]")];
+          const count = document.querySelector("[data-catalog-count]");
+          const empty = document.querySelector("[data-catalog-empty]");
+          const update = () => {
+            const query = search.value.trim().toLocaleLowerCase();
+            let visible = 0;
+            for (const card of cards) {
+              const matchesQuery = card.dataset.search.toLocaleLowerCase().includes(query);
+              const matchesCategory = !category.value || card.dataset.category === category.value;
+              card.hidden = !matchesQuery || !matchesCategory;
+              if (!card.hidden) visible++;
+            }
+            count.textContent = `${visible} résultat${visible === 1 ? "" : "s"}`;
+            empty.hidden = visible !== 0;
+          };
+          search.addEventListener("input", update);
+          category.addEventListener("change", update);
+          update();
+        }
+        """;
+
+    private const string ComposerScript = """
+        "use strict";
+        const form = document.querySelector("[data-composer]");
+        if (form) {
+          const framework = form.querySelector("[data-composer-framework]");
+          const system = form.querySelector("[data-composer-system]");
+          const name = form.querySelector("[data-composer-name]");
+          const directory = form.querySelector("[data-composer-directory]");
+          const networkOption = form.querySelector("[data-network-option]");
+          const allowNetwork = form.querySelector("[data-composer-network]");
+          const output = form.querySelector("[data-composer-output]");
+          const copy = form.querySelector("[data-composer-copy]");
+          const message = form.querySelector("[data-composer-message]");
+          const quote = (value, windows) => windows
+            ? `'${value.replaceAll("'", "''")}'`
+            : `'${value.replaceAll("'", "'\\''")}'`;
+          form.addEventListener("submit", event => event.preventDefault());
+          const update = () => {
+            const selected = framework.selectedOptions[0];
+            const isReference = selected.dataset.support === "Reference";
+            const requiresNetwork = selected.value === "react";
+            networkOption.hidden = !requiresNetwork;
+            message.textContent = requiresNetwork
+              ? "React nécessite Node.js, npm et un accès réseau autorisé explicitement pour télécharger create-vite@9.4.0."
+              : "Vérifiez les prérequis affichés avant d'exécuter la commande.";
+            if (!name.value.match(/^[A-Za-z][A-Za-z0-9._-]{0,49}$/)) {
+              output.textContent = "";
+              copy.disabled = true;
+              message.textContent = "Le nom doit commencer par une lettre et ne contenir que lettres, chiffres, point, tiret ou soulignement (50 caractères maximum).";
+              return;
+            }
+            if (isReference) {
+              output.textContent = selected.dataset.command;
+              copy.disabled = false;
+              message.textContent = "Fiche de référence : seule la commande officielle est affichée, sans recette FrameForge.";
+              return;
+            }
+            if (/[\r\n]/.test(directory.value)) {
+              output.textContent = "";
+              copy.disabled = true;
+              message.textContent = "Le chemin du dossier parent doit tenir sur une seule ligne.";
+              return;
+            }
+            if (requiresNetwork && !allowNetwork.checked) {
+              output.textContent = "";
+              copy.disabled = true;
+              return;
+            }
+            const windows = system.value === "windows";
+            const args = [
+              "run",
+              "--project",
+              "src/FrameForge.Cli",
+              "--",
+              "new",
+              quote(name.value, windows),
+              "--template",
+              quote(selected.value, windows),
+              "--dir",
+              quote(directory.value.trim() || ".", windows),
+              "--yes"
+            ];
+            if (requiresNetwork) args.push("--allow-network");
+            output.textContent = ["dotnet", ...args].join(" ");
+            copy.disabled = false;
+          };
+          form.addEventListener("input", update);
+          form.addEventListener("change", update);
+          copy.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(output.textContent);
+              message.textContent = "Commande copiée. Vérifiez-la avant de l'exécuter.";
+            } catch {
+              message.textContent = "La copie automatique est indisponible ; sélectionnez la commande et copiez-la manuellement.";
+            }
+          });
+          update();
+        }
+        """;
+
+    private static string FormatSupport(FrameworkSupportLevel supportLevel) => supportLevel switch
+    {
+        FrameworkSupportLevel.Verified => "Vérifié",
+        FrameworkSupportLevel.Experimental => "Expérimental",
+        FrameworkSupportLevel.Reference => "Référence",
+        _ => throw new ArgumentOutOfRangeException(nameof(supportLevel), supportLevel, null)
+    };
+
+    private static string Encode(string value) => WebUtility.HtmlEncode(value);
+
+    private static void WriteFile(string root, string relativePath, string content)
+    {
+        var filePath = Path.Combine(root, relativePath);
+        var directory = Path.GetDirectoryName(filePath);
+        if (directory is not null)
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        File.WriteAllText(filePath, content, Utf8WithoutBom);
+    }
+}
