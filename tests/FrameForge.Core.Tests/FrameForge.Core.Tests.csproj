@@ -26,6 +26,9 @@
     <Content Include="../../catalog/recipes/*.json"
              Link="catalog/recipes/%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../catalog/modules/*.json"
+             Link="catalog/modules/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

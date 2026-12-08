@@ -18,4 +18,5 @@ public sealed record ModuleDefinition(
     IReadOnlyList<string> SupportedFrameworkIds,
     IReadOnlyList<string> Dependencies,
     IReadOnlyList<string> ConflictsWith,
-    IReadOnlyList<ModuleOperation> Operations);
+    IReadOnlyList<ModuleOperation> Operations,
+    int SchemaVersion = ModuleLoader.CurrentSchemaVersion);

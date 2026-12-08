@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "console-logging",
+  "name": "Console logging",
+  "description": "Adds the Microsoft.Extensions.Logging console provider.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "Microsoft.Extensions.Logging.Console",
+      "value": "10.0.0"
+    }
+  ]
+}
