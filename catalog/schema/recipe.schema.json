@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FrameForge recipe",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "frameworkId",
+    "name",
+    "supportLevel",
+    "requiredTools",
+    "variables",
+    "modules",
+    "generator",
+    "operations"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "version": { "$ref": "#/$defs/version" },
+    "frameworkId": { "$ref": "#/$defs/id" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "supportLevel": { "enum": ["verified", "experimental", "reference"] },
+    "requiredTools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["dotnet", "npm", "git"] }
+    },
+    "variables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/variable" }
+    },
+    "modules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "generator": {
+      "oneOf": [
+        { "$ref": "#/$defs/dotnetGenerator" },
+        { "$ref": "#/$defs/viteGenerator" }
+      ]
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/addPackageReference" },
+          { "$ref": "#/$defs/setConfigurationValue" }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 260,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\\\)[^:]+$"
+    },
+    "variable": {
+      "type": "object",
+      "required": ["id", "description", "required", "secret"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$", "maxLength": 64 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "required": { "type": "boolean" },
+        "secret": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "dotnetGenerator": {
+      "type": "object",
+      "required": ["kind", "templateName", "targetFramework", "expectedFiles"],
+      "properties": {
+        "kind": { "const": "dotnet-template" },
+        "templateName": { "enum": ["webapi", "avalonia.app"] },
+        "targetFramework": { "type": "string", "pattern": "^net[0-9]+(?:\\.[0-9]+)*$" },
+        "expectedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/relativePath" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "viteGenerator": {
+      "type": "object",
+      "required": ["kind", "packageVersion", "templateName", "expectedFiles"],
+      "properties": {
+        "kind": { "const": "create-vite" },
+        "packageVersion": { "$ref": "#/$defs/version" },
+        "templateName": { "const": "react-ts" },
+        "expectedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/relativePath" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "addPackageReference": {
+      "type": "object",
+      "required": ["kind", "packageId", "version"],
+      "properties": {
+        "kind": { "const": "add-package-reference" },
+        "packageId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 100 },
+        "version": { "$ref": "#/$defs/version" }
+      },
+      "additionalProperties": false
+    },
+    "setConfigurationValue": {
+      "type": "object",
+      "required": ["kind", "file", "key", "value"],
+      "properties": {
+        "kind": { "const": "set-configuration-value" },
+        "file": { "$ref": "#/$defs/relativePath" },
+        "key": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "value": { "type": "string", "maxLength": 4096 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

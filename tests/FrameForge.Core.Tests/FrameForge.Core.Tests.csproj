@@ -19,4 +19,13 @@
     <ProjectReference Include="../../src/FrameForge.Core/FrameForge.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="../../catalog/frameworks.json"
+             Link="catalog/frameworks.json"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../catalog/recipes/*.json"
+             Link="catalog/recipes/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

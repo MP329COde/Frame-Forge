@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "react",
+  "version": "1.0.0",
+  "frameworkId": "react",
+  "name": "Application React et TypeScript",
+  "supportLevel": "experimental",
+  "requiredTools": ["npm", "git"],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "generator": {
+    "kind": "create-vite",
+    "packageVersion": "9.4.0",
+    "templateName": "react-ts",
+    "expectedFiles": ["package.json", "index.html", "src/main.tsx"]
+  },
+  "operations": []
+}

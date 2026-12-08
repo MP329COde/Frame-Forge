@@ -5,14 +5,14 @@ Mis à jour le 8 décembre 2026.
 ## État
 
 - Étape 0 — Initialisation : terminée localement.
-- Étape 1 — Core : en cours (catalogue, validation, analyse, planification, moteur transactionnel et résolution déterministe des dépendances de modules présents ; format de recette versionné et exécution des opérations de modules manquants).
+- Étape 1 — Core : en cours (catalogue, validation, analyse, planification, moteur transactionnel et résolution déterministe des dépendances présents ; schéma/chargeur de recettes v1 ajoutés, mais pas encore reliés au planificateur ; catalogue de modules et exécution des opérations manquants).
 - Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; `doctor` diagnostique les prérequis sans modification ; les autres commandes CLI restent manquantes.
 - Étape 3 — Application desktop : shell reconstruit autour de la maquette, navigation précédente/suivante, barre latérale adaptative, thèmes, palette de commandes clavier et première vue Projets.
 - Étape 4 — Interface et création : accueil, recommandations locales actionnables, catalogue filtrable avec tri, vues grille/liste et pagination, comparaison jusqu'à trois frameworks, favoris persistés localement, fiches et génération via le planificateur et le moteur partagés avec la CLI. La génération diffuse son journal stdout/stderr en direct, affiche une progression indéterminée et peut être annulée avec nettoyage transactionnel ; intégration des modules et assistant complet restent à construire.
 - Étapes 5, 6 et 9 : non commencées.
 - Étape 7 — Serveur : première API de lecture du catalogue avec santé, fiches, OpenAPI, limitation de débit et HTTPS hors boucle locale ; authentification, persistance, publication et déploiement absents.
 - Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable et triable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML, génération et tests JavaScript de tri ajoutés ; validation navigateur non effectuée.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Core résout les dépendances transitives de modules de façon déterministe et rapporte modules inconnus, incompatibilités, conflits et cycles ; ses opérations déclaratives ne sont pas exécutées par le générateur. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable avec tri A–Z/Z–A, vues grille/liste et pagination par 12, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Pendant la génération, les lignes stdout/stderr du processus alimentent un journal en direct et une progression indéterminée ; l'annulation transmet le jeton au moteur, qui arrête l'arbre de processus et nettoie le dossier temporaire. L'historique local SQLite conserve dix générations récentes ; les anciennes entrées `recentProjects` sont migrées une seule fois depuis le JSON, tandis que thèmes et favoris restent en JSON. La vue Projets permet recherche/filtre, sélection, réutilisation de configuration et retrait de l'historique sans supprimer les fichiers du disque. Les erreurs de lecture, migration et écriture sont affichées, sans écraser un historique corrompu. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local et offre le tri A–Z/Z–A. `FrameForge.Server` expose uniquement les routes de lecture documentées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Core résout les dépendances transitives de modules de façon déterministe et rapporte modules inconnus, incompatibilités, conflits et cycles ; ses opérations déclaratives ne sont pas exécutées par le générateur. Le format de recettes v1 possède un schéma JSON, un chargeur strict avec taille maximale, versions, types d'opérations fermés, chemins relatifs validés et un catalogue qui vérifie les frameworks ; trois recettes expérimentales sont décrites dans `catalog/recipes/`, mais le planificateur ne les consomme pas encore. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable avec tri A–Z/Z–A, vues grille/liste et pagination par 12, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Pendant la génération, les lignes stdout/stderr du processus alimentent un journal en direct et une progression indéterminée ; l'annulation transmet le jeton au moteur, qui arrête l'arbre de processus et nettoie le dossier temporaire. L'historique local SQLite conserve dix générations récentes ; les anciennes entrées `recentProjects` sont migrées une seule fois depuis le JSON, tandis que thèmes et favoris restent en JSON. La vue Projets permet recherche/filtre, sélection, réutilisation de configuration et retrait de l'historique sans supprimer les fichiers du disque. Les erreurs de lecture, migration et écriture sont affichées, sans écraser un historique corrompu. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local et offre le tri A–Z/Z–A. `FrameForge.Server` expose uniquement les routes de lecture documentées.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -29,7 +29,8 @@ Mis à jour le 8 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-restore --verbosity minimal` : réussi, 114 tests (38 Core, 4 infrastructure, 62 desktop, 4 site, 6 serveur).
+- `dotnet test FrameForge.sln --no-restore --verbosity minimal` : réussi, 131 tests (55 Core, 4 infrastructure, 62 desktop, 4 site, 6 serveur).
+- `python3 -m json.tool catalog/schema/recipe.schema.json` : schéma de recette JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
 - `dotnet build FrameForge.sln --no-restore --verbosity quiet` : réussi, 0 avertissement, 0 erreur.
 - L'application Avalonia et le flux de génération compilent avec zéro avertissement ; le shell mis à jour a été lancé et son processus vérifié, mais la comparaison visuelle pixel par pixel reste à faire.
@@ -48,7 +49,7 @@ Mis à jour le 8 décembre 2026.
 
 ## Travail restant
 
-- Ajouter un format versionné de recettes et connecter les opérations déclaratives des modules au planificateur et au moteur.
+- Compléter le format de recette (plages de versions, chargeur des modules), puis connecter les recettes et opérations au planificateur et au moteur.
 - Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
 - Terminer l'assistant desktop en quatre étapes (sélection et résolution intégrée des modules, configuration), enrichir la vue Projets en véritable bibliothèque (dossiers existants, scripts, variables masquées et Git) et vérifier le rendu visuellement et sur les plateformes cibles.
 - Ajouter des filtres supplémentaires au site et valider le rendu dans un navigateur.
@@ -56,4 +57,4 @@ Mis à jour le 8 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md), puis démarrer le format de recettes versionné et poursuivre les écrans Desktop à partir des écarts de la maquette.
+Consulter le [plan détaillé](PLAN.md), compléter les contraintes de version/modules des recettes, puis les intégrer au planificateur.

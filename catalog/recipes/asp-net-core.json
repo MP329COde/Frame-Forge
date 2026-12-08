@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-net-core",
+  "version": "1.0.0",
+  "frameworkId": "asp-net-core",
+  "name": "ASP.NET Core Web API",
+  "supportLevel": "experimental",
+  "requiredTools": ["dotnet", "git"],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "generator": {
+    "kind": "dotnet-template",
+    "templateName": "webapi",
+    "targetFramework": "net10.0",
+    "expectedFiles": ["{projectName}.csproj", "Program.cs"]
+  },
+  "operations": []
+}
