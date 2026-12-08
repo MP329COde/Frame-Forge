@@ -290,7 +290,7 @@ public static class StaticSiteGenerator
                 <pre><code id="generated-command" data-composer-output></code></pre>
                 <button class="button" type="button" data-composer-copy disabled>Copier la commande</button>
               </div>
-              <p class="support-note">Vos choix ne quittent pas votre navigateur et ne sont pas enregistrés par le site.</p>
+              <p class="support-note" data-composer-storage aria-live="polite">Vos choix sont conservés uniquement en local dans votre navigateur.</p>
             </form>
             """;
     }
@@ -332,7 +332,7 @@ public static class StaticSiteGenerator
         </section>
         <section class="content-panel">
           <h2>Aucune collecte par le site</h2>
-          <p>Ce site statique n'intègre ni télémétrie, ni compte utilisateur, ni script distant, ni stockage de formulaire. Le compositeur traite les choix dans la page et ne les enregistre pas.</p>
+          <p>Ce site statique n'intègre ni télémétrie, ni compte utilisateur, ni script distant. Le compositeur conserve ses choix dans le stockage local du navigateur ; ils ne sont pas envoyés au site.</p>
           <h2>Liens externes</h2>
           <p>Les fiches peuvent ouvrir la documentation officielle du framework choisi. Le navigateur ne contacte ces sites que si vous suivez ces liens.</p>
           <h2>Commandes générées</h2>
@@ -401,6 +401,19 @@ public static class StaticSiteGenerator
           :root { --border: #aaa; --muted: #d3d3d3; }
           a, button, input, select { outline-offset: 3px; }
         }
+        @media (prefers-color-scheme: light) {
+          :root {
+            color-scheme: light;
+            --background: #f7f7f5;
+            --surface: #fff;
+            --raised: #fff;
+            --border: #e2e2dd;
+            --text: #15171c;
+            --muted: #5b6270;
+            --accent: #d9531a;
+          }
+          .button.primary { color: #fff; }
+        }
         """;
 
     private const string SiteScript = """
@@ -442,6 +455,34 @@ public static class StaticSiteGenerator
           const output = form.querySelector("[data-composer-output]");
           const copy = form.querySelector("[data-composer-copy]");
           const message = form.querySelector("[data-composer-message]");
+          const storageStatus = form.querySelector("[data-composer-storage]");
+          const storageKey = "frameforge.composer.v1";
+          try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+            if (saved && typeof saved === "object") {
+              if (typeof saved.framework === "string" && [...framework.options].some(option => option.value === saved.framework)) framework.value = saved.framework;
+              if (saved.system === "windows" || saved.system === "macos") system.value = saved.system;
+              if (typeof saved.name === "string") name.value = saved.name;
+              if (typeof saved.directory === "string") directory.value = saved.directory;
+              if (typeof saved.allowNetwork === "boolean") allowNetwork.checked = saved.allowNetwork;
+            }
+          } catch {
+            storageStatus.textContent = "Le stockage local est indisponible ; les choix resteront uniquement sur cette page.";
+          }
+          const persist = () => {
+            try {
+              localStorage.setItem(storageKey, JSON.stringify({
+                framework: framework.value,
+                system: system.value,
+                name: name.value,
+                directory: directory.value,
+                allowNetwork: allowNetwork.checked
+              }));
+              storageStatus.textContent = "Vos choix sont conservés uniquement en local dans votre navigateur.";
+            } catch {
+              storageStatus.textContent = "Le stockage local est indisponible ; les choix resteront uniquement sur cette page.";
+            }
+          };
           const quote = (value, windows) => windows
             ? `'${value.replaceAll("'", "''")}'`
             : `'${value.replaceAll("'", "'\\''")}'`;
@@ -495,8 +536,8 @@ public static class StaticSiteGenerator
             output.textContent = ["dotnet", ...args].join(" ");
             copy.disabled = false;
           };
-          form.addEventListener("input", update);
-          form.addEventListener("change", update);
+          form.addEventListener("input", () => { update(); persist(); });
+          form.addEventListener("change", () => { update(); persist(); });
           copy.addEventListener("click", async () => {
             try {
               await navigator.clipboard.writeText(output.textContent);
