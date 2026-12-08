@@ -7,12 +7,12 @@ Mis à jour le 8 décembre 2026.
 - Étape 0 — Initialisation : terminée localement.
 - Étape 1 — Core : en cours (catalogue, validation de données, analyse, planification et moteur transactionnel présents ; résolution de modules et format de recette déclaratif manquants).
 - Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; `doctor` diagnostique les prérequis sans modification ; les autres commandes CLI restent manquantes.
-- Étape 3 — Application desktop : design system, navigation et thèmes compilables.
-- Étape 4 — Interface et création : accueil, description, catalogue, fiches et première génération de projet via le planificateur et le moteur partagés avec la CLI ; comparaison, modules et assistant complet restent à construire.
+- Étape 3 — Application desktop : shell reconstruit autour de la maquette, navigation précédente/suivante, barre latérale adaptative et thèmes.
+- Étape 4 — Interface et création : accueil, recommandations locales actionnables, catalogue filtrable, favoris persistés localement, fiches et première génération via le planificateur et le moteur partagés avec la CLI ; comparaison, modules et assistant complet restent à construire.
 - Étapes 5, 6 et 9 : non commencées.
 - Étape 7 — Serveur : première API de lecture du catalogue avec santé, fiches, OpenAPI, limitation de débit et HTTPS hors boucle locale ; authentification, persistance, publication et déploiement absents.
 - Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML et génération ajoutés ; validation navigateur non effectuée.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit une navigation Accueil/Description/Catalogue/Détail/Nouveau projet, la recherche locale, l'analyse de description, le plan préalable vérifiable, la génération locale et les thèmes sombre/clair/contraste élevé/système. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local. `FrameForge.Server` expose uniquement les routes de lecture documentées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit l'accueil, la navigation précédente/suivante, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable par catégorie/langage, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Les erreurs de lecture ou d'écriture des préférences sont affichées, sans écraser un fichier illisible au démarrage. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local. `FrameForge.Server` expose uniquement les routes de lecture documentées.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -30,10 +30,10 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln` : réussi, 48 tests (30 Core, 4 infrastructure, 6 desktop, 2 site, 6 serveur).
+- `dotnet test FrameForge.sln` : réussi, 59 tests (30 Core, 4 infrastructure, 17 desktop, 2 site, 6 serveur).
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi après l'ajout du projet desktop.
-- L'application Avalonia et le flux de génération compilent avec zéro avertissement ; l'exécution et le rendu visuel n'ont pas encore été vérifiés.
+- L'application Avalonia et le flux de génération compilent avec zéro avertissement ; le shell mis à jour a été lancé et son processus vérifié, mais la comparaison visuelle pixel par pixel reste à faire.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
 - `dotnet run --project src/FrameForge.Cli -- doctor` et `doctor --json` : exécutés ; SDK .NET 10, modèle Avalonia, Node.js et npm détectés localement, sans modification de l'environnement.
 - `dotnet run --project src/FrameForge.Site -- --output /tmp/...` : généré ; pages attendues présentes, JavaScript validé par `node --check`, liens de fiches contrôlés et dossier temporaire nettoyé.
@@ -50,7 +50,7 @@ Mis à jour le 8 décembre 2026.
 
 - Ajouter la résolution des dépendances de modules et le format versionné des recettes.
 - Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
-- Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), puis vérifier le rendu visuellement et sur les plateformes cibles.
+- Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), ajouter la gestion persistante des projets et vérifier le rendu visuellement et sur les plateformes cibles.
 - Compléter le site avec tri, filtres supplémentaires et validation navigateur.
 - Ajouter au serveur clés d'accès hachées, rôles, stockage SQLite, API de publication/synchronisation sécurisée, Docker Compose, reverse proxy et procédures de sauvegarde/restauration.
 

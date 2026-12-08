@@ -28,6 +28,50 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void CategoryLanguageAndSearchFiltersCanBeCombined()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SelectedCategory = "Web";
+
+        Assert.Equal("React", Assert.Single(viewModel.FilteredFrameworks).Framework.Name);
+
+        viewModel.SelectedLanguage = "C#";
+
+        Assert.Empty(viewModel.FilteredFrameworks);
+        Assert.True(viewModel.HasNoSearchResults);
+
+        viewModel.SelectedCategory = "Toutes";
+        viewModel.SearchQuery = "asp-net-core";
+
+        Assert.Equal("ASP.NET Core", Assert.Single(viewModel.FilteredFrameworks).Framework.Name);
+        Assert.False(viewModel.HasNoSearchResults);
+    }
+
+    [Fact]
+    public async Task FavoritesCanBeMarkedAndUsedAsAFilter()
+    {
+        var viewModel = CreateViewModel();
+        var react = viewModel.FilteredFrameworks.Single(framework => framework.Framework.Id == "react");
+
+        await viewModel.ToggleFavoriteCommand.ExecuteAsync(react);
+
+        Assert.Equal(1, viewModel.FavoriteCount);
+        Assert.Contains(viewModel.FilteredFrameworks, framework =>
+            framework.Framework.Id == "react" && framework.IsFavorite);
+
+        viewModel.ToggleFavoritesOnlyCommand.Execute(null);
+
+        Assert.True(viewModel.ShowFavoritesOnly);
+        Assert.Equal("react", Assert.Single(viewModel.FilteredFrameworks).Framework.Id);
+
+        viewModel.SelectedCategory = "Web API";
+
+        Assert.Empty(viewModel.FilteredFrameworks);
+        Assert.True(viewModel.HasNoSearchResults);
+    }
+
+    [Fact]
     public void SelectingFramework_OpensDetailAndBackCommandReturnsToCatalog()
     {
         var viewModel = CreateViewModel();
@@ -39,6 +83,129 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.IsCatalogPage);
         Assert.Null(viewModel.SelectedFramework);
+    }
+
+    [Fact]
+    public void NavigationHistoryRestoresCatalogAndDetailPages()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        viewModel.SelectedFramework = viewModel.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "react");
+
+        Assert.True(viewModel.IsDetailPage);
+        Assert.True(viewModel.CanNavigateBack);
+        Assert.False(viewModel.CanNavigateForward);
+
+        viewModel.NavigateBackCommand.Execute(null);
+
+        Assert.True(viewModel.IsCatalogPage);
+        Assert.Null(viewModel.SelectedFramework);
+        Assert.True(viewModel.CanNavigateForward);
+
+        viewModel.NavigateForwardCommand.Execute(null);
+
+        Assert.True(viewModel.IsDetailPage);
+        Assert.Equal("react", viewModel.SelectedFramework?.Framework.Id);
+        Assert.True(viewModel.CanNavigateBack);
+        Assert.False(viewModel.CanNavigateForward);
+    }
+
+    [Fact]
+    public async Task SelectThemeCommandOnlyAcceptsAvailableThemes()
+    {
+        var viewModel = CreateViewModel();
+
+        await viewModel.SelectThemeCommand.ExecuteAsync("Clair");
+
+        Assert.Equal("Clair", viewModel.SelectedTheme);
+
+        await viewModel.SelectThemeCommand.ExecuteAsync("Inconnu");
+
+        Assert.Equal("Clair", viewModel.SelectedTheme);
+    }
+
+    [Fact]
+    public async Task ThemeAndFavoritesLoadAndPersistLocally()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new LocalPreferencesStore(Path.Combine(directory, "preferences.json"));
+            await store.SaveAsync(new LocalPreferences("Clair", ["react"]));
+            var preferences = await store.LoadAsync();
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                new FakeProjectGenerationService(),
+                store,
+                preferences);
+
+            Assert.True(viewModel.IsLightThemeSelected);
+            Assert.True(viewModel.FilteredFrameworks.Single(framework =>
+                framework.Framework.Id == "react").IsFavorite);
+            Assert.Equal(1, viewModel.FavoriteCount);
+
+            await viewModel.SelectThemeCommand.ExecuteAsync("Contraste élevé");
+            var react = viewModel.FilteredFrameworks.Single(framework => framework.Framework.Id == "react");
+            await viewModel.ToggleFavoriteCommand.ExecuteAsync(react);
+
+            var saved = await store.LoadAsync();
+            Assert.Equal("Contraste élevé", saved.Theme);
+            Assert.Empty(saved.FavoriteFrameworkIds);
+            Assert.Null(viewModel.PreferencesError);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task PreferencesWriteFailureIsExposedToTheUser()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var parentFile = Path.Combine(directory, "not-a-directory");
+            await File.WriteAllTextAsync(parentFile, "file");
+            var store = new LocalPreferencesStore(Path.Combine(parentFile, "preferences.json"));
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                new FakeProjectGenerationService(),
+                store,
+                new LocalPreferences("Sombre", Array.Empty<string>()));
+
+            await viewModel.SelectThemeCommand.ExecuteAsync("Clair");
+
+            Assert.True(viewModel.HasPreferencesError);
+            Assert.Contains("Impossible d’enregistrer", viewModel.PreferencesError, StringComparison.Ordinal);
+            Assert.Equal("Clair", viewModel.SelectedTheme);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void DescriptionRecommendationsCanStartProjectWithSelectedFramework()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.ProjectDescription = "Une API ASP.NET avec une interface React";
+
+        viewModel.AnalyzeDescriptionCommand.Execute(null);
+
+        Assert.Equal(
+            ["react", "asp-net-core"],
+            viewModel.DescriptionRecommendations.Select(item => item.Framework.Id));
+        Assert.True(viewModel.HasDescriptionRecommendations);
+
+        viewModel.UseFrameworkForProjectCommand.Execute("react");
+
+        Assert.True(viewModel.IsNewProjectPage);
+        Assert.Equal("react", viewModel.SelectedTemplate?.Framework.Id);
     }
 
     [Fact]

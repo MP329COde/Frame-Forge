@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,8 +14,11 @@ namespace FrameForge.Desktop.ViewModels;
 public sealed record FrameworkCardViewModel(
     FrameworkDefinition Framework,
     string SupportLabel,
-    string SupportDescription)
+    string SupportDescription,
+    bool IsFavorite = false)
 {
+    public bool CanCreate => Framework.SupportLevel != FrameworkSupportLevel.Reference;
+
     public static FrameworkCardViewModel From(FrameworkDefinition framework) => framework.SupportLevel switch
     {
         FrameworkSupportLevel.Verified => new(
@@ -43,14 +47,31 @@ public partial class MainWindowViewModel : ObservableObject
 
     private readonly FrameworkCatalog? catalog;
     private readonly IProjectGenerationService projectGenerationService;
+    private readonly LocalPreferencesStore? preferencesStore;
+    private readonly Stack<PageState> backHistory = new();
+    private readonly Stack<PageState> forwardHistory = new();
+    private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
+    private bool isRestoringNavigation;
+
+    private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
+    private PageState committedPageState = new(HomePage, null);
 
     [ObservableProperty]
     private string currentPage = HomePage;
 
     [ObservableProperty]
     private string searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string selectedCategory = "Toutes";
+
+    [ObservableProperty]
+    private string selectedLanguage = "Tous";
+
+    [ObservableProperty]
+    private bool showFavoritesOnly;
 
     [ObservableProperty]
     private string projectDescription = string.Empty;
@@ -97,30 +118,69 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string statusText = "Prêt";
 
+    [ObservableProperty]
+    private string? preferencesError;
+
     public MainWindowViewModel(
         FrameworkCatalog? catalog,
         string? catalogError,
-        IProjectGenerationService projectGenerationService)
+        IProjectGenerationService projectGenerationService,
+        LocalPreferencesStore? preferencesStore = null,
+        LocalPreferences? preferences = null,
+        string? preferencesError = null)
     {
         this.catalog = catalog;
         this.projectGenerationService = projectGenerationService;
+        this.preferencesStore = preferencesStore;
         CatalogError = catalogError;
+        PreferencesError = preferencesError;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
+        DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
+        CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
+            .Select(framework => framework.Category)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(category => category, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray() ?? Array.Empty<string>()).ToArray());
+        LanguageOptions = Array.AsReadOnly(new[] { "Tous" }.Concat(catalog?.Frameworks
+            .Select(framework => framework.Language)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(language => language, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray() ?? Array.Empty<string>()).ToArray());
         AvailableTemplates = Array.AsReadOnly(catalog?.Frameworks
             .Where(framework => framework.SupportLevel != FrameworkSupportLevel.Reference)
             .Select(FrameworkCardViewModel.From)
             .ToArray() ?? Array.Empty<FrameworkCardViewModel>());
         SelectedTemplate = AvailableTemplates.FirstOrDefault(template => template.Framework.Id == "asp-net-core")
             ?? AvailableTemplates.FirstOrDefault();
+        if (preferences is not null)
+        {
+            if (ThemeOptions.Contains(preferences.Theme, StringComparer.Ordinal))
+            {
+                SelectedTheme = preferences.Theme;
+            }
+            else
+            {
+                PreferencesError ??= "Le thème enregistré n’est pas reconnu. Choisissez un thème valide pour le remplacer.";
+            }
+
+            favoriteFrameworkIds.UnionWith(preferences.FavoriteFrameworkIds);
+        }
+
         RefreshFrameworks();
     }
 
     public ObservableCollection<FrameworkCardViewModel> FilteredFrameworks { get; }
 
+    public ObservableCollection<FrameworkCardViewModel> DescriptionRecommendations { get; }
+
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
     public IReadOnlyList<string> ThemeOptions { get; }
+
+    public IReadOnlyList<string> CategoryOptions { get; }
+
+    public IReadOnlyList<string> LanguageOptions { get; }
 
     public string? CatalogError { get; }
 
@@ -128,11 +188,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool HasCatalogError => !string.IsNullOrWhiteSpace(CatalogError);
 
+    public bool HasPreferencesError => !string.IsNullOrWhiteSpace(PreferencesError);
+
     public bool HasCatalogCount => catalog is not null;
 
     public bool HasNoSearchResults =>
         catalog is not null
-        && !string.IsNullOrWhiteSpace(SearchQuery)
+        && (ShowFavoritesOnly || !string.IsNullOrWhiteSpace(SearchQuery)
+            || SelectedCategory != "Toutes" || SelectedLanguage != "Tous")
         && FilteredFrameworks.Count == 0;
 
     public bool IsHomePage => CurrentPage == HomePage;
@@ -144,6 +207,20 @@ public partial class MainWindowViewModel : ObservableObject
     public bool IsDetailPage => CurrentPage == DetailPage && SelectedFramework is not null;
 
     public bool IsNewProjectPage => CurrentPage == NewProjectPage;
+
+    public bool IsCatalogNavigationActive => IsCatalogPage || IsDetailPage;
+
+    public bool CanNavigateBack => backHistory.Count > 0;
+
+    public bool CanNavigateForward => forwardHistory.Count > 0;
+
+    public bool IsDarkThemeSelected => SelectedTheme == "Sombre";
+
+    public bool IsLightThemeSelected => SelectedTheme == "Clair";
+
+    public bool IsHighContrastThemeSelected => SelectedTheme == "Contraste élevé";
+
+    public bool IsSystemThemeSelected => SelectedTheme == "Système";
 
     public bool HasAnalysisMessage => !string.IsNullOrWhiteSpace(AnalysisMessage);
 
@@ -175,6 +252,19 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string CurrentPageTitle => CurrentPage;
 
+    public int GenerationTemplateCount => AvailableTemplates.Count;
+
+    public bool IsSelectedFrameworkFavorite => SelectedFramework?.IsFavorite ?? false;
+
+    public bool HasDescriptionRecommendations => DescriptionRecommendations.Count > 0;
+
+    public string CurrentPageSection => CurrentPage switch
+    {
+        HomePage or DescriptionPage or NewProjectPage => "CRÉER",
+        CatalogPage or DetailPage => "EXPLORER",
+        _ => "FRAMEFORGE"
+    };
+
     public string SelectedFrameworkName => SelectedFramework?.Framework.Name ?? string.Empty;
 
     public string SelectedFrameworkCategory =>
@@ -195,37 +285,157 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void NavigateHome()
     {
-        SelectedFramework = null;
-        CurrentPage = HomePage;
+        NavigateToPage(HomePage);
     }
 
     [RelayCommand]
     private void NavigateToDescription()
     {
-        SelectedFramework = null;
-        CurrentPage = DescriptionPage;
+        NavigateToPage(DescriptionPage);
     }
 
     [RelayCommand]
     private void NavigateToCatalog()
     {
-        SelectedFramework = null;
-        CurrentPage = CatalogPage;
+        NavigateToPage(CatalogPage);
     }
 
     [RelayCommand]
     private void NavigateToNewProject()
     {
-        SelectedFramework = null;
-        CurrentPage = NewProjectPage;
+        NavigateToPage(NewProjectPage);
     }
 
     [RelayCommand]
     private void NavigateBackToCatalog()
     {
-        SelectedFramework = null;
-        CurrentPage = CatalogPage;
+        NavigateToPage(CatalogPage);
     }
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarExpanded = !IsSidebarExpanded;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanNavigateBack))]
+    private void NavigateBack()
+    {
+        NavigateHistory(backHistory, forwardHistory);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanNavigateForward))]
+    private void NavigateForward()
+    {
+        NavigateHistory(forwardHistory, backHistory);
+    }
+
+    [RelayCommand]
+    private async Task SelectThemeAsync(string? theme)
+    {
+        if (theme is not null && ThemeOptions.Contains(theme, StringComparer.Ordinal))
+        {
+            SelectedTheme = theme;
+            await SavePreferencesAsync();
+        }
+    }
+
+    [RelayCommand]
+    private void UseExample(string? example)
+    {
+        if (!string.IsNullOrWhiteSpace(example))
+        {
+            ProjectDescription = example;
+            NavigateToPage(DescriptionPage);
+        }
+    }
+
+    [RelayCommand]
+    private void UseFrameworkForProject(string? frameworkId)
+    {
+        var template = AvailableTemplates.FirstOrDefault(item =>
+            string.Equals(item.Framework.Id, frameworkId, StringComparison.Ordinal));
+        if (template is null)
+        {
+            StatusText = "Ce framework n’est pas disponible dans l’assistant de génération.";
+            return;
+        }
+
+        SelectedTemplate = template;
+        NavigateToPage(NewProjectPage);
+    }
+
+    [RelayCommand]
+    private async Task ToggleFavoriteAsync(FrameworkCardViewModel? framework)
+    {
+        if (framework is null)
+        {
+            return;
+        }
+
+        if (!favoriteFrameworkIds.Add(framework.Framework.Id))
+        {
+            favoriteFrameworkIds.Remove(framework.Framework.Id);
+        }
+
+        RefreshFrameworks();
+        if (SelectedFramework?.Framework.Id == framework.Framework.Id)
+        {
+            SelectedFramework = SelectedFramework with
+            {
+                IsFavorite = favoriteFrameworkIds.Contains(framework.Framework.Id)
+            };
+            committedPageState = CapturePageState();
+        }
+
+        OnPropertyChanged(nameof(FavoriteCount));
+        await SavePreferencesAsync();
+    }
+
+    [RelayCommand]
+    private void ToggleFavoritesOnly()
+    {
+        ShowFavoritesOnly = !ShowFavoritesOnly;
+    }
+
+    [RelayCommand]
+    private void ResetCatalogFilters()
+    {
+        SearchQuery = string.Empty;
+        SelectedCategory = "Toutes";
+        SelectedLanguage = "Tous";
+        ShowFavoritesOnly = false;
+    }
+
+    [RelayCommand]
+    private void OpenDocumentation()
+    {
+        var documentationUrl = SelectedFramework?.Framework.DocumentationUrl;
+        if (!Uri.TryCreate(documentationUrl, UriKind.Absolute, out var documentationUri)
+            || documentationUri.Scheme != Uri.UriSchemeHttps)
+        {
+            StatusText = "L’adresse de documentation n’est pas une URL HTTPS valide.";
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(documentationUri.AbsoluteUri)
+            {
+                UseShellExecute = true
+            });
+            StatusText = "Documentation ouverte dans le navigateur.";
+        }
+        catch (Exception exception) when (
+            exception is InvalidOperationException
+                or System.ComponentModel.Win32Exception
+                or UnauthorizedAccessException)
+        {
+            StatusText = $"Impossible d’ouvrir la documentation : {exception.Message}";
+        }
+    }
+
+    public int FavoriteCount => favoriteFrameworkIds.Count;
 
     [RelayCommand(CanExecute = nameof(CanPreviewProjectPlan))]
     private void PreviewProjectPlan()
@@ -348,20 +558,27 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (catalog is null || string.IsNullOrWhiteSpace(ProjectDescription))
         {
+            DescriptionRecommendations.Clear();
+            OnPropertyChanged(nameof(HasDescriptionRecommendations));
             AnalysisMessage = "Le catalogue est indisponible ou la description est vide.";
             return;
         }
 
         var analysis = ProjectDescriptionAnalyzer.Analyze(ProjectDescription);
         var recommendations = new List<FrameworkCardViewModel>();
+        DescriptionRecommendations.Clear();
         foreach (var recommendation in analysis.Recommendations)
         {
             var framework = catalog.FindById(recommendation.FrameworkId);
             if (framework is not null)
             {
-                recommendations.Add(FrameworkCardViewModel.From(framework));
+                var card = FrameworkCardViewModel.From(framework);
+                var favoriteCard = card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) };
+                recommendations.Add(favoriteCard);
+                DescriptionRecommendations.Add(favoriteCard);
             }
         }
+        OnPropertyChanged(nameof(HasDescriptionRecommendations));
 
         var frameworkSummary = recommendations.Count == 0
             ? "Aucun framework du catalogue ne correspond aux mots-clés reconnus."
@@ -385,13 +602,38 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCatalogPage));
         OnPropertyChanged(nameof(IsDetailPage));
         OnPropertyChanged(nameof(IsNewProjectPage));
+        OnPropertyChanged(nameof(IsCatalogNavigationActive));
         OnPropertyChanged(nameof(CurrentPageTitle));
+        OnPropertyChanged(nameof(CurrentPageSection));
         StatusText = value;
     }
 
     partial void OnSearchQueryChanged(string value)
     {
         RefreshFrameworks();
+    }
+
+    partial void OnSelectedCategoryChanged(string value)
+    {
+        RefreshFrameworks();
+    }
+
+    partial void OnSelectedLanguageChanged(string value)
+    {
+        RefreshFrameworks();
+    }
+
+    partial void OnShowFavoritesOnlyChanged(bool value)
+    {
+        RefreshFrameworks();
+    }
+
+    partial void OnSelectedThemeChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsDarkThemeSelected));
+        OnPropertyChanged(nameof(IsLightThemeSelected));
+        OnPropertyChanged(nameof(IsHighContrastThemeSelected));
+        OnPropertyChanged(nameof(IsSystemThemeSelected));
     }
 
     partial void OnProjectDescriptionChanged(string value)
@@ -455,15 +697,21 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedFrameworkSupportDescription));
         OnPropertyChanged(nameof(SelectedFrameworkDocumentationUrl));
         OnPropertyChanged(nameof(SelectedFrameworkCreationCommand));
-        if (value is not null)
+        OnPropertyChanged(nameof(IsSelectedFrameworkFavorite));
+        if (value is not null && !isRestoringNavigation)
         {
-            CurrentPage = DetailPage;
+            NavigateToPage(DetailPage, value, committedPageState);
         }
     }
 
     partial void OnAnalysisMessageChanged(string? value)
     {
         OnPropertyChanged(nameof(HasAnalysisMessage));
+    }
+
+    partial void OnPreferencesErrorChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasPreferencesError));
     }
 
     partial void OnIsSidebarExpandedChanged(bool value)
@@ -476,13 +724,112 @@ public partial class MainWindowViewModel : ObservableObject
         FilteredFrameworks.Clear();
         if (catalog is not null)
         {
-            foreach (var framework in catalog.Search(SearchQuery))
+            var matches = catalog.Search(SearchQuery)
+                .Where(framework => SelectedCategory == "Toutes"
+                    || string.Equals(framework.Category, SelectedCategory, StringComparison.CurrentCultureIgnoreCase))
+                .Where(framework => SelectedLanguage == "Tous"
+                    || string.Equals(framework.Language, SelectedLanguage, StringComparison.CurrentCultureIgnoreCase))
+                .Where(framework => !ShowFavoritesOnly || favoriteFrameworkIds.Contains(framework.Id));
+
+            foreach (var framework in matches)
             {
-                FilteredFrameworks.Add(FrameworkCardViewModel.From(framework));
+                var card = FrameworkCardViewModel.From(framework);
+                FilteredFrameworks.Add(card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) });
             }
         }
 
         OnPropertyChanged(nameof(HasNoSearchResults));
+    }
+
+    private void NavigateToPage(
+        string page,
+        FrameworkCardViewModel? framework = null,
+        PageState? previousState = null)
+    {
+        var next = new PageState(page, framework);
+        if (AreSamePage(CapturePageState(), next))
+        {
+            committedPageState = next;
+            return;
+        }
+
+        backHistory.Push(previousState ?? CapturePageState());
+        forwardHistory.Clear();
+        RestorePageState(next);
+        NotifyNavigationChanged();
+    }
+
+    private PageState CapturePageState() => new(CurrentPage, SelectedFramework);
+
+    private static bool AreSamePage(PageState left, PageState right) =>
+        string.Equals(left.Page, right.Page, StringComparison.Ordinal)
+        && string.Equals(
+            left.Framework?.Framework.Id,
+            right.Framework?.Framework.Id,
+            StringComparison.Ordinal);
+
+    private void NavigateHistory(Stack<PageState> source, Stack<PageState> destination)
+    {
+        if (source.Count == 0)
+        {
+            return;
+        }
+
+        destination.Push(CapturePageState());
+        RestorePageState(source.Pop());
+        NotifyNavigationChanged();
+    }
+
+    private void RestorePageState(PageState state)
+    {
+        isRestoringNavigation = true;
+        var framework = state.Framework;
+        if (framework is not null)
+        {
+            framework = framework with
+            {
+                IsFavorite = favoriteFrameworkIds.Contains(framework.Framework.Id)
+            };
+        }
+
+        SelectedFramework = framework;
+        CurrentPage = state.Page;
+        committedPageState = new PageState(state.Page, framework);
+        isRestoringNavigation = false;
+    }
+
+    private void NotifyNavigationChanged()
+    {
+        OnPropertyChanged(nameof(CanNavigateBack));
+        OnPropertyChanged(nameof(CanNavigateForward));
+        NavigateBackCommand.NotifyCanExecuteChanged();
+        NavigateForwardCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task SavePreferencesAsync()
+    {
+        if (preferencesStore is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var preferences = new LocalPreferences(
+                SelectedTheme,
+                favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray());
+            await preferencesStore.SaveAsync(preferences);
+            PreferencesError = null;
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or JsonException
+                or ArgumentException)
+        {
+            PreferencesError = $"Impossible d’enregistrer les préférences locales : {exception.Message}";
+            StatusText = "Préférences non sauvegardées.";
+        }
     }
 
     private void InvalidatePendingPlan()

@@ -1,0 +1,95 @@
+using FrameForge.Desktop.Services;
+
+namespace FrameForge.Desktop.Tests;
+
+public sealed class LocalPreferencesStoreTests
+{
+    [Fact]
+    public async Task LoadAsync_WhenFileDoesNotExist_ReturnsDefaults()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var store = new LocalPreferencesStore(Path.Combine(directory, "preferences.json"));
+
+            var preferences = await store.LoadAsync();
+
+            Assert.Equal("Sombre", preferences.Theme);
+            Assert.Empty(preferences.FavoriteFrameworkIds);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsyncAndLoadAsync_RoundTripPreferencesAndReplaceExistingFile()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var filePath = Path.Combine(directory, "preferences.json");
+            var store = new LocalPreferencesStore(filePath);
+
+            await store.SaveAsync(new LocalPreferences("Clair", ["react", "asp-net-core"]));
+            await store.SaveAsync(new LocalPreferences("Contraste élevé", ["avalonia"]));
+
+            var loaded = await store.LoadAsync();
+
+            Assert.Equal("Contraste élevé", loaded.Theme);
+            Assert.Equal("avalonia", Assert.Single(loaded.FavoriteFrameworkIds));
+            Assert.Equal("preferences.json", Assert.Single(Directory.GetFiles(directory)
+                .Select(Path.GetFileName)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task LoadAsync_WhenJsonIsMalformed_ThrowsJsonException()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var filePath = Path.Combine(directory, "preferences.json");
+            await File.WriteAllTextAsync(filePath, "{ not valid json");
+
+            var store = new LocalPreferencesStore(filePath);
+
+            await Assert.ThrowsAsync<System.Text.Json.JsonException>(() => store.LoadAsync());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenParentPathIsAFile_PropagatesIoError()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var parentFile = Path.Combine(directory, "not-a-directory");
+            await File.WriteAllTextAsync(parentFile, "file");
+            var store = new LocalPreferencesStore(Path.Combine(parentFile, "preferences.json"));
+
+            await Assert.ThrowsAnyAsync<IOException>(() =>
+                store.SaveAsync(new LocalPreferences("Sombre", Array.Empty<string>())));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static string CreateTestDirectory()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"frameforge-preferences-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}

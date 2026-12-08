@@ -23,7 +23,15 @@ public partial class App : Application
             var (catalog, error) = LoadCatalog();
             var generator = new LocalProjectGenerator(Path.Combine(AppContext.BaseDirectory, "global.json"));
             var generationService = new LocalProjectGenerationService(generator);
-            desktop.MainWindow = new MainWindow(new MainWindowViewModel(catalog, error, generationService));
+            var preferencesStore = new LocalPreferencesStore();
+            var (preferences, preferencesError) = LoadPreferences(preferencesStore);
+            desktop.MainWindow = new MainWindow(new MainWindowViewModel(
+                catalog,
+                error,
+                generationService,
+                preferencesError is null ? preferencesStore : null,
+                preferences,
+                preferencesError));
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -40,6 +48,25 @@ public partial class App : Application
         catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException)
         {
             return (null, $"Le catalogue local est indisponible. Vérifiez le fichier catalog/frameworks.json. Détail : {exception.Message}");
+        }
+    }
+
+    private static (LocalPreferences Preferences, string? Error) LoadPreferences(
+        LocalPreferencesStore preferencesStore)
+    {
+        try
+        {
+            var preferences = Task.Run(() => preferencesStore.LoadAsync()).GetAwaiter().GetResult();
+            return (preferences, null);
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or JsonException)
+        {
+            return (
+                new LocalPreferences("Sombre", Array.Empty<string>()),
+                $"Les préférences locales n’ont pas pu être lues. Les modifications ne seront pas enregistrées tant que ce fichier n’est pas corrigé : {exception.Message}");
         }
     }
 }

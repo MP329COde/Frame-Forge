@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Styling;
 using FrameForge.Desktop.Design;
 using FrameForge.Desktop.ViewModels;
@@ -29,6 +30,15 @@ public partial class MainWindow : Window
         if (DataContext is MainWindowViewModel viewModel)
         {
             viewModel.IsSidebarExpanded = eventArgs.NewSize.Width >= SidebarCollapseWidth;
+        }
+    }
+
+    private void HandleGlobalSearchKeyDown(object? sender, KeyEventArgs eventArgs)
+    {
+        if (eventArgs.Key == Key.Enter && DataContext is MainWindowViewModel viewModel)
+        {
+            viewModel.NavigateToCatalogCommand.Execute(null);
+            eventArgs.Handled = true;
         }
     }
 
