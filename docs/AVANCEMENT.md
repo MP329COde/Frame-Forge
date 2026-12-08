@@ -56,4 +56,4 @@ Mis à jour le 8 décembre 2026.
 
 ## Prochaine tâche
 
-Poursuivre les étapes CLI et desktop sans annoncer comme disponibles les fonctions encore absentes.
+Consulter le [plan détaillé](PLAN.md), puis réaliser les lots Core et Desktop qui sont prêts sans annoncer comme disponibles les fonctions encore absentes.

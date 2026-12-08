@@ -2,7 +2,7 @@
 
 FrameForge vise à réunir une CLI, une application de bureau multiplateforme, un serveur auto-hébergé et un catalogue web statique pour créer et gérer des projets de développement.
 
-Le dépôt est en cours de construction. Consultez [l'état d'avancement](docs/AVANCEMENT.md) pour connaître les fonctions présentes et leurs limites ; les produits non encore implémentés ne sont pas annoncés comme disponibles.
+Le dépôt est en cours de construction. Consultez [l'état d'avancement](docs/AVANCEMENT.md) pour connaître les fonctions présentes et leurs limites, ainsi que le [plan détaillé](docs/PLAN.md) pour les travaux restants ; les produits non encore implémentés ne sont pas annoncés comme disponibles.
 
 ## Prérequis
 
