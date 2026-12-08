@@ -1,0 +1,20 @@
+# Build outputs
+**/bin/
+**/obj/
+**/TestResults/
+
+# IDE and user files
+.vs/
+.idea/
+*.user
+*.suo
+
+# Local application data and secrets
+appsettings.Development.json
+*.local.json
+.env
+.env.*
+!.env.example
+
+# Generated site output
+site-output/
