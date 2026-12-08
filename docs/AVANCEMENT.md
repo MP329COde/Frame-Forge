@@ -5,14 +5,14 @@ Mis à jour le 8 décembre 2026.
 ## État
 
 - Étape 0 — Initialisation : terminée localement.
-- Étape 1 — Core : en cours (catalogue, validation de données, analyse, planification et moteur transactionnel présents ; résolution de modules et format de recette déclaratif manquants).
+- Étape 1 — Core : en cours (catalogue, validation, analyse, planification, moteur transactionnel et résolution déterministe des dépendances de modules présents ; format de recette versionné et exécution des opérations de modules manquants).
 - Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; `doctor` diagnostique les prérequis sans modification ; les autres commandes CLI restent manquantes.
 - Étape 3 — Application desktop : shell reconstruit autour de la maquette, navigation précédente/suivante, barre latérale adaptative, thèmes et palette de commandes clavier.
-- Étape 4 — Interface et création : accueil, recommandations locales actionnables, catalogue filtrable, comparaison jusqu'à trois frameworks, favoris persistés localement, fiches et première génération via le planificateur et le moteur partagés avec la CLI ; modules et assistant complet restent à construire.
+- Étape 4 — Interface et création : accueil, recommandations locales actionnables, catalogue filtrable avec tri, vues grille/liste et pagination, comparaison jusqu'à trois frameworks, favoris persistés localement, fiches et première génération via le planificateur et le moteur partagés avec la CLI ; intégration des modules et assistant complet restent à construire.
 - Étapes 5, 6 et 9 : non commencées.
 - Étape 7 — Serveur : première API de lecture du catalogue avec santé, fiches, OpenAPI, limitation de débit et HTTPS hors boucle locale ; authentification, persistance, publication et déploiement absents.
-- Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML et génération ajoutés ; validation navigateur non effectuée.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable par catégorie/langage, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Il conserve jusqu'à dix projets générés récents et permet d'en restaurer la configuration sans démarrer une nouvelle génération ; les fichiers de préférences existants sans historique restent compatibles. Les erreurs de lecture ou d'écriture des préférences sont affichées, sans écraser un fichier illisible au démarrage. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local. `FrameForge.Server` expose uniquement les routes de lecture documentées.
+- Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable et triable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML, génération et tests JavaScript de tri ajoutés ; validation navigateur non effectuée.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Core résout les dépendances transitives de modules de façon déterministe et rapporte modules inconnus, incompatibilités, conflits et cycles ; ses opérations déclaratives ne sont pas exécutées par le générateur. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable avec tri A–Z/Z–A, vues grille/liste et pagination par 12, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Il conserve jusqu'à dix projets générés récents et permet d'en restaurer la configuration sans démarrer une nouvelle génération ; les fichiers de préférences existants sans historique restent compatibles. Les erreurs de lecture ou d'écriture des préférences sont affichées, sans écraser un fichier illisible au démarrage. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local et offre le tri A–Z/Z–A. `FrameForge.Server` expose uniquement les routes de lecture documentées.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -30,13 +30,14 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln --no-restore --verbosity quiet` : réussi, 70 tests (30 Core, 4 infrastructure, 28 desktop, 2 site, 6 serveur), après ajout de l'historique des projets récents.
+- `dotnet test FrameForge.sln --no-restore --verbosity quiet` : réussi, 92 tests (38 Core, 4 infrastructure, 40 desktop, 4 site, 6 serveur), après ajout du résolveur de modules, du tri de catalogue et de la pagination.
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
-- `dotnet build FrameForge.sln --no-restore` : réussi après l'ajout du projet desktop.
+- `dotnet build FrameForge.sln --no-restore --verbosity quiet` : réussi, 0 avertissement, 0 erreur, après ajout du tri, de la pagination et du résolveur de modules.
 - L'application Avalonia et le flux de génération compilent avec zéro avertissement ; le shell mis à jour a été lancé et son processus vérifié, mais la comparaison visuelle pixel par pixel reste à faire.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
 - `dotnet run --project src/FrameForge.Cli -- doctor` et `doctor --json` : exécutés ; SDK .NET 10, modèle Avalonia, Node.js et npm détectés localement, sans modification de l'environnement.
 - `dotnet run --project src/FrameForge.Site -- --output /tmp/...` : généré ; pages attendues présentes, JavaScript validé par `node --check`, liens de fiches contrôlés et dossier temporaire nettoyé.
+- `node tests/FrameForge.Site.Tests/catalogue.test.js /tmp/frameforge-site-sort-validation/assets/site.js` : 3 tests JavaScript de tri, stabilité, filtres et état vide réussis ; le dossier généré a été nettoyé.
 - Tests serveur : démarrage Kestrel local, routes santé/catalogue/framework/OpenAPI, refus des méthodes d'écriture et politique HTTPS pour adresses boucle locale/distantes.
 - Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
 - Analyse : description de projet française et négation Docker exercées en texte et JSON.
@@ -48,10 +49,10 @@ Mis à jour le 8 décembre 2026.
 
 ## Travail restant
 
-- Ajouter la résolution des dépendances de modules et le format versionné des recettes.
+- Ajouter un format versionné de recettes et connecter les opérations déclaratives des modules au planificateur et au moteur.
 - Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
-- Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), enrichir la gestion des projets récents en véritable bibliothèque et vérifier le rendu visuellement et sur les plateformes cibles.
-- Compléter le site avec tri, filtres supplémentaires et validation navigateur.
+- Terminer l'assistant desktop en quatre étapes (sélection et résolution des modules, configuration, journal/progression), enrichir la gestion des projets récents en véritable bibliothèque et vérifier le rendu visuellement et sur les plateformes cibles.
+- Ajouter des filtres supplémentaires au site et valider le rendu dans un navigateur.
 - Ajouter au serveur clés d'accès hachées, rôles, stockage SQLite, API de publication/synchronisation sécurisée, Docker Compose, reverse proxy et procédures de sauvegarde/restauration.
 
 ## Prochaine tâche
