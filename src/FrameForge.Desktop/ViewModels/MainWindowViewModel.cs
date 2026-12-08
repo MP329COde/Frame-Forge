@@ -48,6 +48,7 @@ public sealed record PaletteEntryViewModel(
 public partial class MainWindowViewModel : ObservableObject
 {
     private const int RecentProjectLimit = 10;
+    private const int CatalogPageSize = 12;
     private const string HomePage = "Accueil";
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
@@ -66,6 +67,7 @@ public partial class MainWindowViewModel : ObservableObject
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
     private bool isRestoringNavigation;
+    private int catalogPage = 1;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);
@@ -162,6 +164,7 @@ public partial class MainWindowViewModel : ObservableObject
         CatalogError = catalogError;
         PreferencesError = preferencesError;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
+        PagedFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         RecentProjects = new ObservableCollection<RecentProject>(preferences?.RecentProjects ?? []);
@@ -200,6 +203,18 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     public ObservableCollection<FrameworkCardViewModel> FilteredFrameworks { get; }
+
+    public ObservableCollection<FrameworkCardViewModel> PagedFrameworks { get; }
+
+    public int CatalogResultCount => FilteredFrameworks.Count;
+
+    public int CatalogPageNumber => catalogPage;
+
+    public int CatalogPageCount => (CatalogResultCount + CatalogPageSize - 1) / CatalogPageSize;
+
+    public string CatalogPageStatus => CatalogPageCount == 0
+        ? "0 résultat · Page 0 / 0"
+        : $"{CatalogResultCount} résultat(s) · Page {CatalogPageNumber} / {CatalogPageCount}";
 
     public ObservableCollection<FrameworkCardViewModel> DescriptionRecommendations { get; }
 
@@ -594,6 +609,34 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowCatalogList() => IsCatalogGridView = false;
 
+    [RelayCommand(CanExecute = nameof(CanGoToPreviousCatalogPage))]
+    private void PreviousCatalogPage()
+    {
+        if (!CanGoToPreviousCatalogPage())
+        {
+            return;
+        }
+
+        catalogPage--;
+        RefreshCatalogPage();
+    }
+
+    private bool CanGoToPreviousCatalogPage() => catalogPage > 1;
+
+    [RelayCommand(CanExecute = nameof(CanGoToNextCatalogPage))]
+    private void NextCatalogPage()
+    {
+        if (!CanGoToNextCatalogPage())
+        {
+            return;
+        }
+
+        catalogPage++;
+        RefreshCatalogPage();
+    }
+
+    private bool CanGoToNextCatalogPage() => catalogPage < CatalogPageCount;
+
     [RelayCommand]
     private void OpenDocumentation()
     {
@@ -829,7 +872,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnSearchQueryChanged(string value)
     {
-        RefreshFrameworks();
+        RefreshFrameworks(resetPage: true);
     }
 
     partial void OnPaletteQueryChanged(string value)
@@ -839,22 +882,22 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnSelectedCategoryChanged(string value)
     {
-        RefreshFrameworks();
+        RefreshFrameworks(resetPage: true);
     }
 
     partial void OnSelectedLanguageChanged(string value)
     {
-        RefreshFrameworks();
+        RefreshFrameworks(resetPage: true);
     }
 
     partial void OnShowFavoritesOnlyChanged(bool value)
     {
-        RefreshFrameworks();
+        RefreshFrameworks(resetPage: true);
     }
 
     partial void OnSelectedCatalogSortChanged(string value)
     {
-        RefreshFrameworks();
+        RefreshFrameworks(resetPage: true);
     }
 
     partial void OnIsCatalogGridViewChanged(bool value)
@@ -955,7 +998,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SidebarWidth));
     }
 
-    private void RefreshFrameworks()
+    private void RefreshFrameworks(bool resetPage = false)
     {
         FilteredFrameworks.Clear();
         if (catalog is not null)
@@ -981,7 +1024,25 @@ public partial class MainWindowViewModel : ObservableObject
             }
         }
 
+        catalogPage = resetPage ? 1 : Math.Min(catalogPage, Math.Max(1, CatalogPageCount));
+        OnPropertyChanged(nameof(CatalogResultCount));
+        OnPropertyChanged(nameof(CatalogPageCount));
         OnPropertyChanged(nameof(HasNoSearchResults));
+        RefreshCatalogPage();
+    }
+
+    private void RefreshCatalogPage()
+    {
+        PagedFrameworks.Clear();
+        foreach (var card in FilteredFrameworks.Skip((catalogPage - 1) * CatalogPageSize).Take(CatalogPageSize))
+        {
+            PagedFrameworks.Add(card);
+        }
+
+        OnPropertyChanged(nameof(CatalogPageNumber));
+        OnPropertyChanged(nameof(CatalogPageStatus));
+        PreviousCatalogPageCommand.NotifyCanExecuteChanged();
+        NextCatalogPageCommand.NotifyCanExecuteChanged();
     }
 
     private void NavigateToPage(

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using FrameForge.Core;
 using FrameForge.Desktop.Services;
 using FrameForge.Desktop.ViewModels;
@@ -230,6 +231,98 @@ public sealed class MainWindowViewModelTests
         viewModel.SelectedCatalogSort = "Ordre du catalogue";
         Assert.Equal(["zulu", "alpha-first", "alpha-second", "other"],
             viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(12, 1, 12)]
+    [InlineData(24, 2, 12)]
+    [InlineData(25, 3, 1)]
+    public void CatalogPaginationRespectsBoundariesAndCounts(int count, int pages, int lastPageSize)
+    {
+        var viewModel = CreatePaginatedViewModel(count);
+
+        Assert.Equal(count, viewModel.CatalogResultCount);
+        Assert.Equal(count, viewModel.FilteredFrameworks.Count);
+        Assert.Equal(pages, viewModel.CatalogPageCount);
+        Assert.Equal(Math.Min(12, count), viewModel.PagedFrameworks.Count);
+        var seenIds = viewModel.PagedFrameworks.Select(card => card.Framework.Id).ToList();
+        Assert.False(viewModel.PreviousCatalogPageCommand.CanExecute(null));
+        viewModel.PreviousCatalogPageCommand.Execute(null);
+        Assert.Equal(1, viewModel.CatalogPageNumber);
+
+        while (viewModel.NextCatalogPageCommand.CanExecute(null))
+        {
+            viewModel.NextCatalogPageCommand.Execute(null);
+            seenIds.AddRange(viewModel.PagedFrameworks.Select(card => card.Framework.Id));
+        }
+
+        Assert.Equal(viewModel.FilteredFrameworks.Select(card => card.Framework.Id), seenIds);
+        Assert.Equal(Math.Max(1, pages), viewModel.CatalogPageNumber);
+        Assert.Equal(lastPageSize, viewModel.PagedFrameworks.Count);
+        Assert.False(viewModel.HasNoSearchResults);
+        Assert.False(viewModel.NextCatalogPageCommand.CanExecute(null));
+        viewModel.NextCatalogPageCommand.Execute(null);
+        Assert.Equal(Math.Max(1, pages), viewModel.CatalogPageNumber);
+        if (pages > 1)
+        {
+            viewModel.PreviousCatalogPageCommand.Execute(null);
+            Assert.Equal(pages - 1, viewModel.CatalogPageNumber);
+            Assert.Equal(12, viewModel.PagedFrameworks.Count);
+        }
+    }
+
+    [Theory]
+    [InlineData("search")]
+    [InlineData("category")]
+    [InlineData("language")]
+    [InlineData("favorites")]
+    [InlineData("sort")]
+    public void ChangingCatalogCriteriaResetsLaterPage(string criterion)
+    {
+        var viewModel = CreatePaginatedViewModel(25);
+        viewModel.NextCatalogPageCommand.Execute(null);
+        viewModel.NextCatalogPageCommand.Execute(null);
+
+        switch (criterion)
+        {
+            case "search": viewModel.SearchQuery = "Framework 00"; break;
+            case "category": viewModel.SelectedCategory = "Web"; break;
+            case "language": viewModel.SelectedLanguage = "C#"; break;
+            case "favorites": viewModel.ShowFavoritesOnly = true; break;
+            case "sort": viewModel.SelectedCatalogSort = "Nom : Z à A"; break;
+        }
+
+        Assert.Equal(1, viewModel.CatalogPageNumber);
+        Assert.Equal(Math.Min(12, viewModel.CatalogResultCount), viewModel.PagedFrameworks.Count);
+        Assert.False(viewModel.PreviousCatalogPageCommand.CanExecute(null));
+        Assert.Equal(viewModel.CatalogResultCount == 0, viewModel.HasNoSearchResults);
+        Assert.Contains($"{viewModel.CatalogResultCount} résultat", viewModel.CatalogPageStatus);
+    }
+
+    [Fact]
+    public async Task RemovingFavoriteClampsPageAndPreservesLayoutAndNavigation()
+    {
+        var viewModel = CreatePaginatedViewModel(25, 13);
+        viewModel.ShowFavoritesOnly = true;
+        viewModel.ShowCatalogListCommand.Execute(null);
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        viewModel.NextCatalogPageCommand.Execute(null);
+        var lastFavorite = Assert.Single(viewModel.PagedFrameworks);
+        viewModel.OpenFrameworkDetailsCommand.Execute(lastFavorite);
+        viewModel.NavigateBackCommand.Execute(null);
+        Assert.True(viewModel.IsCatalogPage);
+        Assert.Equal(2, viewModel.CatalogPageNumber);
+        Assert.False(viewModel.IsCatalogGridView);
+
+        await viewModel.ToggleFavoriteCommand.ExecuteAsync(lastFavorite);
+
+        Assert.Equal(12, viewModel.CatalogResultCount);
+        Assert.Equal(1, viewModel.CatalogPageCount);
+        Assert.Equal(1, viewModel.CatalogPageNumber);
+        Assert.Equal(12, viewModel.PagedFrameworks.Count);
+        Assert.False(viewModel.HasNoSearchResults);
+        Assert.False(viewModel.IsCatalogGridView);
     }
 
     [Fact]
@@ -538,6 +631,26 @@ public sealed class MainWindowViewModelTests
 
     private static MainWindowViewModel CreateViewModel(FakeProjectGenerationService? service = null) =>
         new(CreateCatalog(), null, service ?? new FakeProjectGenerationService());
+
+    private static MainWindowViewModel CreatePaginatedViewModel(int count, int favoriteCount = 0)
+    {
+        var frameworks = Enumerable.Range(0, count).Select(index => new
+        {
+            id = $"framework-{index:00}",
+            name = $"Framework {index:00}",
+            language = index < 12 ? "C#" : "Python",
+            category = index < 12 ? "Web" : "Data",
+            description = "Example",
+            documentationUrl = "https://example.com/",
+            creationCommand = "example",
+            supportLevel = "reference"
+        });
+        using var stream = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(frameworks));
+        var favorites = Enumerable.Range(0, favoriteCount).Select(index => $"framework-{index:00}").ToArray();
+        return new MainWindowViewModel(
+            FrameworkCatalog.Load(stream), null, new FakeProjectGenerationService(),
+            preferences: new LocalPreferences("Sombre", favorites));
+    }
 
     private static FrameworkCatalog CreateCatalog()
     {

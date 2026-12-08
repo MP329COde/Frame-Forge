@@ -396,7 +396,7 @@ xmlns:services="using:FrameForge.Desktop.Services"
               <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
             </Border>
 
-            <ItemsControl ItemsSource="{Binding FilteredFrameworks}"
+            <ItemsControl ItemsSource="{Binding PagedFrameworks}"
                           HorizontalAlignment="Stretch">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -455,6 +455,13 @@ xmlns:services="using:FrameForge.Desktop.Services"
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <StackPanel IsVisible="{Binding HasCatalog}" Orientation="Horizontal"
+                        HorizontalAlignment="Center" Spacing="12">
+              <Button Command="{Binding PreviousCatalogPageCommand}">Précédent</Button>
+              <TextBlock Text="{Binding CatalogPageStatus}" VerticalAlignment="Center"/>
+              <Button Command="{Binding NextCatalogPageCommand}">Suivant</Button>
+            </StackPanel>
 
             <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state" Padding="24">
               <StackPanel HorizontalAlignment="Center" Spacing="8">
