@@ -1,0 +1,19 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Local tooling
+.vs/
+.idea/
+.DS_Store
+TestResults/
+coverage/
+
+# Local application data and secrets
+appsettings.Development.json
+*.local.json
+.env
+.env.*
+!.env.example
