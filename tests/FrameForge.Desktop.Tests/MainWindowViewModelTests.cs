@@ -365,7 +365,13 @@ public sealed class MainWindowViewModelTests
         try
         {
             var service = new FakeProjectGenerationService();
-            var viewModel = CreateViewModel(service);
+            var store = new LocalPreferencesStore(Path.Combine(outputDirectory, "preferences.json"));
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                service,
+                store,
+                await store.LoadAsync());
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = outputDirectory;
 
@@ -384,6 +390,18 @@ public sealed class MainWindowViewModelTests
             Assert.False(service.LastAllowNetwork);
             Assert.Contains("Projet créé", viewModel.GenerationMessage, StringComparison.Ordinal);
             Assert.Equal("Génération terminée.", viewModel.GenerationOutput);
+            var recentProject = Assert.Single(viewModel.RecentProjects);
+            Assert.Equal("DemoApi", recentProject.ProjectName);
+            Assert.Equal("asp-net-core", recentProject.TemplateId);
+            Assert.Equal(Path.Combine(outputDirectory, "DemoApi"), recentProject.ProjectPath);
+            Assert.Equal(recentProject, Assert.Single((await store.LoadAsync()).RecentProjects));
+
+            viewModel.UseRecentProjectSetupCommand.Execute(recentProject);
+
+            Assert.True(viewModel.IsNewProjectPage);
+            Assert.Equal("DemoApi", viewModel.NewProjectName);
+            Assert.Equal(outputDirectory, viewModel.OutputDirectory);
+            Assert.Equal("asp-net-core", viewModel.SelectedTemplate?.Framework.Id);
         }
         finally
         {

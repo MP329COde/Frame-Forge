@@ -47,6 +47,7 @@ public sealed record PaletteEntryViewModel(
 
 public partial class MainWindowViewModel : ObservableObject
 {
+    private const int RecentProjectLimit = 10;
     private const string HomePage = "Accueil";
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
@@ -157,6 +158,7 @@ public partial class MainWindowViewModel : ObservableObject
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
+        RecentProjects = new ObservableCollection<RecentProject>(preferences?.RecentProjects ?? []);
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
         CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
             .Select(framework => framework.Category)
@@ -197,7 +199,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<PaletteEntryViewModel> FilteredPaletteEntries { get; }
 
+    public ObservableCollection<RecentProject> RecentProjects { get; }
+
     public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
+
+    public bool HasRecentProjects => RecentProjects.Count > 0;
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
@@ -650,6 +656,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        var plan = pendingPlan;
         generationCancellation = new CancellationTokenSource();
         IsGenerating = true;
         GenerationMessage = "Génération en cours. Les dépendances du projet ne seront pas installées automatiquement.";
@@ -658,12 +665,18 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             var result = await projectGenerationService.GenerateAsync(
-                pendingPlan,
+                plan,
                 AllowNetworkAccess,
                 generationCancellation.Token);
             GenerationMessage = $"Projet créé : {result.ProjectPath}";
             GenerationOutput = FormatProcessOutput(result.StandardOutput, result.StandardError);
             StatusText = "Projet créé.";
+            AddRecentProject(new RecentProject(
+                plan.ProjectName,
+                plan.TemplateId,
+                result.ProjectPath,
+                DateTimeOffset.UtcNow));
+            await SavePreferencesAsync();
             pendingPlan = null;
         }
         catch (OperationCanceledException)
@@ -711,6 +724,30 @@ public partial class MainWindowViewModel : ObservableObject
     private void CancelGeneration()
     {
         generationCancellation?.Cancel();
+    }
+
+    [RelayCommand]
+    private void UseRecentProjectSetup(RecentProject? project)
+    {
+        if (project is null)
+        {
+            return;
+        }
+
+        var template = AvailableTemplates.FirstOrDefault(item =>
+            string.Equals(item.Framework.Id, project.TemplateId, StringComparison.Ordinal));
+        var outputDirectory = Path.GetDirectoryName(project.ProjectPath);
+        if (template is null || string.IsNullOrWhiteSpace(outputDirectory))
+        {
+            StatusText = "La configuration de ce projet n’est plus disponible.";
+            return;
+        }
+
+        SelectedTemplate = template;
+        NewProjectName = project.ProjectName;
+        OutputDirectory = outputDirectory;
+        NavigateToPage(NewProjectPage);
+        StatusText = "Configuration du projet restaurée. Vérifiez la destination avant toute génération.";
     }
 
     [RelayCommand]
@@ -983,7 +1020,8 @@ public partial class MainWindowViewModel : ObservableObject
         {
             var preferences = new LocalPreferences(
                 SelectedTheme,
-                favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray());
+                favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray(),
+                RecentProjects.ToArray());
             await preferencesStore.SaveAsync(preferences);
             PreferencesError = null;
         }
@@ -996,6 +1034,29 @@ public partial class MainWindowViewModel : ObservableObject
             PreferencesError = $"Impossible d’enregistrer les préférences locales : {exception.Message}";
             StatusText = "Préférences non sauvegardées.";
         }
+    }
+
+    private void AddRecentProject(RecentProject project)
+    {
+        var pathComparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        for (var index = RecentProjects.Count - 1; index >= 0; index--)
+        {
+            if (string.Equals(RecentProjects[index].ProjectPath, project.ProjectPath, pathComparison))
+            {
+                RecentProjects.RemoveAt(index);
+            }
+        }
+
+        RecentProjects.Insert(0, project);
+        while (RecentProjects.Count > RecentProjectLimit)
+        {
+            RecentProjects.RemoveAt(RecentProjects.Count - 1);
+        }
+
+        OnPropertyChanged(nameof(HasRecentProjects));
     }
 
     private void InvalidatePendingPlan()

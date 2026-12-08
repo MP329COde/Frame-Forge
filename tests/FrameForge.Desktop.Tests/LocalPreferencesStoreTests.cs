@@ -31,16 +31,43 @@ public sealed class LocalPreferencesStoreTests
         {
             var filePath = Path.Combine(directory, "preferences.json");
             var store = new LocalPreferencesStore(filePath);
+            var recentProject = new RecentProject(
+                "FrameForgeDemo",
+                "asp-net-core",
+                Path.Combine(directory, "FrameForgeDemo"),
+                DateTimeOffset.Parse("2026-12-08T17:00:00Z"));
 
             await store.SaveAsync(new LocalPreferences("Clair", ["react", "asp-net-core"]));
-            await store.SaveAsync(new LocalPreferences("Contraste élevé", ["avalonia"]));
+            await store.SaveAsync(new LocalPreferences("Contraste élevé", ["avalonia"], [recentProject]));
 
             var loaded = await store.LoadAsync();
 
             Assert.Equal("Contraste élevé", loaded.Theme);
             Assert.Equal("avalonia", Assert.Single(loaded.FavoriteFrameworkIds));
+            Assert.Equal(recentProject, Assert.Single(loaded.RecentProjects));
             Assert.Equal("preferences.json", Assert.Single(Directory.GetFiles(directory)
                 .Select(Path.GetFileName)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task LoadAsync_WhenRecentProjectsAreMissingFromOlderPreferences_ReturnsEmptyHistory()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var filePath = Path.Combine(directory, "preferences.json");
+            await File.WriteAllTextAsync(filePath, """{"theme":"Clair","favoriteFrameworkIds":["react"]}""");
+
+            var preferences = await new LocalPreferencesStore(filePath).LoadAsync();
+
+            Assert.Equal("Clair", preferences.Theme);
+            Assert.Equal("react", Assert.Single(preferences.FavoriteFrameworkIds));
+            Assert.Empty(preferences.RecentProjects);
         }
         finally
         {

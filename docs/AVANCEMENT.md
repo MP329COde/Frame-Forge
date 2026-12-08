@@ -12,7 +12,7 @@ Mis à jour le 8 décembre 2026.
 - Étapes 5, 6 et 9 : non commencées.
 - Étape 7 — Serveur : première API de lecture du catalogue avec santé, fiches, OpenAPI, limitation de débit et HTTPS hors boucle locale ; authentification, persistance, publication et déploiement absents.
 - Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML et génération ajoutés ; validation navigateur non effectuée.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable par catégorie/langage, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Les erreurs de lecture ou d'écriture des préférences sont affichées, sans écraser un fichier illisible au démarrage. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local. `FrameForge.Server` expose uniquement les routes de lecture documentées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable par catégorie/langage, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Il conserve jusqu'à dix projets générés récents et permet d'en restaurer la configuration sans démarrer une nouvelle génération ; les fichiers de préférences existants sans historique restent compatibles. Les erreurs de lecture ou d'écriture des préférences sont affichées, sans écraser un fichier illisible au démarrage. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local. `FrameForge.Server` expose uniquement les routes de lecture documentées.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -30,7 +30,7 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln` : réussi, 69 tests (30 Core, 4 infrastructure, 27 desktop, 2 site, 6 serveur).
+- `dotnet test FrameForge.sln --no-restore --verbosity quiet` : réussi, 70 tests (30 Core, 4 infrastructure, 28 desktop, 2 site, 6 serveur), après ajout de l'historique des projets récents.
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi après l'ajout du projet desktop.
 - L'application Avalonia et le flux de génération compilent avec zéro avertissement ; le shell mis à jour a été lancé et son processus vérifié, mais la comparaison visuelle pixel par pixel reste à faire.
@@ -50,7 +50,7 @@ Mis à jour le 8 décembre 2026.
 
 - Ajouter la résolution des dépendances de modules et le format versionné des recettes.
 - Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
-- Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), ajouter la gestion persistante des projets et vérifier le rendu visuellement et sur les plateformes cibles.
+- Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), enrichir la gestion des projets récents en véritable bibliothèque et vérifier le rendu visuellement et sur les plateformes cibles.
 - Compléter le site avec tri, filtres supplémentaires et validation navigateur.
 - Ajouter au serveur clés d'accès hachées, rôles, stockage SQLite, API de publication/synchronisation sécurisée, Docker Compose, reverse proxy et procédures de sauvegarde/restauration.
 

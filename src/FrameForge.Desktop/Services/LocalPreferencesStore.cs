@@ -2,9 +2,18 @@ using System.Text.Json;
 
 namespace FrameForge.Desktop.Services;
 
+public sealed record RecentProject(
+    string ProjectName,
+    string TemplateId,
+    string ProjectPath,
+    DateTimeOffset GeneratedAt);
+
 public sealed record LocalPreferences
 {
-    public LocalPreferences(string theme, IReadOnlyList<string> favoriteFrameworkIds)
+    public LocalPreferences(
+        string theme,
+        IReadOnlyList<string> favoriteFrameworkIds,
+        IReadOnlyList<RecentProject>? recentProjects = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(favoriteFrameworkIds);
@@ -14,13 +23,21 @@ public sealed record LocalPreferences
             throw new ArgumentException("Favorite framework IDs cannot contain null values.", nameof(favoriteFrameworkIds));
         }
 
+        if (recentProjects?.Any(project => project is null) == true)
+        {
+            throw new ArgumentException("Recent projects cannot contain null values.", nameof(recentProjects));
+        }
+
         Theme = theme;
         FavoriteFrameworkIds = Array.AsReadOnly(favoriteFrameworkIds.ToArray());
+        RecentProjects = Array.AsReadOnly(recentProjects?.ToArray() ?? []);
     }
 
     public string Theme { get; }
 
     public IReadOnlyList<string> FavoriteFrameworkIds { get; }
+
+    public IReadOnlyList<RecentProject> RecentProjects { get; }
 }
 
 public sealed class LocalPreferencesStore
@@ -62,14 +79,20 @@ public sealed class LocalPreferencesStore
                 cancellationToken);
 
             if (storedPreferences?.Theme is null || storedPreferences.FavoriteFrameworkIds is null
-                || storedPreferences.FavoriteFrameworkIds.Any(id => id is null))
+                || storedPreferences.FavoriteFrameworkIds.Any(id => id is null)
+                || storedPreferences.RecentProjects?.Any(project =>
+                    project is null
+                    || string.IsNullOrWhiteSpace(project.ProjectName)
+                    || string.IsNullOrWhiteSpace(project.TemplateId)
+                    || !Path.IsPathFullyQualified(project.ProjectPath)) == true)
             {
-                throw new JsonException("The preferences file does not contain valid theme and favorite framework IDs.");
+                throw new JsonException("The preferences file does not contain valid theme, favorites, and recent projects.");
             }
 
             return new LocalPreferences(
                 storedPreferences.Theme,
-                storedPreferences.FavoriteFrameworkIds.Select(id => id!).ToArray());
+                storedPreferences.FavoriteFrameworkIds.Select(id => id!).ToArray(),
+                storedPreferences.RecentProjects?.Select(project => project!).ToArray());
         }
     }
 
@@ -122,5 +145,7 @@ public sealed class LocalPreferencesStore
         public string? Theme { get; init; }
 
         public List<string?>? FavoriteFrameworkIds { get; init; }
+
+        public List<RecentProject?>? RecentProjects { get; init; }
     }
 }

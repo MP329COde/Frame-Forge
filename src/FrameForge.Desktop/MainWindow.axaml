@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:FrameForge.Desktop.ViewModels"
+xmlns:services="using:FrameForge.Desktop.Services"
         x:Class="FrameForge.Desktop.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         x:CompileBindings="True"
@@ -231,7 +232,7 @@
                 <StackPanel Spacing="4">
                   <TextBlock Text="Favoris" Classes="muted"/>
                   <TextBlock Text="{Binding FavoriteCount}" FontSize="24" FontWeight="SemiBold"/>
-                  <TextBlock Text="Sélectionnés dans cette session" Classes="caption muted"/>
+                  <TextBlock Text="Enregistrés sur cet appareil" Classes="caption muted"/>
                 </StackPanel>
               </Border>
               <Border Classes="card" Margin="8,0,0,0">
@@ -289,6 +290,37 @@
                 </StackPanel>
               </Border>
             </Grid>
+
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Projets récents" Classes="section-title"/>
+                <TextBlock IsVisible="{Binding !HasRecentProjects}"
+                           Text="Les projets générés apparaîtront ici sur cet appareil."
+                           Classes="muted"/>
+                <ItemsControl ItemsSource="{Binding RecentProjects}"
+                              IsVisible="{Binding HasRecentProjects}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="services:RecentProject">
+                      <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                              Padding="0,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <StackPanel Spacing="3">
+                            <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding ProjectPath}" Classes="caption muted"
+                                       TextWrapping="Wrap"/>
+                          </StackPanel>
+                          <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseRecentProjectSetupCommand}"
+                                  CommandParameter="{Binding}">
+                            Réutiliser la configuration
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
 
             <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
               <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
