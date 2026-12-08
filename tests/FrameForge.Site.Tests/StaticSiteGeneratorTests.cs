@@ -34,6 +34,50 @@ public sealed class StaticSiteGeneratorTests
     }
 
     [Fact]
+    public async Task Generate_CatalogIncludesLabeledSortAndEncodedNames()
+    {
+        var root = CreateTemporaryDirectory();
+        var outputDirectory = Path.Combine(root, "site");
+        try
+        {
+            StaticSiteGenerator.Generate(CreateCatalog("Description", "React & Friends"), outputDirectory);
+
+            var catalogPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "catalogue", "index.html"));
+            Assert.Contains("<label>Trier par", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<select data-catalog-sort>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<option value=\"name-asc\">Nom (A à Z)</option>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<option value=\"name-desc\">Nom (Z à A)</option>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("data-name=\"React &amp; Friends\"", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("data-catalog-count aria-live=\"polite\"", catalogPage, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Generate_CatalogSortKeepsReferenceOnlySupport()
+    {
+        var root = CreateTemporaryDirectory();
+        var outputDirectory = Path.Combine(root, "site");
+        try
+        {
+            StaticSiteGenerator.Generate(CreateCatalog("Description", supportLevel: "reference"), outputDirectory);
+
+            var catalogPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "catalogue", "index.html"));
+            var composerPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
+            Assert.Contains($"<span class=\"badge\">{System.Net.WebUtility.HtmlEncode("Référence")}</span>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("data-support=\"Reference\"", composerPage, StringComparison.Ordinal);
+            Assert.Contains("data-command=\"npm create vite\"", composerPage, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RefusesExistingDestinationWithoutChangingIt()
     {
         var root = CreateTemporaryDirectory();
@@ -53,19 +97,21 @@ public sealed class StaticSiteGeneratorTests
         }
     }
 
-    private static FrameworkCatalog CreateCatalog(string description)
+    private static FrameworkCatalog CreateCatalog(string description, string name = "React", string supportLevel = "experimental")
     {
         var escapedDescription = System.Text.Json.JsonSerializer.Serialize(description);
+        var escapedName = System.Text.Json.JsonSerializer.Serialize(name);
+        var escapedSupportLevel = System.Text.Json.JsonSerializer.Serialize(supportLevel);
         var json = $$"""
             [{
               "id": "react",
-              "name": "React",
+              "name": {{escapedName}},
               "language": "TypeScript",
               "category": "Web",
               "description": {{escapedDescription}},
               "documentationUrl": "https://react.dev/",
               "creationCommand": "npm create vite",
-              "supportLevel": "experimental"
+              "supportLevel": {{escapedSupportLevel}}
             }]
             """;
 

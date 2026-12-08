@@ -197,6 +197,12 @@ public static class StaticSiteGenerator
                   {filters}
                 </select>
               </label>
+              <label>Trier par
+                <select data-catalog-sort>
+                  <option value="name-asc">Nom (A à Z)</option>
+                  <option value="name-desc">Nom (Z à A)</option>
+                </select>
+              </label>
               <p data-catalog-count aria-live="polite">{catalog.Frameworks.Count} résultats</p>
             </section>
             <div class="cards" data-catalog-list>
@@ -214,6 +220,7 @@ public static class StaticSiteGenerator
             <article class="card framework-card"
                      data-framework-card
                      data-search="{Encode(search)}"
+                     data-name="{Encode(framework.Name)}"
                      data-category="{Encode(framework.Category)}">
               <div class="card-heading">
                 <h2><a href="{Encode(frameworkPath)}">{Encode(framework.Name)}</a></h2>
@@ -420,10 +427,20 @@ public static class StaticSiteGenerator
         "use strict";
         const search = document.querySelector("[data-catalog-search]");
         const category = document.querySelector("[data-catalog-category]");
-        if (search && category) {
-          const cards = [...document.querySelectorAll("[data-framework-card]")];
+        const sort = document.querySelector("[data-catalog-sort]");
+        const list = document.querySelector("[data-catalog-list]");
+        if (search && category && sort && list) {
+          const cards = [...list.querySelectorAll("[data-framework-card]")];
           const count = document.querySelector("[data-catalog-count]");
           const empty = document.querySelector("[data-catalog-empty]");
+          const collator = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+          const sortCards = () => {
+            const direction = sort.value === "name-desc" ? -1 : 1;
+            cards
+              .map((card, index) => ({ card, index }))
+              .sort((a, b) => direction * collator.compare(a.card.dataset.name, b.card.dataset.name) || a.index - b.index)
+              .forEach(({ card }) => list.appendChild(card));
+          };
           const update = () => {
             const query = search.value.trim().toLocaleLowerCase();
             let visible = 0;
@@ -438,6 +455,8 @@ public static class StaticSiteGenerator
           };
           search.addEventListener("input", update);
           category.addEventListener("change", update);
+          sort.addEventListener("change", sortCards);
+          sortCards();
           update();
         }
         """;
