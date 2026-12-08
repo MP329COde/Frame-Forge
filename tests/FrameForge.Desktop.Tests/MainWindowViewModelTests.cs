@@ -112,6 +112,30 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void FrameworkCardsCanOpenDetailsAndBeCompared()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        var react = viewModel.FilteredFrameworks.Single(framework => framework.Framework.Id == "react");
+
+        viewModel.ToggleComparisonCommand.Execute(react);
+        Assert.Equal(1, viewModel.CompareCount);
+        Assert.Equal("react", Assert.Single(viewModel.ComparedFrameworks).Framework.Id);
+
+        viewModel.NavigateToCompareCommand.Execute(null);
+        Assert.True(viewModel.IsComparePage);
+
+        viewModel.ToggleComparisonCommand.Execute(react);
+        Assert.True(viewModel.HasNoComparisons);
+        Assert.Empty(viewModel.ComparedFrameworks);
+
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        viewModel.OpenFrameworkDetailsCommand.Execute(react);
+        Assert.True(viewModel.IsDetailPage);
+        Assert.Equal("React", viewModel.SelectedFrameworkName);
+    }
+
+    [Fact]
     public async Task SelectThemeCommandOnlyAcceptsAvailableThemes()
     {
         var viewModel = CreateViewModel();

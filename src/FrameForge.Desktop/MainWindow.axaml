@@ -124,6 +124,15 @@
                              HorizontalAlignment="Right" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsComparePage}" HorizontalAlignment="Stretch"
+                      Command="{Binding NavigateToCompareCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="⇄" Width="20"/>
+                  <TextBlock Text="Comparer" IsVisible="{Binding IsSidebarExpanded}"/>
+                  <TextBlock Text="{Binding CompareCount}" Classes="caption muted"
+                             IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
 
             <StackPanel Spacing="2">
@@ -335,15 +344,14 @@
               <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
             </Border>
 
-            <ListBox ItemsSource="{Binding FilteredFrameworks}"
-                     SelectedItem="{Binding SelectedFramework, Mode=TwoWay}"
-                     HorizontalAlignment="Stretch">
-              <ListBox.ItemsPanel>
+            <ItemsControl ItemsSource="{Binding FilteredFrameworks}"
+                          HorizontalAlignment="Stretch">
+              <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <UniformGrid Columns="3"/>
                 </ItemsPanelTemplate>
-              </ListBox.ItemsPanel>
-              <ListBox.ItemTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:FrameworkCardViewModel">
                   <Border Classes="card framework-card" Margin="4" MinHeight="190">
                     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
@@ -371,18 +379,29 @@
                         <TextBlock Text="{Binding SupportLabel}" FontSize="12"
                                    Foreground="{DynamicResource InfoBrush}"/>
                       </StackPanel>
-                      <Button Grid.Row="2" Classes="primary"
-                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
-                              CommandParameter="{Binding Framework.Id}"
-                              IsVisible="{Binding CanCreate}"
-                              HorizontalAlignment="Stretch">
-                        Créer avec ce framework
-                      </Button>
+                      <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="6">
+                        <Button Classes="nav"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFrameworkDetailsCommand}"
+                                CommandParameter="{Binding}">
+                          Fiche
+                        </Button>
+                        <Button Classes="nav"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleComparisonCommand}"
+                                CommandParameter="{Binding}">
+                          Comparer
+                        </Button>
+                        <Button Classes="primary"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                                CommandParameter="{Binding Framework.Id}"
+                                IsVisible="{Binding CanCreate}">
+                          Créer
+                        </Button>
+                      </WrapPanel>
                     </Grid>
                   </Border>
                 </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
             <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state" Padding="24">
               <StackPanel HorizontalAlignment="Center" Spacing="8">
@@ -393,6 +412,68 @@
                 <Button Classes="primary" Command="{Binding ResetCatalogFiltersCommand}"
                         HorizontalAlignment="Center">
                   Réinitialiser les filtres
+                </Button>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel IsVisible="{Binding IsComparePage}" Spacing="12">
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Comparez jusqu’à trois frameworks côte à côte."
+                           Classes="muted"/>
+                <Button Classes="primary" HorizontalAlignment="Left"
+                        Command="{Binding NavigateToCatalogCommand}">
+                  Ajouter depuis le catalogue
+                </Button>
+              </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding ComparedFrameworks}"
+                          IsVisible="{Binding !HasNoComparisons}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="3"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                  <Border Classes="card framework-card" Margin="4">
+                    <StackPanel Spacing="10">
+                      <TextBlock Text="{Binding Framework.Name}" Classes="section-title"
+                                 TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Framework.Category}"/>
+                      <TextBlock Text="{Binding Framework.Description}" TextWrapping="Wrap"
+                                 Classes="muted"/>
+                      <TextBlock Text="{Binding SupportLabel}" FontSize="12"
+                                 Foreground="{DynamicResource InfoBrush}"/>
+                      <WrapPanel Orientation="Horizontal" ItemSpacing="6">
+                        <Button Classes="nav"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleComparisonCommand}"
+                                CommandParameter="{Binding}">
+                          Retirer
+                        </Button>
+                        <Button Classes="primary"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                                CommandParameter="{Binding Framework.Id}"
+                                IsVisible="{Binding CanCreate}">
+                          Créer
+                        </Button>
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border IsVisible="{Binding HasNoComparisons}" Classes="card empty-state" Padding="24">
+              <StackPanel HorizontalAlignment="Center" Spacing="8">
+                <TextBlock Text="Aucun framework à comparer" Classes="section-title"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="Ajoutez-en depuis le catalogue pour comparer leurs usages et leur niveau de support."
+                           Classes="muted" TextWrapping="Wrap"/>
+                <Button Classes="primary" HorizontalAlignment="Center"
+                        Command="{Binding NavigateToCatalogCommand}">
+                  Ouvrir le catalogue
                 </Button>
               </StackPanel>
             </Border>
@@ -461,6 +542,11 @@
                   <Button Classes="primary" HorizontalAlignment="Stretch"
                           Command="{Binding OpenDocumentationCommand}">
                     Documentation officielle
+                  </Button>
+                  <Button Classes="nav" HorizontalAlignment="Stretch"
+                          Command="{Binding ToggleComparisonCommand}"
+                          CommandParameter="{Binding SelectedFramework}">
+                    Ajouter à la comparaison
                   </Button>
                 </StackPanel>
               </Border>

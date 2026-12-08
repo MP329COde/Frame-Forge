@@ -43,6 +43,7 @@ public partial class MainWindowViewModel : ObservableObject
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
     private const string DetailPage = "Détail";
+    private const string ComparePage = "Comparer";
     private const string NewProjectPage = "Nouveau projet";
 
     private readonly FrameworkCatalog? catalog;
@@ -51,6 +52,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly Stack<PageState> backHistory = new();
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
+    private readonly List<string> comparedFrameworkIds = [];
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
     private bool isRestoringNavigation;
@@ -206,6 +208,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsDetailPage => CurrentPage == DetailPage && SelectedFramework is not null;
 
+    public bool IsComparePage => CurrentPage == ComparePage;
+
     public bool IsNewProjectPage => CurrentPage == NewProjectPage;
 
     public bool IsCatalogNavigationActive => IsCatalogPage || IsDetailPage;
@@ -254,6 +258,22 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
+    public int CompareCount => comparedFrameworkIds.Count;
+
+    public bool HasNoComparisons => comparedFrameworkIds.Count == 0;
+
+    public IReadOnlyList<FrameworkCardViewModel> ComparedFrameworks => catalog is null
+        ? Array.Empty<FrameworkCardViewModel>()
+        : comparedFrameworkIds
+            .Select(catalog.FindById)
+            .OfType<FrameworkDefinition>()
+            .Select(framework =>
+            {
+                var card = FrameworkCardViewModel.From(framework);
+                return card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) };
+            })
+            .ToArray();
+
     public bool IsSelectedFrameworkFavorite => SelectedFramework?.IsFavorite ?? false;
 
     public bool HasDescriptionRecommendations => DescriptionRecommendations.Count > 0;
@@ -261,7 +281,7 @@ public partial class MainWindowViewModel : ObservableObject
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
-        CatalogPage or DetailPage => "EXPLORER",
+        CatalogPage or DetailPage or ComparePage => "EXPLORER",
         _ => "FRAMEFORGE"
     };
 
@@ -310,6 +330,47 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateBackToCatalog()
     {
         NavigateToPage(CatalogPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToCompare()
+    {
+        NavigateToPage(ComparePage);
+    }
+
+    [RelayCommand]
+    private void OpenFrameworkDetails(FrameworkCardViewModel? framework)
+    {
+        if (framework is not null)
+        {
+            SelectedFramework = framework;
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleComparison(FrameworkCardViewModel? framework)
+    {
+        if (framework is null)
+        {
+            return;
+        }
+
+        var id = framework.Framework.Id;
+        if (!comparedFrameworkIds.Remove(id))
+        {
+            if (comparedFrameworkIds.Count >= 3)
+            {
+                StatusText = "Vous pouvez comparer jusqu’à trois frameworks.";
+                return;
+            }
+
+            comparedFrameworkIds.Add(id);
+        }
+
+        OnPropertyChanged(nameof(ComparedFrameworks));
+        OnPropertyChanged(nameof(CompareCount));
+        OnPropertyChanged(nameof(HasNoComparisons));
+        StatusText = $"{CompareCount} framework(s) sélectionné(s) pour la comparaison.";
     }
 
     [RelayCommand]
@@ -601,6 +662,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));
         OnPropertyChanged(nameof(IsDetailPage));
+        OnPropertyChanged(nameof(IsComparePage));
         OnPropertyChanged(nameof(IsNewProjectPage));
         OnPropertyChanged(nameof(IsCatalogNavigationActive));
         OnPropertyChanged(nameof(CurrentPageTitle));
