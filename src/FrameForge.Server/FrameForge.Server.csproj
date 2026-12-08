@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>FrameForge.Server</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
+    <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

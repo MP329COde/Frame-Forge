@@ -1,0 +1,69 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
+using FrameForge.Server;
+
+namespace FrameForge.Server.Tests;
+
+public sealed class ServerApplicationTests
+{
+    [Theory]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("::1", false)]
+    [InlineData("::ffff:127.0.0.1", false)]
+    [InlineData("10.0.0.2", true)]
+    public void RequiresHttps_OnlyForNonLoopbackAddresses(string address, bool expected)
+    {
+        Assert.Equal(expected, ServerTransportPolicy.RequiresHttps(IPAddress.Parse(address)));
+    }
+
+    [Fact]
+    public void RequiresHttps_WhenRemoteAddressIsUnknown()
+    {
+        Assert.True(ServerTransportPolicy.RequiresHttps(null));
+    }
+
+    [Fact]
+    public async Task ApiServesCatalogAndOpenApiButDoesNotExposeWriteRoutes()
+    {
+        await using var app = ServerApplication.Create(["--urls", "http://127.0.0.1:0"]);
+        await app.StartAsync();
+        try
+        {
+            var server = app.Services.GetRequiredService<IServer>();
+            var address = server.Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+            using var client = new HttpClient { BaseAddress = new Uri(address) };
+
+            var health = await client.GetFromJsonAsync<HealthResponse>("/api/v1/health");
+            Assert.Equal("ok", health?.Status);
+
+            using var catalogResponse = await client.GetAsync("/api/v1/catalog");
+            Assert.Equal(HttpStatusCode.OK, catalogResponse.StatusCode);
+            var catalog = await catalogResponse.Content.ReadAsStringAsync();
+            Assert.Contains("asp-net-core", catalog, StringComparison.Ordinal);
+
+            using var frameworkResponse = await client.GetAsync("/api/v1/frameworks/react");
+            Assert.Equal(HttpStatusCode.OK, frameworkResponse.StatusCode);
+
+            using var missingFrameworkResponse = await client.GetAsync("/api/v1/frameworks/unknown");
+            Assert.Equal(HttpStatusCode.NotFound, missingFrameworkResponse.StatusCode);
+
+            using var openApiResponse = await client.GetAsync("/openapi/v1.json");
+            Assert.Equal(HttpStatusCode.OK, openApiResponse.StatusCode);
+            var openApi = await openApiResponse.Content.ReadAsStringAsync();
+            Assert.Contains("\"openapi\": \"3.1.0\"", openApi, StringComparison.Ordinal);
+            Assert.Contains("/api/v1/frameworks/{id}", openApi, StringComparison.Ordinal);
+
+            using var writeResponse = await client.PostAsync("/api/v1/catalog", content: null);
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, writeResponse.StatusCode);
+        }
+        finally
+        {
+            await app.StopAsync();
+        }
+    }
+
+    private sealed record HealthResponse(string Status);
+}

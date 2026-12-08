@@ -9,9 +9,10 @@ Mis à jour le 8 décembre 2026.
 - Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; `doctor` diagnostique les prérequis sans modification ; les autres commandes CLI restent manquantes.
 - Étape 3 — Application desktop : design system, navigation et thèmes compilables.
 - Étape 4 — Interface et création : accueil, description, catalogue, fiches et première génération de projet via le planificateur et le moteur partagés avec la CLI ; comparaison, modules et assistant complet restent à construire.
-- Étapes 5 à 7 et 9 : non commencées.
+- Étapes 5, 6 et 9 : non commencées.
+- Étape 7 — Serveur : première API de lecture du catalogue avec santé, fiches, OpenAPI, limitation de débit et HTTPS hors boucle locale ; authentification, persistance, publication et déploiement absents.
 - Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML et génération ajoutés ; validation navigateur non effectuée.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit une navigation Accueil/Description/Catalogue/Détail/Nouveau projet, la recherche locale, l'analyse de description, le plan préalable vérifiable, la génération locale et les thèmes sombre/clair/contraste élevé/système. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Le desktop fournit une navigation Accueil/Description/Catalogue/Détail/Nouveau projet, la recherche locale, l'analyse de description, le plan préalable vérifiable, la génération locale et les thèmes sombre/clair/contraste élevé/système. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local. `FrameForge.Server` expose uniquement les routes de lecture documentées.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -29,13 +30,14 @@ Mis à jour le 8 décembre 2026.
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissements, 0 erreurs.
-- `dotnet test FrameForge.sln` : réussi, 42 tests (30 Core, 4 infrastructure, 6 desktop, 2 site).
+- `dotnet test FrameForge.sln` : réussi, 48 tests (30 Core, 4 infrastructure, 6 desktop, 2 site, 6 serveur).
 - `dotnet format FrameForge.sln --verify-no-changes` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi après l'ajout du projet desktop.
 - L'application Avalonia et le flux de génération compilent avec zéro avertissement ; l'exécution et le rendu visuel n'ont pas encore été vérifiés.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
 - `dotnet run --project src/FrameForge.Cli -- doctor` et `doctor --json` : exécutés ; SDK .NET 10, modèle Avalonia, Node.js et npm détectés localement, sans modification de l'environnement.
 - `dotnet run --project src/FrameForge.Site -- --output /tmp/...` : généré ; pages attendues présentes, JavaScript validé par `node --check`, liens de fiches contrôlés et dossier temporaire nettoyé.
+- Tests serveur : démarrage Kestrel local, routes santé/catalogue/framework/OpenAPI, refus des méthodes d'écriture et politique HTTPS pour adresses boucle locale/distantes.
 - Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
 - Analyse : description de projet française et négation Docker exercées en texte et JSON.
 - `frameforge new demo --template asp-net-core --dry-run` : aucun fichier créé.
@@ -49,7 +51,8 @@ Mis à jour le 8 décembre 2026.
 - Ajouter la résolution des dépendances de modules et le format versionné des recettes.
 - Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
 - Terminer l'assistant desktop en quatre étapes (modules, configuration, journal/progression), puis vérifier le rendu visuellement et sur les plateformes cibles.
-- Compléter le site avec tri, filtres supplémentaires et validation navigateur ; construire le serveur auto-hébergé.
+- Compléter le site avec tri, filtres supplémentaires et validation navigateur.
+- Ajouter au serveur clés d'accès hachées, rôles, stockage SQLite, API de publication/synchronisation sécurisée, Docker Compose, reverse proxy et procédures de sauvegarde/restauration.
 
 ## Prochaine tâche
 
