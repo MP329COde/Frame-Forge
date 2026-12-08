@@ -11,7 +11,8 @@
         MinHeight="{DynamicResource MinimumWindowHeight}"
         SizeChanged="HandleSizeChanged">
 
-  <Grid RowDefinitions="4,48,* ,28">
+  <Grid>
+  <Grid RowDefinitions="4,48,* ,28" IsEnabled="{Binding !IsPaletteOpen}">
     <Border Grid.Row="0">
       <Border.Background>
         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
@@ -54,10 +55,13 @@
           <TextBlock Text="{Binding CurrentPageSection}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
         </Border>
 
-        <TextBox Grid.Column="5" Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 PlaceholderText="Rechercher un framework, une action…"
-                 MaxWidth="380" HorizontalAlignment="Center" MinWidth="220"
-                 KeyDown="HandleGlobalSearchKeyDown"/>
+        <Grid Grid.Column="5" ColumnDefinitions="*,Auto" MaxWidth="440" MinWidth="220">
+          <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="Rechercher un framework…"
+                   KeyDown="HandleGlobalSearchKeyDown"/>
+          <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}"
+                  ToolTip.Tip="Palette de commandes (⌘K / Ctrl+K)" Content="⌘K / Ctrl+K"/>
+        </Grid>
 
         <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
           <Button Classes="theme-option"
@@ -702,6 +706,42 @@
         <TextBlock Grid.Column="2" Text="{Binding FrameworkCount}" Classes="caption"
                    Margin="8,0,0,0"/>
       </Grid>
+    </Border>
+  </Grid>
+    <Border Classes="palette-overlay" IsVisible="{Binding IsPaletteOpen}"
+            Background="#99000000" PointerPressed="HandlePaletteOverlayPointerPressed">
+      <Border Classes="palette-panel" Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+              Width="560" MaxWidth="560" Margin="16,96,16,16" Padding="16"
+              HorizontalAlignment="Center" VerticalAlignment="Top">
+        <Grid RowDefinitions="Auto,Auto,*" MaxHeight="560" RowSpacing="10">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="PaletteSearchBox"
+                     AutomationProperties.Name="Rechercher dans la palette de commandes"
+                     PlaceholderText="Que voulez-vous faire ?"
+                     Text="{Binding PaletteQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Grid.Column="1" Content="Fermer" Command="{Binding ClosePaletteCommand}"/>
+          </Grid>
+          <TextBlock Grid.Row="1" Text="Aucun résultat" IsVisible="{Binding HasNoPaletteResults}"
+                     Classes="muted" Margin="4,8"/>
+          <ListBox x:Name="PaletteResults" Grid.Row="2" ItemsSource="{Binding FilteredPaletteEntries}"
+                   SelectedItem="{Binding SelectedPaletteEntry, Mode=TwoWay}"
+                   AutomationProperties.Name="Commandes">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteEntryViewModel">
+                <Button Classes="palette-entry" HorizontalAlignment="Stretch"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExecutePaletteEntryCommand}"
+                        CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Kind}" Classes="muted"/>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
     </Border>
   </Grid>
 </Window>

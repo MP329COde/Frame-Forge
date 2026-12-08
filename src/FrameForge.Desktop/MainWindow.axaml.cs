@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using FrameForge.Desktop.Design;
 using FrameForge.Desktop.ViewModels;
 using System.ComponentModel;
@@ -11,10 +13,13 @@ namespace FrameForge.Desktop;
 public partial class MainWindow : Window
 {
     private const double SidebarCollapseWidth = 1100;
+    private IInputElement? focusBeforePalette;
 
     public MainWindow()
     {
         InitializeComponent();
+        AddHandler(KeyDownEvent, HandleWindowKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Tunnel);
     }
 
     public MainWindow(MainWindowViewModel viewModel) : this()
@@ -42,12 +47,100 @@ public partial class MainWindow : Window
         }
     }
 
+    private void HandlePaletteOverlayPointerPressed(object? sender, PointerPressedEventArgs eventArgs)
+    {
+        if (ReferenceEquals(sender, eventArgs.Source)
+            && DataContext is MainWindowViewModel viewModel)
+        {
+            viewModel.ClosePaletteCommand.Execute(null);
+        }
+    }
+
+    private void HandleWindowKeyDown(object? sender, KeyEventArgs eventArgs)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        var shortcutModifier = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+        if (eventArgs.Key == Key.K && eventArgs.KeyModifiers == shortcutModifier)
+        {
+            if (!viewModel.IsPaletteOpen)
+            {
+                viewModel.OpenPaletteCommand.Execute(null);
+            }
+
+            eventArgs.Handled = true;
+        }
+        else if (viewModel.IsPaletteOpen && eventArgs.Key == Key.Escape)
+        {
+            viewModel.ClosePaletteCommand.Execute(null);
+            eventArgs.Handled = true;
+        }
+        else if (viewModel.IsPaletteOpen && (eventArgs.Key == Key.Down || eventArgs.Key == Key.Up))
+        {
+            var count = viewModel.FilteredPaletteEntries.Count;
+            if (count > 0)
+            {
+                var index = viewModel.FilteredPaletteEntries.IndexOf(viewModel.SelectedPaletteEntry!);
+                index = Math.Clamp(index + (eventArgs.Key == Key.Down ? 1 : -1), 0, count - 1);
+                viewModel.SelectedPaletteEntry = viewModel.FilteredPaletteEntries[index];
+                PaletteResults.ScrollIntoView(index);
+            }
+
+            eventArgs.Handled = true;
+        }
+        else if (viewModel.IsPaletteOpen && eventArgs.Key == Key.Enter
+            && (FocusManager?.GetFocusedElement() == PaletteSearchBox
+                || FocusManager?.GetFocusedElement() is ListBox or ListBoxItem))
+        {
+            viewModel.ExecutePaletteEntryCommand.Execute(viewModel.SelectedPaletteEntry);
+            eventArgs.Handled = true;
+        }
+    }
+
+    private void HandleGotFocus(object? sender, RoutedEventArgs eventArgs)
+    {
+        if (DataContext is MainWindowViewModel { IsPaletteOpen: false }
+            && eventArgs.Source is IInputElement focused)
+        {
+            focusBeforePalette = focused;
+        }
+    }
+
     private void HandleViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.SelectedTheme)
             && DataContext is MainWindowViewModel viewModel)
         {
             ApplyTheme(viewModel.SelectedTheme);
+        }
+        else if (eventArgs.PropertyName == nameof(MainWindowViewModel.IsPaletteOpen)
+            && DataContext is MainWindowViewModel paletteViewModel)
+        {
+            if (paletteViewModel.IsPaletteOpen)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (paletteViewModel.IsPaletteOpen)
+                    {
+                        PaletteSearchBox.Focus();
+                    }
+                });
+            }
+            else
+            {
+                var previousFocus = focusBeforePalette;
+                focusBeforePalette = null;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!paletteViewModel.IsPaletteOpen)
+                    {
+                        previousFocus?.Focus();
+                    }
+                });
+            }
         }
     }
 

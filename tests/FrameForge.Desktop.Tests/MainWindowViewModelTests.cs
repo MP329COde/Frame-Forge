@@ -9,6 +9,122 @@ namespace FrameForge.Desktop.Tests;
 public sealed class MainWindowViewModelTests
 {
     [Fact]
+    public void PaletteSearchFiltersIndependentlyAndResetsWhenReopened()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.SearchQuery = "asp";
+        viewModel.OpenPaletteCommand.Execute(null);
+
+        viewModel.PaletteQuery = "  REACT  ";
+
+        Assert.Equal(2, viewModel.FilteredPaletteEntries.Count);
+        Assert.All(viewModel.FilteredPaletteEntries, entry => Assert.Contains("React", entry.Label));
+        Assert.Equal("asp", viewModel.SearchQuery);
+        Assert.Equal(viewModel.FilteredPaletteEntries[0], viewModel.SelectedPaletteEntry);
+
+        viewModel.PaletteQuery = "theme contraste eleve";
+        Assert.Contains("Contraste élevé", Assert.Single(viewModel.FilteredPaletteEntries).Label);
+        viewModel.PaletteQuery = "no such command";
+        Assert.Empty(viewModel.FilteredPaletteEntries);
+        Assert.True(viewModel.HasNoPaletteResults);
+        Assert.Null(viewModel.SelectedPaletteEntry);
+
+        viewModel.ClosePaletteCommand.Execute(null);
+        viewModel.OpenPaletteCommand.Execute(null);
+        Assert.True(viewModel.IsPaletteOpen);
+        Assert.Empty(viewModel.PaletteQuery);
+        Assert.False(viewModel.HasNoPaletteResults);
+    }
+
+    [Theory]
+    [InlineData("Accueil")]
+    [InlineData("Décrire un projet")]
+    [InlineData("Catalogue")]
+    [InlineData("Comparer")]
+    [InlineData("Nouveau projet")]
+    public void PaletteExecutesNavigationAndCloses(string page)
+    {
+        var viewModel = CreateViewModel();
+        viewModel.OpenPaletteCommand.Execute(null);
+        var entry = viewModel.FilteredPaletteEntries.Single(item => item.Label == $"Ouvrir : {page}");
+
+        viewModel.ExecutePaletteEntryCommand.Execute(entry);
+
+        Assert.Equal(page, viewModel.CurrentPage);
+        Assert.False(viewModel.IsPaletteOpen);
+    }
+
+    [Fact]
+    public void PaletteExecutesThemeFrameworkAndProjectCommands()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.OpenPaletteCommand.Execute(null);
+        viewModel.ExecutePaletteEntryCommand.Execute(
+            viewModel.FilteredPaletteEntries.Single(item => item.Label == "Thème : Clair"));
+        Assert.Equal("Clair", viewModel.SelectedTheme);
+        Assert.False(viewModel.IsPaletteOpen);
+
+        viewModel.OpenPaletteCommand.Execute(null);
+        viewModel.ExecutePaletteEntryCommand.Execute(
+            viewModel.FilteredPaletteEntries.Single(item => item.Label == "Détail : React"));
+        Assert.True(viewModel.IsDetailPage);
+        Assert.Equal("react", viewModel.SelectedFramework?.Framework.Id);
+        Assert.False(viewModel.IsPaletteOpen);
+
+        viewModel.OpenPaletteCommand.Execute(null);
+        viewModel.ExecutePaletteEntryCommand.Execute(
+            viewModel.FilteredPaletteEntries.Single(item => item.Label == "Créer : React"));
+        Assert.True(viewModel.IsNewProjectPage);
+        Assert.Equal("react", viewModel.SelectedTemplate?.Framework.Id);
+        Assert.False(viewModel.IsPaletteOpen);
+        viewModel.NavigateBackCommand.Execute(null);
+        Assert.True(viewModel.IsDetailPage);
+    }
+
+    [Fact]
+    public void PaletteOffersReferenceDetailsButNotUnsupportedProjectCreation()
+    {
+        const string json = """
+            [{
+              "id": "reference",
+              "name": "Reference Framework",
+              "language": "C#",
+              "category": "Web",
+              "description": "Reference only",
+              "documentationUrl": "https://example.com/",
+              "creationCommand": "example",
+              "supportLevel": "reference"
+            }]
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        var viewModel = new MainWindowViewModel(
+            FrameworkCatalog.Load(stream), null, new FakeProjectGenerationService());
+        viewModel.OpenPaletteCommand.Execute(null);
+        viewModel.PaletteQuery = "reference";
+
+        var entry = Assert.Single(viewModel.FilteredPaletteEntries);
+        Assert.Equal("Détail : Reference Framework", entry.Label);
+        viewModel.ExecutePaletteEntryCommand.Execute(entry);
+        Assert.True(viewModel.IsDetailPage);
+        Assert.False(viewModel.IsPaletteOpen);
+    }
+
+    [Fact]
+    public void PaletteWithMissingCatalogStillOffersPagesAndThemesAndRejectsStaleEntries()
+    {
+        var viewModel = new MainWindowViewModel(null, "unavailable", new FakeProjectGenerationService());
+        viewModel.OpenPaletteCommand.Execute(null);
+        var entry = viewModel.FilteredPaletteEntries.Single(item => item.Label == "Ouvrir : Catalogue");
+        Assert.DoesNotContain(viewModel.FilteredPaletteEntries, item => item.Kind is "Framework" or "Projet");
+        viewModel.PaletteQuery = "nothing";
+        viewModel.ExecutePaletteEntryCommand.Execute(entry);
+        Assert.True(viewModel.IsPaletteOpen);
+        Assert.True(viewModel.IsHomePage);
+        viewModel.ClosePaletteCommand.Execute(null);
+        Assert.False(viewModel.IsPaletteOpen);
+    }
+
+    [Fact]
     public void SearchQuery_UpdatesFilteredFrameworksAndEmptyState()
     {
         var viewModel = CreateViewModel();

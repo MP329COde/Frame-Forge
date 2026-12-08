@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FrameForge.Core;
@@ -37,6 +38,13 @@ public sealed record FrameworkCardViewModel(
     };
 }
 
+public sealed record PaletteEntryViewModel(
+    string Label,
+    string Kind,
+    string SearchText,
+    ICommand Command,
+    object? Parameter = null);
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private const string HomePage = "Accueil";
@@ -53,6 +61,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
     private readonly List<string> comparedFrameworkIds = [];
+    private readonly List<PaletteEntryViewModel> paletteEntries = [];
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
     private bool isRestoringNavigation;
@@ -65,6 +74,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private string searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private bool isPaletteOpen;
+
+    [ObservableProperty]
+    private string paletteQuery = string.Empty;
+
+    [ObservableProperty]
+    private PaletteEntryViewModel? selectedPaletteEntry;
 
     [ObservableProperty]
     private string selectedCategory = "Toutes";
@@ -138,6 +156,7 @@ public partial class MainWindowViewModel : ObservableObject
         PreferencesError = preferencesError;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
+        FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
         CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
             .Select(framework => framework.Category)
@@ -175,6 +194,10 @@ public partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<FrameworkCardViewModel> FilteredFrameworks { get; }
 
     public ObservableCollection<FrameworkCardViewModel> DescriptionRecommendations { get; }
+
+    public ObservableCollection<PaletteEntryViewModel> FilteredPaletteEntries { get; }
+
+    public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
@@ -301,6 +324,82 @@ public partial class MainWindowViewModel : ObservableObject
     public string SelectedFrameworkDocumentationUrl => SelectedFramework?.Framework.DocumentationUrl ?? string.Empty;
 
     public string SelectedFrameworkCreationCommand => SelectedFramework?.Framework.CreationCommand ?? string.Empty;
+
+    [RelayCommand]
+    private void OpenPalette()
+    {
+        paletteEntries.Clear();
+        paletteEntries.AddRange(
+        [
+            new("Ouvrir : Accueil", "Page", "home", NavigateHomeCommand),
+            new("Ouvrir : Décrire un projet", "Page", "describe", NavigateToDescriptionCommand),
+            new("Ouvrir : Catalogue", "Page", "catalog", NavigateToCatalogCommand),
+            new("Ouvrir : Comparer", "Page", "compare", NavigateToCompareCommand),
+            new("Ouvrir : Nouveau projet", "Page", "new project", NavigateToNewProjectCommand)
+        ]);
+        foreach (var theme in ThemeOptions)
+        {
+            paletteEntries.Add(new($"Thème : {theme}", "Thème", "theme", SelectThemeCommand, theme));
+        }
+
+        if (catalog is not null)
+        {
+            foreach (var framework in catalog.Frameworks)
+            {
+                var card = FrameworkCardViewModel.From(framework) with
+                {
+                    IsFavorite = favoriteFrameworkIds.Contains(framework.Id)
+                };
+                var searchText = $"{framework.Id} {framework.Language} {framework.Category}";
+                paletteEntries.Add(new($"Détail : {framework.Name}", "Framework", searchText, OpenFrameworkDetailsCommand, card));
+                if (card.CanCreate)
+                {
+                    paletteEntries.Add(new($"Créer : {framework.Name}", "Projet", searchText, UseFrameworkForProjectCommand, framework.Id));
+                }
+            }
+        }
+
+        PaletteQuery = string.Empty;
+        RefreshPaletteEntries();
+        IsPaletteOpen = true;
+    }
+
+    [RelayCommand]
+    private void ClosePalette()
+    {
+        IsPaletteOpen = false;
+    }
+
+    [RelayCommand]
+    private void ExecutePaletteEntry(PaletteEntryViewModel? entry)
+    {
+        if (!IsPaletteOpen || entry is null || !FilteredPaletteEntries.Contains(entry)
+            || !entry.Command.CanExecute(entry.Parameter))
+        {
+            return;
+        }
+
+        ClosePalette();
+        entry.Command.Execute(entry.Parameter);
+    }
+
+    private void RefreshPaletteEntries()
+    {
+        var terms = PaletteQuery.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        FilteredPaletteEntries.Clear();
+        foreach (var entry in paletteEntries)
+        {
+            var searchable = $"{entry.Label} {entry.Kind} {entry.SearchText}";
+            if (terms.All(term => CultureInfo.CurrentCulture.CompareInfo.IndexOf(
+                searchable, term, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0))
+            {
+                FilteredPaletteEntries.Add(entry);
+            }
+        }
+
+        SelectedPaletteEntry = FilteredPaletteEntries.FirstOrDefault();
+        OnPropertyChanged(nameof(HasNoPaletteResults));
+    }
 
     [RelayCommand]
     private void NavigateHome()
@@ -673,6 +772,11 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSearchQueryChanged(string value)
     {
         RefreshFrameworks();
+    }
+
+    partial void OnPaletteQueryChanged(string value)
+    {
+        RefreshPaletteEntries();
     }
 
     partial void OnSelectedCategoryChanged(string value)
