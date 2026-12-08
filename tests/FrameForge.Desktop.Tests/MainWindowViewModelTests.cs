@@ -188,6 +188,80 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task SortingIsStableAndComposesWithFiltersAndFavorites()
+    {
+        const string json = """
+            [
+              {"id":"zulu","name":"Zulu","language":"C#","category":"Web","description":"web","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"},
+              {"id":"alpha-first","name":"Alpha","language":"C#","category":"Web","description":"web","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"},
+              {"id":"alpha-second","name":"alpha","language":"C#","category":"Web","description":"web","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"},
+              {"id":"other","name":"Beta","language":"Python","category":"Data","description":"data","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"}
+            ]
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        var viewModel = new MainWindowViewModel(
+            FrameworkCatalog.Load(stream), null, new FakeProjectGenerationService());
+
+        viewModel.SelectedCatalogSort = "Nom : A à Z";
+        Assert.Equal(["alpha-first", "alpha-second", "other", "zulu"],
+            viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+
+        viewModel.SelectedCatalogSort = "Nom : Z à A";
+        Assert.Equal(["zulu", "other", "alpha-first", "alpha-second"],
+            viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+
+        await viewModel.ToggleFavoriteCommand.ExecuteAsync(viewModel.FilteredFrameworks.Single(card => card.Framework.Id == "zulu"));
+        await viewModel.ToggleFavoriteCommand.ExecuteAsync(viewModel.FilteredFrameworks.Single(card => card.Framework.Id == "alpha-first"));
+        viewModel.SearchQuery = "web";
+        viewModel.SelectedCategory = "Web";
+        viewModel.SelectedLanguage = "C#";
+        viewModel.ShowFavoritesOnly = true;
+        Assert.Equal(["zulu", "alpha-first"], viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+
+        viewModel.SelectedCatalogSort = "Nom : A à Z";
+        Assert.Equal(["alpha-first", "zulu"], viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+        viewModel.SelectedLanguage = "Python";
+        Assert.True(viewModel.HasNoSearchResults);
+        viewModel.ResetCatalogFiltersCommand.Execute(null);
+        Assert.Equal("Nom : A à Z", viewModel.SelectedCatalogSort);
+        Assert.Equal(["alpha-first", "alpha-second", "other", "zulu"],
+            viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+
+        viewModel.SelectedCatalogSort = "Ordre du catalogue";
+        Assert.Equal(["zulu", "alpha-first", "alpha-second", "other"],
+            viewModel.FilteredFrameworks.Select(card => card.Framework.Id));
+    }
+
+    [Fact]
+    public void CatalogViewSelectionUpdatesLayoutAndPreservesResults()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.SearchQuery = "react";
+        var notifications = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => notifications.Add(args.PropertyName);
+
+        Assert.True(viewModel.IsCatalogGridView);
+        viewModel.ShowCatalogListCommand.Execute(null);
+        Assert.False(viewModel.IsCatalogGridView);
+        Assert.True(viewModel.IsCatalogListView);
+        Assert.Equal(1, viewModel.CatalogColumns);
+        Assert.Equal(0, viewModel.CatalogCardMinHeight);
+        Assert.Contains(nameof(viewModel.CatalogColumns), notifications);
+        Assert.Contains(nameof(viewModel.IsCatalogListView), notifications);
+        Assert.Equal("react", Assert.Single(viewModel.FilteredFrameworks).Framework.Id);
+
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        viewModel.OpenFrameworkDetailsCommand.Execute(viewModel.FilteredFrameworks[0]);
+        viewModel.NavigateBackToCatalogCommand.Execute(null);
+        Assert.True(viewModel.IsCatalogListView);
+        viewModel.ShowCatalogGridCommand.Execute(null);
+        Assert.True(viewModel.IsCatalogGridView);
+        Assert.False(viewModel.IsCatalogListView);
+        Assert.Equal(3, viewModel.CatalogColumns);
+        Assert.Equal("react", Assert.Single(viewModel.FilteredFrameworks).Framework.Id);
+    }
+
+    [Fact]
     public void SelectingFramework_OpensDetailAndBackCommandReturnsToCatalog()
     {
         var viewModel = CreateViewModel();

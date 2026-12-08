@@ -95,6 +95,12 @@ public partial class MainWindowViewModel : ObservableObject
     private bool showFavoritesOnly;
 
     [ObservableProperty]
+    private string selectedCatalogSort = "Ordre du catalogue";
+
+    [ObservableProperty]
+    private bool isCatalogGridView = true;
+
+    [ObservableProperty]
     private string projectDescription = string.Empty;
 
     [ObservableProperty]
@@ -212,6 +218,15 @@ public partial class MainWindowViewModel : ObservableObject
     public IReadOnlyList<string> CategoryOptions { get; }
 
     public IReadOnlyList<string> LanguageOptions { get; }
+
+    public IReadOnlyList<string> CatalogSortOptions { get; } =
+        Array.AsReadOnly(new[] { "Ordre du catalogue", "Nom : A à Z", "Nom : Z à A" });
+
+    public bool IsCatalogListView => !IsCatalogGridView;
+
+    public int CatalogColumns => IsCatalogGridView ? 3 : 1;
+
+    public double CatalogCardMinHeight => IsCatalogGridView ? 190 : 0;
 
     public string? CatalogError { get; }
 
@@ -574,6 +589,12 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ShowCatalogGrid() => IsCatalogGridView = true;
+
+    [RelayCommand]
+    private void ShowCatalogList() => IsCatalogGridView = false;
+
+    [RelayCommand]
     private void OpenDocumentation()
     {
         var documentationUrl = SelectedFramework?.Framework.DocumentationUrl;
@@ -831,6 +852,18 @@ public partial class MainWindowViewModel : ObservableObject
         RefreshFrameworks();
     }
 
+    partial void OnSelectedCatalogSortChanged(string value)
+    {
+        RefreshFrameworks();
+    }
+
+    partial void OnIsCatalogGridViewChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsCatalogListView));
+        OnPropertyChanged(nameof(CatalogColumns));
+        OnPropertyChanged(nameof(CatalogCardMinHeight));
+    }
+
     partial void OnSelectedThemeChanged(string value)
     {
         OnPropertyChanged(nameof(IsDarkThemeSelected));
@@ -933,6 +966,13 @@ public partial class MainWindowViewModel : ObservableObject
                 .Where(framework => SelectedLanguage == "Tous"
                     || string.Equals(framework.Language, SelectedLanguage, StringComparison.CurrentCultureIgnoreCase))
                 .Where(framework => !ShowFavoritesOnly || favoriteFrameworkIds.Contains(framework.Id));
+
+            matches = SelectedCatalogSort switch
+            {
+                "Nom : A à Z" => matches.OrderBy(framework => framework.Name, StringComparer.CurrentCultureIgnoreCase),
+                "Nom : Z à A" => matches.OrderByDescending(framework => framework.Name, StringComparer.CurrentCultureIgnoreCase),
+                _ => matches
+            };
 
             foreach (var framework in matches)
             {

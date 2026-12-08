@@ -376,6 +376,22 @@ xmlns:services="using:FrameForge.Desktop.Services"
               </Grid>
             </Border>
 
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="Trier par" VerticalAlignment="Center"/>
+              <ComboBox ItemsSource="{Binding CatalogSortOptions}"
+                        SelectedItem="{Binding SelectedCatalogSort, Mode=TwoWay}"
+                        AutomationProperties.Name="Trier les frameworks"/>
+              <TextBlock Text="Affichage" VerticalAlignment="Center"/>
+              <RadioButton Content="Grille" GroupName="CatalogView"
+                           IsChecked="{Binding IsCatalogGridView, Mode=OneWay}"
+                           Command="{Binding ShowCatalogGridCommand}"
+                           AutomationProperties.Name="Affichage en grille"/>
+              <RadioButton Content="Liste" GroupName="CatalogView"
+                           IsChecked="{Binding IsCatalogListView, Mode=OneWay}"
+                           Command="{Binding ShowCatalogListCommand}"
+                           AutomationProperties.Name="Affichage en liste"/>
+            </StackPanel>
+
             <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
               <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
             </Border>
@@ -384,12 +400,13 @@ xmlns:services="using:FrameForge.Desktop.Services"
                           HorizontalAlignment="Stretch">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <UniformGrid Columns="3"/>
+                  <UniformGrid Columns="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogColumns}"/>
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:FrameworkCardViewModel">
-                  <Border Classes="card framework-card" Margin="4" MinHeight="190">
+                  <Border Classes="card framework-card" Margin="4"
+                          MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogCardMinHeight}">
                     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
                       <Grid ColumnDefinitions="*,Auto">
                         <StackPanel>
