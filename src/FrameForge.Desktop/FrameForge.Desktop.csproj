@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
+    <ProjectReference Include="../FrameForge.Infrastructure/FrameForge.Infrastructure.csproj" />
     <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../global.json" Link="global.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

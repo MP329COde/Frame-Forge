@@ -37,7 +37,7 @@ La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia
 dotnet new install Avalonia.Templates@12.2.1
 ```
 
-L'application desktop Avalonia possède une première coquille compilable : navigation, recherche du catalogue local, analyse de description et thèmes sombre/clair/contraste élevé/système. La création de projets depuis l'interface et le reste des fonctions bureau restent à construire ; le rendu n'a pas encore été vérifié visuellement. Les autres commandes CLI, le serveur et le site restent à construire.
+L'application desktop Avalonia propose une interface compilable pour naviguer dans le catalogue local, analyser une description et lancer un premier flux de création de projet. Le plan est affiché avant confirmation et la génération réutilise le moteur transactionnel de la CLI ; React requiert un consentement réseau explicite. L'assistant complet, les autres fonctions bureau, le serveur et le site restent à construire ; le rendu n'a pas encore été vérifié visuellement.
 
 ## Architecture visée
 

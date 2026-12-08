@@ -103,6 +103,14 @@
             <TextBlock Text="Décrire un projet" IsVisible="{Binding IsSidebarExpanded}" />
           </StackPanel>
         </Button>
+        <Button Classes="nav"
+                Command="{Binding NavigateToNewProjectCommand}"
+                ToolTip.Tip="Nouveau projet">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="N" FontWeight="SemiBold" />
+            <TextBlock Text="Nouveau projet" IsVisible="{Binding IsSidebarExpanded}" />
+          </StackPanel>
+        </Button>
 
         <TextBlock Text="GÉRER"
                    Classes="muted caption"
@@ -281,6 +289,78 @@
               <TextBlock Text="{Binding SelectedFrameworkDocumentationUrl}"
                          Classes="muted"
                          TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Spacing="20"
+                    IsVisible="{Binding IsNewProjectPage}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Nouveau projet"
+                       Classes="page-title" />
+            <TextBlock Text="Préparez et vérifiez le plan avant toute génération."
+                       Classes="muted" />
+          </StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="16">
+              <TextBlock Text="Framework"
+                         Classes="section-title" />
+              <ComboBox ItemsSource="{Binding AvailableTemplates}"
+                        SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                    <TextBlock Text="{Binding Framework.Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Text="Nom du projet" />
+              <TextBox Text="{Binding NewProjectName, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="Ex. DemoApi" />
+              <TextBlock Text="Dossier parent existant" />
+              <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="Chemin du dossier parent" />
+              <CheckBox Content="Autoriser le téléchargement explicite de create-vite@9.4.0"
+                        IsVisible="{Binding IsNetworkTemplate}"
+                        IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}" />
+              <Button Content="Prévisualiser le plan"
+                      HorizontalAlignment="Left"
+                      Command="{Binding PreviewProjectPlanCommand}"
+                      IsEnabled="{Binding CanPreviewProjectPlan}" />
+              <Border Classes="card"
+                      IsVisible="{Binding HasPlanPreview}">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Plan de génération"
+                             Classes="section-title" />
+                  <ScrollViewer MaxHeight="240">
+                    <TextBlock Text="{Binding PlanPreviewText}"
+                               FontFamily="monospace"
+                               TextWrapping="Wrap" />
+                  </ScrollViewer>
+                  <CheckBox Content="J'ai vérifié la destination et toutes les opérations affichées."
+                            IsChecked="{Binding IsPlanReviewed, Mode=TwoWay}" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Générer le projet"
+                            Classes="primary"
+                            Command="{Binding GenerateProjectCommand}"
+                            IsEnabled="{Binding CanGenerateProject}" />
+                    <Button Content="Annuler la génération"
+                            Command="{Binding CancelGenerationCommand}"
+                            IsEnabled="{Binding IsGenerating}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="{Binding GenerationMessage}"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding HasGenerationMessage}" />
+              <Border Background="{DynamicResource RaisedSurfaceBrush}"
+                      CornerRadius="{StaticResource RadiusSmall}"
+                      Padding="{StaticResource Space12}"
+                      IsVisible="{Binding HasGenerationOutput}">
+                <TextBlock Text="{Binding GenerationOutput}"
+                           FontFamily="monospace"
+                           TextWrapping="Wrap" />
+              </Border>
             </StackPanel>
           </Border>
         </StackPanel>

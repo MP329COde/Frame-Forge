@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using FrameForge.Core;
+using FrameForge.Desktop.Services;
 using FrameForge.Desktop.ViewModels;
+using FrameForge.Infrastructure;
 using System.Text.Json;
 
 namespace FrameForge.Desktop;
@@ -19,7 +21,9 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var (catalog, error) = LoadCatalog();
-            desktop.MainWindow = new MainWindow(new MainWindowViewModel(catalog, error));
+            var generator = new LocalProjectGenerator(Path.Combine(AppContext.BaseDirectory, "global.json"));
+            var generationService = new LocalProjectGenerationService(generator);
+            desktop.MainWindow = new MainWindow(new MainWindowViewModel(catalog, error, generationService));
         }
 
         base.OnFrameworkInitializationCompleted();
