@@ -9,7 +9,13 @@
     "description",
     "documentationUrl",
     "creationCommand",
-    "supportLevel"
+    "supportLevel",
+    "useCases",
+    "strengths",
+    "limitations",
+    "prerequisites",
+    "associatedFrameworkIds",
+    "recipeIds"
   ],
   "properties": {
     "id": {

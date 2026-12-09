@@ -98,7 +98,7 @@ public sealed class FrameworkCatalogTests
     }
 
     [Fact]
-    public void NewlyAddedFrontendFrameworksRemainReferenceOnly()
+    public void CatalogReferenceFrameworksRemainReferenceOnly()
     {
         using var stream = File.OpenRead(Path.Combine(
             AppContext.BaseDirectory,
@@ -114,7 +114,16 @@ public sealed class FrameworkCatalogTests
             "solidjs",
             "astro",
             "qwik",
-            "preact"
+            "preact",
+            "blazor",
+            "nuxt",
+            "sveltekit",
+            "remix",
+            "django",
+            "laravel",
+            "ruby-on-rails",
+            "phoenix",
+            "leptos"
         };
 
         foreach (var frameworkId in frameworkIds)

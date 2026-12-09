@@ -315,5 +315,257 @@
       "react"
     ],
     "recipeIds": []
+  },
+  {
+    "id": "blazor",
+    "name": "Blazor",
+    "language": "C#",
+    "category": "Interface web",
+    "description": "Framework .NET pour créer des interfaces web interactives avec des composants Razor.",
+    "documentationUrl": "https://learn.microsoft.com/en-us/aspnet/core/blazor/?view=aspnetcore-10.0",
+    "creationCommand": "dotnet new blazor -o BlazorApp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web interactives en C#",
+      "Construire des interfaces web avec rendu serveur et interactivité côté client"
+    ],
+    "strengths": [
+      "Partage le langage et l’écosystème .NET avec le serveur",
+      "Prend en charge plusieurs modes de rendu et d’interactivité"
+    ],
+    "limitations": [
+      "Les modes WebAssembly et serveur ont des contraintes de démarrage et d’hébergement différentes"
+    ],
+    "prerequisites": [
+      "SDK .NET 10"
+    ],
+    "associatedFrameworkIds": [
+      "asp-net-core"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "nuxt",
+    "name": "Nuxt",
+    "language": "JavaScript, TypeScript",
+    "category": "Application web",
+    "description": "Framework Vue full-stack pour créer des applications web avec rendu serveur, routes et génération statique.",
+    "documentationUrl": "https://nuxt.com/docs/4.x/getting-started/installation",
+    "creationCommand": "npm create nuxt@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications Vue avec routage et rendu serveur",
+      "Générer des sites statiques ou des applications web déployées côté serveur"
+    ],
+    "strengths": [
+      "Ajoute conventions et fonctionnalités full-stack à Vue",
+      "Prend en charge le rendu serveur et la génération statique"
+    ],
+    "limitations": [
+      "Les fonctionnalités serveur dépendent de l’adaptateur et de la plateforme de déploiement choisis"
+    ],
+    "prerequisites": [
+      "Node.js 22 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "vue"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "sveltekit",
+    "name": "SvelteKit",
+    "language": "JavaScript, TypeScript",
+    "category": "Application web",
+    "description": "Framework d’application Svelte avec routage, rendu serveur et outils de déploiement.",
+    "documentationUrl": "https://svelte.dev/docs/kit/creating-a-project",
+    "creationCommand": "npx sv create my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des applications web complètes avec Svelte",
+      "Créer des sites rendus côté serveur ou pré-rendus"
+    ],
+    "strengths": [
+      "Fournit routage et chargement de données dans le framework Svelte",
+      "Permet de choisir des adaptateurs selon la cible de déploiement"
+    ],
+    "limitations": [
+      "Le rendu et le déploiement dépendent de l’adaptateur choisi"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "svelte"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "remix",
+    "name": "Remix (React Router)",
+    "language": "JavaScript, TypeScript",
+    "category": "Application web",
+    "description": "Framework full-stack React axé sur les routes, les formulaires et les interfaces pilotées par les données.",
+    "documentationUrl": "https://reactrouter.com/start/framework/installation",
+    "creationCommand": "npx create-react-router@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications React rendues côté serveur",
+      "Gérer les mutations et le chargement des données au niveau des routes"
+    ],
+    "strengths": [
+      "Associe les routes à des mécanismes de chargement et de mutation de données",
+      "S’appuie sur les primitives web et React"
+    ],
+    "limitations": [
+      "Remix a évolué vers le mode Framework de React Router v7 ; les anciens tutoriels Remix peuvent décrire une configuration antérieure"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "django",
+    "name": "Django",
+    "language": "Python",
+    "category": "Application web",
+    "description": "Framework web Python complet qui fournit les briques courantes d’un site et d’une application web.",
+    "documentationUrl": "https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+    "creationCommand": "django-admin startproject mysite",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des sites et applications web Python",
+      "Développer des applications avec administration et accès aux données"
+    ],
+    "strengths": [
+      "Inclut un ORM, une interface d’administration et des composants web intégrés",
+      "Fournit une structure et des conventions complètes pour les applications"
+    ],
+    "limitations": [
+      "Le framework est centré sur Python et son modèle de projet complet peut dépasser les besoins d’un simple service"
+    ],
+    "prerequisites": [
+      "Python 3.12 ou ultérieur pour Django 6.1"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "laravel",
+    "name": "Laravel",
+    "language": "PHP",
+    "category": "Application web",
+    "description": "Framework PHP progressif pour créer des applications web complètes et des API.",
+    "documentationUrl": "https://laravel.com/docs/13.x/installation",
+    "creationCommand": "laravel new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web full-stack en PHP",
+      "Développer des API et des applications métier"
+    ],
+    "strengths": [
+      "Fournit injection de dépendances, abstraction de données, files de tâches et tests",
+      "Conventions documentées et CLI officielle de création"
+    ],
+    "limitations": [
+      "Nécessite l’écosystème PHP et Composer ; les fonctionnalités et versions sont liées à la version de Laravel"
+    ],
+    "prerequisites": [
+      "PHP",
+      "Composer et Laravel CLI",
+      "Node.js et npm ou Bun pour compiler les ressources frontend"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "ruby-on-rails",
+    "name": "Ruby on Rails",
+    "language": "Ruby",
+    "category": "Application web",
+    "description": "Framework web Ruby full-stack fondé sur les conventions et l’architecture MVC.",
+    "documentationUrl": "https://guides.rubyonrails.org/getting_started.html",
+    "creationCommand": "rails new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web Ruby complètes",
+      "Développer des applications MVC avec accès aux données"
+    ],
+    "strengths": [
+      "Conventions cohérentes réduisant la configuration répétitive",
+      "Générateurs intégrés pour créer les structures courantes"
+    ],
+    "limitations": [
+      "Le framework est volontairement opinionated ; s’écarter de ses conventions peut demander davantage de configuration"
+    ],
+    "prerequisites": [
+      "Ruby 3.2 ou ultérieur",
+      "Rails 8.1 ou ultérieur"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "language": "Elixir",
+    "category": "Application web",
+    "description": "Framework web Elixir pour les applications web et les interfaces interactives en temps réel.",
+    "documentationUrl": "https://hexdocs.pm/phoenix/installation.html",
+    "creationCommand": "mix phx.new my_app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web et des API en Elixir",
+      "Construire des interfaces interactives avec Phoenix LiveView"
+    ],
+    "strengths": [
+      "Utilise la machine virtuelle Erlang et l’écosystème concurrent d’Elixir",
+      "Intègre des outils pour les vues HTML, les ressources frontend et les fonctions temps réel"
+    ],
+    "limitations": [
+      "Requiert l’apprentissage d’Elixir, de l’écosystème BEAM et des conventions Phoenix"
+    ],
+    "prerequisites": [
+      "Elixir 1.17 ou ultérieur",
+      "Erlang/OTP 25 ou ultérieur",
+      "Générateur Phoenix phx_new installé"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "leptos",
+    "name": "Leptos",
+    "language": "Rust",
+    "category": "Application web",
+    "description": "Framework Rust réactif pour les interfaces WebAssembly côté client et les applications web rendues côté serveur.",
+    "documentationUrl": "https://book.leptos.dev/getting_started/index.html",
+    "creationCommand": "cargo leptos new",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web Rust compilées en WebAssembly",
+      "Construire des applications full-stack avec rendu côté serveur"
+    ],
+    "strengths": [
+      "Permet de partager Rust entre interface et serveur",
+      "Propose des modes CSR et SSR avec des compromis documentés"
+    ],
+    "limitations": [
+      "Le SSR exige la compilation du serveur et de WebAssembly ; l’hydratation et les builds croisés augmentent la complexité"
+    ],
+    "prerequisites": [
+      "Toolchain Rust",
+      "Cible wasm32-unknown-unknown pour le rendu client",
+      "cargo-leptos pour le générateur et les projets SSR"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
   }
 ]
