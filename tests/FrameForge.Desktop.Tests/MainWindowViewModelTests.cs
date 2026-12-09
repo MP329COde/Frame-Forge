@@ -222,7 +222,11 @@ public sealed class MainWindowViewModelTests
             ("dotnet --list-sdks", new DiagnosticCommandResult(true, 0, "10.0.100 [/sdk]", "", "")),
             ("dotnet new list avalonia", new DiagnosticCommandResult(true, 0, "avalonia.app", "", "")),
             ("node --version", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
-            ("npm --version", new DiagnosticCommandResult(true, 0, "10.8.0", "", "")));
+            ("npm --version", new DiagnosticCommandResult(true, 0, "10.8.0", "", "")),
+            ("python3 --version", new DiagnosticCommandResult(true, 0, "Python 3.13.2", "", "")),
+            ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1", "", "")),
+            ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", "", "")),
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", "", "")));
         var viewModel = new MainWindowViewModel(
             CreateCatalog(),
             null,
@@ -231,14 +235,24 @@ public sealed class MainWindowViewModelTests
 
         await viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
 
-        Assert.Equal(4, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
+        Assert.Equal(8, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
         Assert.All(viewModel.HomeScreen.LocalDiagnosticChecks, check => Assert.True(check.Available));
         Assert.Contains("10.0.100", viewModel.HomeScreen.LocalDiagnosticChecks[0].Details, StringComparison.Ordinal);
+        Assert.Contains("3.13.2", viewModel.HomeScreen.LocalDiagnosticChecks.Single(check => check.Name == "Python").Details);
         Assert.Equal(
             "Comparaison aux registres de paquets non effectuée.",
             viewModel.HomeScreen.DependencyDiagnosticMessage);
         Assert.Equal(
-            ["dotnet --list-sdks", "dotnet new list avalonia", "node --version", "npm --version"],
+            [
+                "dotnet --list-sdks",
+                "dotnet new list avalonia",
+                "node --version",
+                "npm --version",
+                "python3 --version",
+                "git --version",
+                "docker --version",
+                "podman --version"
+            ],
             runner.Commands);
     }
 
@@ -249,7 +263,11 @@ public sealed class MainWindowViewModelTests
             ("dotnet --list-sdks", new DiagnosticCommandResult(true, 0, "10.0.100 [/sdk]", "", "")),
             ("dotnet new list avalonia", new DiagnosticCommandResult(true, 0, "avalonia.app", "", "")),
             ("node --version", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
-            ("npm --version", new DiagnosticCommandResult(true, 0, "10.8.0", "", "")));
+            ("npm --version", new DiagnosticCommandResult(true, 0, "10.8.0", "", "")),
+            ("python3 --version", new DiagnosticCommandResult(true, 0, "Python 3.13.2", "", "")),
+            ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1", "", "")),
+            ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", "", "")),
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", "", "")));
         var viewModel = new MainWindowViewModel(
             CreateCatalog(),
             null,

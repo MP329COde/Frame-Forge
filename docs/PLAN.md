@@ -31,6 +31,7 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 - [x] **BUG-04** Le message d'échec de démarrage du générateur cite toujours `dotnet`, même pour `npm`.
 - [x] **BUG-05** Serveur : derrière un reverse proxy, gérer les en-têtes transmis depuis des proxys de confiance (HTTPS et limitation de débit par client réel).
 - [x] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
+- [x] **BUG-07** Corriger la liaison XAML de l'accueil qui faisait échouer le démarrage Avalonia ; lancement local resté actif après correction.
 
 ## P0 — Dépôt et références
 
@@ -207,7 +208,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **DEP-07** Mise à jour sélective avec commandes et diff affichés avant action. **BLOQUÉ :** requiert une politique de version/préversion et une source d'updates fiable ; aucune modification de manifeste/lockfile ni commande réseau sans consentement explicite.
 
 ### Outils
-- [ ] **TOOL-01** Détection des versions : .NET, Node.js, Python, Git, Docker, Podman.
+- [x] **TOOL-01** Détection locale des versions de .NET, Node.js, npm, Python, Git, Docker et Podman ; commandes fixes, sorties bornées et délais limités.
 - [ ] **TOOL-02** Intégration fnm, uv, rustup.
 - [ ] **TOOL-03** Écran : version active, installer, mettre à jour, désinstaller avec confirmation.
 - [ ] **TOOL-04** Décider du sort des outils de la maquette hors cahier des charges (Go, JDK, kubectl, pnpm, Flutter, Terraform).

@@ -116,6 +116,34 @@ public sealed class ProcessCommandResolverTests
             ProcessCommandResolver.Resolve(executable, [argument]));
     }
 
+    [Theory]
+    [InlineData("python", "--version")]
+    [InlineData("python3", "--version")]
+    [InlineData("docker", "--version")]
+    [InlineData("podman", "--version")]
+    public void AllowsOnlyFixedVersionArgumentsForLocalToolDetection(string executable, string argument)
+    {
+        var command = ProcessCommandResolver.Resolve(executable, [argument]);
+
+        Assert.Equal(executable, command.Executable);
+        Assert.Equal([argument], command.Arguments);
+    }
+
+    [Theory]
+    [InlineData("python", "-c")]
+    [InlineData("python3", "script.py")]
+    [InlineData("docker", "run")]
+    [InlineData("docker", "pull")]
+    [InlineData("podman", "run")]
+    [InlineData("podman", "pull")]
+    [InlineData("node", "-e")]
+    [InlineData("/usr/bin/docker", "--version")]
+    public void RejectsMutatedLocalToolCommandsAndExecutablePaths(string executable, string argument)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve(executable, [argument]));
+    }
+
     [Fact]
     public void RejectsArgumentsContainingControlCharacters()
     {

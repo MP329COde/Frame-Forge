@@ -321,7 +321,7 @@
                         <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
                       </StackPanel>
                       <Button Grid.Column="1" Classes="primary"
-                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                              Command="{Binding $parent[UserControl].DataContext.UseFrameworkForProjectCommand}"
                               CommandParameter="{Binding Framework.Id}">
                         Créer
                       </Button>

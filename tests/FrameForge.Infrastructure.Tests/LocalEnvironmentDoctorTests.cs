@@ -11,39 +11,43 @@ public sealed class LocalEnvironmentDoctorTests
             ("dotnet --list-sdks", new DiagnosticCommandResult(true, 0, "10.0.404 [/sdk]\n11.0.100 [/sdk]", string.Empty, string.Empty)),
             ("dotnet new list avalonia", new DiagnosticCommandResult(true, 0, "avalonia.app", string.Empty, string.Empty)),
             ("node --version", new DiagnosticCommandResult(true, 0, "v24.21.0", string.Empty, string.Empty)),
-            ("npm --version", new DiagnosticCommandResult(true, 0, "11.6.1", string.Empty, string.Empty)));
+            ("npm --version", new DiagnosticCommandResult(true, 0, "11.6.1", string.Empty, string.Empty)),
+            ("python3 --version", new DiagnosticCommandResult(true, 0, "Python 3.14.0rc1", string.Empty, string.Empty)),
+            ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1.windows.1", string.Empty, string.Empty)),
+            ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", string.Empty, string.Empty)),
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", string.Empty, string.Empty)));
 
         var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
 
         Assert.True(diagnostic.HasRequiredTools);
-        Assert.Collection(
-            diagnostic.Checks,
-            check =>
-            {
-                Assert.Equal(".NET SDK 10", check.Name);
-                Assert.True(check.Available);
-                Assert.True(check.Required);
-                Assert.Contains("10.0.404", check.Details);
-                Assert.DoesNotContain("11.0.100", check.Details);
-            },
-            check =>
-            {
-                Assert.Equal("Modèle Avalonia", check.Name);
-                Assert.True(check.Available);
-                Assert.True(check.Required);
-            },
-            check =>
-            {
-                Assert.Equal("Node.js", check.Name);
-                Assert.True(check.Available);
-                Assert.False(check.Required);
-            },
-            check =>
-            {
-                Assert.Equal("npm", check.Name);
-                Assert.True(check.Available);
-                Assert.False(check.Required);
-            });
+        AssertCheck(".NET SDK 10", true, true, "10.0.404, 11.0.100");
+        AssertCheck("Modèle Avalonia", true, true, "avalonia.app");
+        AssertCheck("Node.js", true, false, "24.21.0");
+        AssertCheck("npm", true, false, "11.6.1");
+        AssertCheck("Python", true, false, "3.14.0rc1");
+        AssertCheck("Git", true, false, "2.50.1.windows.1");
+        AssertCheck("Docker", true, false, "28.3.3");
+        AssertCheck("Podman", true, false, "5.5.2");
+        Assert.Equal(
+            [
+                "dotnet --list-sdks",
+                "dotnet new list avalonia",
+                "node --version",
+                "npm --version",
+                "python3 --version",
+                "git --version",
+                "docker --version",
+                "podman --version"
+            ],
+            runner.Commands);
+
+        void AssertCheck(string name, bool available, bool required, string details)
+        {
+            var check = Assert.Single(diagnostic.Checks, item => item.Name == name);
+            Assert.Equal(available, check.Available);
+            Assert.Equal(required, check.Required);
+            Assert.Contains(details, check.Details);
+        }
     }
 
     [Fact]
@@ -52,7 +56,12 @@ public sealed class LocalEnvironmentDoctorTests
         var runner = new FakeCommandRunner(
             ("dotnet --list-sdks", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "dotnet introuvable")),
             ("node --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "node introuvable")),
-            ("npm --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "npm introuvable")));
+            ("npm --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "npm introuvable")),
+            ("python3 --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "python3 introuvable")),
+            ("python --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "python introuvable")),
+            ("git --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "git introuvable")),
+            ("docker --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "docker introuvable")),
+            ("podman --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "podman introuvable")));
 
         var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
 
@@ -61,6 +70,31 @@ public sealed class LocalEnvironmentDoctorTests
         Assert.Equal("Impossible à vérifier sans le SDK .NET.", diagnostic.Checks[1].Details);
         Assert.False(diagnostic.Checks[2].Required);
         Assert.False(diagnostic.Checks[3].Required);
+        Assert.False(diagnostic.Checks.Single(check => check.Name == "Python").Available);
+        Assert.Contains("introuvable", diagnostic.Checks.Single(check => check.Name == "Docker").Details);
+    }
+
+    [Fact]
+    public async Task CheckAsync_ReportsNonZeroAndUnrecognizedVersionOutputsAsUnavailable()
+    {
+        var runner = new FakeCommandRunner(
+            ("dotnet --list-sdks", new DiagnosticCommandResult(true, 0, "not a version", string.Empty, string.Empty)),
+            ("dotnet new list avalonia", new DiagnosticCommandResult(true, 0, "no templates", string.Empty, string.Empty)),
+            ("node --version", new DiagnosticCommandResult(true, 0, "not a version", string.Empty, string.Empty)),
+            ("npm --version", new DiagnosticCommandResult(true, 1, string.Empty, "failed", string.Empty)),
+            ("python3 --version", new DiagnosticCommandResult(true, 0, "version unknown", string.Empty, string.Empty)),
+            ("python --version", new DiagnosticCommandResult(true, 2, string.Empty, "python failed", string.Empty)),
+            ("git --version", new DiagnosticCommandResult(true, 0, "git custom", string.Empty, string.Empty)),
+            ("docker --version", new DiagnosticCommandResult(true, 1, string.Empty, "daemon not contacted", string.Empty)),
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version ???", string.Empty, string.Empty)));
+
+        var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
+
+        Assert.All(diagnostic.Checks.Where(check => check.Name != "Modèle Avalonia"), check =>
+            Assert.False(check.Available));
+        Assert.Contains("non reconnue", diagnostic.Checks.Single(check => check.Name == "Node.js").Details);
+        Assert.Contains("python failed", diagnostic.Checks.Single(check => check.Name == "Python").Details);
+        Assert.Contains("daemon not contacted", diagnostic.Checks.Single(check => check.Name == "Docker").Details);
     }
 
     [Fact]

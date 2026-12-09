@@ -152,6 +152,9 @@ Mis à jour le 9 décembre 2026.
 - Tests ciblés : résolution simulée de `npm` via `node.exe`/`npm-cli.js`, persistance du choix manuel de barre latérale, limite de 64 caractères du compositeur, et prise en compte des en-têtes HTTPS / IP cliente uniquement avec un proxy de confiance configuré.
 - Catalogue : listes, recherche JSON, fiche, résultat vide et ID inconnu exercés.
 - Analyse : description de projet française et négation Docker exercées en texte et JSON.
+- TOOL-01 est livré : le diagnostic local relève les versions .NET SDK, Node.js, npm, Python, Git, Docker et Podman ; le modèle Avalonia requis est aussi vérifié. Les commandes sont fixes, les sorties plafonnées et les processus limités dans le temps. Les installations éventuelles restent soumises à confirmation explicite ; aucun gestionnaire de versions n'est installé automatiquement.
+- Le démarrage Desktop est corrigé : la vue d'accueil ne caste plus son DataContext vers le ViewModel de fenêtre. L'application a été lancée et est restée active environ 29 secondes sans erreur ; le rendu visuel n'a pas été vérifié.
+- Build de la solution réussi sans avertissement ni erreur ; 525 tests réussis ; `dotnet format FrameForge.sln --verify-no-changes --no-restore` réussi.
 - `frameforge new demo --template asp-net-core --dry-run` : aucun fichier créé.
 - Génération via FrameForge des projets ASP.NET Core, Avalonia et React : réussie ; restauration et compilation .NET, `npm install` et `npm run build` ont tous réussi.
 - Le projet React a nécessité l'autorisation `--allow-network` pour télécharger le générateur épinglé ; l'installation de ses dépendances a été lancée séparément.
@@ -160,11 +163,11 @@ Mis à jour le 9 décembre 2026.
 
 ## Travail restant
 
-- Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
+- Intégrer fnm, uv et rustup au diagnostic local ; implémenter les autres commandes CLI.
 - Terminer l'assistant desktop en quatre étapes (sélection et résolution intégrée des modules, configuration) et vérifier le rendu visuellement et sur les plateformes cibles.
 - Ajouter des filtres supplémentaires au site et valider le rendu dans un navigateur.
 - Ajouter au serveur clés d'accès hachées, rôles, stockage SQLite, API de publication/synchronisation sécurisée, Docker Compose et procédures de sauvegarde/restauration ; le reverse proxy et les IP de confiance configurables ne sont pas encore déployés ou validés en production.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : les tâches P0 restantes sont bloquées pour les raisons indiquées dans le plan. CLI-07/08 restent bloquées faute de politiques d'updates et d'installation d'outils ; CLI-09 attend un descripteur de services vérifiés ; CLI-10 contredit le choix produit documenté qui exclut l'instance Cloud. HOME-01 reste bloquée faute de source fiable pour comparer les versions des paquets ; HOME-04 affiche le diagnostic local sans accès réseau. VIEW-08 a été retirée car aucune version alternative n'est déclarée ; WIZ-07 reste bloquée faute de choix validés par les recettes. PRJ-01 à PRJ-07 sont terminés ; DEP-01 à DEP-05 sont terminés ; DEP-06/DEP-07 restent bloqués faute de source d'updates, avis fiables et politique réseau ; la prochaine tâche faisable est TOOL-01.
+Consulter le [plan détaillé](PLAN.md) : les tâches P0 restantes sont bloquées pour les raisons indiquées dans le plan. CLI-07/08 restent bloquées faute de politiques d'updates et d'installation d'outils ; CLI-09 attend un descripteur de services vérifiés ; CLI-10 contredit le choix produit documenté qui exclut l'instance Cloud. HOME-01 reste bloquée faute de source fiable pour comparer les versions des paquets ; HOME-04 affiche le diagnostic local sans accès réseau. VIEW-08 a été retirée car aucune version alternative n'est déclarée ; WIZ-07 reste bloquée faute de choix validés par les recettes. PRJ-01 à PRJ-07 sont terminés ; DEP-01 à DEP-05 sont terminés ; DEP-06/DEP-07 restent bloqués faute de source d'updates, avis fiables et politique réseau ; TOOL-01 est terminé ; la prochaine tâche faisable est TOOL-02.

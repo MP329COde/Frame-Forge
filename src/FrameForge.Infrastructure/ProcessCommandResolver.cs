@@ -122,6 +122,8 @@ public static class ProcessCommandResolver
                 || arguments.SequenceEqual(["init"])
                 || IsReadOnlyProjectBranchCommand(arguments),
             "node" => arguments.SequenceEqual(["--version"]),
+            "python" or "python3" => arguments.SequenceEqual(["--version"]),
+            "docker" or "podman" => arguments.SequenceEqual(["--version"]),
             "secret-tool" => IsAllowedSecretToolCommand(arguments),
             _ => false
         };

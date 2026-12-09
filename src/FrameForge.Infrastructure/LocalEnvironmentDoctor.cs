@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
 using FrameForge.Core;
 
 namespace FrameForge.Infrastructure;
@@ -67,6 +69,12 @@ public interface ILocalDiagnosticCommandRunner
 
 public sealed class LocalEnvironmentDoctor
 {
+    private static readonly TimeSpan VersionPatternTimeout = TimeSpan.FromMilliseconds(100);
+    private static readonly Regex VersionPattern = new(
+        @"(?<!\d)v?(\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.-]+|\.[A-Za-z][0-9A-Za-z.-]*|(?:a|b|rc)\d+)?)",
+        RegexOptions.CultureInvariant,
+        VersionPatternTimeout);
+
     private readonly ILocalDiagnosticCommandRunner commandRunner;
 
     public LocalEnvironmentDoctor()
@@ -87,17 +95,25 @@ public sealed class LocalEnvironmentDoctor
         var sdkVersions = dotnet.StandardOutput
             .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())
-            .Where(versionText => Version.TryParse(versionText, out var version) && version.Major == 10)
+            .Where(versionText => versionText is not null && VersionPattern.IsMatch(versionText))
             .ToArray();
-        var hasDotnet10 = dotnet.ExitCode == 0 && sdkVersions.Length > 0;
+        var sdkVersionTexts = sdkVersions
+            .Select(versionText => VersionPattern.Match(versionText!).Groups[1].Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        var hasDotnet10 = dotnet.ExitCode == 0
+            && sdkVersionTexts.Any(versionText =>
+                Version.TryParse(versionText.Split('-', '+')[0], out var version) && version.Major == 10);
         checks.Add(new LocalEnvironmentCheck(
             ".NET SDK 10",
             "Recettes ASP.NET Core et Avalonia",
             hasDotnet10,
             true,
             hasDotnet10
-                ? $"Disponible : {string.Join(", ", sdkVersions)}"
-                : dotnet.GetFailureDetails("Aucun SDK .NET 10 détecté.")));
+                ? $"Versions SDK installées : {string.Join(", ", sdkVersionTexts)}"
+                : dotnet.ExitCode == 0 && sdkVersionTexts.Length == 0
+                    ? "Sortie non reconnue : aucun SDK .NET local n’a pu être identifié."
+                    : dotnet.GetFailureDetails("Aucun SDK .NET 10 détecté.")));
 
         if (dotnet.Started && dotnet.ExitCode == 0)
         {
@@ -130,19 +146,78 @@ public sealed class LocalEnvironmentDoctor
         checks.Add(new LocalEnvironmentCheck(
             "Node.js",
             "Recette React",
-            node.ExitCode == 0,
+            TryGetVersion(node, out var nodeVersion),
             false,
-            node.ExitCode == 0 ? node.StandardOutput.Trim() : node.GetFailureDetails("Node.js est introuvable.")));
+            nodeVersion ?? GetUnsupportedToolDetails(node, "Node.js")));
 
         var npm = await commandRunner.RunAsync("npm", ["--version"], cancellationToken);
         checks.Add(new LocalEnvironmentCheck(
             "npm",
             "Recette React",
-            npm.ExitCode == 0,
+            TryGetVersion(npm, out var npmVersion),
             false,
-            npm.ExitCode == 0 ? npm.StandardOutput.Trim() : npm.GetFailureDetails("npm est introuvable.")));
+            npmVersion ?? GetUnsupportedToolDetails(npm, "npm")));
+
+        var python = await commandRunner.RunAsync("python3", ["--version"], cancellationToken);
+        if (!TryGetVersion(python, out _))
+        {
+            python = await commandRunner.RunAsync("python", ["--version"], cancellationToken);
+        }
+
+        checks.Add(CreateVersionCheck("Python", "Outil local", python));
+
+        var git = await commandRunner.RunAsync("git", ["--version"], cancellationToken);
+        checks.Add(CreateVersionCheck("Git", "Outil local", git));
+
+        var docker = await commandRunner.RunAsync("docker", ["--version"], cancellationToken);
+        checks.Add(CreateVersionCheck("Docker", "Conteneurisation locale", docker));
+
+        var podman = await commandRunner.RunAsync("podman", ["--version"], cancellationToken);
+        checks.Add(CreateVersionCheck("Podman", "Conteneurisation locale", podman));
 
         return new LocalEnvironmentDiagnostic(Array.AsReadOnly(checks.ToArray()));
+    }
+
+    private static LocalEnvironmentCheck CreateVersionCheck(
+        string name,
+        string scope,
+        DiagnosticCommandResult result)
+    {
+        var available = TryGetVersion(result, out var version);
+        return new LocalEnvironmentCheck(
+            name,
+            scope,
+            available,
+            false,
+            version ?? GetUnsupportedToolDetails(result, name));
+    }
+
+    private static bool TryGetVersion(DiagnosticCommandResult result, out string? version)
+    {
+        version = null;
+        if (!result.Started || result.ExitCode != 0)
+        {
+            return false;
+        }
+
+        var match = VersionPattern.Match(result.StandardOutput);
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        version = match.Groups[1].Value;
+        return true;
+    }
+
+    private static string GetUnsupportedToolDetails(DiagnosticCommandResult result, string toolName)
+    {
+        if (!result.Started || result.ExitCode != 0)
+        {
+            return result.GetFailureDetails($"{toolName} est introuvable ou a échoué.");
+        }
+
+        return $"Sortie de version non reconnue pour {toolName} : {result.StandardOutput.Trim()}";
     }
 
     public LocalEnvironmentFixPlan CreateFixPlan(LocalEnvironmentDiagnostic diagnostic)
@@ -208,12 +283,42 @@ public sealed class LocalEnvironmentDoctor
 internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunner
 {
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(10);
+    private const int MaximumOutputCharacters = 16_384;
+
+    private readonly TimeSpan commandTimeout;
+    private readonly Func<Process, CancellationToken, Task> waitForExitAsync;
+
+    public LocalDiagnosticCommandRunner()
+        : this(CommandTimeout)
+    {
+    }
+
+    internal LocalDiagnosticCommandRunner(TimeSpan commandTimeout)
+        : this(commandTimeout, static (process, cancellationToken) =>
+            process.WaitForExitAsync(cancellationToken))
+    {
+    }
+
+    internal LocalDiagnosticCommandRunner(
+        TimeSpan commandTimeout,
+        Func<Process, CancellationToken, Task> waitForExitAsync)
+    {
+        if (commandTimeout <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(commandTimeout));
+        }
+
+        ArgumentNullException.ThrowIfNull(waitForExitAsync);
+        this.commandTimeout = commandTimeout;
+        this.waitForExitAsync = waitForExitAsync;
+    }
 
     public async Task<DiagnosticCommandResult> RunAsync(
         string executable,
         IReadOnlyList<string> arguments,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ProcessCommand command;
         try
         {
@@ -260,15 +365,15 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
                 $"{executable} est introuvable.");
         }
 
-        var outputTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
-        var errorTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
-        using var timeoutSource = new CancellationTokenSource(CommandTimeout);
+        var outputTask = ReadBoundedAsync(process.StandardOutput, MaximumOutputCharacters);
+        var errorTask = ReadBoundedAsync(process.StandardError, MaximumOutputCharacters);
+        using var timeoutSource = new CancellationTokenSource(commandTimeout);
         using var linkedSource = CancellationTokenSource.CreateLinkedTokenSource(
             cancellationToken,
             timeoutSource.Token);
         try
         {
-            await process.WaitForExitAsync(linkedSource.Token);
+            await waitForExitAsync(process, linkedSource.Token);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -285,7 +390,7 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
                 null,
                 outputTask.Result,
                 errorTask.Result,
-                $"{executable} a dépassé le délai de {CommandTimeout.TotalSeconds:0} secondes.");
+                $"{executable} a dépassé le délai de {commandTimeout.TotalSeconds:0.###} secondes.");
         }
 
         return new DiagnosticCommandResult(
@@ -294,6 +399,34 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
             await outputTask,
             await errorTask,
             string.Empty);
+    }
+
+    private static async Task<string> ReadBoundedAsync(StreamReader reader, int maximumCharacters)
+    {
+        var output = new StringBuilder(Math.Min(maximumCharacters, 4096));
+        var buffer = new char[4096];
+        var truncated = false;
+        int charactersRead;
+        while ((charactersRead = await reader.ReadAsync(buffer.AsMemory())) > 0)
+        {
+            var remaining = maximumCharacters - output.Length;
+            if (remaining > 0)
+            {
+                output.Append(buffer, 0, Math.Min(remaining, charactersRead));
+            }
+
+            if (charactersRead > remaining)
+            {
+                truncated = true;
+            }
+        }
+
+        if (truncated)
+        {
+            output.Append("\n[Sortie tronquée]");
+        }
+
+        return output.ToString();
     }
 
     private static void StopProcess(Process process)
