@@ -23,7 +23,7 @@ public static class ProcessCommandResolver
             return ResolveWindowsNpm(searchDirectories, arguments);
         }
 
-        return new ProcessCommand(executable, Array.AsReadOnly(arguments.ToArray()));
+        return ResolveInstalledRuntime(new ProcessCommand(executable, Array.AsReadOnly(arguments.ToArray())));
     }
 
     public static ProcessCommand ResolveProjectScript(string script, string projectFileName)
@@ -44,7 +44,7 @@ public static class ProcessCommandResolver
                 "Script non pris en charge. Les scripts autorisés sont : build, test et run.",
                 nameof(script))
         };
-        return new ProcessCommand("dotnet", Array.AsReadOnly(arguments));
+        return ResolveInstalledRuntime(new ProcessCommand("dotnet", Array.AsReadOnly(arguments)));
     }
 
     public static ProcessCommand ResolveViteProjectScript(string script)
@@ -58,8 +58,63 @@ public static class ProcessCommandResolver
                 "Script non pris en charge pour Vite. Les scripts autorisés sont : build et run.",
                 nameof(script))
         };
-        return new ProcessCommand("node", Array.AsReadOnly(arguments));
+        return ResolveInstalledRuntime(new ProcessCommand("node", Array.AsReadOnly(arguments)));
     }
+
+    private static ProcessCommand ResolveInstalledRuntime(ProcessCommand command)
+    {
+        if (!OperatingSystem.IsMacOS() || command.Executable is not ("dotnet" or "node" or "npm"))
+        {
+            return command;
+        }
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return ResolveMacRuntime(command,
+            (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries),
+            ["/opt/homebrew/bin", "/usr/local/bin", "/usr/local/share/dotnet",
+                Path.Combine(home, ".dotnet")]);
+    }
+
+    internal static ProcessCommand ResolveMacRuntime(
+        ProcessCommand command, IEnumerable<string> searchDirectories, IEnumerable<string> installDirectories)
+    {
+        var search = searchDirectories.Where(Path.IsPathFullyQualified)
+            .Select(TryGetFullPath).OfType<string>().ToArray();
+        if (FindRuntime(command.Executable, search) is not null
+            && (command.Executable != "npm" || FindRuntime("node", search) is not null))
+        {
+            return command;
+        }
+
+        var directories = search.Concat(installDirectories.Where(Path.IsPathFullyQualified)
+                .Select(TryGetFullPath).OfType<string>())
+            .Distinct(StringComparer.Ordinal).ToArray();
+        if (command.Executable == "npm")
+        {
+            var node = FindRuntime("node", directories);
+            var npmCli = directories.SelectMany(directory => new[]
+                {
+                    Path.Combine(directory, "node_modules", "npm", "bin", "npm-cli.js"),
+                    Path.GetFullPath(Path.Combine(directory, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"))
+                })
+                .FirstOrDefault(File.Exists);
+            if (node is not null && npmCli is not null)
+            {
+                // Avoid npm's env shebang when the GUI process cannot find node on PATH.
+                return new ProcessCommand(node, Array.AsReadOnly(new[] { npmCli }.Concat(command.Arguments).ToArray()));
+            }
+
+            return command;
+        }
+
+        return FindRuntime(command.Executable, directories) is { } executable
+            ? command with { Executable = executable }
+            : command;
+    }
+
+    private static string? FindRuntime(string executable, IEnumerable<string> directories) =>
+        directories.Select(directory => Path.Combine(directory, executable)).FirstOrDefault(File.Exists);
 
     public static ProcessCommand ResolveWindowsNpm(
         IEnumerable<string> searchDirectories,

@@ -12,6 +12,7 @@ TestResults/
 coverage/
 /artifacts/
 **/node_modules/
+/tests/FrameForge.Recipes.Tests/.validation/
 
 # Local application data and secrets
 appsettings.Development.json

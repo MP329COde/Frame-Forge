@@ -138,7 +138,7 @@ public sealed class LocalProjectScriptRunner
 
         var command = LocalProjectScriptResolver.Resolve(script, projectDirectory);
         var validatedCommand = command.ProcessCommand;
-        if (dotnetOnly && validatedCommand.Executable != "dotnet")
+        if (dotnetOnly && Path.GetFileName(validatedCommand.Executable) is not ("dotnet" or "dotnet.exe"))
         {
             throw new InvalidDataException("Ce type de projet n’est pas pris en charge.");
         }
@@ -151,6 +151,7 @@ public sealed class LocalProjectScriptRunner
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
+        ChildProcessEnvironment.Apply(startInfo);
         foreach (var argument in validatedCommand.Arguments)
         {
             startInfo.ArgumentList.Add(argument);

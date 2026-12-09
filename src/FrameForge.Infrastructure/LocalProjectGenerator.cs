@@ -268,6 +268,7 @@ public sealed class LocalProjectGenerator
             CreateNoWindow = true
         };
 
+        ChildProcessEnvironment.Apply(startInfo);
         foreach (var argument in command.Arguments)
         {
             startInfo.ArgumentList.Add(argument);
@@ -355,6 +356,7 @@ public sealed class LocalProjectGenerator
             RedirectStandardError = true,
             CreateNoWindow = true
         };
+        ChildProcessEnvironment.Apply(startInfo);
         foreach (var argument in resolvedCommand.Arguments)
         {
             startInfo.ArgumentList.Add(argument);

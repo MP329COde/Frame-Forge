@@ -62,6 +62,7 @@ public static partial class RecipeToolAvailabilityProbe
             RedirectStandardError = true,
             CreateNoWindow = true
         };
+        ChildProcessEnvironment.Apply(startInfo);
         foreach (var argument in command.Arguments)
         {
             startInfo.ArgumentList.Add(argument);

@@ -41,6 +41,12 @@ Six recettes v1 strictes consommées par le planificateur ; catalogue de modules
 - [x] **BUG-14** Accueil : appeler « Fonctions locales » les capacités du catalogue/générateur/historique, plutôt que les présenter comme des services en cours d’exécution.
 - [x] **BUG-15** Next.js : déplacer le lanceur du dossier `bin/` ignoré par Git vers `launcher/`, dans les sources et le projet généré ; génération et inclusion vérifiées.
 - [x] **BUG-16** Profils Compose : citer l’option `no-new-privileges:true` dans les séquences YAML pour garantir une analyse portable, sans modifier la protection du conteneur.
+- [ ] **BUG-17** Paramètres : corriger le texte périmé annonçant Windows non pris en charge alors que l’adaptateur de démarrage utilisateur est implémenté.
+- [x] **BUG-18** Retirer `AvaloniaUI.DiagnosticsSupport`, outillage Debug sans licence déclarée, et son activation ; éviter aussi la dépendance de compilation conditionnelle qui rendait le build Debug sensible aux restaurations Release.
+- [x] **BUG-19** Résoudre les installations standard macOS de .NET/Node/npm lorsque le PATH du lancement graphique ne contient pas les dossiers du terminal ; conserver la priorité d’un PATH déjà configuré et lancer npm via Node sans shell en repli.
+- [x] **BUG-20** Désactiver explicitement la télémétrie du SDK .NET et ses vérifications automatiques de workloads dans les processus de génération, diagnostic et scripts prédéfinis lancés par FrameForge.
+- [ ] **BUG-21** Navigation : ne pas compter le sélecteur d’apparence comme une page Système ; icônes distinctes et centrées en mode réduit.
+- [x] **BUG-22** Isoler les projets générés par les tests de recettes sous `bin/` pour ne pas les compiler accidentellement comme sources des tests lors d’une exécution concurrente.
 
 ## P0 — Dépôt et références
 
@@ -259,7 +265,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Paramètres
 - [x] **SET-01** Apparence : thème, densité compacte/confortable et navigation repliée, persistés et réellement appliqués ; styles issus des jetons.
 - [x] **SET-02** Général : page d'ouverture et notifications persistées ; politique affichée : les confirmations des actions destructives restent obligatoires.
-- [ ] **SET-03** Général : lancement à l'ouverture de session et barre système.
+- [ ] **SET-03** Général : lancement à l’ouverture de session opt-in via XDG, LaunchAgent ou registre utilisateur Windows, sans remplacer de configuration étrangère ; barre système opt-in. Adaptateurs testés sans changer la configuration réelle ; effet à la prochaine session et rendu natif Windows/Linux non vérifiés.
 - [x] **SET-04** Choix d’éditeur et terminal persistés et consommés depuis Projets ; applications/emplacements explicites, chemin validé et arguments séparés, sans shell. Adaptateurs testés ; ouvertures natives non vérifiées sur les trois systèmes.
 - [ ] **SET-05** Paquets et mises à jour.
 - [ ] **SET-06** Instance : URL, clé dans le trousseau, test réel de connexion.
@@ -315,7 +321,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **REC-01** FastAPI : génération déclarative sans processus ni réseau, dépendances directes exactes, environnement virtuel et HTTP réellement vérifiés sur macOS ; dépendances transitives non verrouillées.
 - [x] **REC-02** Next.js : génération déclarative hors ligne, lanceur désactivant la télémétrie, installation npm confinée, compilation de production et HTTP réellement vérifiés sur macOS ; verrou produit à l’installation.
 - [x] **REC-03** Tauri : interface HTML/CSS locale sans Node, versions Rust directes/transitives verrouillées ; compilations debug/release et test Rust réussis sur macOS ARM64. Lancement graphique et autres plateformes non vérifiés.
-- [ ] **REC-04** `FrameForge.Recipes.Tests` : générer, compiler et tester chaque recette.
+- [x] **REC-04** `FrameForge.Recipes.Tests` : six recettes générées/compilées/exercées réellement sur macOS ARM64, opt-in réseau explicite, profils et gabarits isolés sous `bin/`, deux régressions du lanceur npm Windows sans shell. Huit tests réussis ; interfaces graphiques et Windows/Linux natifs non vérifiés.
 - [ ] **REC-05** Passer en `verified` les seules recettes validées sur Windows, macOS et Linux.
 - [x] **REC-06** `new demo --template asp-net-core --with db,docker,tests` : génération, restauration, compilation, tests puis image Docker locale non-root vérifiés ; aucune connexion PostgreSQL externe.
 
@@ -340,4 +346,4 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **DOC-06** README : installation, démarrage en cinq minutes, captures réelles.
 - [x] **DOC-07** `CHANGELOG.md` mis à jour avec les fonctionnalités intégrées et limites de publication.
 - [x] **DOC-08** Formulaires français de bug/demande fonctionnelle et modèle de Pull Request.
-- [ ] **DOC-09** Vérifier les licences des dépendances et documenter les exceptions.
+- [x] **DOC-09** Inventaire traçable des graphes NuGet, polices, SVG et ressources dans `DEPENDENCIES.md` ; dépendances des projets générés et outils distingués. Outillage Debug sans licence déclarée retiré. Notices transitives/provenance graphique et variantes de distribution restent des exceptions explicites à lever avant toute redistribution.

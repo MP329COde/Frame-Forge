@@ -6,6 +6,54 @@ namespace FrameForge.Infrastructure.Tests;
 
 public sealed class ProcessCommandResolverTests
 {
+    [Theory]
+    [InlineData("dotnet")]
+    [InlineData("node")]
+    public void ResolvesInstalledRuntimeOutsideShellPath(string executable)
+    {
+        using var fixture = new RuntimeFixture();
+        var installed = fixture.AddFile("installation with spaces", executable);
+        var command = new ProcessCommand(executable, ["--version"]);
+
+        var resolved = ProcessCommandResolver.ResolveMacRuntime(command, [], [Path.GetDirectoryName(installed)!]);
+
+        Assert.Equal(installed, resolved.Executable);
+        Assert.Equal(command.Arguments, resolved.Arguments);
+    }
+
+    [Theory]
+    [InlineData("dotnet")]
+    [InlineData("node")]
+    [InlineData("npm")]
+    public void PreservesRuntimeAlreadySelectedOnShellPath(string executable)
+    {
+        using var fixture = new RuntimeFixture();
+        var selected = fixture.AddFile("selected", executable);
+        fixture.AddFile("selected", "node");
+        var fallback = fixture.AddFile("fallback", executable);
+        var command = new ProcessCommand(executable, ["--version"]);
+
+        var resolved = ProcessCommandResolver.ResolveMacRuntime(command,
+            [Path.GetDirectoryName(selected)!], [Path.GetDirectoryName(fallback)!]);
+
+        Assert.Same(command, resolved);
+    }
+
+    [Fact]
+    public void LaunchesFallbackNpmThroughAbsoluteNodeWithoutDependingOnItsEnvShebang()
+    {
+        using var fixture = new RuntimeFixture();
+        var node = fixture.AddFile("installation with spaces/bin", "node");
+        var cli = fixture.AddFile("installation with spaces/lib/node_modules/npm/bin", "npm-cli.js");
+        var command = new ProcessCommand("npm",
+            ["exec", "--yes", "--package=create-vite@9.4.0", "--", "create-vite", ".", "--template", "react-ts"]);
+
+        var resolved = ProcessCommandResolver.ResolveMacRuntime(command, [], [Path.GetDirectoryName(node)!]);
+
+        Assert.Equal(node, resolved.Executable);
+        Assert.Equal(new[] { cli }.Concat(command.Arguments), resolved.Arguments);
+    }
+
     [Fact]
     public void AllowsTheDeclaredDotnetGeneratorWithSeparatedPathArguments()
     {
@@ -213,5 +261,23 @@ public sealed class ProcessCommandResolverTests
             packageCommand.Arguments);
 
         Assert.Equal(packageCommand.Arguments, command.Arguments);
+    }
+
+    private sealed class RuntimeFixture : IDisposable
+    {
+        private readonly string root = Path.Combine(AppContext.BaseDirectory, $"runtime-{Guid.NewGuid():N}");
+
+        public string AddFile(string directory, string name)
+        {
+            var path = Path.Combine(root, directory, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (!File.Exists(path))
+            {
+                using var file = new FileStream(path, FileMode.CreateNew);
+            }
+            return path;
+        }
+
+        public void Dispose() => Directory.Delete(root, recursive: true);
     }
 }

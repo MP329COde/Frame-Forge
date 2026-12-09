@@ -536,6 +536,7 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
             RedirectStandardError = true,
             CreateNoWindow = true
         };
+        ChildProcessEnvironment.Apply(startInfo);
         startInfo.Environment["NO_COLOR"] = "1";
         if (executable == "rustup")
         {
