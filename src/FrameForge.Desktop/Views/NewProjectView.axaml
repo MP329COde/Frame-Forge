@@ -6,6 +6,29 @@
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="16">
+      <ItemsControl ItemsSource="{Binding WizardSteps}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="4"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ProjectWizardStepViewModel">
+            <Border Classes="card" Margin="4" Padding="10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Number}" Classes="caption muted"/>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                <TextBlock Text="En cours" IsVisible="{Binding IsCurrent}"
+                           Classes="caption muted"/>
+                <TextBlock Text="Terminé" IsVisible="{Binding IsComplete}"
+                           Classes="caption muted"/>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel IsVisible="{Binding IsProjectWizardStep}" Spacing="12">
       <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
         <Border Classes="card">
           <StackPanel Spacing="12">
@@ -13,13 +36,11 @@
             <TextBlock Text="Nom du projet" Classes="muted"/>
             <TextBox Text="{Binding NewProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      PlaceholderText="MonProjet"/>
-            <TextBlock Text="Dossier de sortie" Classes="muted"/>
-            <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
           </StackPanel>
         </Border>
         <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="12">
-            <TextBlock Text="2 · Framework" Classes="section-title"/>
+            <TextBlock Text="Framework" Classes="section-title"/>
             <ComboBox ItemsSource="{Binding AvailableTemplates}"
                       SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
                       HorizontalAlignment="Stretch">
@@ -52,17 +73,40 @@
                            TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
-            <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
-                      IsVisible="{Binding IsNetworkTemplate}">
-              Autoriser explicitement l'accès réseau
-            </CheckBox>
           </StackPanel>
         </Border>
       </Grid>
+      </StackPanel>
 
-      <Border Classes="card">
+      <Border Classes="card" IsVisible="{Binding IsModulesWizardStep}">
         <StackPanel Spacing="12">
-          <TextBlock Text="3 · Plan de génération" Classes="section-title"/>
+          <TextBlock Text="2 · Modules" Classes="section-title"/>
+          <TextBlock IsVisible="{Binding HasSelectedModules}"
+                     Text="Modules transmis par le modèle ou l'analyse"
+                     Classes="muted"/>
+          <TextBlock IsVisible="{Binding HasSelectedModules}"
+                     Text="{Binding SelectedModuleSummary}" TextWrapping="Wrap"/>
+          <TextBlock IsVisible="{Binding !HasSelectedModules}"
+                     Text="Aucun module optionnel n'a été transmis au projet."
+                     Classes="muted" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsDestinationWizardStep}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="3 · Destination" Classes="section-title"/>
+          <TextBlock Text="Dossier de sortie" Classes="muted"/>
+          <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsReviewWizardStep}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="4 · Vérification" Classes="section-title"/>
+          <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
+                    IsVisible="{Binding IsNetworkTemplate}">
+            Autoriser explicitement l'accès réseau
+          </CheckBox>
           <Button Classes="primary" HorizontalAlignment="Left"
                   Command="{Binding PreviewProjectPlanCommand}"
                   IsEnabled="{Binding CanPreviewProjectPlan}">
@@ -117,6 +161,21 @@
           </Grid>
         </StackPanel>
       </Border>
+
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Button Grid.Column="1" Classes="nav"
+                Command="{Binding GoToPreviousWizardStepCommand}"
+                IsVisible="{Binding CanGoToPreviousWizardStep}"
+                AutomationProperties.Name="Étape précédente">
+          Retour
+        </Button>
+        <Button Grid.Column="2" Classes="primary"
+                Command="{Binding GoToNextWizardStepCommand}"
+                IsVisible="{Binding CanGoToNextWizardStep}"
+                AutomationProperties.Name="Étape suivante">
+          Continuer
+        </Button>
+      </Grid>
     </StackPanel>
   </Grid>
 </UserControl>

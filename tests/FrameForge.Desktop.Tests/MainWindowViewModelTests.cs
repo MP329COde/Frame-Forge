@@ -763,6 +763,35 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void NewProjectWizardNavigatesThroughFourValidatedSteps()
+    {
+        var viewModel = CreateViewModel();
+        var wizard = viewModel.NewProjectScreen;
+
+        Assert.Equal(1, wizard.CurrentWizardStep);
+        Assert.Equal(4, wizard.WizardSteps.Count);
+        Assert.False(wizard.CanGoToNextWizardStep);
+
+        wizard.NewProjectName = "WizardProject";
+        Assert.True(wizard.CanGoToNextWizardStep);
+        wizard.GoToNextWizardStepCommand.Execute(null);
+        Assert.Equal(2, wizard.CurrentWizardStep);
+
+        wizard.GoToNextWizardStepCommand.Execute(null);
+        Assert.Equal(3, wizard.CurrentWizardStep);
+
+        wizard.OutputDirectory = Path.GetTempPath();
+        Assert.True(wizard.CanGoToNextWizardStep);
+        wizard.GoToNextWizardStepCommand.Execute(null);
+        Assert.Equal(4, wizard.CurrentWizardStep);
+        Assert.False(wizard.CanGoToNextWizardStep);
+
+        wizard.GoToPreviousWizardStepCommand.Execute(null);
+        Assert.Equal(3, wizard.CurrentWizardStep);
+        Assert.Equal(2, wizard.WizardSteps.Count(step => step.IsComplete));
+    }
+
+    [Fact]
     public async Task FrameworkDetailsExposeAndCopyOfficialAndFrameForgeCommands()
     {
         var viewModel = CreateViewModel();

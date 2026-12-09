@@ -18,6 +18,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private CancellationTokenSource? generationCancellation;
     private string? appliedPresetRecipeId;
     private IReadOnlyList<string> selectedModuleIds = Array.Empty<string>();
+    private int currentWizardStep = 1;
 
     [ObservableProperty]
     private FrameworkCardViewModel? selectedTemplate;
@@ -71,6 +72,34 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     public override bool IsActive => Shell.IsNewProjectPage;
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates => availableTemplates;
+
+    public int CurrentWizardStep => currentWizardStep;
+
+    public IReadOnlyList<ProjectWizardStepViewModel> WizardSteps =>
+    [
+        new(1, "Projet", CurrentWizardStep == 1, CurrentWizardStep > 1),
+        new(2, "Modules", CurrentWizardStep == 2, CurrentWizardStep > 2),
+        new(3, "Destination", CurrentWizardStep == 3, CurrentWizardStep > 3),
+        new(4, "Vérification", CurrentWizardStep == 4, false)
+    ];
+
+    public bool CanGoToPreviousWizardStep => CurrentWizardStep > 1 && !IsGenerating;
+
+    public bool CanGoToNextWizardStep => !IsGenerating && CurrentWizardStep switch
+    {
+        1 => SelectedTemplate is not null && !string.IsNullOrWhiteSpace(NewProjectName),
+        2 => true,
+        3 => !string.IsNullOrWhiteSpace(OutputDirectory),
+        _ => false
+    };
+
+    public bool IsProjectWizardStep => CurrentWizardStep == 1;
+
+    public bool IsModulesWizardStep => CurrentWizardStep == 2;
+
+    public bool IsDestinationWizardStep => CurrentWizardStep == 3;
+
+    public bool IsReviewWizardStep => CurrentWizardStep == 4;
 
     public bool HasPlanPreview => pendingPlan is not null;
 
@@ -266,6 +295,12 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         }
     }
 
+    [RelayCommand(CanExecute = nameof(CanGoToPreviousWizardStep))]
+    private void GoToPreviousWizardStep() => SetWizardStep(CurrentWizardStep - 1);
+
+    [RelayCommand(CanExecute = nameof(CanGoToNextWizardStep))]
+    private void GoToNextWizardStep() => SetWizardStep(CurrentWizardStep + 1);
+
     [RelayCommand(CanExecute = nameof(IsGenerating))]
     private void CancelGeneration()
     {
@@ -295,6 +330,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         NewProjectName = string.Empty;
         IsPlanReviewed = false;
         InvalidatePendingPlan();
+        RefreshWizardNavigation();
     }
 
     internal void ApplyDescription(
@@ -313,6 +349,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         NewProjectName = string.Empty;
         IsPlanReviewed = false;
         InvalidatePendingPlan();
+        RefreshWizardNavigation();
     }
 
     partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
@@ -327,6 +364,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         }
 
         InvalidatePendingPlan();
+        RefreshWizardNavigation();
     }
 
     partial void OnSelectedPresetNameChanged(string? value)
@@ -339,9 +377,17 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasAppliedDescription));
     }
 
-    partial void OnNewProjectNameChanged(string value) => InvalidatePendingPlan();
+    partial void OnNewProjectNameChanged(string value)
+    {
+        InvalidatePendingPlan();
+        RefreshWizardNavigation();
+    }
 
-    partial void OnOutputDirectoryChanged(string value) => InvalidatePendingPlan();
+    partial void OnOutputDirectoryChanged(string value)
+    {
+        InvalidatePendingPlan();
+        RefreshWizardNavigation();
+    }
 
     partial void OnAllowNetworkAccessChanged(bool value)
     {
@@ -362,6 +408,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         PreviewProjectPlanCommand.NotifyCanExecuteChanged();
         GenerateProjectCommand.NotifyCanExecuteChanged();
         CancelGenerationCommand.NotifyCanExecuteChanged();
+        RefreshWizardNavigation();
     }
 
     partial void OnGenerationMessageChanged(string value)
@@ -397,6 +444,31 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         GenerateProjectCommand.NotifyCanExecuteChanged();
     }
 
+    private void SetWizardStep(int step)
+    {
+        if (step is < 1 or > 4 || step == CurrentWizardStep)
+        {
+            return;
+        }
+
+        currentWizardStep = step;
+        RefreshWizardNavigation();
+    }
+
+    private void RefreshWizardNavigation()
+    {
+        OnPropertyChanged(nameof(CurrentWizardStep));
+        OnPropertyChanged(nameof(WizardSteps));
+        OnPropertyChanged(nameof(CanGoToPreviousWizardStep));
+        OnPropertyChanged(nameof(CanGoToNextWizardStep));
+        OnPropertyChanged(nameof(IsProjectWizardStep));
+        OnPropertyChanged(nameof(IsModulesWizardStep));
+        OnPropertyChanged(nameof(IsDestinationWizardStep));
+        OnPropertyChanged(nameof(IsReviewWizardStep));
+        GoToPreviousWizardStepCommand.NotifyCanExecuteChanged();
+        GoToNextWizardStepCommand.NotifyCanExecuteChanged();
+    }
+
     private static string FormatPlan(ProjectGenerationPlan plan)
     {
         var lines = new List<string>
@@ -424,6 +496,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             {
                 lines.Add("    Accès réseau requis.");
             }
+
         }
 
         lines.Add("Fichiers créés ou modifiés :");
@@ -487,3 +560,9 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         return string.Join(Environment.NewLine, output);
     }
 }
+
+public sealed record ProjectWizardStepViewModel(
+    int Number,
+    string Title,
+    bool IsCurrent,
+    bool IsComplete);

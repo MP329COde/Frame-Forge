@@ -178,7 +178,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 > VIEW-08 a été retirée : les recettes actuelles ne déclarent aucune liste de versions de framework sélectionnables. Elles imposent chacune un générateur ou une version fixe ; proposer un choix supplémentaire reviendrait à inventer des options non validées.
 
 ### Assistant Nouveau projet
-- [ ] **WIZ-01** Barre des quatre étapes avec Retour / Continuer.
+- [x] **WIZ-01** Barre des quatre étapes, navigation Retour / Continuer et conditions de passage pour nom, framework et dossier.
 - [ ] **WIZ-02** Étape 1 : nom et grille de frameworks avec recherche.
 - [ ] **WIZ-03** Étape 2 : modules, dépendances ajoutées automatiquement, conflits expliqués.
 - [ ] **WIZ-04** Étape 3 : dossier (avec sélecteur natif), gestionnaire de paquets, architecture, licence, Git.
