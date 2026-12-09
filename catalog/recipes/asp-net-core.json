@@ -5,7 +5,23 @@
   "frameworkId": "asp-net-core",
   "name": "ASP.NET Core Web API",
   "supportLevel": "experimental",
-  "requiredTools": ["dotnet", "git"],
+  "requiredTools": [
+    {
+      "tool": "dotnet",
+      "versionRanges": [
+        {
+          "minimumVersion": "10.0.100",
+          "maximumVersion": "11.0.0",
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    },
+    {
+      "tool": "git",
+      "versionRanges": []
+    }
+  ],
   "variables": [
     {
       "id": "projectName",
@@ -21,5 +37,6 @@
     "targetFramework": "net10.0",
     "expectedFiles": ["{projectName}.csproj", "Program.cs"]
   },
-  "operations": []
+  "templates": [],
+  "steps": []
 }

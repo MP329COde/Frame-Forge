@@ -23,13 +23,19 @@ public sealed class RecipeLoaderTests
             Assert.Equal(RecipeLoader.CurrentSchemaVersion, recipe.SchemaVersion);
             Assert.Equal(FrameworkSupportLevel.Experimental, recipe.SupportLevel);
             Assert.Empty(recipe.Modules);
-            Assert.Empty(recipe.Operations);
+            Assert.Empty(recipe.Steps);
+            Assert.Empty(recipe.Templates);
             Assert.Contains(recipe.Variables, variable => variable.Id == "projectName" && !variable.Secret);
             Assert.DoesNotContain("command", JsonSerializer.Serialize(recipe), StringComparison.OrdinalIgnoreCase);
             Assert.NotNull(catalog.FindById(recipe.Id));
         });
         Assert.Contains(recipes, recipe => recipe.Generator is DotnetTemplateGenerator);
         Assert.Contains(recipes, recipe => recipe.Generator is CreateViteGenerator);
+        var reactRecipe = catalog.FindById("react")!;
+        Assert.Contains(reactRecipe.RequiredTools, requirement => requirement.Tool == RecipeTool.Node);
+        Assert.Equal(2, reactRecipe.RequiredTools
+            .Single(requirement => requirement.Tool == RecipeTool.Node)
+            .VersionRanges.Count);
     }
 
     [Fact]
@@ -44,6 +50,12 @@ public sealed class RecipeLoaderTests
         Assert.Equal(RecipeLoader.CurrentSchemaVersion,
             document.RootElement.GetProperty("properties").GetProperty("schemaVersion")
                 .GetProperty("const").GetInt32());
+        var requiredFields = document.RootElement.GetProperty("required")
+            .EnumerateArray()
+            .Select(property => property.GetString())
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("templates", requiredFields);
+        Assert.Contains("steps", requiredFields);
     }
 
     [Theory]
@@ -79,7 +91,7 @@ public sealed class RecipeLoaderTests
     }
 
     [Fact]
-    public void Load_RejectsUnknownGeneratorAndOperationKinds()
+    public void Load_RejectsUnknownGeneratorAndStepKinds()
     {
         var invalidGenerator = ValidRecipe("""
             "generator": {
@@ -88,8 +100,8 @@ public sealed class RecipeLoaderTests
               "expectedFiles": ["Program.cs"]
             }
             """);
-        var invalidOperation = ValidRecipe("""
-            "operations": [
+        var invalidStep = ValidRecipe("""
+            "steps": [
               {
                 "kind": "run-command",
                 "command": "echo unsafe"
@@ -98,31 +110,159 @@ public sealed class RecipeLoaderTests
             """);
 
         Assert.Throws<JsonException>(() => Load(invalidGenerator));
-        Assert.Throws<JsonException>(() => Load(invalidOperation));
+        Assert.Throws<JsonException>(() => Load(invalidStep));
     }
 
     [Theory]
-    [InlineData("""{"kind":"add-package-reference","packageId":"Serilog","version":"1.0.0"}""")]
-    [InlineData("""{"kind":"set-configuration-value","file":"appsettings.json","key":"Logging:LogLevel:Default","value":"Information"}""")]
-    public void Load_AcceptsOnlyTypedDeclarativeOperations(string operation)
+    [InlineData("""{"kind":"add-package-reference","manager":"dotnet","packageId":"Serilog","version":"1.0.0"}""")]
+    [InlineData("""{"kind":"set-structured-value","filePath":"appsettings.json","format":"json","key":"Logging:LogLevel:Default","value":"Information"}""")]
+    [InlineData("""{"kind":"set-structured-value","filePath":"app.config","format":"xml","key":"logging.level","value":"Information"}""")]
+    [InlineData("""{"kind":"set-structured-value","filePath":"config.yaml","format":"yaml","key":"logging.level","value":"Information"}""")]
+    [InlineData("""{"kind":"set-structured-value","filePath":"config.toml","format":"toml","key":"logging.level","value":"Information"}""")]
+    public void Load_AcceptsOnlyTypedDeclarativeSteps(string step)
     {
         var json = ValidRecipe($$"""
-            "operations": [{{operation}}]
+            "steps": [{{step}}]
             """);
 
-        Assert.Single(Load(json).Operations);
+        Assert.Single(Load(json).Steps);
     }
 
     [Fact]
-    public void Load_RejectsPathTraversalInConfigurationOperation()
+    public void Load_PreservesToolRangesTemplatesAndStepOrder()
     {
         var json = ValidRecipe("""
-            "operations": [
+            "requiredTools": [
               {
-                "kind": "set-configuration-value",
-                "file": "../appsettings.json",
+                "tool": "dotnet",
+                "versionRanges": [
+                  {
+                    "minimumVersion": "10.0.100",
+                    "maximumVersion": "11.0.0",
+                    "includeMinimum": true,
+                    "includeMaximum": false
+                  }
+                ]
+              },
+              { "tool": "git", "versionRanges": [] }
+            ],
+            "templates": [
+              {
+                "id": "base-files",
+                "files": [
+                  { "sourcePath": "templates/readme.md", "destinationPath": "README.md" }
+                ]
+              }
+            ],
+            "steps": [
+              { "kind": "copy-template", "templateId": "base-files", "destinationPath": "docs" },
+              {
+                "kind": "run-executable",
+                "tool": "dotnet",
+                "arguments": ["restore"],
+                "timeoutSeconds": 120,
+                "requiresNetwork": false
+              },
+              { "kind": "initialize-git" }
+            ]
+            """);
+
+        var recipe = Load(json);
+
+        Assert.Equal("10.0.100", Assert.Single(recipe.RequiredTools
+            .Single(requirement => requirement.Tool == RecipeTool.Dotnet).VersionRanges).MinimumVersion);
+        Assert.Equal("base-files", Assert.Single(recipe.Templates).Id);
+        Assert.Collection(
+            recipe.Steps,
+            step => Assert.IsType<CopyTemplateRecipeStep>(step),
+            step => Assert.IsType<RunExecutableRecipeStep>(step),
+            step => Assert.IsType<InitializeGitRecipeStep>(step));
+    }
+
+    [Theory]
+    [InlineData("""[{"tool":"dotnet","versionRanges":[{"minimumVersion":"11.0.0","maximumVersion":"10.0.0","includeMinimum":true,"includeMaximum":false}]}]""")]
+    [InlineData("""[{"tool":"dotnet","versionRanges":[{"minimumVersion":"v10.0.0","maximumVersion":null,"includeMinimum":true,"includeMaximum":false}]}]""")]
+    [InlineData("""[{"tool":"dotnet","versionRanges":[{"minimumVersion":null,"maximumVersion":null,"includeMinimum":true,"includeMaximum":false}]}]""")]
+    public void Load_RejectsInvalidToolVersionRanges(string requirements)
+    {
+        var json = ValidRecipe($$"""
+            "requiredTools": {{requirements}}
+            """);
+
+        Assert.Throws<JsonException>(() => Load(json));
+    }
+
+    [Theory]
+    [InlineData("../outside.md", "README.md")]
+    [InlineData("templates/readme.md", "../outside.md")]
+    public void Load_RejectsUnsafeTemplatePaths(string sourcePath, string destinationPath)
+    {
+        var json = ValidRecipe($$"""
+            "templates": [
+              {
+                "id": "base-files",
+                "files": [
+                  {
+                    "sourcePath": {{JsonSerializer.Serialize(sourcePath)}},
+                    "destinationPath": {{JsonSerializer.Serialize(destinationPath)}}
+                  }
+                ]
+              }
+            ]
+            """);
+
+        Assert.Throws<JsonException>(() => Load(json));
+    }
+
+    [Fact]
+    public void Load_RejectsPathTraversalInStructuredFileStep()
+    {
+        var json = ValidRecipe("""
+            "steps": [
+              {
+                "kind": "set-structured-value",
+                "filePath": "../appsettings.json",
+                "format": "json",
                 "key": "Logging:LogLevel:Default",
                 "value": "Information"
+              }
+            ]
+            """);
+
+        Assert.Throws<JsonException>(() => Load(json));
+    }
+
+    [Fact]
+    public void Load_RejectsStepsUsingUndeclaredToolsOrTemplates()
+    {
+        var missingTool = ValidRecipe("""
+            "steps": [
+              { "kind": "initialize-git" }
+            ]
+            """);
+        var missingTemplate = ValidRecipe("""
+            "steps": [
+              { "kind": "copy-template", "templateId": "missing", "destinationPath": "docs" }
+            ]
+            """);
+
+        Assert.Throws<JsonException>(() => Load(missingTool));
+        Assert.Throws<JsonException>(() => Load(missingTemplate));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3601)]
+    public void Load_RejectsExecutableStepsWithUnsafeTimeout(int timeoutSeconds)
+    {
+        var json = ValidRecipe($$"""
+            "steps": [
+              {
+                "kind": "run-executable",
+                "tool": "dotnet",
+                "arguments": ["restore"],
+                "timeoutSeconds": {{timeoutSeconds}},
+                "requiresNetwork": false
               }
             ]
             """);
@@ -183,7 +323,9 @@ public sealed class RecipeLoaderTests
               "frameworkId": "asp-net-core",
               "name": "ASP.NET Core Web API",
               "supportLevel": "experimental",
-              "requiredTools": ["dotnet"],
+              "requiredTools": [
+                { "tool": "dotnet", "versionRanges": [] }
+              ],
               "variables": [
                 {
                   "id": "projectName",
@@ -199,7 +341,8 @@ public sealed class RecipeLoaderTests
                 "targetFramework": "net10.0",
                 "expectedFiles": ["{projectName}.csproj", "Program.cs"]
               },
-              "operations": []
+              "templates": [],
+              "steps": []
             }
             """;
 

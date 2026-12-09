@@ -5,7 +5,40 @@
   "frameworkId": "react",
   "name": "Application React et TypeScript",
   "supportLevel": "experimental",
-  "requiredTools": ["npm", "git"],
+  "requiredTools": [
+    {
+      "tool": "npm",
+      "versionRanges": [
+        {
+          "minimumVersion": "10.0.0",
+          "maximumVersion": null,
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    },
+    {
+      "tool": "node",
+      "versionRanges": [
+        {
+          "minimumVersion": "20.19.0",
+          "maximumVersion": "21.0.0",
+          "includeMinimum": true,
+          "includeMaximum": false
+        },
+        {
+          "minimumVersion": "22.12.0",
+          "maximumVersion": null,
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    },
+    {
+      "tool": "git",
+      "versionRanges": []
+    }
+  ],
   "variables": [
     {
       "id": "projectName",
@@ -21,5 +54,6 @@
     "templateName": "react-ts",
     "expectedFiles": ["package.json", "index.html", "src/main.tsx"]
   },
-  "operations": []
+  "templates": [],
+  "steps": []
 }

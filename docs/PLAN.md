@@ -43,7 +43,7 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 
 Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 
-- [ ] **RCP-01** Compléter le schéma versionné (plages de versions, outils, variables, gabarits et étapes ; le premier format v1 est livré).
+- [x] **RCP-01** Compléter le schéma versionné v1 : plages de versions des outils, outils, variables, gabarits et étapes typées ordonnées ; le chargeur valide les références et les bornes. L'exécution des étapes reste dans les tâches EXEC.
 - [x] **RCP-02** Schéma et chargeur strict des modules dans `catalog/modules/`, avec vérification des frameworks et des références.
 - [x] **RCP-03** Chargeur strict de `catalog/recipes/` : refus des versions inconnues, champs invalides et chemins traversants ; catalogue sans identifiants dupliqués ni frameworks inconnus.
 - [x] **RCP-04** Sortir les trois recettes codées en dur de `ProjectGenerationPlan.cs` vers des fichiers JSON intégrés et consommés par le planificateur.

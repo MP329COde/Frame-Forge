@@ -18,7 +18,9 @@ public static class RecipeLoader
         Converters =
         {
             new JsonStringEnumConverter<FrameworkSupportLevel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false),
-            new JsonStringEnumConverter<RecipeTool>(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            new JsonStringEnumConverter<RecipeTool>(JsonNamingPolicy.CamelCase, allowIntegerValues: false),
+            new JsonStringEnumConverter<RecipePackageManager>(JsonNamingPolicy.CamelCase, allowIntegerValues: false),
+            new JsonStringEnumConverter<RecipeFileFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
         }
     };
 
@@ -41,7 +43,8 @@ public static class RecipeLoader
             "variables",
             "modules",
             "generator",
-            "operations");
+            "templates",
+            "steps");
         RejectDuplicateProperties(root);
 
         var schemaVersion = root.GetProperty("schemaVersion");
@@ -54,12 +57,15 @@ public static class RecipeLoader
 
         EnsureArrayOfObjectsHaveRequiredProperties(
             root.GetProperty("variables"),
+            "variables",
             "id",
             "description",
             "required",
             "secret");
+        EnsureToolRequirements(root.GetProperty("requiredTools"));
         EnsureGeneratorProperties(root.GetProperty("generator"));
-        EnsureOperationProperties(root.GetProperty("operations"));
+        EnsureTemplates(root.GetProperty("templates"));
+        EnsureSteps(root.GetProperty("steps"));
 
         var recipe = JsonSerializer.Deserialize<RecipeDefinition>(json, SerializerOptions)
             ?? throw new JsonException("La recette est vide.");
@@ -101,11 +107,14 @@ public static class RecipeLoader
         }
     }
 
-    private static void EnsureArrayOfObjectsHaveRequiredProperties(JsonElement array, params string[] required)
+    private static void EnsureArrayOfObjectsHaveRequiredProperties(
+        JsonElement array,
+        string arrayName,
+        params string[] required)
     {
         if (array.ValueKind != JsonValueKind.Array)
         {
-            throw new JsonException("Les variables doivent être une liste.");
+            throw new JsonException($"Le champ « {arrayName} » doit être une liste.");
         }
 
         foreach (var element in array.EnumerateArray())
@@ -132,29 +141,83 @@ public static class RecipeLoader
         EnsureRequiredProperties(generator, required);
     }
 
-    private static void EnsureOperationProperties(JsonElement operations)
+    private static void EnsureToolRequirements(JsonElement tools)
     {
-        if (operations.ValueKind != JsonValueKind.Array)
+        if (tools.ValueKind != JsonValueKind.Array)
         {
-            throw new JsonException("Les opérations doivent être une liste.");
+            throw new JsonException("Les outils requis doivent être une liste.");
         }
 
-        foreach (var operation in operations.EnumerateArray())
+        foreach (var tool in tools.EnumerateArray())
         {
-            if (operation.ValueKind != JsonValueKind.Object
-                || !operation.TryGetProperty("kind", out var kind)
+            EnsureRequiredProperties(tool, "tool", "versionRanges");
+            EnsureArrayOfObjectsHaveRequiredProperties(
+                tool.GetProperty("versionRanges"),
+                "versionRanges",
+                "minimumVersion",
+                "maximumVersion",
+                "includeMinimum",
+                "includeMaximum");
+        }
+    }
+
+    private static void EnsureTemplates(JsonElement templates)
+    {
+        if (templates.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException("Les gabarits doivent être une liste.");
+        }
+
+        foreach (var template in templates.EnumerateArray())
+        {
+            EnsureRequiredProperties(template, "id", "files");
+            EnsureArrayOfObjectsHaveRequiredProperties(
+                template.GetProperty("files"),
+                "files",
+                "sourcePath",
+                "destinationPath");
+        }
+    }
+
+    private static void EnsureSteps(JsonElement steps)
+    {
+        if (steps.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException("Les étapes doivent être une liste ordonnée.");
+        }
+
+        foreach (var step in steps.EnumerateArray())
+        {
+            if (step.ValueKind != JsonValueKind.Object
+                || !step.TryGetProperty("kind", out var kind)
                 || kind.ValueKind != JsonValueKind.String)
             {
-                throw new JsonException("Chaque opération doit déclarer un type connu.");
+                throw new JsonException("Chaque étape doit déclarer un type connu.");
             }
 
             var required = kind.GetString() switch
             {
-                "add-package-reference" => new[] { "kind", "packageId", "version" },
-                "set-configuration-value" => new[] { "kind", "file", "key", "value" },
-                _ => throw new JsonException($"Type d’opération inconnu : « {kind.GetString()} ».")
+                "run-executable" => new[] { "kind", "tool", "arguments", "timeoutSeconds", "requiresNetwork" },
+                "copy-template" => new[] { "kind", "templateId", "destinationPath" },
+                "set-structured-value" => new[] { "kind", "filePath", "format", "key", "value" },
+                "add-package-reference" => new[] { "kind", "manager", "packageId", "version" },
+                "initialize-git" => new[] { "kind" },
+                _ => throw new JsonException($"Type d’étape inconnu : « {kind.GetString()} ».")
             };
-            EnsureRequiredProperties(operation, required);
+            EnsureRequiredProperties(step, required);
+            if (kind.GetString() == "run-executable")
+            {
+                EnsureStringArray(step.GetProperty("arguments"), "arguments");
+            }
+        }
+    }
+
+    private static void EnsureStringArray(JsonElement array, string propertyName)
+    {
+        if (array.ValueKind != JsonValueKind.Array
+            || array.EnumerateArray().Any(item => item.ValueKind != JsonValueKind.String))
+        {
+            throw new JsonException($"Le champ « {propertyName} » doit être une liste de chaînes.");
         }
     }
 
@@ -210,16 +273,13 @@ public static class RecipeLoader
             || recipe.Variables is null
             || recipe.Modules is null
             || recipe.Generator is null
-            || recipe.Operations is null)
+            || recipe.Templates is null
+            || recipe.Steps is null)
         {
             throw new JsonException($"La recette « {recipe.Id} » contient une liste obligatoire vide ou nulle.");
         }
 
-        if (recipe.RequiredTools.Any(tool => !Enum.IsDefined(tool))
-            || recipe.RequiredTools.Distinct().Count() != recipe.RequiredTools.Count)
-        {
-            throw new JsonException($"La recette « {recipe.Id} » contient des outils invalides ou dupliqués.");
-        }
+        ValidateTools(recipe);
 
         var variableIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var variable in recipe.Variables)
@@ -242,10 +302,48 @@ public static class RecipeLoader
         }
 
         ValidateGenerator(recipe);
-        foreach (var operation in recipe.Operations)
+        ValidateTemplates(recipe);
+        ValidateSteps(recipe);
+    }
+
+    private static void ValidateTools(RecipeDefinition recipe)
+    {
+        var toolIds = new HashSet<RecipeTool>();
+        foreach (var requirement in recipe.RequiredTools)
         {
-            ValidateOperation(recipe.Id, operation);
+            if (requirement is null
+                || !Enum.IsDefined(requirement.Tool)
+                || !toolIds.Add(requirement.Tool)
+                || requirement.VersionRanges is null
+                || requirement.VersionRanges.Any(range => range is null || !IsValidVersionRange(range)))
+            {
+                throw new JsonException($"La recette « {recipe.Id} » contient des outils ou plages de versions invalides.");
+            }
         }
+    }
+
+    private static bool IsValidVersionRange(RecipeVersionRange range)
+    {
+        if (range.MinimumVersion is null && range.MaximumVersion is null)
+        {
+            return false;
+        }
+
+        Version? minimum = null;
+        Version? maximum = null;
+        if (range.MinimumVersion is not null && !TryParseNumericVersion(range.MinimumVersion, out minimum)
+            || range.MaximumVersion is not null && !TryParseNumericVersion(range.MaximumVersion, out maximum))
+        {
+            return false;
+        }
+
+        if (minimum is null || maximum is null)
+        {
+            return true;
+        }
+
+        var comparison = minimum.CompareTo(maximum);
+        return comparison < 0 || comparison == 0 && range.IncludeMinimum && range.IncludeMaximum;
     }
 
     private static void ValidateGenerator(RecipeDefinition recipe)
@@ -254,7 +352,7 @@ public static class RecipeLoader
         switch (recipe.Generator)
         {
             case DotnetTemplateGenerator generator:
-                if (!recipe.RequiredTools.Contains(RecipeTool.Dotnet)
+                if (!HasTool(recipe, RecipeTool.Dotnet)
                     || generator.TemplateName is not ("webapi" or "avalonia.app")
                     || !IsValidTargetFramework(generator.TargetFramework))
                 {
@@ -264,7 +362,8 @@ public static class RecipeLoader
                 expectedFiles = generator.ExpectedFiles;
                 break;
             case CreateViteGenerator generator:
-                if (!recipe.RequiredTools.Contains(RecipeTool.Npm)
+                if (!HasTool(recipe, RecipeTool.Npm)
+                    || !HasTool(recipe, RecipeTool.Node)
                     || !IsValidVersion(generator.PackageVersion)
                     || generator.TemplateName != "react-ts")
                 {
@@ -286,34 +385,81 @@ public static class RecipeLoader
         }
     }
 
-    private static void ValidateOperation(string recipeId, RecipeOperation operation)
+    private static void ValidateTemplates(RecipeDefinition recipe)
     {
-        switch (operation)
+        var templateIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var template in recipe.Templates)
         {
-            case AddPackageReferenceOperation package:
-                if (!IsValidPackageId(package.PackageId) || !IsValidVersion(package.Version))
-                {
-                    throw new JsonException($"La recette « {recipeId} » contient une référence de paquet invalide.");
-                }
+            if (template is null
+                || !IsValidId(template.Id)
+                || !templateIds.Add(template.Id)
+                || template.Files is null
+                || template.Files.Count == 0)
+            {
+                throw new JsonException($"La recette « {recipe.Id} » contient un gabarit invalide ou dupliqué.");
+            }
 
-                break;
-            case SetConfigurationValueOperation setting:
-                if (!IsSafeRelativePath(setting.File)
-                    || string.IsNullOrWhiteSpace(setting.Key)
-                    || setting.Key.Length > 256
-                    || setting.Key.Any(char.IsControl)
-                    || setting.Value is null
-                    || setting.Value.Length > 4096
-                    || setting.Value.Any(character => character == '\0'))
+            var destinations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in template.Files)
+            {
+                if (file is null
+                    || !IsSafeRelativePath(file.SourcePath)
+                    || !IsSafeRelativePath(file.DestinationPath, allowProjectNamePlaceholder: true)
+                    || !destinations.Add(file.DestinationPath))
                 {
-                    throw new JsonException($"La recette « {recipeId} » contient une valeur de configuration invalide.");
+                    throw new JsonException($"Le gabarit « {template.Id} » contient un chemin invalide ou dupliqué.");
                 }
-
-                break;
-            default:
-                throw new JsonException($"La recette « {recipeId} » contient une opération non autorisée.");
+            }
         }
     }
+
+    private static void ValidateSteps(RecipeDefinition recipe)
+    {
+        var templateIds = recipe.Templates.Select(template => template.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var step in recipe.Steps)
+        {
+            var isValid = step switch
+            {
+                RunExecutableRecipeStep run =>
+                    Enum.IsDefined(run.Tool)
+                    && HasTool(recipe, run.Tool)
+                    && run.Arguments is not null
+                    && run.Arguments.Count <= 128
+                    && run.TimeoutSeconds is >= 1 and <= 3600
+                    && run.Arguments.All(argument =>
+                        argument is not null
+                        && argument.Length <= 2048
+                        && !argument.Any(char.IsControl)),
+                CopyTemplateRecipeStep copy =>
+                    templateIds.Contains(copy.TemplateId)
+                    && IsSafeRelativePath(copy.DestinationPath, allowProjectNamePlaceholder: true),
+                SetStructuredValueRecipeStep setting =>
+                    Enum.IsDefined(setting.Format)
+                    && IsSafeRelativePath(setting.FilePath)
+                    && !string.IsNullOrWhiteSpace(setting.Key)
+                    && setting.Key.Length <= 256
+                    && !setting.Key.Any(char.IsControl)
+                    && setting.Value is not null
+                    && setting.Value.Length <= 4096
+                    && !setting.Value.Contains('\0'),
+                AddPackageReferenceRecipeStep package =>
+                    Enum.IsDefined(package.Manager)
+                    && HasTool(recipe, package.Manager == RecipePackageManager.Dotnet ? RecipeTool.Dotnet : RecipeTool.Npm)
+                    && IsValidPackageId(package.PackageId)
+                    && IsValidVersion(package.Version),
+                InitializeGitRecipeStep => HasTool(recipe, RecipeTool.Git),
+                _ => false
+            };
+
+            if (!isValid)
+            {
+                throw new JsonException($"La recette « {recipe.Id} » contient une étape invalide ou non autorisée.");
+            }
+        }
+    }
+
+    private static bool HasTool(RecipeDefinition recipe, RecipeTool tool) =>
+        recipe.RequiredTools.Any(requirement => requirement.Tool == tool);
 
     private static bool IsValidId(string? value) =>
         !string.IsNullOrWhiteSpace(value)
@@ -348,6 +494,26 @@ public static class RecipeLoader
                 || versionParts[1].Length > 0
                     && versionParts[1].All(character =>
                         char.IsAsciiLetterOrDigit(character) || character is '.' or '-'));
+    }
+
+    private static bool TryParseNumericVersion(string? value, out Version? version)
+    {
+        version = null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var parts = value.Split('.');
+        if (parts.Length != 3
+            || parts.Any(part => part.Length == 0 || !part.All(char.IsAsciiDigit))
+            || !Version.TryParse(value, out var parsed))
+        {
+            return false;
+        }
+
+        version = parsed;
+        return true;
     }
 
     private static bool IsValidTargetFramework(string? value) =>
