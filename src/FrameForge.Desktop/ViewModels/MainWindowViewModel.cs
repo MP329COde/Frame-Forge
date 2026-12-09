@@ -20,6 +20,12 @@ public sealed record FrameworkCardViewModel(
 {
     public bool CanCreate => Framework.SupportLevel != FrameworkSupportLevel.Reference;
 
+    public bool HasUseCases => Framework.UseCases.Count > 0;
+
+    public bool HasStrengths => Framework.Strengths.Count > 0;
+
+    public bool HasLimitations => Framework.Limitations.Count > 0;
+
     public string VisualMark => FrameworkVisualIdentity.Mark(Framework.Name);
 
     public Color AccentColor => FrameworkVisualIdentity.Accent(Framework.Id);

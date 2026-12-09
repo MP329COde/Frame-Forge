@@ -739,7 +739,11 @@ public sealed class MainWindowViewModelTests
 
         viewModel.CompareScreen.ToggleComparisonCommand.Execute(react);
         Assert.Equal(1, viewModel.CompareScreen.CompareCount);
-        Assert.Equal("react", Assert.Single(viewModel.CompareScreen.ComparedFrameworks).Framework.Id);
+        var comparedFramework = Assert.Single(viewModel.CompareScreen.ComparedFrameworks);
+        Assert.Equal("react", comparedFramework.Framework.Id);
+        Assert.Equal(["Applications web interactives"], comparedFramework.Framework.UseCases);
+        Assert.Equal(["Interface déclarative"], comparedFramework.Framework.Strengths);
+        Assert.Equal(["Nécessite une chaîne JavaScript"], comparedFramework.Framework.Limitations);
 
         viewModel.NavigateToCompareCommand.Execute(null);
         Assert.True(viewModel.IsComparePage);

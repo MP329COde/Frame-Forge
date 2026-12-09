@@ -5,13 +5,13 @@
              x:Class="FrameForge.Desktop.Views.CompareView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel DataContext="{Binding Shell}" Spacing="12">
+    <StackPanel Spacing="12">
       <Border Classes="card">
         <StackPanel Spacing="8">
           <TextBlock Text="Comparez jusqu’à trois frameworks côte à côte."
                      Classes="muted"/>
           <Button Classes="primary" HorizontalAlignment="Left"
-                  Command="{Binding NavigateToCatalogCommand}">
+                  Command="{Binding Shell.NavigateToCatalogCommand}">
             Ajouter depuis le catalogue
           </Button>
         </StackPanel>
@@ -35,9 +35,39 @@
                            Classes="muted"/>
                 <TextBlock Text="{Binding SupportLabel}" FontSize="12"
                            Foreground="{DynamicResource InfoBrush}"/>
+                <StackPanel Spacing="4" IsVisible="{Binding HasUseCases}">
+                  <TextBlock Text="Idéal pour" Classes="caption"/>
+                  <ItemsControl ItemsSource="{Binding Framework.UseCases}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Classes="muted"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding HasStrengths}">
+                  <TextBlock Text="Points forts" Classes="caption"/>
+                  <ItemsControl ItemsSource="{Binding Framework.Strengths}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Classes="muted"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding HasLimitations}">
+                  <TextBlock Text="À savoir" Classes="caption"/>
+                  <ItemsControl ItemsSource="{Binding Framework.Limitations}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Classes="muted"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="6">
                   <Button Classes="nav"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CompareScreen.ToggleComparisonCommand}"
+                          Command="{Binding $parent[UserControl].DataContext.ToggleComparisonCommand}"
                           CommandParameter="{Binding}">
                     Retirer
                   </Button>
@@ -60,7 +90,7 @@
           <TextBlock Text="Ajoutez-en depuis le catalogue pour comparer leurs usages et leur niveau de support."
                      Classes="muted" TextWrapping="Wrap"/>
           <Button Classes="primary" HorizontalAlignment="Center"
-                  Command="{Binding NavigateToCatalogCommand}">
+                  Command="{Binding Shell.NavigateToCatalogCommand}">
             Ouvrir le catalogue
           </Button>
         </StackPanel>
