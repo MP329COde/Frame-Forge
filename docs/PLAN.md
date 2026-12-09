@@ -153,7 +153,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Accueil
 - [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** les projets, outils et services utilisent leurs données réelles ; le retard des dépendances reste « — » tant que le diagnostic réel HOME-04 n'existe pas, plutôt que d'afficher un faux zéro.
 - [x] **HOME-02** Projets récents avec pile du catalogue, branche Git lue en lecture seule, date, présence réelle du dossier/dépôt et action « Ouvrir » qui révèle le dossier dans le gestionnaire de fichiers.
-- [ ] **HOME-03** Démarrage rapide depuis les modèles enregistrés.
+- [x] **HOME-03** Démarrage rapide depuis les modèles enregistrés ; les recettes et modules sont appliqués à l'assistant et reflétés dans le plan avant génération.
 - [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard.
 - [ ] **HOME-05** Tuiles des favoris.
 - [ ] **HOME-06** Liste « Prise en main » avec état fait / à faire.

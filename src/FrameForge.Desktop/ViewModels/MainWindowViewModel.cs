@@ -127,12 +127,35 @@ public partial class MainWindowViewModel : ObservableObject
         LocalPreferencesStore? preferencesStore = null,
         LocalPreferences? preferences = null,
         string? preferencesError = null,
-        IProjectHistoryStore? projectHistoryStore = null)
+        IProjectHistoryStore? projectHistoryStore = null,
+        LocalProjectTemplateStore? projectTemplateStore = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
+        if (projectTemplateStore is null)
+        {
+            SavedProjectTemplates = Array.Empty<ProjectTemplatePreset>();
+        }
+        else
+        {
+            try
+            {
+                SavedProjectTemplates = projectTemplateStore.List();
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                    or UnauthorizedAccessException
+                    or InvalidDataException
+                    or System.Text.Json.JsonException)
+            {
+                SavedProjectTemplates = Array.Empty<ProjectTemplatePreset>();
+                SavedProjectTemplateError =
+                    $"Impossible de lire les modèles enregistrés : {exception.Message}";
+            }
+        }
+
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
         AvailableTemplates = Array.AsReadOnly(catalog?.Frameworks
@@ -189,6 +212,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
+    public IReadOnlyList<ProjectTemplatePreset> SavedProjectTemplates { get; }
+
+    public string? SavedProjectTemplateError { get; }
+
     public IReadOnlyList<string> ThemeOptions { get; }
 
     public string? CatalogError { get; }
@@ -200,6 +227,10 @@ public partial class MainWindowViewModel : ObservableObject
     public event Func<string, Task<ClipboardCopyResult>>? ClipboardCopyRequested;
 
     public bool HasCatalog => catalog is not null;
+
+    public bool HasSavedProjectTemplates => SavedProjectTemplates.Count > 0;
+
+    public bool HasSavedProjectTemplateError => !string.IsNullOrWhiteSpace(SavedProjectTemplateError);
 
     public bool HasCatalogError => !string.IsNullOrWhiteSpace(CatalogError);
 
@@ -591,6 +622,29 @@ public partial class MainWindowViewModel : ObservableObject
 
         NewProjectScreen.SelectedTemplate = template;
         NavigateToPage(NewProjectPage);
+    }
+
+    [RelayCommand]
+    private void UseSavedProjectTemplate(ProjectTemplatePreset? preset)
+    {
+        if (preset is null || !SavedProjectTemplates.Contains(preset))
+        {
+            return;
+        }
+
+        var template = AvailableTemplates.FirstOrDefault(item =>
+            string.Equals(item.Framework.Id, preset.RecipeId, StringComparison.Ordinal));
+        if (template is null)
+        {
+            StatusText = "La recette de ce modèle n’est plus disponible.";
+            ShowToast(StatusText, ToastSeverity.Error);
+            return;
+        }
+
+        NewProjectScreen.ApplyPreset(preset, template);
+        NavigateToPage(NewProjectPage);
+        StatusText = $"Modèle enregistré « {preset.Name} » chargé.";
+        ShowToast(StatusText);
     }
 
     [RelayCommand]

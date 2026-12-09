@@ -194,6 +194,56 @@ public sealed class MainWindowViewModelTests
         }
     }
 
+    [Fact]
+    public async Task SavedTemplateQuickStartAppliesItsValidatedModulesToTheGenerationPlan()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var preset = new ProjectTemplatePreset(
+                ProjectTemplatePreset.CurrentSchemaVersion,
+                "postgres-api",
+                "API avec PostgreSQL",
+                "asp-net-core",
+                "1.0.0",
+                ["db"]);
+            var templateStore = new LocalProjectTemplateStore(Path.Combine(directory, "templates"));
+            templateStore.Save(preset);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                new FakeProjectGenerationService(),
+                projectTemplateStore: templateStore);
+
+            var savedPreset = Assert.Single(viewModel.HomeScreen.SavedProjectTemplates);
+            Assert.Equal(preset.Id, savedPreset.Id);
+            viewModel.UseSavedProjectTemplateCommand.Execute(savedPreset);
+
+            Assert.True(viewModel.IsNewProjectPage);
+            Assert.Equal("asp-net-core", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
+            Assert.Equal(preset.Name, viewModel.NewProjectScreen.SelectedPresetName);
+            Assert.Equal(["db"], viewModel.NewProjectScreen.SelectedModuleIds);
+
+            var outputDirectory = Path.Combine(directory, "output");
+            Directory.CreateDirectory(outputDirectory);
+            viewModel.NewProjectScreen.NewProjectName = "PresetApi";
+            viewModel.NewProjectScreen.OutputDirectory = outputDirectory;
+            await viewModel.NewProjectScreen.PreviewProjectPlanCommand.ExecuteAsync(null);
+
+            Assert.Contains("Modules :", viewModel.NewProjectScreen.PlanPreviewText, StringComparison.Ordinal);
+            Assert.Contains("Sélectionné explicitement.", viewModel.NewProjectScreen.PlanPreviewText, StringComparison.Ordinal);
+
+            viewModel.NewProjectScreen.SelectedTemplate = viewModel.CatalogScreen.FilteredFrameworks
+                .Single(framework => framework.Framework.Id == "react");
+            Assert.Empty(viewModel.NewProjectScreen.SelectedModuleIds);
+            Assert.False(viewModel.NewProjectScreen.HasSelectedPreset);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("Accueil")]
     [InlineData("Projets")]

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
+             xmlns:core="using:FrameForge.Core"
              x:Class="FrameForge.Desktop.Views.HomeView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
@@ -92,6 +93,44 @@
         </Border>
       </UniformGrid>
 
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Démarrage rapide · modèles enregistrés" Classes="section-title"/>
+          <Border IsVisible="{Binding HasSavedProjectTemplateError}" Classes="error-card">
+            <TextBlock Text="{Binding SavedProjectTemplateError}" TextWrapping="Wrap"/>
+          </Border>
+          <TextBlock IsVisible="{Binding HasNoSavedProjectTemplates}"
+                     Text="Aucun modèle local enregistré. Les modèles enregistrés apparaîtront ici."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding SavedProjectTemplates}"
+                        IsVisible="{Binding HasSavedProjectTemplates}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="core:ProjectTemplatePreset">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                        Padding="0,8">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding RecipeId}" Classes="caption muted"/>
+                        <TextBlock Text="·" Classes="caption muted"/>
+                        <TextBlock Text="{Binding ModuleIds.Count}" Classes="caption muted"/>
+                        <TextBlock Text="modules" Classes="caption muted"/>
+                      </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseSavedProjectTemplateCommand}"
+                            CommandParameter="{Binding}">
+                      Utiliser
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <UniformGrid Columns="3">
         <Border Classes="card" Margin="0,0,8,0">
           <StackPanel Spacing="4">
@@ -130,7 +169,7 @@
                         <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
                       </StackPanel>
                       <Button Grid.Column="1" Classes="primary"
-                              Command="{Binding UseFrameworkForProjectCommand}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
                               CommandParameter="{Binding Framework.Id}">
                         Créer
                       </Button>

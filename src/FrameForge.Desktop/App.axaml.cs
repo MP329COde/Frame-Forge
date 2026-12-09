@@ -32,7 +32,8 @@ public partial class App : Application
                 preferencesError is null ? preferencesStore : null,
                 preferences,
                 preferencesError,
-                new LocalProjectHistoryStore());
+                new LocalProjectHistoryStore(),
+                new LocalProjectTemplateStore());
             Task.Run(viewModel.ProjectsScreen.LoadProjectHistoryAsync).GetAwaiter().GetResult();
             desktop.MainWindow = new MainWindow(viewModel);
         }

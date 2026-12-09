@@ -29,6 +29,17 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
+            <Border IsVisible="{Binding HasSelectedPreset}" Classes="card" Padding="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Modèle enregistré appliqué" Classes="caption muted"/>
+                <TextBlock Text="{Binding SelectedPresetName}" FontWeight="SemiBold"
+                           TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding SelectedModuleIds.Count}" Classes="caption muted"/>
+                  <TextBlock Text="modules inclus" Classes="caption muted"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
             <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
                       IsVisible="{Binding IsNetworkTemplate}">
               Autoriser explicitement l'accès réseau

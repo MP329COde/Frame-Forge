@@ -16,12 +16,17 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private readonly object generationLogLock = new();
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
+    private string? appliedPresetRecipeId;
+    private IReadOnlyList<string> selectedModuleIds = Array.Empty<string>();
 
     [ObservableProperty]
     private FrameworkCardViewModel? selectedTemplate;
 
     [ObservableProperty]
     private string newProjectName = string.Empty;
+
+    [ObservableProperty]
+    private string? selectedPresetName;
 
     [ObservableProperty]
     private string outputDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -66,6 +71,20 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public bool HasPlanPreview => pendingPlan is not null;
 
+    public bool HasSelectedPreset => !string.IsNullOrWhiteSpace(SelectedPresetName);
+
+    public IReadOnlyList<string> SelectedModuleIds
+    {
+        get => selectedModuleIds;
+        private set
+        {
+            if (SetProperty(ref selectedModuleIds, value))
+            {
+                InvalidatePendingPlan();
+            }
+        }
+    }
+
     public bool IsNetworkTemplate => pendingPlan?.RequiresNetwork ?? SelectedTemplate?.Framework.Id == "react";
 
     public bool HasGenerationMessage => !string.IsNullOrWhiteSpace(GenerationMessage);
@@ -104,7 +123,11 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         {
             var templateId = SelectedTemplate?.Framework.Id
                 ?? throw new InvalidOperationException("Sélectionnez un framework avant de préparer le plan.");
-            var plan = ProjectGenerationPlanner.CreatePlan(templateId, NewProjectName, OutputDirectory);
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                templateId,
+                NewProjectName,
+                OutputDirectory,
+                requestedModuleIds: SelectedModuleIds);
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
             plan = plan.WithToolChecks(toolChecks);
             if (!Directory.Exists(OutputDirectory))
@@ -245,7 +268,40 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         OutputDirectory = outputDirectory;
     }
 
-    partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value) => InvalidatePendingPlan();
+    internal void ApplyPreset(ProjectTemplatePreset preset, FrameworkCardViewModel template)
+    {
+        if (!string.Equals(preset.RecipeId, template.Framework.Id, StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Le modèle ne correspond pas à la recette sélectionnée.", nameof(preset));
+        }
+
+        appliedPresetRecipeId = preset.RecipeId;
+        SelectedTemplate = template;
+        SelectedModuleIds = Array.AsReadOnly(preset.ModuleIds.ToArray());
+        SelectedPresetName = preset.Name;
+        OnPropertyChanged(nameof(HasSelectedPreset));
+        NewProjectName = string.Empty;
+        IsPlanReviewed = false;
+        InvalidatePendingPlan();
+    }
+
+    partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
+    {
+        if (!string.Equals(value?.Framework.Id, appliedPresetRecipeId, StringComparison.Ordinal))
+        {
+            appliedPresetRecipeId = null;
+            SelectedModuleIds = Array.Empty<string>();
+            SelectedPresetName = null;
+            OnPropertyChanged(nameof(HasSelectedPreset));
+        }
+
+        InvalidatePendingPlan();
+    }
+
+    partial void OnSelectedPresetNameChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedPreset));
+    }
 
     partial void OnNewProjectNameChanged(string value) => InvalidatePendingPlan();
 
@@ -311,8 +367,19 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         {
             $"Modèle : {plan.TemplateId}",
             $"Destination : {plan.TargetPath}",
-            "Commandes prévues :"
+            "Modules :"
         };
+        if (plan.Modules.Count == 0)
+        {
+            lines.Add("  Aucun module supplémentaire.");
+        }
+        else
+        {
+            lines.AddRange(plan.Modules.Select(module =>
+                $"  {module.Definition.Name} — {module.Explanation}"));
+        }
+
+        lines.Add("Commandes prévues :");
         foreach (var command in plan.Commands)
         {
             lines.Add($"  {command.Executable} — {command.Purpose}");

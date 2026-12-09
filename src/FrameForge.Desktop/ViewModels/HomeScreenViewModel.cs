@@ -49,6 +49,17 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates => Shell.AvailableTemplates;
 
+    public IReadOnlyList<ProjectTemplatePreset> SavedProjectTemplates => Shell.SavedProjectTemplates;
+
+    public string? SavedProjectTemplateError => Shell.SavedProjectTemplateError;
+
+    public bool HasSavedProjectTemplates => Shell.HasSavedProjectTemplates;
+
+    public bool HasSavedProjectTemplateError => Shell.HasSavedProjectTemplateError;
+
+    public bool HasNoSavedProjectTemplates =>
+        !HasSavedProjectTemplates && !HasSavedProjectTemplateError;
+
     public string FrameworkCount => Shell.FrameworkCount;
 
     public int FavoriteCount => Shell.FavoriteCount;
@@ -103,6 +114,8 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public ICommand NavigateToProjectsCommand => Shell.NavigateToProjectsCommand;
 
     public ICommand OpenProjectFolderCommand => Shell.OpenProjectFolderCommand;
+
+    public ICommand UseSavedProjectTemplateCommand => Shell.UseSavedProjectTemplateCommand;
 
     [RelayCommand(CanExecute = nameof(CanStartToolReadinessCheck))]
     private async Task RefreshToolReadinessAsync(CancellationToken cancellationToken)
