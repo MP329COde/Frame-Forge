@@ -36,6 +36,7 @@ Mis à jour le 9 décembre 2026.
 - MOD-01 : les opérations déclaratives des modules sont maintenant exécutées et planifiées ; PostgreSQL ajoute `Npgsql.EntityFrameworkCore.PostgreSQL@10.0.0` au projet ASP.NET Core, et la CLI accepte `--with db`. La génération et l’insertion du paquet sans restauration ont réussi ; la restauration/compilation du projet généré n’a pas été exécutée faute d’autorisation réseau, donc MOD-01 reste bloqué.
 - MOD-02 : SQLite ajoute `Microsoft.EntityFrameworkCore.Sqlite@10.0.0` via le même chemin déclaratif ; génération réelle et insertion sans restauration réussies. La compilation avec le paquet n’a pas été exécutée sans restauration NuGet, donc MOD-02 reste bloqué.
 - MOD-03 : Redis ajoute `StackExchange.Redis@2.13.1` au catalogue ASP.NET Core ; planification et génération réelle sans restauration réussies. La compilation du projet avec ce paquet reste bloquée en attente de restauration NuGet autorisée.
+- MOD-04 et MOD-05 restent bloqués : le DSL actuel ne peut pas produire l’enregistrement C# requis pour l’authentification, ni un modèle ORM/des migrations. Ajouter uniquement des références NuGet aurait présenté des fonctionnalités incomplètes.
 
 ## Environnement et décisions
 
@@ -83,4 +84,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-04 ; MOD-01 attend la compilation Npgsql, MOD-02 la compilation SQLite, MOD-03 la compilation Redis, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-06 ; MOD-01 attend la compilation Npgsql, MOD-02 la compilation SQLite, MOD-03 la compilation Redis, MOD-04/05 attendent l’extension sûre du DSL, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.

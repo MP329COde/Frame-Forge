@@ -78,8 +78,8 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [ ] **MOD-01** PostgreSQL (`db`). **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet avec Npgsql requiert la restauration NuGet, non autorisée dans cet environnement.
 - [ ] **MOD-02** SQLite. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
 - [ ] **MOD-03** Redis. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
-- [ ] **MOD-04** Authentification (requiert `db`).
-- [ ] **MOD-05** ORM et migrations (requiert `db`).
+- [ ] **MOD-04** Authentification (requiert `db`). **BLOQUÉ :** les opérations sûres actuelles ajoutent des paquets et des clés JSON, mais ne peuvent pas enregistrer un DbContext, les services d’identité et le middleware.
+- [ ] **MOD-05** ORM et migrations (requiert `db`). **BLOQUÉ :** ajouter le paquet d’outils seul ne génère ni modèle ORM ni migrations ; le DSL ne décrit pas encore ces fichiers de façon sûre.
 - [ ] **MOD-06** Docker.
 - [ ] **MOD-07** Kubernetes (requiert `docker`).
 - [ ] **MOD-08** CI GitLab.
