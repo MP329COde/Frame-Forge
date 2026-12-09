@@ -282,7 +282,7 @@ public static class StaticSiteGenerator
                 </select>
               </label>
               <label>Nom du projet
-                <input name="name" data-composer-name value="demo" pattern="[A-Za-z][A-Za-z0-9._-]&#123;0,49&#125;" required>
+                <input name="name" data-composer-name value="demo" pattern="[A-Za-z][A-Za-z0-9._-]&#123;0,63&#125;" required>
               </label>
               <label>Dossier parent
                 <input name="directory" data-composer-directory value="." required>
@@ -514,10 +514,10 @@ public static class StaticSiteGenerator
             message.textContent = requiresNetwork
               ? "React nécessite Node.js, npm et un accès réseau autorisé explicitement pour télécharger create-vite@9.4.0."
               : "Vérifiez les prérequis affichés avant d'exécuter la commande.";
-            if (!name.value.match(/^[A-Za-z][A-Za-z0-9._-]{0,49}$/)) {
+            if (!name.value.match(/^[A-Za-z][A-Za-z0-9._-]{0,63}$/)) {
               output.textContent = "";
               copy.disabled = true;
-              message.textContent = "Le nom doit commencer par une lettre et ne contenir que lettres, chiffres, point, tiret ou soulignement (50 caractères maximum).";
+              message.textContent = "Le nom doit commencer par une lettre et ne contenir que lettres, chiffres, point, tiret ou soulignement (64 caractères maximum).";
               return;
             }
             if (isReference) {

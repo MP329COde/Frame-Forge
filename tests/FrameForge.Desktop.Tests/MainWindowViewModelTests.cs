@@ -38,6 +38,22 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.HasNoPaletteResults);
     }
 
+    [Fact]
+    public void ResponsiveSidebarSizingPreservesManualToggle()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.ApplyResponsiveSidebarState(isExpanded: true);
+        Assert.True(viewModel.IsSidebarExpanded);
+
+        viewModel.ToggleSidebarCommand.Execute(null);
+        Assert.False(viewModel.IsSidebarExpanded);
+
+        viewModel.ApplyResponsiveSidebarState(isExpanded: true);
+        viewModel.ApplyResponsiveSidebarState(isExpanded: false);
+
+        Assert.False(viewModel.IsSidebarExpanded);
+    }
+
     [Theory]
     [InlineData("Accueil")]
     [InlineData("Projets")]

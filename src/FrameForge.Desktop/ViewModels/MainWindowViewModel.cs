@@ -70,6 +70,7 @@ public partial class MainWindowViewModel : ObservableObject
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
     private bool isRestoringNavigation;
+    private bool isSidebarManuallyConfigured;
     private int catalogPage = 1;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
@@ -380,6 +381,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public double SidebarWidth => IsSidebarExpanded ? 240 : 48;
 
+    public void ApplyResponsiveSidebarState(bool isExpanded)
+    {
+        if (!isSidebarManuallyConfigured)
+        {
+            IsSidebarExpanded = isExpanded;
+        }
+    }
+
     public string FrameworkCount => catalog?.Frameworks.Count.ToString(CultureInfo.InvariantCulture) ?? "—";
 
     public string CurrentPageTitle => CurrentPage;
@@ -613,6 +622,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ToggleSidebar()
     {
+        isSidebarManuallyConfigured = true;
         IsSidebarExpanded = !IsSidebarExpanded;
     }
 

@@ -7,6 +7,52 @@ namespace FrameForge.Infrastructure.Tests;
 public sealed class LocalProjectGeneratorTests
 {
     [Fact]
+    public void ProcessCommandResolver_UsesNodeAndNpmCliOnWindowsWithoutShell()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var nodeDirectory = Path.Combine(root, "node runtime");
+            var npmDirectory = Path.Combine(root, "npm install");
+            var npmCliPath = Path.Combine(npmDirectory, "node_modules", "npm", "bin", "npm-cli.js");
+            Directory.CreateDirectory(Path.GetDirectoryName(npmCliPath)!);
+            Directory.CreateDirectory(nodeDirectory);
+            File.WriteAllText(Path.Combine(nodeDirectory, "node.exe"), string.Empty);
+            File.WriteAllText(npmCliPath, string.Empty);
+
+            var command = ProcessCommandResolver.ResolveWindowsNpm(
+                [nodeDirectory, npmDirectory],
+                ["--version"]);
+
+            Assert.Equal(Path.Combine(nodeDirectory, "node.exe"), command.Executable);
+            Assert.Equal([npmCliPath, "--version"], command.Arguments);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    [Fact]
+    public void ProcessCommandResolver_ReportsMissingNpmCli()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "node.exe"), string.Empty);
+
+            var error = Assert.Throws<FileNotFoundException>(() =>
+                ProcessCommandResolver.ResolveWindowsNpm([root], ["--version"]));
+
+            Assert.Contains("npm-cli.js", error.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    [Fact]
     public async Task GenerateAsync_CreatesWebApiAndManifestWithoutRestoringPackages()
     {
         var root = CreateTemporaryDirectory();

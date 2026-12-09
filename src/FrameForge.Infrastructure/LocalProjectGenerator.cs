@@ -128,9 +128,10 @@ public sealed class LocalProjectGenerator
         IProgress<ProjectGenerationOutput>? progress,
         CancellationToken cancellationToken)
     {
+        var command = ProcessCommandResolver.Resolve(plan.Executable, plan.Arguments);
         var startInfo = new ProcessStartInfo
         {
-            FileName = plan.Executable,
+            FileName = command.Executable,
             WorkingDirectory = plan.StagingPath,
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -138,7 +139,7 @@ public sealed class LocalProjectGenerator
             CreateNoWindow = true
         };
 
-        foreach (var argument in plan.Arguments)
+        foreach (var argument in command.Arguments)
         {
             startInfo.ArgumentList.Add(argument);
         }
@@ -146,7 +147,11 @@ public sealed class LocalProjectGenerator
         using var process = new Process { StartInfo = startInfo };
         if (!process.Start())
         {
-            throw new ProjectGenerationException("Le processus dotnet n'a pas pu démarrer.", null, "", "");
+            throw new ProjectGenerationException(
+                $"Le processus {plan.Executable} n'a pas pu démarrer.",
+                null,
+                "",
+                "");
         }
 
         var standardOutputTask = ReadProcessOutputAsync(

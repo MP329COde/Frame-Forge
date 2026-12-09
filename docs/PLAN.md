@@ -25,12 +25,12 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 
 ## P0 — Défauts constatés à la lecture du code
 
-- [ ] **BUG-01** Vérifier sous Windows que `npm` se lance (`Process.Start` sans shell ne résout pas `npm.cmd`) ; corriger dans le générateur et dans `doctor`.
-- [ ] **BUG-02** La barre latérale est réinitialisée à chaque redimensionnement (`MainWindow.axaml.cs`) : conserver le choix manuel de l'utilisateur.
-- [ ] **BUG-03** Longueur du nom de projet : 50 caractères dans le compositeur du site, 64 dans le Core. Utiliser la même règle.
-- [ ] **BUG-04** Le message d'échec de démarrage du générateur cite toujours `dotnet`, même pour `npm`.
-- [ ] **BUG-05** Serveur : derrière un reverse proxy, gérer les en-têtes transmis depuis des proxys de confiance (HTTPS et limitation de débit par client réel).
-- [ ] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
+- [ ] **BUG-01** Exécuter le générateur et `doctor` sous Windows pour vérifier le lancement de `npm` sans shell. Le résolveur `node.exe` + `npm-cli.js` est implémenté et testé avec des chemins simulés ; l'essai Windows réel reste à faire.
+- [x] **BUG-02** La barre latérale est réinitialisée à chaque redimensionnement (`MainWindow.axaml.cs`) : conserver le choix manuel de l'utilisateur.
+- [x] **BUG-03** Longueur du nom de projet : 50 caractères dans le compositeur du site, 64 dans le Core. Utiliser la même règle.
+- [x] **BUG-04** Le message d'échec de démarrage du générateur cite toujours `dotnet`, même pour `npm`.
+- [x] **BUG-05** Serveur : derrière un reverse proxy, gérer les en-têtes transmis depuis des proxys de confiance (HTTPS et limitation de débit par client réel).
+- [x] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
 
 ## P0 — Dépôt et références
 

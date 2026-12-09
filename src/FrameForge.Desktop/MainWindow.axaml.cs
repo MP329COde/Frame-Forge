@@ -27,14 +27,14 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         viewModel.PropertyChanged += HandleViewModelPropertyChanged;
         ApplyTheme(viewModel.SelectedTheme);
-        viewModel.IsSidebarExpanded = Bounds.Width >= SidebarCollapseWidth;
+        viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
 
     private void HandleSizeChanged(object? sender, SizeChangedEventArgs eventArgs)
     {
         if (DataContext is MainWindowViewModel viewModel)
         {
-            viewModel.IsSidebarExpanded = eventArgs.NewSize.Width >= SidebarCollapseWidth;
+            viewModel.ApplyResponsiveSidebarState(eventArgs.NewSize.Width >= SidebarCollapseWidth);
         }
     }
 

@@ -3,12 +3,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using FrameForge.Core;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FrameForge.Server;
 
 public static class ServerApplication
 {
+    private const string TrustedProxiesConfigurationKey = "FrameForge:TrustedProxies";
+
     private const string OpenApiDocument = """
         {
           "openapi": "3.1.0",
@@ -54,6 +57,7 @@ public static class ServerApplication
     public static WebApplication Create(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        var trustedProxies = ReadTrustedProxies(builder.Configuration[TrustedProxiesConfigurationKey]);
         builder.WebHost.ConfigureKestrel(options =>
         {
             options.Limits.MaxRequestBodySize = 64 * 1024;
@@ -64,6 +68,20 @@ public static class ServerApplication
             options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.SerializerOptions.Converters.Add(
                 new JsonStringEnumConverter<FrameworkSupportLevel>(JsonNamingPolicy.CamelCase));
+        });
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+            foreach (var trustedProxy in trustedProxies)
+            {
+                options.KnownProxies.Add(trustedProxy);
+            }
+
+            options.ForwardedHeaders = trustedProxies.Length == 0
+                ? ForwardedHeaders.None
+                : ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = null;
         });
         builder.Services.AddRateLimiter(options =>
         {
@@ -87,6 +105,7 @@ public static class ServerApplication
         }
 
         var app = builder.Build();
+        app.UseForwardedHeaders();
         app.Use(async (context, next) =>
         {
             if (ServerTransportPolicy.RequiresHttps(context.Connection.RemoteIpAddress)
@@ -124,5 +143,30 @@ public static class ServerApplication
             .RequireRateLimiting("api");
 
         return app;
+    }
+
+    private static IPAddress[] ReadTrustedProxies(string? configuredProxies)
+    {
+        if (string.IsNullOrWhiteSpace(configuredProxies))
+        {
+            return [];
+        }
+
+        var proxies = new List<IPAddress>();
+        foreach (var value in configuredProxies.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!IPAddress.TryParse(value, out var address))
+            {
+                throw new InvalidOperationException(
+                    $"L'adresse de proxy de confiance « {value} » configurée dans {TrustedProxiesConfigurationKey} est invalide.");
+            }
+
+            if (!proxies.Contains(address))
+            {
+                proxies.Add(address);
+            }
+        }
+
+        return proxies.ToArray();
     }
 }

@@ -57,6 +57,27 @@ public sealed class StaticSiteGeneratorTests
     }
 
     [Fact]
+    public async Task Generate_ComposerUsesCoreProjectNameLengthLimit()
+    {
+        var root = CreateTemporaryDirectory();
+        var outputDirectory = Path.Combine(root, "site");
+        try
+        {
+            StaticSiteGenerator.Generate(CreateCatalog("Description"), outputDirectory);
+
+            var composerPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
+            var composerScript = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "assets", "composer.js"));
+            Assert.Contains("[A-Za-z][A-Za-z0-9._-]&#123;0,63&#125;", composerPage, StringComparison.Ordinal);
+            Assert.Contains("[A-Za-z][A-Za-z0-9._-]{0,63}", composerScript, StringComparison.Ordinal);
+            Assert.Contains("64 caractères maximum", composerScript, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Generate_CatalogSortKeepsReferenceOnlySupport()
     {
         var root = CreateTemporaryDirectory();

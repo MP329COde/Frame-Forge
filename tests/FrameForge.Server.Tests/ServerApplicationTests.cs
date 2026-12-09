@@ -65,5 +65,57 @@ public sealed class ServerApplicationTests
         }
     }
 
+    [Fact]
+    public async Task ForwardedHeadersFromTrustedProxySetHttpsAndRateLimitClientAddress()
+    {
+        await using var app = ServerApplication.Create(
+            ["--urls", "http://127.0.0.1:0", "--FrameForge:TrustedProxies", "127.0.0.1"]);
+        await app.StartAsync();
+        try
+        {
+            var server = app.Services.GetRequiredService<IServer>();
+            var address = server.Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+            using var client = new HttpClient { BaseAddress = new Uri(address) };
+
+            for (var index = 1; index <= 121; index++)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/health");
+                request.Headers.TryAddWithoutValidation("X-Forwarded-For", $"198.51.100.{index}");
+                request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
+
+                using var response = await client.SendAsync(request);
+
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            }
+        }
+        finally
+        {
+            await app.StopAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ForwardedHeadersAreIgnoredWhenNoTrustedProxyIsConfigured()
+    {
+        await using var app = ServerApplication.Create(["--urls", "http://127.0.0.1:0"]);
+        await app.StartAsync();
+        try
+        {
+            var server = app.Services.GetRequiredService<IServer>();
+            var address = server.Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+            using var client = new HttpClient { BaseAddress = new Uri(address) };
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/health");
+            request.Headers.TryAddWithoutValidation("X-Forwarded-For", "203.0.113.8");
+
+            using var response = await client.SendAsync(request);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+        finally
+        {
+            await app.StopAsync();
+        }
+    }
+
     private sealed record HealthResponse(string Status);
 }

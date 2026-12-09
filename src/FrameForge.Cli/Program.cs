@@ -464,15 +464,25 @@ internal static class Program
         string executable,
         params string[] arguments)
     {
+        ProcessCommand command;
+        try
+        {
+            command = ProcessCommandResolver.Resolve(executable, arguments);
+        }
+        catch (FileNotFoundException exception)
+        {
+            return new DiagnosticCommandResult(false, null, string.Empty, string.Empty, exception.Message);
+        }
+
         var startInfo = new ProcessStartInfo
         {
-            FileName = executable,
+            FileName = command.Executable,
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true
         };
-        foreach (var argument in arguments)
+        foreach (var argument in command.Arguments)
         {
             startInfo.ArgumentList.Add(argument);
         }
