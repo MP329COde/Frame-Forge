@@ -17,6 +17,7 @@ internal static class Program
         {
             new JsonStringEnumConverter<FrameworkSupportLevel>(JsonNamingPolicy.CamelCase),
             new JsonStringEnumConverter<DockerIntent>(JsonNamingPolicy.CamelCase),
+            new JsonStringEnumConverter<ResourceIntent>(JsonNamingPolicy.CamelCase),
             new JsonStringEnumConverter<ProjectType>(JsonNamingPolicy.CamelCase),
             new JsonStringEnumConverter<ModuleOperationKind>(JsonNamingPolicy.CamelCase)
         }
@@ -267,6 +268,8 @@ internal static class Program
                     }),
                     analysis.ProjectTypes,
                     analysis.Languages,
+                    analysis.ModuleIntents,
+                    analysis.ServiceIntents,
                     analysis.DockerIntent
                 }, JsonOptions));
                 return 0;
@@ -281,6 +284,18 @@ internal static class Program
             if (analysis.Languages.Count > 0)
             {
                 AnsiConsole.MarkupLine($"Langages détectés : {Markup.Escape(string.Join(", ", analysis.Languages))}");
+            }
+
+            foreach (var module in analysis.ModuleIntents)
+            {
+                AnsiConsole.MarkupLine(
+                    $"Module {Markup.Escape(module.Name)} : {FormatResourceIntent(module.Intent)}.");
+            }
+
+            foreach (var service in analysis.ServiceIntents)
+            {
+                AnsiConsole.MarkupLine(
+                    $"Service {Markup.Escape(service.Name)} : {FormatResourceIntent(service.Intent)}.");
             }
 
             if (recommendations.Count == 0)
@@ -657,6 +672,13 @@ internal static class Program
         DockerIntent.Requested => "demandé",
         DockerIntent.Excluded => "exclu par la description",
         _ => throw new ArgumentOutOfRangeException(nameof(dockerIntent), dockerIntent, null)
+    };
+
+    private static string FormatResourceIntent(ResourceIntent intent) => intent switch
+    {
+        ResourceIntent.Requested => "demandé",
+        ResourceIntent.Excluded => "exclu par la description",
+        _ => throw new ArgumentOutOfRangeException(nameof(intent), intent, null)
     };
 
     private static async Task<int> RunGenerationAsync(

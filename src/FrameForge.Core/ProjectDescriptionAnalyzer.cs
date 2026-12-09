@@ -12,6 +12,12 @@ public enum DockerIntent
     Excluded
 }
 
+public enum ResourceIntent
+{
+    Requested,
+    Excluded
+}
+
 public enum ProjectType
 {
     Game,
@@ -27,16 +33,45 @@ public enum ProjectType
 
 public sealed record FrameworkRecommendation(string FrameworkId, string Reason);
 
+public sealed record DetectedResource(string Id, string Name, ResourceIntent Intent);
+
 public sealed record ProjectDescriptionAnalysis(
     IReadOnlyList<FrameworkRecommendation> Recommendations,
     DockerIntent DockerIntent,
     IReadOnlyList<ProjectType> ProjectTypes,
-    IReadOnlyList<string> Languages);
+    IReadOnlyList<string> Languages,
+    IReadOnlyList<DetectedResource> ModuleIntents,
+    IReadOnlyList<DetectedResource> ServiceIntents);
 
 public static partial class ProjectDescriptionAnalyzer
 {
     private static readonly Lazy<FrameworkCatalog> EmbeddedCatalog = new(FrameworkCatalog.LoadEmbedded);
+    private static readonly Lazy<ModuleCatalog> EmbeddedModuleCatalog = new(ModuleCatalog.LoadEmbedded);
     private static readonly ConcurrentDictionary<string, Regex> TermRegexes = new(StringComparer.Ordinal);
+    private static readonly Regex NegatedPrefixRegex = new(
+        @"(?:\b(?:sans(?:\s+utiliser)?|pas\s+(?:de|besoin\s+de)|aucun(?:e)?|ne\s+(?:(?:veux|souhaite)\s+pas|pas(?:\s+utiliser)?)|n['’](?:utilise|utilisons)\s+pas|no|without)\s+(?:[\p{L}\p{N}'’-]+\s+){0,2})$",
+        RegexOptions.CultureInvariant);
+    private static readonly Regex NegatedSuffixRegex = new(
+        @"^\s*(?:n['’]est\s+pas|n['’]en\s+(?:veux|ai)\s+pas|is\s+not|not\s+(?:needed|required)|excluded)\b",
+        RegexOptions.CultureInvariant);
+    private static readonly IReadOnlyDictionary<string, string[]> ModuleAliasMap =
+        new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["console-logging"] = ["journaux console", "logs console"],
+            ["db"] = ["postgres", "postgresql", "base de donnees", "database"],
+            ["documentation"] = ["docs"],
+            ["github-actions"] = ["actions github", "workflow github"],
+            ["gitlab-ci"] = ["ci gitlab"],
+            ["observability"] = ["observabilite", "journaux applicatifs"],
+            ["quality"] = ["qualite du code", "formatage"],
+            ["tests"] = ["test", "testing"]
+        };
+    private static readonly ResourceDefinition[] KnownServices =
+    [
+        new("postgresql", "PostgreSQL", ["postgres", "postgres sql"]),
+        new("redis", "Redis", []),
+        new("sqlite", "SQLite", [])
+    ];
     private static readonly IReadOnlyDictionary<string, string[]> FrameworkAliasMap =
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -68,9 +103,16 @@ public static partial class ProjectDescriptionAnalyzer
         => Analyze(description, EmbeddedCatalog.Value);
 
     public static ProjectDescriptionAnalysis Analyze(string description, FrameworkCatalog catalog)
+        => Analyze(description, catalog, EmbeddedModuleCatalog.Value);
+
+    public static ProjectDescriptionAnalysis Analyze(
+        string description,
+        FrameworkCatalog catalog,
+        ModuleCatalog moduleCatalog)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
         ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(moduleCatalog);
 
         var normalizedDescription = Normalize(description);
         var projectTypes = new List<ProjectType>();
@@ -151,6 +193,8 @@ public static partial class ProjectDescriptionAnalyzer
 
         var frameworkMentions = FindFrameworkMentions(normalizedDescription, catalog);
         var languages = FindLanguages(normalizedDescription, catalog);
+        var moduleIntents = FindModuleIntents(normalizedDescription, moduleCatalog);
+        var serviceIntents = FindResourceIntents(normalizedDescription, KnownServices);
         foreach (var mention in frameworkMentions)
         {
             var inferredType = ProjectTypeForCategory(mention.Framework.Category);
@@ -210,24 +254,21 @@ public static partial class ProjectDescriptionAnalyzer
                 mention.Framework.Id,
                 $"Le framework « {mention.Framework.Name} » est mentionné dans la description.")));
 
-        var mentionsDocker = ContainsTerm(normalizedDescription, "docker");
-        var excludesDocker = mentionsDocker
-            && ContainsAny(
-                normalizedDescription,
-                "sans docker",
-                "sans utiliser docker",
-                "pas de docker",
-                "aucun docker",
-                "without docker",
-                "no docker");
+        var dockerIntent = moduleIntents.FirstOrDefault(module =>
+            string.Equals(module.Id, "docker", StringComparison.Ordinal))?.Intent switch
+        {
+            ResourceIntent.Requested => DockerIntent.Requested,
+            ResourceIntent.Excluded => DockerIntent.Excluded,
+            _ => DockerIntent.NotMentioned
+        };
 
-        var dockerIntent = !mentionsDocker
-            ? DockerIntent.NotMentioned
-            : excludesDocker
-                ? DockerIntent.Excluded
-                : DockerIntent.Requested;
-
-        return new ProjectDescriptionAnalysis(recommendations, dockerIntent, projectTypes, languages);
+        return new ProjectDescriptionAnalysis(
+            recommendations,
+            dockerIntent,
+            projectTypes,
+            languages,
+            moduleIntents,
+            serviceIntents);
     }
 
     public static string FormatProjectType(ProjectType projectType) =>
@@ -306,6 +347,74 @@ public static partial class ProjectDescriptionAnalyzer
             .OrderBy(mention => mention.Index)
             .Select(mention => mention.Language)
             .ToArray();
+    }
+
+    private static IReadOnlyList<DetectedResource> FindModuleIntents(
+        string normalizedDescription,
+        ModuleCatalog moduleCatalog)
+    {
+        var resources = moduleCatalog.Modules.Select(module =>
+        {
+            var aliases = ModuleAliasMap.TryGetValue(module.Id, out var additionalAliases)
+                ? additionalAliases
+                : [];
+            return new ResourceDefinition(module.Id, module.Name, aliases);
+        });
+
+        return FindResourceIntents(normalizedDescription, resources);
+    }
+
+    private static IReadOnlyList<DetectedResource> FindResourceIntents(
+        string normalizedDescription,
+        IEnumerable<ResourceDefinition> resources)
+    {
+        var detectedResources = new List<(DetectedResource Resource, int Index)>();
+        foreach (var resource in resources)
+        {
+            var matches = GetResourceAliases(resource)
+                .SelectMany(alias => TermRegex(alias).Matches(normalizedDescription)
+                    .Select(match => new ResourceMatch(match.Index, match.Length)))
+                .OrderBy(match => match.Index)
+                .ThenByDescending(match => match.Length)
+                .ToArray();
+            if (matches.Length == 0)
+            {
+                continue;
+            }
+
+            var lastMatch = matches[^1];
+            var intent = IsNegated(normalizedDescription, lastMatch)
+                ? ResourceIntent.Excluded
+                : ResourceIntent.Requested;
+            detectedResources.Add((
+                new DetectedResource(resource.Id, resource.Name, intent),
+                lastMatch.Index));
+        }
+
+        return detectedResources
+            .OrderBy(item => item.Index)
+            .Select(item => item.Resource)
+            .ToArray();
+    }
+
+    private static IEnumerable<string> GetResourceAliases(ResourceDefinition resource)
+    {
+        var aliases = new HashSet<string>(StringComparer.Ordinal);
+        AddAlias(aliases, resource.Id.Replace('-', ' '));
+        AddAlias(aliases, resource.Name);
+        foreach (var alias in resource.Aliases)
+        {
+            AddAlias(aliases, alias);
+        }
+
+        return aliases;
+    }
+
+    private static bool IsNegated(string normalizedDescription, ResourceMatch match)
+    {
+        var prefix = normalizedDescription[..match.Index];
+        var suffix = normalizedDescription[(match.Index + match.Length)..];
+        return NegatedPrefixRegex.IsMatch(prefix) || NegatedSuffixRegex.IsMatch(suffix);
     }
 
     private static IEnumerable<string> GetFrameworkAliases(FrameworkDefinition framework)
@@ -465,6 +574,10 @@ public static partial class ProjectDescriptionAnalyzer
 
     private static bool ContainsTerm(string text, string term) =>
         TermRegex(term).IsMatch(text);
+
+    private sealed record ResourceDefinition(string Id, string Name, IReadOnlyList<string> Aliases);
+
+    private sealed record ResourceMatch(int Index, int Length);
 
     private static string Normalize(string value)
     {

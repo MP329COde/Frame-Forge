@@ -142,6 +142,55 @@ public sealed class ProjectDescriptionAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_RecognizesEveryModuleNameFromTheCatalog()
+    {
+        var frameworks = FrameworkCatalog.LoadEmbedded();
+        var modules = ModuleCatalog.LoadEmbedded();
+
+        foreach (var module in modules.Modules)
+        {
+            var analysis = ProjectDescriptionAnalyzer.Analyze(module.Name, frameworks, modules);
+
+            Assert.Contains(
+                analysis.ModuleIntents,
+                item => item.Id == module.Id && item.Intent == ResourceIntent.Requested);
+        }
+    }
+
+    [Fact]
+    public void Analyze_DetectsModuleAndServiceNegationsIndependently()
+    {
+        var analysis = ProjectDescriptionAnalyzer.Analyze(
+            "Ajouter PostgreSQL, pas de Redis, sans module Tests, avec Docker et ne pas utiliser SQLite.");
+
+        Assert.Contains(
+            analysis.ModuleIntents,
+            item => item.Id == "db" && item.Intent == ResourceIntent.Requested);
+        Assert.Contains(
+            analysis.ModuleIntents,
+            item => item.Id == "redis" && item.Intent == ResourceIntent.Excluded);
+        Assert.Contains(
+            analysis.ModuleIntents,
+            item => item.Id == "tests" && item.Intent == ResourceIntent.Excluded);
+        Assert.Contains(
+            analysis.ModuleIntents,
+            item => item.Id == "docker" && item.Intent == ResourceIntent.Requested);
+        Assert.Contains(
+            analysis.ModuleIntents,
+            item => item.Id == "sqlite" && item.Intent == ResourceIntent.Excluded);
+        Assert.Contains(
+            analysis.ServiceIntents,
+            item => item.Id == "postgresql" && item.Intent == ResourceIntent.Requested);
+        Assert.Contains(
+            analysis.ServiceIntents,
+            item => item.Id == "redis" && item.Intent == ResourceIntent.Excluded);
+        Assert.Contains(
+            analysis.ServiceIntents,
+            item => item.Id == "sqlite" && item.Intent == ResourceIntent.Excluded);
+        Assert.Equal(DockerIntent.Requested, analysis.DockerIntent);
+    }
+
+    [Fact]
     public void Analyze_DoesNotMatchFrameworkNamesInsideLargerWords()
     {
         var analysis = ProjectDescriptionAnalyzer.Analyze("Une interface réactive pour le suivi des tâches.");

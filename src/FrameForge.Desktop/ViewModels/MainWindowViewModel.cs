@@ -1006,9 +1006,26 @@ public partial class MainWindowViewModel : ObservableObject
             _ => throw new ArgumentOutOfRangeException(nameof(analysis), analysis.DockerIntent, null)
         };
 
-        AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} Analyse locale par mots-clés.";
+        var moduleSummary = analysis.ModuleIntents.Count == 0
+            ? string.Empty
+            : $"Modules : {string.Join(", ", analysis.ModuleIntents.Select(module =>
+                $"{module.Name} ({FormatResourceIntent(module.Intent)})"))}.";
+        var serviceSummary = analysis.ServiceIntents.Count == 0
+            ? string.Empty
+            : $"Services : {string.Join(", ", analysis.ServiceIntents.Select(service =>
+                $"{service.Name} ({FormatResourceIntent(service.Intent)})"))}.";
+
+        AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} " +
+            $"{moduleSummary} {serviceSummary} Analyse locale par mots-clés.";
         StatusText = "Analyse locale terminée.";
     }
+
+    private static string FormatResourceIntent(ResourceIntent intent) => intent switch
+    {
+        ResourceIntent.Requested => "demandé",
+        ResourceIntent.Excluded => "exclu",
+        _ => throw new ArgumentOutOfRangeException(nameof(intent), intent, null)
+    };
 
     partial void OnCurrentPageChanged(string value)
     {
