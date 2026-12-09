@@ -32,6 +32,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("github-actions"));
         Assert.NotNull(catalog.FindById("tests"));
         Assert.NotNull(catalog.FindById("quality"));
+        Assert.NotNull(catalog.FindById("documentation"));
     }
 
     [Fact]
@@ -49,6 +50,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("github-actions"));
         Assert.NotNull(catalog.FindById("tests"));
         Assert.NotNull(catalog.FindById("quality"));
+        Assert.NotNull(catalog.FindById("documentation"));
     }
 
     [Fact]

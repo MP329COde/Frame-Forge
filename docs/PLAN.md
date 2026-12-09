@@ -86,7 +86,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [x] **MOD-09** GitHub Actions.
 - [x] **MOD-10** Tests.
 - [x] **MOD-11** Qualité du code.
-- [ ] **MOD-12** Documentation.
+- [x] **MOD-12** Documentation.
 - [ ] **MOD-13** Observabilité.
 - [ ] **MOD-14** Internationalisation.
 - [x] **MOD-15** Ajouter une opération déclarative `createFile` aux modules, avec validation des chemins/contenus, prévention des collisions et création sans écrasement implicite.

@@ -279,6 +279,24 @@ public sealed class ProjectGenerationPlannerTests
             StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void CreatePlan_AddsFrenchProjectDocumentation()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "DocumentationDemo",
+            "/tmp",
+            ["documentation"]);
+        var readme = Assert.Single(plan.Files, file => file.Path == "README.md");
+        var readmeContent = Assert.IsType<string>(readme.Content);
+        var architecture = Assert.Single(plan.Files, file => file.Path == "docs/ARCHITECTURE.md");
+
+        Assert.Contains("# DocumentationDemo", readmeContent, StringComparison.Ordinal);
+        Assert.Contains("Prérequis", readmeContent, StringComparison.Ordinal);
+        Assert.Contains("dotnet build --no-restore", readmeContent, StringComparison.Ordinal);
+        Assert.Contains("Program.cs", Assert.IsType<string>(architecture.Content), StringComparison.Ordinal);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {

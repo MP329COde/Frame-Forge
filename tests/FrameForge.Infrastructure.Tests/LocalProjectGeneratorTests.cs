@@ -347,6 +347,32 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_CreatesFrenchDocumentationFromValidatedModuleOperations()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "DocumentationDemo",
+                root,
+                ["documentation"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var readme = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "README.md"));
+            var architecture = await File.ReadAllTextAsync(
+                Path.Combine(result.ProjectPath, "docs", "ARCHITECTURE.md"));
+
+            Assert.Contains("# DocumentationDemo", readme, StringComparison.Ordinal);
+            Assert.Contains("Prérequis", readme, StringComparison.Ordinal);
+            Assert.Contains("appsettings.json", architecture, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 
