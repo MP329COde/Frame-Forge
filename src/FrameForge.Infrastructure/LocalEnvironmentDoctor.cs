@@ -11,7 +11,10 @@ public sealed record LocalEnvironmentCheck(
     string Scope,
     bool Available,
     bool Required,
-    string Details);
+    string Details)
+{
+    public IReadOnlyList<string> DetectedVersions { get; init; } = Array.Empty<string>();
+}
 
 public sealed record LocalEnvironmentDiagnostic(IReadOnlyList<LocalEnvironmentCheck> Checks)
 {
@@ -117,7 +120,10 @@ public sealed class LocalEnvironmentDoctor
                 ? $"Versions SDK installées : {string.Join(", ", sdkVersionTexts)}"
                 : dotnet.ExitCode == 0 && sdkVersionTexts.Length == 0
                     ? "Sortie non reconnue : aucun SDK .NET local n’a pu être identifié."
-                    : dotnet.GetFailureDetails("Aucun SDK .NET 10 détecté.")));
+                    : dotnet.GetFailureDetails("Aucun SDK .NET 10 détecté."))
+        {
+            DetectedVersions = Array.AsReadOnly(sdkVersionTexts)
+        });
 
         if (dotnet.Started && dotnet.ExitCode == 0)
         {
@@ -152,7 +158,10 @@ public sealed class LocalEnvironmentDoctor
             "Recette React",
             TryGetVersion(node, out var nodeVersion),
             false,
-            nodeVersion ?? GetUnsupportedToolDetails(node, "Node.js")));
+            nodeVersion ?? GetUnsupportedToolDetails(node, "Node.js"))
+        {
+            DetectedVersions = nodeVersion is null ? Array.Empty<string>() : [nodeVersion]
+        });
 
         var npm = await commandRunner.RunAsync("npm", ["--version"], cancellationToken);
         checks.Add(new LocalEnvironmentCheck(
@@ -160,7 +169,10 @@ public sealed class LocalEnvironmentDoctor
             "Recette React",
             TryGetVersion(npm, out var npmVersion),
             false,
-            npmVersion ?? GetUnsupportedToolDetails(npm, "npm")));
+            npmVersion ?? GetUnsupportedToolDetails(npm, "npm"))
+        {
+            DetectedVersions = npmVersion is null ? Array.Empty<string>() : [npmVersion]
+        });
 
         var python = await commandRunner.RunAsync("python3", ["--version"], cancellationToken);
         if (!TryGetVersion(python, out _))
@@ -329,7 +341,10 @@ public sealed class LocalEnvironmentDoctor
             scope,
             available,
             false,
-            version ?? GetUnsupportedToolDetails(result, name));
+            version ?? GetUnsupportedToolDetails(result, name))
+        {
+            DetectedVersions = version is null ? Array.Empty<string>() : [version]
+        };
     }
 
     private static bool TryGetVersion(DiagnosticCommandResult result, out string? version)

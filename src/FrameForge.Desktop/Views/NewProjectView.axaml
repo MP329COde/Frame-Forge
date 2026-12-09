@@ -5,7 +5,7 @@
              x:Class="FrameForge.Desktop.Views.NewProjectView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel Spacing="16">
+    <StackPanel Spacing="{StaticResource Gap16}">
       <ItemsControl ItemsSource="{Binding WizardSteps}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -14,8 +14,8 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ProjectWizardStepViewModel">
-            <Border Classes="card" Margin="4" Padding="10">
-              <StackPanel Spacing="4">
+            <Border Classes="card" Margin="{StaticResource Space4}" Padding="{StaticResource Space10}">
+              <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="{Binding Number}" Classes="caption muted"/>
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
                 <TextBlock Text="En cours" IsVisible="{Binding IsCurrent}"
@@ -28,10 +28,10 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <StackPanel IsVisible="{Binding IsProjectWizardStep}" Spacing="12">
-      <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+      <StackPanel IsVisible="{Binding IsProjectWizardStep}" Spacing="{StaticResource Gap12}">
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap16}">
         <Border Classes="card">
-          <StackPanel Spacing="12">
+          <StackPanel Spacing="{StaticResource Gap12}">
             <TextBlock Text="1 · Projet" Classes="section-title"/>
             <TextBlock Text="Nom du projet" Classes="muted"/>
             <TextBox Text="{Binding NewProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -39,7 +39,7 @@
           </StackPanel>
         </Border>
         <Border Grid.Column="1" Classes="card">
-          <StackPanel Spacing="12">
+          <StackPanel Spacing="{StaticResource Gap12}">
             <TextBlock Text="Framework" Classes="section-title"/>
             <TextBox Text="{Binding FrameworkSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      PlaceholderText="Rechercher un framework"/>
@@ -51,18 +51,18 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProjectWizardFrameworkOptionViewModel">
-                  <Button Classes="nav" Margin="4"
+                  <Button Classes="nav" Margin="{StaticResource Space4}"
                           HorizontalContentAlignment="Stretch"
                           Command="{Binding $parent[UserControl].DataContext.SelectFrameworkCommand}"
                           CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                      <Border Width="38" Height="38" CornerRadius="9"
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap10}">
+                      <Border Width="{StaticResource FrameworkPresetMark}" Height="{StaticResource FrameworkPresetMark}" CornerRadius="{StaticResource RadiusPresetMark}"
                               Background="{Binding Framework.AccentBrush}">
                         <TextBlock Text="{Binding Framework.VisualMark}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    FontWeight="Bold"/>
                       </Border>
-                      <StackPanel Grid.Column="1" Spacing="4">
+                      <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
                         <TextBlock Text="{Binding Framework.Framework.Name}" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding Framework.Framework.Language}"
                                    Classes="caption muted"/>
@@ -77,19 +77,19 @@
             <TextBlock IsVisible="{Binding HasNoFrameworkSearchResults}"
                        Text="Aucun framework générable ne correspond à cette recherche."
                        Classes="muted" TextWrapping="Wrap"/>
-            <Border IsVisible="{Binding HasSelectedPreset}" Classes="card" Padding="12">
-              <StackPanel Spacing="4">
+            <Border IsVisible="{Binding HasSelectedPreset}" Classes="card" Padding="{StaticResource Space12}">
+              <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="Modèle enregistré appliqué" Classes="caption muted"/>
                 <TextBlock Text="{Binding SelectedPresetName}" FontWeight="SemiBold"
                            TextWrapping="Wrap"/>
-                <StackPanel Orientation="Horizontal" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
                   <TextBlock Text="{Binding SelectedModuleIds.Count}" Classes="caption muted"/>
                   <TextBlock Text="modules inclus" Classes="caption muted"/>
                 </StackPanel>
               </StackPanel>
             </Border>
-            <Border IsVisible="{Binding HasAppliedDescription}" Classes="card" Padding="12">
-              <StackPanel Spacing="6">
+            <Border IsVisible="{Binding HasAppliedDescription}" Classes="card" Padding="{StaticResource Space12}">
+              <StackPanel Spacing="{StaticResource Gap6}">
                 <TextBlock Text="Assistant prérempli depuis la description" Classes="caption muted"/>
                 <TextBlock Text="{Binding AppliedDescriptionSummary}" TextWrapping="Wrap"/>
                 <TextBlock IsVisible="{Binding HasSelectedModules}"
@@ -106,7 +106,7 @@
       </StackPanel>
 
       <Border Classes="card" IsVisible="{Binding IsModulesWizardStep}">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="2 · Modules" Classes="section-title"/>
           <TextBlock Text="Ajoutez les options prises en charge par la recette sélectionnée."
                      Classes="muted" TextWrapping="Wrap"/>
@@ -117,12 +117,12 @@
                         IsVisible="{Binding !HasNoAvailableModules}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ProjectWizardModuleOptionViewModel">
-                <Button Classes="nav" Margin="0,3" HorizontalContentAlignment="Stretch"
+                <Button Classes="nav" Margin="{StaticResource InsetOptionRow}" HorizontalContentAlignment="Stretch"
                         Command="{Binding $parent[UserControl].DataContext.ToggleModuleCommand}"
                         CommandParameter="{Binding}"
                         IsEnabled="{Binding !IsAutomaticallyAdded}">
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                    <StackPanel Spacing="3">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                    <StackPanel Spacing="{StaticResource Gap3}">
                       <TextBlock Text="{Binding Module.Name}" FontWeight="SemiBold"/>
                       <TextBlock Text="{Binding Module.Description}" Classes="caption muted"
                                  TextWrapping="Wrap"/>
@@ -136,12 +136,12 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <StackPanel Spacing="6" IsVisible="{Binding HasResolvedModules}">
+          <StackPanel Spacing="{StaticResource Gap6}" IsVisible="{Binding HasResolvedModules}">
             <TextBlock Text="Inclus dans le plan" Classes="section-title"/>
             <ItemsControl ItemsSource="{Binding ResolvedModuleOptions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProjectWizardModuleOptionViewModel">
-                  <StackPanel Spacing="2" Margin="0,2">
+                  <StackPanel Spacing="{StaticResource Gap2}" Margin="{StaticResource InsetCaptionRow}">
                     <TextBlock Text="{Binding Module.Name}"/>
                     <TextBlock Text="{Binding DependencyDetails}"
                                IsVisible="{Binding IsAutomaticallyAdded}"
@@ -154,13 +154,13 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
-          <StackPanel Spacing="6" IsVisible="{Binding HasModuleResolutionIssues}">
+          <StackPanel Spacing="{StaticResource Gap6}" IsVisible="{Binding HasModuleResolutionIssues}">
             <TextBlock Text="Conflits ou erreurs" Classes="section-title"/>
             <ItemsControl ItemsSource="{Binding ModuleResolutionIssues}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding Message}" Classes="caption muted"
-                             TextWrapping="Wrap" Margin="0,2"/>
+                             TextWrapping="Wrap" Margin="{StaticResource InsetCaptionRow}"/>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -169,10 +169,10 @@
       </Border>
 
       <Border Classes="card" IsVisible="{Binding IsDestinationWizardStep}">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="3 · Destination" Classes="section-title"/>
           <TextBlock Text="Dossier parent de destination" Classes="muted"/>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Column="1" Classes="nav"
                     Command="{Binding ChooseOutputDirectoryCommand}"
@@ -188,7 +188,7 @@
       </Border>
 
       <Border Classes="card" IsVisible="{Binding IsReviewWizardStep}">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="4 · Vérification" Classes="section-title"/>
           <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
                     IsVisible="{Binding IsNetworkTemplate}">
@@ -199,9 +199,9 @@
                   IsEnabled="{Binding CanPreviewProjectPlan}">
             Préparer le plan
           </Button>
-          <Border IsVisible="{Binding HasEquivalentCliCommand}" Classes="card" Padding="12">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Border IsVisible="{Binding HasEquivalentCliCommand}" Classes="card" Padding="{StaticResource Space12}">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande CLI équivalente" Classes="section-title"
                            VerticalAlignment="Center"/>
                 <Button Grid.Column="1" Classes="nav"
@@ -216,9 +216,9 @@
             </StackPanel>
           </Border>
           <Border IsVisible="{Binding HasPlanPreview}"
-                  CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
-                  Padding="12">
-            <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                  CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
+                  Padding="{StaticResource Space12}">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Gap8}">
               <Button Classes="nav" HorizontalAlignment="Right"
                       Command="{Binding Shell.CopyTextCommand}"
                       CommandParameter="{Binding PlanPreviewText}"
@@ -244,10 +244,10 @@
                   AutomationProperties.Name="Ouvrir le projet généré">
             Ouvrir le projet
           </Button>
-          <Border IsVisible="{Binding HasGenerationLog}" Classes="card" Padding="12">
-            <StackPanel Spacing="8">
+          <Border IsVisible="{Binding HasGenerationLog}" Classes="card" Padding="{StaticResource Space12}">
+            <StackPanel Spacing="{StaticResource Gap8}">
               <TextBlock Text="Journal de génération" Classes="section-title"/>
-              <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+              <ScrollViewer MaxHeight="{StaticResource GenerationLogMaxHeight}" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding GenerationLog}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
@@ -259,7 +259,7 @@
               </ScrollViewer>
             </StackPanel>
           </Border>
-          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
             <Button Classes="primary" Command="{Binding GenerateProjectCommand}"
                     IsEnabled="{Binding CanGenerateProject}">
               Générer le projet
@@ -272,7 +272,7 @@
         </StackPanel>
       </Border>
 
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
         <Button Grid.Column="1" Classes="nav"
                 Command="{Binding GoToPreviousWizardStepCommand}"
                 IsVisible="{Binding CanGoToPreviousWizardStep}"

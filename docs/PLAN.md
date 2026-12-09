@@ -223,7 +223,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SVC-07** Vérifier les candidats et décider : PostgreSQL (licence permissive) et Mailpit (MIT) ont des tags/digests précis épinglés dans le catalogue et leurs architectures sont relevées depuis le registre ; Redis reste bloqué par sa licence variable, MinIO Community est archivé/non maintenu. MongoDB (SSPL) et RabbitMQ (MPL-2.0) ne sont pas ajoutés, car absents du cahier des charges. Aucune image n’a été tirée ou lancée.
 
 ### Diagnostic
-- [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités.
+- [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités. **BLOQUÉ :** un service Infrastructure local relève les outils absents, les plages de versions incompatibles et les lacunes d’inventaire ; il n’est pas encore relié à l’interface, et l’état « en retard »/les alertes exigent des sources et une politique réseau non configurées.
 - [ ] **DIAG-02** Commandes visibles et copiables avant action.
 - [ ] **DIAG-03** Correction unitaire et « Tout corriger », sans installer un outil absent sans accord.
 
@@ -263,7 +263,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DSGN-01** Générer les ressources Avalonia depuis `tokens.json`, converties au chargement en clés typées avec alias historiques et variantes sombre, claire et contraste élevé.
 - [x] **DSGN-02** Générer les variables CSS du site depuis les tokens embarqués, y compris les thèmes sombre, clair, contraste et styles typographiques, avec un test anti-dérive.
 - [ ] **DSGN-03** Embarquer Inter et JetBrains Mono (formats compatibles et licences).
-- [ ] **DSGN-04** Supprimer couleurs et dimensions codées en dur dans les vues.
+- [x] **DSGN-04** Supprimer couleurs et dimensions codées en dur dans les vues ; les couleurs et valeurs numériques de mise en page de `MainWindow.axaml` et `Views/*.axaml` utilisent maintenant les ressources typées générées depuis les jetons.
 - [ ] **DSGN-05** Barre latérale réduite et mise en page correcte de 900 × 600 à 1440 × 900.
 - [ ] **DSGN-06** États vide, chargement, erreur et hors ligne sur chaque écran.
 - [ ] **DSGN-07** Navigation clavier complète et noms accessibles.

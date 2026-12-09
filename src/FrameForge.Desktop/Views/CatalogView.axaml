@@ -5,40 +5,46 @@
              x:Class="FrameForge.Desktop.Views.CatalogView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel Spacing="12">
-      <Border Classes="card" Padding="12">
-        <Grid ColumnDefinitions="220,*,Auto,Auto" ColumnSpacing="8">
+    <StackPanel Spacing="{StaticResource Gap12}">
+      <Border Classes="card" Padding="{StaticResource Space12}">
+        <Grid ColumnSpacing="{StaticResource Gap8}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource GridCatalogFilterColumn}"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
           <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                    PlaceholderText="Nom, langage, usage…"/>
-          <StackPanel Grid.Column="1" Spacing="6">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+          <StackPanel Grid.Column="1" Spacing="{StaticResource Gap6}">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
               <TextBlock Text="Catégories" Classes="caption muted" VerticalAlignment="Center"/>
               <ItemsControl ItemsSource="{Binding CategoryFilters}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
-                    <WrapPanel ItemSpacing="4"/>
+                    <WrapPanel ItemSpacing="{StaticResource Gap4}"/>
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
                     <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
-                            Padding="8,4" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
+                            Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
               <TextBlock Text="Langages" Classes="caption muted" VerticalAlignment="Center"/>
               <ItemsControl ItemsSource="{Binding LanguageFilters}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
-                    <WrapPanel ItemSpacing="4"/>
+                    <WrapPanel ItemSpacing="{StaticResource Gap4}"/>
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
                     <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
-                            Padding="8,4" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
+                            Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -47,7 +53,7 @@
           <Button Grid.Column="2" Classes="nav"
                   Classes.nav-current="{Binding ShowFavoritesOnly}"
                   Command="{Binding ToggleFavoritesOnlyCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
               <TextBlock Text="Favoris"/>
               <TextBlock Text="{Binding FavoriteCount}" Classes="caption"/>
             </StackPanel>
@@ -58,7 +64,7 @@
         </Grid>
       </Border>
 
-      <StackPanel Orientation="Horizontal" Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}">
         <TextBlock Text="Trier par" VerticalAlignment="Center"/>
         <ComboBox ItemsSource="{Binding CatalogSortOptions}"
                   SelectedItem="{Binding SelectedCatalogSort, Mode=TwoWay}"
@@ -87,14 +93,15 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FrameworkCardViewModel">
-            <Border Classes="card framework-card" Margin="4"
+            <Border Classes="card framework-card" Margin="{StaticResource Space4}"
                     MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogScreen.CatalogCardMinHeight}">
-            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <Border Width="40" Height="40" CornerRadius="20"
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource Gap10}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Border Width="{StaticResource ControlLarge}" Height="{StaticResource ControlLarge}"
+                        CornerRadius="{StaticResource RadiusFull}"
                         Background="{Binding AccentBrush}"
                         AutomationProperties.Name="{Binding Framework.Name}">
-                  <TextBlock Text="{Binding VisualMark}" Foreground="White"
+                  <TextBlock Text="{Binding VisualMark}" Foreground="{DynamicResource AccentTextBrush}"
                              FontWeight="Bold" HorizontalAlignment="Center"
                              VerticalAlignment="Center"/>
                 </Border>
@@ -103,7 +110,7 @@
                                TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                   </StackPanel>
-                <Button Grid.Column="2" Classes="nav" Width="32" Padding="4"
+                <Button Grid.Column="2" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space4}"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
                           CommandParameter="{Binding}"
                           ToolTip.Tip="Ajouter ou retirer des favoris">
@@ -115,14 +122,14 @@
                     </StackPanel>
                   </Button>
                 </Grid>
-                <StackPanel Grid.Row="1" Spacing="8">
+                <StackPanel Grid.Row="1" Spacing="{StaticResource Gap8}">
                   <TextBlock Text="{Binding Framework.Description}" TextWrapping="Wrap"
                              Classes="muted"/>
                   <TextBlock Text="{Binding Framework.Category}" Classes="caption"/>
-                  <TextBlock Text="{Binding SupportLabel}" FontSize="12"
+                  <TextBlock Text="{Binding SupportLabel}" FontSize="{StaticResource FontSize12}"
                              Foreground="{DynamicResource InfoBrush}"/>
                 </StackPanel>
-                <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="6">
+                <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="{StaticResource Gap6}">
                   <Button Classes="nav"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFrameworkPreviewCommand}"
                           CommandParameter="{Binding}">
@@ -152,12 +159,12 @@
       </ItemsControl>
 
       <StackPanel IsVisible="{Binding HasCatalog}" Orientation="Horizontal"
-                  HorizontalAlignment="Center" Spacing="12">
+                  HorizontalAlignment="Center" Spacing="{StaticResource Gap12}">
         <Button Command="{Binding PreviousCatalogPageCommand}">Précédent</Button>
         <ItemsControl ItemsSource="{Binding CatalogPages}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" Spacing="4"/>
+              <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap4}"/>
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
@@ -172,8 +179,8 @@
         <Button Command="{Binding NextCatalogPageCommand}">Suivant</Button>
       </StackPanel>
 
-      <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state" Padding="24">
-        <StackPanel HorizontalAlignment="Center" Spacing="8">
+      <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state">
+        <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Gap8}">
           <TextBlock Text="Aucun framework trouvé" Classes="section-title"
                      HorizontalAlignment="Center"/>
           <TextBlock Text="Réinitialisez les filtres pour revoir tout le catalogue."

@@ -5,11 +5,11 @@
              x:Class="FrameForge.Desktop.Views.FrameworkDetailView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel Spacing="16">
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+    <StackPanel Spacing="{StaticResource Gap16}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap12}">
         <Button Classes="nav" Command="{Binding Shell.NavigateBackToCatalogCommand}"
                 AutomationProperties.Name="Retour au catalogue">
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
             <Path Classes="lucide-icon" Data="{StaticResource IconChevronLeftGeometry}"/>
             <TextBlock Text="Retour"/>
           </StackPanel>
@@ -17,7 +17,7 @@
         <Button Grid.Column="1" Classes="nav" HorizontalAlignment="Right"
                 Command="{Binding Shell.ToggleFavoriteCommand}"
                 CommandParameter="{Binding Shell.SelectedFramework}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
             <Path Classes="lucide-icon" Data="{StaticResource IconStarGeometry}"
                   IsVisible="{Binding !IsSelectedFrameworkFavorite}"/>
             <Path Classes="lucide-icon favorite" Data="{StaticResource IconStarGeometry}"
@@ -31,23 +31,23 @@
       </Grid>
 
       <Border Classes="card">
-        <StackPanel Spacing="10">
+        <StackPanel Spacing="{StaticResource Gap10}">
           <TextBlock Text="{Binding SelectedFrameworkName}" Classes="page-title"/>
           <TextBlock Text="{Binding SelectedFrameworkCategory}" Classes="muted"/>
           <TextBlock Text="{Binding SelectedFrameworkDescription}" TextWrapping="Wrap"/>
-          <WrapPanel Orientation="Horizontal" ItemSpacing="8">
-            <Border CornerRadius="999" Background="{DynamicResource RaisedSurfaceBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,3">
-              <TextBlock Text="{Binding SelectedFrameworkSupportLabel}" FontSize="12"/>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
+            <Border CornerRadius="{StaticResource RadiusFull}" Background="{DynamicResource RaisedSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderThickness1}" Padding="{StaticResource InsetSupportBadge}">
+              <TextBlock Text="{Binding SelectedFrameworkSupportLabel}" FontSize="{StaticResource FontSize12}"/>
             </Border>
           </WrapPanel>
         </StackPanel>
       </Border>
 
       <UniformGrid Columns="3">
-        <Border Classes="card" Margin="0,0,8,0"
+        <Border Classes="card" Margin="{StaticResource InsetCardLeading}"
                 IsVisible="{Binding HasSelectedFrameworkUseCases}">
-          <StackPanel Spacing="8">
+          <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Idéal pour" Classes="section-title"/>
             <ItemsControl ItemsSource="{Binding SelectedFrameworkUseCases}">
               <ItemsControl.ItemTemplate>
@@ -58,9 +58,9 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        <Border Classes="card" Margin="4,0"
+        <Border Classes="card" Margin="{StaticResource InsetCardCenter}"
                 IsVisible="{Binding HasSelectedFrameworkStrengths}">
-          <StackPanel Spacing="8">
+          <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Points forts" Classes="section-title"/>
             <ItemsControl ItemsSource="{Binding SelectedFrameworkStrengths}">
               <ItemsControl.ItemTemplate>
@@ -71,9 +71,9 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        <Border Classes="card" Margin="8,0,0,0"
+        <Border Classes="card" Margin="{StaticResource InsetCardTrailing}"
                 IsVisible="{Binding HasSelectedFrameworkLimitations}">
-          <StackPanel Spacing="8">
+          <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="À savoir" Classes="section-title"/>
             <ItemsControl ItemsSource="{Binding SelectedFrameworkLimitations}">
               <ItemsControl.ItemTemplate>
@@ -87,12 +87,12 @@
       </UniformGrid>
 
       <Border Classes="card" IsVisible="{Binding HasSelectedFrameworkAssociatedFrameworks}">
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Souvent associés" Classes="section-title"/>
           <ItemsControl ItemsSource="{Binding SelectedFrameworkAssociatedFrameworks}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
-                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8"/>
+                <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}"/>
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
@@ -100,13 +100,13 @@
                 <Button Classes="nav"
                         Command="{Binding $parent[UserControl].DataContext.OpenAssociatedFrameworkCommand}"
                         CommandParameter="{Binding}">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Border Width="28" Height="28" CornerRadius="7"
+                  <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                    <Border Width="{StaticResource ControlSmall}" Height="{StaticResource ControlSmall}" CornerRadius="{StaticResource RadiusFrameworkMark}"
                             Background="{Binding AccentBrush}">
                       <TextBlock Text="{Binding VisualMark}" HorizontalAlignment="Center"
                                  VerticalAlignment="Center" FontWeight="Bold"/>
                     </Border>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="{StaticResource Gap2}">
                       <TextBlock Text="{Binding Framework.Name}"/>
                       <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                     </StackPanel>
@@ -119,8 +119,8 @@
       </Border>
 
       <Border Classes="card">
-        <StackPanel Spacing="8">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBlock Text="Prérequis" Classes="section-title"
                        VerticalAlignment="Center"/>
             <Button Grid.Column="1" Classes="nav"
@@ -136,8 +136,8 @@
                         IsVisible="{Binding HasSelectedFrameworkPrerequisites}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FrameworkPrerequisiteItemViewModel">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
-                  <StackPanel Spacing="2">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}" Margin="{StaticResource InsetOptionRow}">
+                  <StackPanel Spacing="{StaticResource Gap2}">
                     <TextBlock Text="{Binding Name}"/>
                     <TextBlock Text="{Binding Details}" Classes="caption muted"
                                TextWrapping="Wrap"/>
@@ -152,7 +152,7 @@
       </Border>
 
       <Border Classes="card">
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Structure générée" Classes="section-title"/>
           <TextBlock Text="{Binding SelectedFrameworkStructureMessage}" Classes="caption muted"
                      TextWrapping="Wrap"/>
@@ -160,8 +160,8 @@
                         IsVisible="{Binding HasSelectedFrameworkStructure}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FrameworkStructureItemViewModel">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
-                  <StackPanel Spacing="2">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}" Margin="{StaticResource InsetOptionRow}">
+                  <StackPanel Spacing="{StaticResource Gap2}">
                     <TextBlock Text="{Binding Path}" FontFamily="Menlo, Consolas, monospace"
                                TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding Purpose}" Classes="caption muted"
@@ -176,11 +176,15 @@
         </StackPanel>
       </Border>
 
-      <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
-        <StackPanel Spacing="16">
+      <Grid ColumnSpacing="{StaticResource Gap16}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="{StaticResource GridActionColumn}"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="{StaticResource Gap16}">
           <Border Classes="card">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande officielle" Classes="section-title"
                            VerticalAlignment="Center"/>
                 <Button Grid.Column="1" Classes="nav"
@@ -190,16 +194,16 @@
                   Copier
                 </Button>
               </Grid>
-              <Border CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
-                      Padding="12">
+              <Border CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
+                      Padding="{StaticResource Space12}">
                 <TextBlock Text="{Binding SelectedFrameworkCreationCommand}"
                            FontFamily="Menlo, Consolas, monospace"/>
               </Border>
             </StackPanel>
           </Border>
           <Border Classes="card" IsVisible="{Binding HasSelectedFrameworkFrameForgeCommand}">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande FrameForge" Classes="section-title"
                            VerticalAlignment="Center"/>
                 <Button Grid.Column="1" Classes="nav"
@@ -209,15 +213,15 @@
                   Copier
                 </Button>
               </Grid>
-              <Border CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
-                      Padding="12">
+              <Border CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
+                      Padding="{StaticResource Space12}">
                 <TextBlock Text="{Binding SelectedFrameworkFrameForgeCommand}"
                            FontFamily="Menlo, Consolas, monospace" TextWrapping="Wrap"/>
               </Border>
             </StackPanel>
           </Border>
           <Border Classes="card">
-            <StackPanel Spacing="8">
+            <StackPanel Spacing="{StaticResource Gap8}">
               <TextBlock Text="À propos du support" Classes="section-title"/>
               <TextBlock Text="{Binding SelectedFrameworkSupportDescription}"
                          TextWrapping="Wrap"/>
@@ -226,7 +230,7 @@
         </StackPanel>
 
         <Border Grid.Column="1" Classes="card">
-          <StackPanel Spacing="12">
+          <StackPanel Spacing="{StaticResource Gap12}">
             <TextBlock Text="Actions" Classes="section-title"/>
             <Button Classes="primary" HorizontalAlignment="Stretch"
                     Command="{Binding Shell.UseFrameworkForProjectCommand}"

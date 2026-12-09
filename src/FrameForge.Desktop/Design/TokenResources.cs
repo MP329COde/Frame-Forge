@@ -76,7 +76,10 @@ public sealed class TokenResources : ResourceDictionary
         {
             var name = RequiredString(token, "name");
             var value = Pixels(RequiredString(token, "value"));
-            Add("TokenSpacing" + Pascal(name), new Thickness(value));
+            var thickness = new Thickness(value);
+            var suffix = ResourceNumber(value);
+            Add("TokenSpacing" + Pascal(name), thickness);
+            Add("Gap" + suffix, value);
         }
         foreach (var (alias, name) in new Dictionary<string, string>
         {
@@ -93,6 +96,31 @@ public sealed class TokenResources : ResourceDictionary
         })
         {
             Add(alias, this["TokenSpacing" + Pascal(name)]);
+        }
+        foreach (var (alias, name) in new Dictionary<string, string>
+        {
+            ["Space2"] = "space-2px",
+            ["Space3"] = "space-3px",
+            ["Space6"] = "space-6px",
+            ["Space10"] = "space-10px",
+            ["Space14"] = "space-14px"
+        })
+        {
+            Add(alias, this["TokenSpacing" + Pascal(name)]);
+        }
+        foreach (var token in Tokens(root, "inset"))
+        {
+            var name = RequiredString(token, "name");
+            var thickness = ParseThickness(RequiredString(token, "value"));
+            Add("TokenInset" + Pascal(name), thickness);
+            Add("Inset" + Pascal(name), thickness);
+        }
+        foreach (var token in Tokens(root, "grid"))
+        {
+            var name = RequiredString(token, "name");
+            var length = ParseGridLength(RequiredString(token, "value"));
+            Add("TokenGrid" + Pascal(name), length);
+            Add("Grid" + Pascal(name), length);
         }
 
         var space1 = ((Thickness)this["Space4"]!).Left;
@@ -125,7 +153,7 @@ public sealed class TokenResources : ResourceDictionary
                 Add("Token" + Pascal(category) + Pascal(name), resource);
                 var alias = category switch
                 {
-                    "radius" => name switch { "radius-sm" => "RadiusSmall", "radius-md" => "RadiusMedium", "radius-lg" => "RadiusLarge", "radius-full" => "RadiusFull", _ => null },
+                    "radius" => name switch { "radius-sm" => "RadiusSmall", "radius-md" => "RadiusMedium", "radius-lg" => "RadiusLarge", "radius-full" => "RadiusFull", _ => Pascal(name) },
                     "size" => Pascal(name.Replace("-sm", "-small", StringComparison.Ordinal).Replace("-md", "-medium", StringComparison.Ordinal).Replace("-lg", "-large", StringComparison.Ordinal)),
                     "stroke" => name.StartsWith("border-", StringComparison.Ordinal) ? "BorderWidth" + name["border-".Length..] : Pascal(name),
                     "fontsize" => "FontSize" + name["fs-".Length..],
@@ -195,6 +223,38 @@ public sealed class TokenResources : ResourceDictionary
             : throw new FormatException($"Invalid value: {value}");
 
     private static double Pixels(string value) => Number(value, "px");
+
+    private static string ResourceNumber(double value) =>
+        value.ToString("0.##", Invariant).Replace(".", "p", StringComparison.Ordinal);
+
+    private static Thickness ParseThickness(string value)
+    {
+        var parts = value.Split(',', StringSplitOptions.TrimEntries).Select(Pixels).ToArray();
+        return parts.Length switch
+        {
+            1 => new Thickness(parts[0]),
+            2 => new Thickness(parts[0], parts[1]),
+            4 => new Thickness(parts[0], parts[1], parts[2], parts[3]),
+            _ => throw new FormatException($"Invalid thickness: {value}")
+        };
+    }
+
+    private static GridLength ParseGridLength(string value)
+    {
+        if (value.EndsWith("px", StringComparison.Ordinal))
+        {
+            return new GridLength(Pixels(value), GridUnitType.Pixel);
+        }
+        if (value == "*")
+        {
+            return new GridLength(1, GridUnitType.Star);
+        }
+        if (value.EndsWith('*'))
+        {
+            return new GridLength(double.Parse(value[..^1], Invariant), GridUnitType.Star);
+        }
+        throw new FormatException($"Invalid grid length: {value}");
+    }
 
     private static string ResolveColor(Dictionary<string, JsonElement> colors, string name, string theme, HashSet<string> path)
     {

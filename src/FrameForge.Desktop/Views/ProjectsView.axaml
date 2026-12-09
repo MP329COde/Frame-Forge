@@ -5,9 +5,9 @@
              x:Class="FrameForge.Desktop.Views.ProjectsView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel Spacing="16">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-        <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource Gap16}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+        <StackPanel Spacing="{StaticResource Gap4}">
           <TextBlock Text="Projets générés et dossiers ajoutés à la bibliothèque sur cet appareil." Classes="muted"
                      TextWrapping="Wrap"/>
           <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"/>
@@ -18,8 +18,12 @@
         <Button Grid.Column="2" Classes="nav" VerticalAlignment="Top"
                 Command="{Binding RefreshProjectHistoryCommand}">Actualiser</Button>
       </Grid>
-      <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
-        <StackPanel Spacing="12">
+      <Grid ColumnSpacing="{StaticResource Gap16}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{StaticResource GridPanelPrimaryColumn}"/>
+          <ColumnDefinition Width="{StaticResource GridPanelSecondaryColumn}"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="{StaticResource Gap12}">
           <TextBox Text="{Binding ProjectSearchQuery}" PlaceholderText="Filtrer les projets"
                    AutomationProperties.Name="Filtrer les projets par nom, chemin ou modèle"/>
           <ComboBox ItemsSource="{Binding ProjectTemplateFilters}"
@@ -28,10 +32,10 @@
           <TextBlock Text="Aucun projet ne correspond. Ajoutez un dossier, générez un projet ou modifiez les filtres."
                      IsVisible="{Binding HasNoProjectResults}" Classes="muted" TextWrapping="Wrap"/>
           <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
-                   MaxHeight="520" AutomationProperties.Name="Projets locaux">
+                   MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Projets locaux">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="infrastructure:RecentProject">
-                <StackPanel Spacing="4" Margin="4,8">
+                <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource InsetCompactRow}">
                   <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                   <TextBlock Text="{Binding TemplateId}" Classes="caption muted"/>
                   <TextBlock Text="{Binding ProjectPath}" Classes="caption muted" TextWrapping="Wrap"/>
@@ -44,7 +48,7 @@
                 IsVisible="{Binding HasSelectedProject}">
           <TabControl>
             <TabItem Header="Projet">
-              <StackPanel Spacing="12" Margin="4,12,4,4">
+              <StackPanel Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
                 <TextBlock Text="{Binding SelectedProject.ProjectName}" Classes="section-title"
                            TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding SelectedProject.ProjectPath}" Classes="muted" TextWrapping="Wrap"/>
@@ -60,7 +64,7 @@
                 <ComboBox ItemsSource="{Binding AvailableEditors}" SelectedItem="{Binding SelectedEditor}"
                           PlaceholderText="Choisir un éditeur" HorizontalAlignment="Stretch"
                           AutomationProperties.Name="Éditeur du projet"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
                   <Button Classes="primary" Command="{Binding OpenInEditorCommand}">Ouvrir dans l’éditeur</Button>
                   <Button Classes="nav" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
                 </StackPanel>
@@ -81,17 +85,17 @@
               </StackPanel>
             </TabItem>
             <TabItem Header="Environnement">
-              <StackPanel DataContext="{Binding Environment}" Spacing="12" Margin="4,12,4,4">
+              <StackPanel DataContext="{Binding Environment}" Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
                 <TextBlock Text="Fichier .env local · lecture seule" FontWeight="SemiBold"/>
                 <TextBlock Text="Toutes les valeurs restent masquées ; elles ne sont ni appliquées ni modifiées."
                            Classes="caption muted" TextWrapping="Wrap"/>
                 <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-                <ScrollViewer MaxHeight="350">
+                <ScrollViewer MaxHeight="{StaticResource RepositoryListMaxHeight}">
                   <ItemsControl ItemsSource="{Binding Keys}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}" Margin="{StaticResource InsetGridRow}">
                           <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
                           <TextBlock Grid.Column="1" Text="••••••••" AutomationProperties.Name="Valeur masquée"/>
                         </Grid>
@@ -102,23 +106,23 @@
               </StackPanel>
             </TabItem>
             <TabItem Header="Git">
-              <StackPanel DataContext="{Binding Git}" Spacing="12" Margin="4,12,4,4">
+              <StackPanel DataContext="{Binding Git}" Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
                 <TextBlock Text="Dépôt Git local · lecture seule" FontWeight="SemiBold"/>
                 <TextBlock Text="Aucune modification Git ni synchronisation réseau n’est effectuée."
                            Classes="caption muted" TextWrapping="Wrap"/>
                 <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
-                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Height="4"/>
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Height="{StaticResource DividerHeight}"/>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-                <StackPanel IsVisible="{Binding HasRepository}" Spacing="8">
+                <StackPanel IsVisible="{Binding HasRepository}" Spacing="{StaticResource Gap8}">
                   <TextBlock Text="Branche" Classes="caption muted"/>
                   <TextBlock Text="{Binding Branch}" TextWrapping="Wrap"/>
                   <TextBlock Text="{Binding WorkingTree}" TextWrapping="Wrap"/>
                   <TextBlock Text="Derniers commits" FontWeight="SemiBold"/>
-                  <ScrollViewer MaxHeight="350">
+                  <ScrollViewer MaxHeight="{StaticResource RepositoryListMaxHeight}">
                     <ItemsControl ItemsSource="{Binding Commits}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="infrastructure:ProjectGitCommit">
-                          <StackPanel Spacing="4" Margin="0,6">
+                          <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource InsetScriptRow}">
                             <TextBlock Text="{Binding ShortHash}" Classes="caption muted"/>
                             <TextBlock Text="{Binding Subject}" TextWrapping="Wrap"/>
                           </StackPanel>
@@ -130,20 +134,20 @@
               </StackPanel>
             </TabItem>
             <TabItem Header="Scripts">
-              <StackPanel DataContext="{Binding Scripts}" Spacing="12" Margin="4,12,4,4">
+              <StackPanel DataContext="{Binding Scripts}" Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
                 <TextBlock Text="Commandes prédéfinies" FontWeight="SemiBold"/>
                 <TextBlock Text="Ces commandes peuvent compiler ou exécuter le code et les tâches de build du projet. Utilisez-les uniquement avec des projets fiables."
                            Classes="caption muted" TextWrapping="Wrap"/>
                 <ComboBox ItemsSource="{Binding AvailableScripts}" SelectedItem="{Binding SelectedScript}"
                           HorizontalAlignment="Stretch" AutomationProperties.Name="Commande du projet"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
                   <Button Classes="primary" Command="{Binding RunCommand}">Lancer</Button>
                   <Button Classes="nav" Command="{Binding StopCommand}">Arrêter</Button>
                 </StackPanel>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
                 <TextBlock Text="Sortie en direct (fin du journal conservée)" Classes="caption muted"/>
                 <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
-                         CaretIndex="{Binding OutputEnd, Mode=OneWay}" TextWrapping="Wrap" Height="220"
+                         CaretIndex="{Binding OutputEnd, Mode=OneWay}" TextWrapping="Wrap" Height="{StaticResource ScriptOutputHeight}"
                          AutomationProperties.Name="Sortie de la commande"/>
               </StackPanel>
             </TabItem>

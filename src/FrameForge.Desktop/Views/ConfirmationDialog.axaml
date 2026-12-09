@@ -3,19 +3,19 @@
         x:Class="FrameForge.Desktop.Views.ConfirmationDialog"
         x:CompileBindings="False"
         Title="{Binding Title}"
-        Width="480"
-        MinWidth="420"
-        MaxWidth="520"
+        Width="{StaticResource ConfirmationWindowWidth}"
+        MinWidth="{StaticResource ConfirmationWindowMinWidth}"
+        MaxWidth="{StaticResource ConfirmationWindowMaxWidth}"
         SizeToContent="Height"
         CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
-  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16" Margin="24">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource Gap16}" Margin="{StaticResource Space24}">
     <TextBlock Text="{Binding Title}" Classes="section-title" TextWrapping="Wrap"/>
     <TextBlock Grid.Row="1" Text="{Binding Message}" TextWrapping="Wrap"
-               MaxWidth="440" VerticalAlignment="Center"/>
+               MaxWidth="{StaticResource DialogWidth}" VerticalAlignment="Center"/>
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
-                Spacing="8">
+                Spacing="{StaticResource Gap8}">
       <Button Classes="nav" IsCancel="True" Click="HandleCancel">
         Annuler
       </Button>

@@ -4,16 +4,16 @@
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.DependenciesView"
              x:CompileBindings="False">
-  <StackPanel IsVisible="{Binding IsActive}" Spacing="16">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <TextBlock Text="Inventaire local en lecture seule. Aucune commande ni recherche réseau n’est effectuée."
                Classes="muted" TextWrapping="Wrap"/>
-    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
       <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
                 PlaceholderText="Choisir un projet" HorizontalAlignment="Stretch"
                 AutomationProperties.Name="Projet à analyser">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="infrastructure:RecentProject">
-            <StackPanel Spacing="2">
+            <StackPanel Spacing="{StaticResource Gap2}">
               <TextBlock Text="{Binding ProjectName}"/>
               <TextBlock Text="{Binding ProjectPath}" Classes="caption muted" TextWrapping="Wrap"/>
             </StackPanel>
@@ -27,7 +27,7 @@
     <ItemsControl ItemsSource="{Binding Notices}">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <TextBlock Text="{Binding}" Classes="caption muted" TextWrapping="Wrap" Margin="0,2"/>
+          <TextBlock Text="{Binding}" Classes="caption muted" TextWrapping="Wrap" Margin="{StaticResource InsetCaptionRow}"/>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
@@ -36,12 +36,16 @@
     <Border IsVisible="{Binding IsUnverifiedFilter}" Classes="card">
       <TextBlock Text="{Binding UnverifiedMessage}" TextWrapping="Wrap"/>
     </Border>
-    <Grid IsVisible="{Binding IsAllFilter}" ColumnDefinitions="2*,3*" ColumnSpacing="16">
+    <Grid IsVisible="{Binding IsAllFilter}" ColumnSpacing="{StaticResource Gap16}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{StaticResource GridPanelPrimaryColumn}"/>
+        <ColumnDefinition Width="{StaticResource GridPanelSecondaryColumn}"/>
+      </Grid.ColumnDefinitions>
       <ListBox ItemsSource="{Binding Dependencies}" SelectedItem="{Binding SelectedDependency}"
-               MaxHeight="520" AutomationProperties.Name="Dépendances déclarées">
+               MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Dépendances déclarées">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:DependencyItem">
-            <StackPanel Spacing="3" Margin="4,6">
+            <StackPanel Spacing="{StaticResource Gap3}" Margin="{StaticResource InsetDependencyRow}">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
               <TextBlock Text="{Binding Ecosystem}" Classes="caption muted"/>
               <TextBlock Text="{Binding Declaration}" TextWrapping="Wrap"/>
@@ -50,7 +54,7 @@
         </ListBox.ItemTemplate>
       </ListBox>
       <Border Grid.Column="1" Classes="card" IsVisible="{Binding HasSelectedDependency}" VerticalAlignment="Top">
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="{Binding SelectedDependency.Name}" Classes="section-title" TextWrapping="Wrap"/>
           <TextBlock Text="{Binding SelectedDependency.Ecosystem}" Classes="muted"/>
           <TextBlock Text="Déclaration" FontWeight="SemiBold"/>

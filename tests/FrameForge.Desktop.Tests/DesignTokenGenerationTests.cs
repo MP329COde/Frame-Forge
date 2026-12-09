@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using FrameForge.Desktop.Design;
@@ -30,13 +31,71 @@ public sealed class DesignTokenGenerationTests
     }
 
     [Fact]
+    public void DesktopViewsUseResourcesForColorsAndTokenizedDimensions()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "design", "tokens.json")))
+        {
+            directory = directory.Parent;
+        }
+        Assert.NotNull(directory);
+
+        var resources = new TokenResources();
+        foreach (var key in new[]
+        {
+            "AccentTextBrush", "ScrimBrush", "ControlSmall", "ControlMedium", "ControlLarge",
+            "IconLarge", "ToolbarIcon", "BrandLogoWidth", "SearchMinWidth", "FrameworkPresetMark",
+            "FrameworkPreviewWidth", "ConfirmationWindowWidth", "ConfirmationWindowMinWidth",
+            "ConfirmationWindowMaxWidth", "DescriptionInputHeight", "ScriptOutputHeight",
+            "PaletteMaxHeight", "ContentListMaxHeight", "RepositoryListMaxHeight",
+            "GenerationLogMaxHeight", "DividerHeight", "DialogWidth", "PaletteWidth",
+            "BorderThickness1", "BorderTop1", "BorderBottom1", "RadiusSmall", "RadiusMedium",
+            "RadiusFull", "RadiusSmallCard", "RadiusFrameworkMark", "RadiusPresetMark", "FontSize11",
+            "FontSize12", "FontSize24", "FontWeightSemiBold", "Space2", "Space3", "Space4",
+            "Space6", "Space8", "Space10", "Space12", "Space16", "Space24", "SpaceBelow8",
+            "Padding12x4", "Gap2", "Gap3", "Gap4", "Gap6", "Gap8", "Gap10", "Gap12",
+            "Gap14", "Gap16", "Gap20", "InsetSidebarStack", "InsetSidebarSection",
+            "InsetSidebarTheme", "InsetPageContent", "InsetPageHeadingBottom",
+            "InsetToastOffset", "InsetPaletteOffset", "InsetCompactRow",
+            "InsetProjectSection", "InsetGridRow", "InsetScriptRow", "InsetOptionRow",
+            "InsetCaptionRow", "InsetCardLeading", "InsetCardCenter",
+            "InsetCardTrailing", "InsetDependencyRow", "InsetStatusCount", "InsetPaletteEmptyHint",
+            "InsetCompactButton", "InsetSupportBadge", "InsetSmallBadge",
+            "InsetCompactButtonTight", "GridAccentStripeRow", "GridHeaderRow", "GridStatusRow",
+            "GridCatalogFilterColumn", "GridPanelPrimaryColumn", "GridPanelSecondaryColumn",
+            "GridToolsWideColumn", "GridActionColumn"
+        })
+        {
+            Assert.True(resources.TryGetResource(key, ThemeVariant.Dark, out _), key);
+        }
+
+        var desktop = Path.Combine(directory.FullName, "src", "FrameForge.Desktop");
+        var views = Directory.GetFiles(Path.Combine(desktop, "Views"), "*.axaml")
+            .Append(Path.Combine(desktop, "MainWindow.axaml"));
+        var markup = string.Join(Environment.NewLine, views.Select(File.ReadAllText));
+        var mainWindow = File.ReadAllText(Path.Combine(desktop, "MainWindow.axaml"));
+
+        Assert.DoesNotMatch(new Regex("#[0-9A-Fa-f]{3,8}\\b"), markup);
+        Assert.DoesNotMatch(
+            new Regex("\\b(?:Color|Background|Foreground|BorderBrush|Fill|Stroke)=\"(?!\\{)[^\"]+\""),
+            markup);
+        Assert.Contains("Height=\"{StaticResource GridHeaderRow}\"", mainWindow, StringComparison.Ordinal);
+        Assert.Contains("Height=\"{StaticResource GridStatusRow}\"", mainWindow, StringComparison.Ordinal);
+        Assert.DoesNotContain("Height=\"{StaticResource HeaderHeight}\"", mainWindow, StringComparison.Ordinal);
+        Assert.DoesNotContain("Height=\"{StaticResource StatusBarHeight}\"", mainWindow, StringComparison.Ordinal);
+        Assert.DoesNotMatch(
+            new Regex("\\b(?:Width|Height|MinWidth|MaxWidth|MinHeight|MaxHeight|CornerRadius|FontSize|FontWeight|LineHeight|StrokeThickness|BorderThickness|Margin|Padding|Spacing|ColumnSpacing|RowSpacing|ItemSpacing|LineSpacing|ColumnDefinitions|RowDefinitions)=\"(?!\\{)[^\"]*\\d[^\"]*\""),
+            markup);
+    }
+
+    [Fact]
     public void EveryTokenProducesAResourceWithItsSourceValue()
     {
         using var stream = typeof(TokenResources).Assembly.GetManifestResourceStream("FrameForge.Desktop.Design.tokens.json")!;
         using var document = JsonDocument.Parse(stream);
         var root = document.RootElement;
         Assert.Equal(
-            new[] { "color", "duration", "easing", "fontsize", "gradient", "layer", "lineheight", "opacity", "radius", "shadow", "size", "spacing", "stroke", "type", "weight" },
+            new[] { "color", "duration", "easing", "fontsize", "gradient", "grid", "inset", "layer", "lineheight", "opacity", "radius", "shadow", "size", "spacing", "stroke", "type", "weight" },
             root.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object).Select(p => p.Name).Order(StringComparer.Ordinal));
         var app = new App();
         app.Initialize();
@@ -73,7 +132,7 @@ public sealed class DesignTokenGenerationTests
             }
         }
 
-        foreach (var category in new[] { "spacing", "radius", "size", "stroke", "fontsize", "lineheight", "weight", "duration", "easing", "opacity", "layer", "gradient", "shadow" })
+        foreach (var category in new[] { "spacing", "inset", "grid", "radius", "size", "stroke", "fontsize", "lineheight", "weight", "duration", "easing", "opacity", "layer", "gradient", "shadow" })
         {
             foreach (var token in root.GetProperty(category).GetProperty("tokens").EnumerateArray())
             {
@@ -86,7 +145,16 @@ public sealed class DesignTokenGenerationTests
                     switch (category)
                     {
                         case "spacing":
-                            Assert.Equal(new Thickness(Pixels(text)), Assert.IsType<Thickness>(resource));
+                            var spacing = Pixels(text);
+                            Assert.Equal(new Thickness(spacing), Assert.IsType<Thickness>(resource));
+                            Assert.True(app.Resources.TryGetResource("Gap" + ResourceNumber(spacing), variant, out var gap));
+                            Assert.Equal(spacing, Assert.IsType<double>(gap));
+                            break;
+                        case "inset":
+                            Assert.Equal(ParseThickness(text), Assert.IsType<Thickness>(resource));
+                            break;
+                        case "grid":
+                            Assert.Equal(ParseGridLength(text), Assert.IsType<GridLength>(resource));
                             break;
                         case "radius":
                             Assert.Equal(new CornerRadius(Pixels(text)), Assert.IsType<CornerRadius>(resource));
@@ -205,6 +273,30 @@ public sealed class DesignTokenGenerationTests
     private static double Number(string value) => double.Parse(value, CultureInfo.InvariantCulture);
 
     private static double Pixels(string value) => Number(value[..^2]);
+
+    private static string ResourceNumber(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture).Replace(".", "p", StringComparison.Ordinal);
+
+    private static Thickness ParseThickness(string value)
+    {
+        var parts = value.Split(',', StringSplitOptions.TrimEntries).Select(Pixels).ToArray();
+        return parts.Length switch
+        {
+            1 => new Thickness(parts[0]),
+            2 => new Thickness(parts[0], parts[1]),
+            4 => new Thickness(parts[0], parts[1], parts[2], parts[3]),
+            _ => throw new FormatException($"Invalid thickness: {value}")
+        };
+    }
+
+    private static GridLength ParseGridLength(string value) =>
+        value.EndsWith("px", StringComparison.Ordinal)
+            ? new GridLength(Pixels(value), GridUnitType.Pixel)
+            : value == "*"
+                ? new GridLength(1, GridUnitType.Star)
+                : value.EndsWith('*')
+                    ? new GridLength(Number(value[..^1]), GridUnitType.Star)
+                    : throw new FormatException($"Invalid grid length: {value}");
 
     private static double Length(string value) => value == "0" ? 0 : Pixels(value);
 }

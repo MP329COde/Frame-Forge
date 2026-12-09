@@ -5,9 +5,9 @@
              x:Class="FrameForge.Desktop.Views.CompareView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="{StaticResource Gap12}">
       <Border Classes="card">
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Comparez jusqu’à trois frameworks côte à côte."
                      Classes="muted"/>
           <Button Classes="primary" HorizontalAlignment="Left"
@@ -25,17 +25,17 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FrameworkCardViewModel">
-            <Border Classes="card framework-card" Margin="4">
-              <StackPanel Spacing="10">
+            <Border Classes="card framework-card" Margin="{StaticResource Space4}">
+              <StackPanel Spacing="{StaticResource Gap10}">
                 <TextBlock Text="{Binding Framework.Name}" Classes="section-title"
                            TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                 <TextBlock Text="{Binding Framework.Category}"/>
                 <TextBlock Text="{Binding Framework.Description}" TextWrapping="Wrap"
                            Classes="muted"/>
-                <TextBlock Text="{Binding SupportLabel}" FontSize="12"
+                <TextBlock Text="{Binding SupportLabel}" FontSize="{StaticResource FontSize12}"
                            Foreground="{DynamicResource InfoBrush}"/>
-                <StackPanel Spacing="4" IsVisible="{Binding HasUseCases}">
+                <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasUseCases}">
                   <TextBlock Text="Idéal pour" Classes="caption"/>
                   <ItemsControl ItemsSource="{Binding Framework.UseCases}">
                     <ItemsControl.ItemTemplate>
@@ -45,7 +45,7 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-                <StackPanel Spacing="4" IsVisible="{Binding HasStrengths}">
+                <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasStrengths}">
                   <TextBlock Text="Points forts" Classes="caption"/>
                   <ItemsControl ItemsSource="{Binding Framework.Strengths}">
                     <ItemsControl.ItemTemplate>
@@ -55,7 +55,7 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-                <StackPanel Spacing="4" IsVisible="{Binding HasLimitations}">
+                <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasLimitations}">
                   <TextBlock Text="À savoir" Classes="caption"/>
                   <ItemsControl ItemsSource="{Binding Framework.Limitations}">
                     <ItemsControl.ItemTemplate>
@@ -65,7 +65,7 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
-                <WrapPanel Orientation="Horizontal" ItemSpacing="6">
+                <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap6}">
                   <Button Classes="nav"
                           Command="{Binding $parent[UserControl].DataContext.ToggleComparisonCommand}"
                           CommandParameter="{Binding}">
@@ -83,8 +83,8 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <Border IsVisible="{Binding HasNoComparisons}" Classes="card empty-state" Padding="24">
-        <StackPanel HorizontalAlignment="Center" Spacing="8">
+      <Border IsVisible="{Binding HasNoComparisons}" Classes="card empty-state">
+        <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Gap8}">
           <TextBlock Text="Aucun framework à comparer" Classes="section-title"
                      HorizontalAlignment="Center"/>
           <TextBlock Text="Ajoutez-en depuis le catalogue pour comparer leurs usages et leur niveau de support."

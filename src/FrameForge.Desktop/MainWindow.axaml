@@ -14,52 +14,54 @@
         SizeChanged="HandleSizeChanged">
 
   <Grid>
-  <Grid RowDefinitions="4,48,* ,28" IsEnabled="{Binding !IsPaletteOpen}">
+  <Grid IsEnabled="{Binding !IsPaletteOpen}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource GridAccentStripeRow}"/>
+      <RowDefinition Height="{StaticResource GridHeaderRow}"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="{StaticResource GridStatusRow}"/>
+    </Grid.RowDefinitions>
     <Border Grid.Row="0">
       <Border.Background>
-        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-          <GradientStop Offset="0" Color="#FF7A3D"/>
-          <GradientStop Offset="0.35" Color="#FF7AB6"/>
-          <GradientStop Offset="0.68" Color="#B79CFF"/>
-          <GradientStop Offset="1" Color="#4FD1E8"/>
-        </LinearGradientBrush>
+        <Binding Path="Bounds" RelativeSource="{RelativeSource Self}"
+                 Converter="{StaticResource TokenGradientSpectrum}"/>
       </Border.Background>
     </Border>
 
     <Border Grid.Row="1" Classes="header">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="8" Margin="12,4">
-        <Button Grid.Column="0" Classes="nav" Width="32" Padding="6"
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="{StaticResource Gap8}" Margin="{StaticResource Padding12x4}">
+        <Button Grid.Column="0" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space6}"
                 Command="{Binding ToggleSidebarCommand}"
                 ToolTip.Tip="Afficher ou réduire la navigation">
           <Path Classes="lucide-icon" Data="{StaticResource IconPanelLeftGeometry}"
-                Width="18" Height="18" HorizontalAlignment="Center"/>
+                Width="{StaticResource ToolbarIcon}" Height="{StaticResource ToolbarIcon}" HorizontalAlignment="Center"/>
         </Button>
-        <Button Grid.Column="1" Classes="nav" Width="32" Padding="6"
+        <Button Grid.Column="1" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space6}"
                 Command="{Binding NavigateBackCommand}"
                 IsEnabled="{Binding CanNavigateBack}"
                 ToolTip.Tip="Page précédente">
           <Path Classes="lucide-icon" Data="{StaticResource IconChevronLeftGeometry}"
-                Width="18" Height="18" HorizontalAlignment="Center"/>
+                Width="{StaticResource ToolbarIcon}" Height="{StaticResource ToolbarIcon}" HorizontalAlignment="Center"/>
         </Button>
-        <Button Grid.Column="2" Classes="nav" Width="32" Padding="6"
+        <Button Grid.Column="2" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space6}"
                 Command="{Binding NavigateForwardCommand}"
                 IsEnabled="{Binding CanNavigateForward}"
                 ToolTip.Tip="Page suivante">
           <Path Classes="lucide-icon" Data="{StaticResource IconChevronRightGeometry}"
-                Width="18" Height="18" HorizontalAlignment="Center"/>
+                Width="{StaticResource ToolbarIcon}" Height="{StaticResource ToolbarIcon}" HorizontalAlignment="Center"/>
         </Button>
         <svg:Svg Grid.Column="3" Path="{DynamicResource FrameForgeLogoPath}"
-                 Width="122" Height="24" Stretch="Uniform" VerticalAlignment="Center"/>
-        <Border Grid.Column="4" CornerRadius="999" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1" Padding="8,3" VerticalAlignment="Center">
-          <TextBlock Text="{Binding CurrentPageSection}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+                 Width="{StaticResource BrandLogoWidth}" Height="{StaticResource IconLarge}" Stretch="Uniform" VerticalAlignment="Center"/>
+        <Border Grid.Column="4" CornerRadius="{StaticResource RadiusFull}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="{StaticResource BorderThickness1}" Padding="{StaticResource InsetSupportBadge}" VerticalAlignment="Center">
+          <TextBlock Text="{Binding CurrentPageSection}" FontSize="{StaticResource FontSize11}" Foreground="{DynamicResource MutedTextBrush}"/>
         </Border>
 
-        <Button Grid.Column="5" Classes="search-trigger" MaxWidth="440" MinWidth="220"
+        <Button Grid.Column="5" Classes="search-trigger" MaxWidth="{StaticResource DialogWidth}" MinWidth="{StaticResource SearchMinWidth}"
                 Command="{Binding OpenPaletteCommand}"
                 AutomationProperties.Name="Rechercher un framework ou une action"
                 ToolTip.Tip="Ouvrir la palette de commandes (⌘K / Ctrl+K)">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBlock Text="Rechercher un framework, une action…" Classes="muted"/>
             <TextBlock Grid.Column="1" Text="⌘K / Ctrl+K" Classes="caption"/>
           </Grid>
@@ -70,9 +72,9 @@
     <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
       <Border Grid.Column="0" Classes="sidebar" Width="{Binding SidebarWidth}">
         <ScrollViewer>
-          <StackPanel Margin="8,12" Spacing="14">
-            <StackPanel Spacing="2">
-              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,4">
+          <StackPanel Margin="{StaticResource InsetSidebarStack}" Spacing="{StaticResource Gap14}">
+            <StackPanel Spacing="{StaticResource Gap2}">
+              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}">
                 <TextBlock Text="CRÉER" Classes="caption muted"/>
                 <TextBlock Grid.Column="1" Text="{Binding CreateNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
@@ -80,8 +82,8 @@
               <Button Classes="nav" Classes.nav-current="{Binding IsHomePage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Accueil"
                       Command="{Binding NavigateHomeCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconHouseGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconHouseGeometry}"/>
                   <TextBlock Text="Accueil" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -89,8 +91,8 @@
                       IsVisible="{Binding HasCatalog}"
                       AutomationProperties.Name="Décrire"
                       Command="{Binding NavigateToDescriptionCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconPencilGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconPencilGeometry}"/>
                   <TextBlock Text="Décrire" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -98,15 +100,15 @@
                       IsVisible="{Binding HasProjectTemplates}"
                       AutomationProperties.Name="Nouveau projet"
                       Command="{Binding NavigateToNewProjectCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}"/>
                   <TextBlock Text="Nouveau projet" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
             </StackPanel>
 
-            <StackPanel Spacing="2">
-              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,4">
+            <StackPanel Spacing="{StaticResource Gap2}">
+              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}">
                 <TextBlock Text="GÉRER" Classes="caption muted"/>
                 <TextBlock Grid.Column="1" Text="{Binding ManageNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
@@ -115,8 +117,8 @@
                       IsVisible="{Binding HasCatalog}"
                       AutomationProperties.Name="Catalogue"
                       Command="{Binding NavigateToCatalogCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
                   <TextBlock Text="Catalogue" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Text="{Binding FrameworkCount}" Classes="caption muted"
                              HorizontalAlignment="Right" IsVisible="{Binding IsSidebarExpanded}"/>
@@ -126,8 +128,8 @@
                       IsVisible="{Binding HasCatalog}"
                       AutomationProperties.Name="Comparer"
                       Command="{Binding NavigateToCompareCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconCompareGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconCompareGeometry}"/>
                   <TextBlock Text="Comparer" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Text="{Binding CompareScreen.CompareCount}" Classes="caption muted"
                              IsVisible="{Binding IsSidebarExpanded}"/>
@@ -135,13 +137,13 @@
               </Button>
             </StackPanel>
 
-            <StackPanel Spacing="2">
-              <TextBlock Text="GÉRER" Classes="caption muted" Margin="8,0,8,4"/>
+            <StackPanel Spacing="{StaticResource Gap2}">
+              <TextBlock Text="GÉRER" Classes="caption muted" Margin="{StaticResource InsetSidebarSection}"/>
               <Button Classes="nav" Classes.nav-current="{Binding IsProjectsPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Projets"
                       Command="{Binding NavigateToProjectsCommand}" ToolTip.Tip="Projets">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconFolderGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconFolderGeometry}"/>
                   <TextBlock Text="Projets" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Text="{Binding ProjectsScreen.RecentProjects.Count}" Classes="caption muted"
                              IsVisible="{Binding IsSidebarExpanded}"/>
@@ -149,27 +151,27 @@
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsDependenciesPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Dépendances" Command="{Binding NavigateToDependenciesCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
                   <TextBlock Text="Dépendances" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
             </StackPanel>
 
-            <StackPanel Spacing="2">
-              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,4">
+            <StackPanel Spacing="{StaticResource Gap2}">
+              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}">
                 <TextBlock Text="SYSTÈME" Classes="caption muted"/>
                 <TextBlock Grid.Column="1" Text="{Binding SystemNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
               </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsToolsPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Outils" Command="{Binding NavigateToToolsCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}" Width="20" Height="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
                   <TextBlock Text="Outils" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
-              <StackPanel Spacing="6" Margin="8,0" IsVisible="{Binding IsSidebarExpanded}">
+              <StackPanel Spacing="{StaticResource Gap6}" Margin="{StaticResource InsetSidebarTheme}" IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="Apparence" Classes="caption muted"/>
                 <ComboBox ItemsSource="{Binding ThemeOptions}"
                           SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
@@ -182,15 +184,15 @@
 
       <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
                     VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,24" Spacing="20">
+        <StackPanel Margin="{StaticResource InsetPageContent}" Spacing="{StaticResource Gap20}">
 
-          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-            <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetPageHeadingBottom}">
+            <StackPanel Spacing="{StaticResource Gap4}">
               <TextBlock Text="{Binding CurrentPageSection}" Classes="caption muted"/>
               <TextBlock Text="{Binding CurrentPageTitle}" Classes="page-title"/>
               <TextBlock Text="{Binding StatusText}" Classes="muted"/>
             </StackPanel>
-            <Button Grid.Column="1" Classes="primary" Height="40"
+            <Button Grid.Column="1" Classes="primary" Height="{StaticResource ControlLarge}"
                     IsVisible="{Binding CanStartProjectFromHeader}"
                     VerticalAlignment="Top" Command="{Binding NavigateToNewProjectCommand}">
               Nouveau projet
@@ -230,13 +232,13 @@
     </Grid>
 
     <Border Grid.Row="3" Classes="status-bar" Background="{DynamicResource SurfaceBrush}"
-            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,4">
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderTop1}">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="{StaticResource Padding12x4}">
         <TextBlock Text="{Binding StatusSummary}" Classes="caption"/>
         <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="caption muted"
                    HorizontalAlignment="Center"/>
         <TextBlock Grid.Column="2" Text="{Binding FrameworkCount}" Classes="caption"
-                   Margin="8,0,0,0"/>
+                   Margin="{StaticResource InsetStatusCount}"/>
       </Grid>
     </Border>
   </Grid>
@@ -249,18 +251,19 @@
             Width="{DynamicResource ToastWidth}"
             HorizontalAlignment="Right"
             VerticalAlignment="Top"
-            Margin="16,64,16,0"
+            Margin="{StaticResource InsetToastOffset}"
             AutomationProperties.Name="{Binding ToastMessage}">
       <TextBlock Text="{Binding ToastMessage}" TextWrapping="Wrap"/>
     </Border>
     <Border Classes="palette-overlay" IsVisible="{Binding IsPaletteOpen}"
-            Background="#99000000" PointerPressed="HandlePaletteOverlayPointerPressed">
+          Background="{DynamicResource ScrimBrush}" PointerPressed="HandlePaletteOverlayPointerPressed">
       <Border Classes="palette-panel" Background="{DynamicResource SurfaceBrush}"
-              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
-              Width="560" MaxWidth="560" Margin="16,96,16,16" Padding="16"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderThickness1}"
+              CornerRadius="{StaticResource RadiusMedium}" Width="{StaticResource PaletteWidth}"
+              MaxWidth="{StaticResource PaletteWidth}" Margin="{StaticResource InsetPaletteOffset}" Padding="{StaticResource Space16}"
               HorizontalAlignment="Center" VerticalAlignment="Top">
-        <Grid RowDefinitions="Auto,Auto,*" MaxHeight="560" RowSpacing="10">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" MaxHeight="{StaticResource PaletteMaxHeight}" RowSpacing="{StaticResource Gap10}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBox x:Name="PaletteSearchBox"
                      AutomationProperties.Name="Rechercher dans la palette de commandes"
                      PlaceholderText="Que voulez-vous faire ?"
@@ -268,7 +271,7 @@
             <Button Grid.Column="1" Content="Fermer" Command="{Binding ClosePaletteCommand}"/>
           </Grid>
           <TextBlock Grid.Row="1" Text="Aucun résultat" IsVisible="{Binding HasNoPaletteResults}"
-                     Classes="muted" Margin="4,8"/>
+                     Classes="muted" Margin="{StaticResource InsetPaletteEmptyHint}"/>
           <ListBox x:Name="PaletteResults" Grid.Row="2" ItemsSource="{Binding FilteredPaletteEntries}"
                    SelectedItem="{Binding SelectedPaletteEntry, Mode=TwoWay}"
                    AutomationProperties.Name="Commandes">
@@ -277,7 +280,7 @@
                 <Button Classes="palette-entry" HorizontalAlignment="Stretch"
                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExecutePaletteEntryCommand}"
                         CommandParameter="{Binding}">
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
                     <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
                     <TextBlock Grid.Column="1" Text="{Binding Kind}" Classes="muted"/>
                   </Grid>

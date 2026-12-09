@@ -3,15 +3,20 @@
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.ToolsView"
              x:CompileBindings="False">
-  <StackPanel IsVisible="{Binding IsActive}" Spacing="16">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <TextBlock Text="Versions visibles par FrameForge dans son environnement actuel. Le diagnostic est local et ne télécharge rien."
                Classes="muted" TextWrapping="Wrap"/>
     <Border Classes="card">
-      <StackPanel Spacing="8">
+      <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Gérer une version de runtime" FontWeight="SemiBold"/>
         <TextBlock Text="Mettre à jour installe la nouvelle version exacte saisie ; cela ne met pas à jour le gestionnaire. Aucun fichier de projet n’est épinglé. La désinstallation uv n’est pas proposée : son état actif ne peut pas être établi."
                    TextWrapping="Wrap"/>
-        <Grid ColumnDefinitions="*,*,2*" ColumnSpacing="8" IsEnabled="{Binding CanEdit}">
+        <Grid ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanEdit}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="{StaticResource GridToolsWideColumn}"/>
+          </Grid.ColumnDefinitions>
           <ComboBox ItemsSource="{Binding Managers}" SelectedItem="{Binding SelectedManager}" AutomationProperties.Name="Gestionnaire"/>
           <ComboBox Grid.Column="1" ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction}" AutomationProperties.Name="Action runtime"/>
           <TextBox Grid.Column="2" Text="{Binding Version, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -20,7 +25,7 @@
         <TextBlock Text="Exemples de format : 22.11.0, 3.13.2, 1.85.0-aarch64-apple-darwin. Rust exige une cible complète prise en charge."
                    Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="{Binding OperationPreview}" TextWrapping="Wrap"/>
-        <StackPanel Orientation="Horizontal" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
           <Button Command="{Binding ManageCommand}">Vérifier et confirmer</Button>
           <Button Command="{Binding StopCommand}">Arrêter</Button>
         </StackPanel>
@@ -35,8 +40,8 @@
     <ItemsControl ItemsSource="{Binding Checks}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:LocalEnvironmentCheck">
-          <Border Classes="card" Margin="0,0,0,8">
-            <StackPanel Spacing="4">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
               <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>
             </StackPanel>

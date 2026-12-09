@@ -5,25 +5,25 @@
              x:Class="FrameForge.Desktop.Views.DescriptionView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel Spacing="16">
-      <Border Classes="card" Padding="20">
-        <StackPanel Spacing="12">
+    <StackPanel Spacing="{StaticResource Gap16}">
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="Décrivez votre projet avec vos mots" Classes="section-title"/>
           <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                   AcceptsReturn="True" TextWrapping="Wrap" Height="100"
+                   AcceptsReturn="True" TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}"
                    PlaceholderText="Exemple : une application de bureau C# qui fonctionne hors ligne"/>
-          <WrapPanel Orientation="Horizontal" ItemSpacing="8">
-            <Button Classes="nav" Padding="8,4"
+          <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
+            <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
                     Command="{Binding UseExampleCommand}"
                     CommandParameter="Une API C# avec comptes utilisateurs et Docker">
               API C# + Docker
             </Button>
-            <Button Classes="nav" Padding="8,4"
+            <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
                     Command="{Binding UseExampleCommand}"
                     CommandParameter="Une application Bureau Avalonia hors ligne">
               Bureau hors ligne
             </Button>
-            <Button Classes="nav" Padding="8,4"
+            <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
                     Command="{Binding UseExampleCommand}"
                     CommandParameter="Une interface web React accessible">
               Interface web React
@@ -34,7 +34,7 @@
         </StackPanel>
       </Border>
       <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="Proposition locale" Classes="section-title"/>
           <TextBlock Text="{Binding AnalysisMessage}" TextWrapping="Wrap"/>
           <Button Classes="primary" HorizontalAlignment="Left"
@@ -45,13 +45,13 @@
                         IsVisible="{Binding HasDescriptionRecommendations}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
-                <Border Classes="card" Margin="0,4" Padding="12">
-                  <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-                    <StackPanel Spacing="4">
+                <Border Classes="card" Margin="{StaticResource InsetRecommendation}" Padding="{StaticResource Space12}">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+                    <StackPanel Spacing="{StaticResource Gap4}">
                       <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
                       <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                       <TextBlock Text="{Binding Reason}" Classes="caption" TextWrapping="Wrap"/>
-                      <StackPanel Orientation="Horizontal" Spacing="4"
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap4}"
                                   IsVisible="{Binding HasAlternatives}">
                         <TextBlock Text="Alternatives :" Classes="caption muted"/>
                         <TextBlock Text="{Binding AlternativesSummary}" Classes="caption muted"
@@ -61,7 +61,7 @@
                                  Classes="caption muted" TextWrapping="Wrap"
                                  IsVisible="{Binding HasCreationCommand}"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
                       <Button Classes="primary" IsVisible="{Binding IsSelected}"
                               Command="{Binding ToggleSelectionCommand}">
                         Retenu
@@ -95,21 +95,21 @@
           </ItemsControl>
         </StackPanel>
       </Border>
-      <Grid IsVisible="{Binding HasAnalysisMessage}" ColumnDefinitions="*,*,*" ColumnSpacing="12">
+      <Grid IsVisible="{Binding HasAnalysisMessage}" ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Gap12}">
         <Border Classes="card">
-          <StackPanel Spacing="8">
+          <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Mots compris" Classes="section-title"/>
             <TextBlock IsVisible="{Binding !HasRecognizedTerms}"
                        Text="Aucun terme reconnu." Classes="caption muted"/>
             <ItemsControl ItemsSource="{Binding RecognizedTerms}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <WrapPanel ItemSpacing="6" LineSpacing="6"/>
+                  <WrapPanel ItemSpacing="{StaticResource Gap6}" LineSpacing="{StaticResource Gap6}"/>
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Classes="card" Padding="6,3">
+                  <Border Classes="card" Padding="{StaticResource InsetSmallBadge}">
                     <TextBlock Text="{Binding}" Classes="caption"/>
                   </Border>
                 </DataTemplate>
@@ -118,7 +118,7 @@
           </StackPanel>
         </Border>
         <Border Grid.Column="1" Classes="card">
-          <StackPanel Spacing="8">
+          <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Services à démarrer" Classes="section-title"/>
             <TextBlock IsVisible="{Binding !HasServicesToStart}"
                        Text="Aucun service explicitement reconnu." Classes="caption muted"
@@ -126,7 +126,7 @@
             <ItemsControl ItemsSource="{Binding ServicesToStart}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:DescriptionServiceViewModel">
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                     <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
                     <TextBlock Grid.Column="1" Text="{Binding IntentLabel}" Classes="caption muted"/>
                   </Grid>
@@ -136,7 +136,7 @@
           </StackPanel>
         </Border>
         <Border Grid.Column="2" Classes="card">
-          <StackPanel Spacing="8">
+          <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Prérequis sur la machine" Classes="section-title"/>
             <TextBlock Text="{Binding MachinePrerequisiteMessage}" Classes="caption muted"
                        TextWrapping="Wrap"/>
@@ -150,9 +150,9 @@
                           IsVisible="{Binding HasMachinePrerequisites}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:MachinePrerequisiteViewModel">
-                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
-                          Padding="0,6">
-                    <StackPanel Spacing="3">
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
+                          Padding="{StaticResource InsetScriptRow}">
+                    <StackPanel Spacing="{StaticResource Gap3}">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                         <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="caption muted"/>

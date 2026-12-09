@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using FrameForge.Desktop.Design;
@@ -42,6 +43,15 @@ public sealed class FrameForgeThemeTests
     {
         var app = new App();
         app.Initialize();
+
+        Assert.True(app.Resources.TryGetResource("HeaderHeight", ThemeVariant.Dark, out var headerHeight));
+        Assert.Equal(48d, headerHeight);
+        Assert.True(app.Resources.TryGetResource("StatusBarHeight", ThemeVariant.Dark, out var statusBarHeight));
+        Assert.Equal(28d, statusBarHeight);
+        Assert.True(app.Resources.TryGetResource("GridHeaderRow", ThemeVariant.Dark, out var headerRow));
+        Assert.Equal(new GridLength(48), Assert.IsType<GridLength>(headerRow));
+        Assert.True(app.Resources.TryGetResource("GridStatusRow", ThemeVariant.Dark, out var statusRow));
+        Assert.Equal(new GridLength(28), Assert.IsType<GridLength>(statusRow));
 
         Assert.True(app.Resources.TryGetResource("Space64", ThemeVariant.Dark, out var spacing));
         Assert.Equal(new Thickness(64), spacing);
