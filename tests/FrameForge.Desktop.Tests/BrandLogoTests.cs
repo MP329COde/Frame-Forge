@@ -46,6 +46,18 @@ public sealed class BrandLogoTests
     }
 
     [Fact]
+    public void MainContentScrollsToTheTopWhenTheCurrentPageChanges()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "brand-assets");
+        var window = File.ReadAllText(Path.Combine(directory, "MainWindow.axaml"));
+        var codeBehind = File.ReadAllText(Path.Combine(directory, "MainWindow.axaml.cs"));
+
+        Assert.Contains("x:Name=\"ContentScrollViewer\"", window, StringComparison.Ordinal);
+        Assert.Contains("nameof(MainWindowViewModel.CurrentPage)", codeBehind, StringComparison.Ordinal);
+        Assert.Contains("ContentScrollViewer.Offset = new Vector(0, 0)", codeBehind, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MainWindowLoadsAnAppIconRenderedFromTheBrandMark()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "brand-assets", "FrameForgeAppIcon.png");

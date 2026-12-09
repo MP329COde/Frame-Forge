@@ -133,6 +133,10 @@ public partial class MainWindow : Window
         {
             ApplyTheme(viewModel.SelectedTheme);
         }
+        else if (eventArgs.PropertyName == nameof(MainWindowViewModel.CurrentPage))
+        {
+            Dispatcher.UIThread.Post(() => ContentScrollViewer.Offset = new Vector(0, 0));
+        }
         else if (eventArgs.PropertyName == nameof(MainWindowViewModel.IsPaletteOpen)
             && DataContext is MainWindowViewModel paletteViewModel)
         {

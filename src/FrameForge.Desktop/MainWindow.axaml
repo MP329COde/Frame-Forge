@@ -166,7 +166,7 @@
         </ScrollViewer>
       </Border>
 
-      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
+      <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
                     VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,24" Spacing="20">
 
