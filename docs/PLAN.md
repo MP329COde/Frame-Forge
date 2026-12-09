@@ -32,8 +32,8 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 - [x] **BUG-05** Serveur : derrière un reverse proxy, gérer les en-têtes transmis depuis des proxys de confiance (HTTPS et limitation de débit par client réel).
 - [x] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
 - [x] **BUG-07** Corriger la liaison XAML de l'accueil qui faisait échouer le démarrage Avalonia ; lancement local resté actif après correction.
-- [ ] **BUG-08** Isoler les versions NuGet des projets générés : `dotnet add package` ne doit jamais modifier un `Directory.Packages.props` situé au-dessus de la destination. Ajouter un test dans un dépôt à gestion centralisée.
-- [ ] **BUG-09** Confiner les ajouts npm au projet généré : empêcher la création/modification du verrou du workspace parent ; préfixe local explicite et workspaces désactivés, avec test npm hors ligne.
+- [x] **BUG-08** Isoler les versions NuGet et les imports MSBuild des projets générés : fichiers locaux déclarés dans le plan, isolation temporaire avant les commandes, test de non-modification des versions/cibles parentes. Préserve les fichiers explicites des modules qualité/tests après la phase de commandes.
+- [x] **BUG-09** Confiner les ajouts npm au projet généré : préfixe local explicite et workspaces désactivés ; un test npm réellement exécuté hors ligne vérifie que le verrou parent reste absent.
 
 ## P0 — Dépôt et références
 
@@ -78,9 +78,9 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 
 Chaque module n'est proposé dans l'interface qu'une fois généré et compilé pour au moins un framework.
 
-- [ ] **MOD-01** PostgreSQL (`db`). **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet avec Npgsql requiert la restauration NuGet, non autorisée dans cet environnement.
-- [ ] **MOD-02** SQLite. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
-- [ ] **MOD-03** Redis. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
+- [x] **MOD-01** PostgreSQL (`db`) : contexte EF Core et enregistrement DI générés, compilés avec Web API ; connexion externe non exercée.
+- [x] **MOD-02** SQLite : contexte EF Core et enregistrement DI générés, compilés avec Web API ; connexion SQLite en mémoire vérifiée. Bundle natif corrigé explicite ; schéma à créer par migrations.
+- [x] **MOD-03** Redis : client partagé enregistré à résolution différée, compilé avec Web API ; connexion externe non exercée.
 - [ ] **MOD-04** Authentification (requiert `db`). **BLOQUÉ :** les opérations sûres actuelles ajoutent des paquets et des clés JSON, mais ne peuvent pas enregistrer un DbContext, les services d’identité et le middleware.
 - [ ] **MOD-05** ORM et migrations (requiert `db`). **BLOQUÉ :** ajouter le paquet d’outils seul ne génère ni modèle ORM ni migrations ; le DSL ne décrit pas encore ces fichiers de façon sûre.
 - [ ] **MOD-06** Docker. **BLOQUÉ :** le module génère le Dockerfile et `.dockerignore`, mais la construction de l’image n’a pas été vérifiée : les images .NET 10 de base ne sont pas présentes localement et leur téléchargement n’a pas été autorisé.

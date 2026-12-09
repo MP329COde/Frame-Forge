@@ -244,15 +244,18 @@ public static class ProcessCommandResolver
             return true;
         }
 
-        if (arguments.Count == 7
+        if (arguments.Count == 10
             && arguments[0] == "install"
-            && arguments[1] == "--package-lock-only"
-            && arguments[2] == "--save-exact"
-            && arguments[3] == "--ignore-scripts"
-            && arguments[4] == "--no-audit"
-            && arguments[5] == "--no-fund")
+            && arguments[1] == "--prefix"
+            && arguments[2] == "."
+            && arguments[3] == "--workspaces=false"
+            && arguments[4] == "--package-lock-only"
+            && arguments[5] == "--save-exact"
+            && arguments[6] == "--ignore-scripts"
+            && arguments[7] == "--no-audit"
+            && arguments[8] == "--no-fund")
         {
-            var packageReference = arguments[6];
+            var packageReference = arguments[9];
             var separator = packageReference.LastIndexOf('@');
             return separator > 0
                 && IsValidPackageId(packageReference[..separator])

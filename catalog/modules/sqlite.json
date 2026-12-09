@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sqlite",
   "name": "SQLite",
-  "description": "Ajoute le fournisseur Entity Framework Core SQLite aux projets ASP.NET Core.",
+  "description": "Enregistre un contexte SQLite Entity Framework Core pour les projets ASP.NET Core.",
   "supportedFrameworkIds": ["asp-net-core"],
   "dependencies": [],
   "conflictsWith": [],
@@ -11,6 +11,16 @@
       "kind": "addPackageReference",
       "target": "Microsoft.EntityFrameworkCore.Sqlite",
       "value": "10.0.0"
+    },
+    {
+      "kind": "addPackageReference",
+      "target": "SQLitePCLRaw.bundle_e_sqlite3",
+      "value": "2.1.14"
+    },
+    {
+      "kind": "createFile",
+      "target": "FrameForge/SqliteData.cs",
+      "value": "using Microsoft.AspNetCore.Hosting;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.Extensions.DependencyInjection;\n\n[assembly: HostingStartup(typeof(FrameForge.GeneratedData.SqliteHostingStartup))]\n\nnamespace FrameForge.GeneratedData;\n\n// ConnectionStrings__Sqlite permet de remplacer le fichier local par défaut.\npublic sealed class SqliteHostingStartup : IHostingStartup\n{\n    public void Configure(IWebHostBuilder builder) => builder.ConfigureServices((context, services) =>\n        services.AddDbContext<SqliteDataContext>(options =>\n            options.UseSqlite(context.Configuration.GetConnectionString(\"Sqlite\") ?? \"Data Source=frameforge.db\")));\n}\n\n// Créer le schéma avec des migrations EF Core avant d'utiliser Notes.\npublic sealed class SqliteDataContext(DbContextOptions<SqliteDataContext> options) : DbContext(options)\n{\n    public DbSet<SqliteNote> Notes => Set<SqliteNote>();\n}\n\npublic sealed class SqliteNote\n{\n    public int Id { get; set; }\n    public string Text { get; set; } = string.Empty;\n}\n"
     }
   ]
 }

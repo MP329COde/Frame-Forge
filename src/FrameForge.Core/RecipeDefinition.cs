@@ -144,6 +144,9 @@ public static class RecipePackageManagerCommandBuilder
                 Array.AsReadOnly<string>(
                 [
                     "install",
+                    "--prefix",
+                    ".",
+                    "--workspaces=false",
                     "--package-lock-only",
                     "--save-exact",
                     "--ignore-scripts",

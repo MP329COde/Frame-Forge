@@ -38,6 +38,9 @@ public sealed class RecipePackageManagerCommandTests
         Assert.Equal(
             [
                 "install",
+                "--prefix",
+                ".",
+                "--workspaces=false",
                 "--package-lock-only",
                 "--save-exact",
                 "--ignore-scripts",

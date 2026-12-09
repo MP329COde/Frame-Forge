@@ -425,6 +425,14 @@ public sealed class ProjectGenerationPlan
 
 public static class ProjectGenerationPlanner
 {
+    public static IReadOnlyList<PlannedFile> DotnetIsolationFiles { get; } = Array.AsReadOnly<PlannedFile>(
+    [
+        new("Directory.Build.props", PlannedFileAction.Create, "Isoler les propriétés MSBuild du dossier parent", "<Project />\n"),
+        new("Directory.Build.targets", PlannedFileAction.Create, "Isoler les cibles MSBuild du dossier parent", "<Project />\n"),
+        new("Directory.Packages.props", PlannedFileAction.Create, "Conserver les versions NuGet dans le projet généré",
+            "<Project><PropertyGroup><ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally></PropertyGroup></Project>\n")
+    ]);
+
     private static readonly Lazy<RecipeCatalog> EmbeddedRecipes = new(RecipeCatalog.LoadEmbedded);
     private static readonly Lazy<ModuleCatalog> EmbeddedModules = new(ModuleCatalog.LoadEmbedded);
 
@@ -830,6 +838,17 @@ public static class ProjectGenerationPlanner
         }
 
         Add("frameforge.json", PlannedFileAction.Create, "Manifeste FrameForge");
+        if (recipe.Generator is DotnetTemplateGenerator)
+        {
+            foreach (var file in DotnetIsolationFiles)
+            {
+                if (!modules.Any(module => module.Definition.Operations.Any(operation =>
+                        operation.Kind == ModuleOperationKind.CreateFile && operation.Target == file.Path)))
+                {
+                    Add(file.Path, file.Action, file.Purpose, file.Content);
+                }
+            }
+        }
         if (recipe.Generator is CreateViteGenerator)
         {
             Add("package.json", PlannedFileAction.Modify, "Nom du paquet adapté au nom du projet");

@@ -23,8 +23,12 @@ public sealed class ModuleCatalogTests
         Assert.Equal(ModuleLoader.CurrentSchemaVersion, module.SchemaVersion);
         Assert.Equal("console-logging", catalog.FindById("CONSOLE-LOGGING")?.Id);
         Assert.True(result.Succeeded);
-        Assert.Equal(ModuleOperationKind.AddPackageReference, Assert.Single(module.Operations).Kind);
-        Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", module.Operations[0].Target);
+        var package = Assert.Single(module.Operations, operation =>
+            operation.Kind == ModuleOperationKind.AddPackageReference);
+        Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", package.Target);
+        Assert.Contains(module.Operations, operation =>
+            operation.Kind == ModuleOperationKind.CreateFile
+            && operation.Target == "FrameForge/PostgresData.cs");
         Assert.NotNull(catalog.FindById("sqlite"));
         Assert.NotNull(catalog.FindById("redis"));
         Assert.NotNull(catalog.FindById("docker"));

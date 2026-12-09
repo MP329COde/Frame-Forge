@@ -91,6 +91,16 @@ public sealed class LocalProjectGenerator
             GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
             {
+                foreach (var file in ProjectGenerationPlanner.DotnetIsolationFiles)
+                {
+                    if (!plan.Files.Any(planned => planned.Path == file.Path))
+                    {
+                        throw new InvalidOperationException("Le plan ne contient pas l’isolation MSBuild requise.");
+                    }
+                    await using var stream = new FileStream(
+                        Path.Combine(plan.StagingPath, file.Path), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    await stream.WriteAsync(Encoding.UTF8.GetBytes(file.Content!), cancellationToken);
+                }
                 File.Copy(
                     sdkConfigurationPath,
                     Path.Combine(plan.StagingPath, "global.json"),
@@ -148,6 +158,10 @@ public sealed class LocalProjectGenerator
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
             {
                 File.Delete(Path.Combine(plan.StagingPath, "global.json"));
+                foreach (var file in ProjectGenerationPlanner.DotnetIsolationFiles)
+                {
+                    File.Delete(Path.Combine(plan.StagingPath, file.Path));
+                }
             }
 
             var missingFiles = plan.ExpectedFiles

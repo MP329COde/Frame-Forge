@@ -23,13 +23,13 @@ jobs:
       - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
         with:
           dotnet-version: 10.0.404
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
       - run: dotnet restore FrameForge.sln
       - run: dotnet build FrameForge.sln --no-restore
       - run: dotnet test FrameForge.sln --no-build --no-restore
       - run: dotnet format FrameForge.sln --verify-no-changes --no-restore
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
       - name: Générer le site sans publication
         run: dotnet run --no-build --no-restore --project src/FrameForge.Site -- --output artifacts/site
       - name: Tester le catalogue JavaScript
