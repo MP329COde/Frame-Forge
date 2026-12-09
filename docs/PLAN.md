@@ -88,7 +88,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [x] **MOD-11** Qualité du code.
 - [x] **MOD-12** Documentation.
 - [x] **MOD-13** Observabilité.
-- [ ] **MOD-14** Internationalisation.
+- [ ] **MOD-14** Internationalisation. **BLOQUÉ :** le DSL sait écrire des fichiers et des valeurs de configuration, mais ne peut pas intégrer sûrement `RequestLocalization` dans le pipeline ASP.NET Core ; ajouter uniquement des paramètres non consommés serait trompeur.
 - [x] **MOD-15** Ajouter une opération déclarative `createFile` aux modules, avec validation des chemins/contenus, prévention des collisions et création sans écrasement implicite.
 
 ## P1 — Catalogue

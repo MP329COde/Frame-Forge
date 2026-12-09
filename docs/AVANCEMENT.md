@@ -45,6 +45,7 @@ Mis à jour le 9 décembre 2026.
 - MOD-11 ajoute `.editorconfig` et `Directory.Build.props` pour nullable, avertissements bloquants, analyse, style et builds déterministes. Un projet ASP.NET Core généré a compilé sans avertissement ; après `dotnet format`, la vérification `--verify-no-changes` a réussi.
 - MOD-12 ajoute au projet ASP.NET Core un README de démarrage, des consignes de contribution et une description d’architecture en français. Les tests vérifient le plan et la création sans remplacement implicite.
 - MOD-13 configure les journaux locaux ASP.NET Core au niveau Information, sans télémétrie distante. Le générateur applique désormais les chemins de configuration `:` comme des objets JSON imbriqués (et refuse les segments vides ou les objets intermédiaires incompatibles) ; le test vérifie les niveaux réellement écrits.
+- MOD-14 reste bloqué : la localisation ASP.NET Core exige d’intégrer les cultures supportées au pipeline `Program.cs`, opération que le DSL sûr ne sait pas encore effectuer. Aucun fichier de configuration inutilisé n’est généré.
 - MOD-15 est livré : les fichiers statiques de module sont planifiés et générés uniquement après validation des chemins/contenus ; les fichiers déjà présents ne sont pas remplacés.
 
 ## Environnement et décisions
@@ -93,4 +94,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-14 ; MOD-06/07 attendent la validation Docker, MOD-01 attend la compilation Npgsql, MOD-02 attend la compilation SQLite, MOD-03 attend la compilation Redis, MOD-04/05 attendent l’extension sûre du DSL, MOD-08/09 n’ont pas été exécutés sur des runners réels, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par CAT-01 ; MOD-06/07 attendent la validation Docker, MOD-01 attend la compilation Npgsql, MOD-02 attend la compilation SQLite, MOD-03 attend la compilation Redis, MOD-04/05 attendent l’extension sûre du DSL, MOD-08/09 n’ont pas été exécutés sur des runners réels, MOD-14 attend une extension sûre du DSL, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.
