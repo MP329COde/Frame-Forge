@@ -1059,5 +1059,151 @@
     ],
     "associatedFrameworkIds": [],
     "recipeIds": []
+  },
+  {
+    "id": "tauri",
+    "name": "Tauri",
+    "language": "Rust, JavaScript, TypeScript",
+    "category": "Bureau",
+    "description": "Framework pour créer des applications de bureau à partir d’un frontend web et d’un backend Rust.",
+    "documentationUrl": "https://v2.tauri.app/start/create-project/",
+    "creationCommand": "npm create tauri-app@latest my-tauri-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications de bureau multiplateformes avec une interface web",
+      "Associer un frontend JavaScript ou TypeScript à des commandes natives Rust"
+    ],
+    "strengths": [
+      "Utilise le WebView système plutôt qu’un navigateur Chromium embarqué complet",
+      "Expose des commandes natives avec un modèle de permissions configurable"
+    ],
+    "limitations": [
+      "La compilation nécessite des dépendances système spécifiques à chaque plateforme",
+      "Les mises à jour et intégrations natives doivent tenir compte des différences entre systèmes"
+    ],
+    "prerequisites": [
+      "Toolchain Rust",
+      "Node.js et un gestionnaire de paquets pour les modèles frontend",
+      "Dépendances natives requises par la plateforme cible"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "wails",
+    "name": "Wails",
+    "language": "Go, JavaScript, TypeScript",
+    "category": "Bureau",
+    "description": "Framework pour créer des applications de bureau Go avec une interface web et des liaisons vers le code Go.",
+    "documentationUrl": "https://v2.wails.io/docs/gettingstarted/firstproject/",
+    "creationCommand": "wails init -n my-app -t vanilla-ts",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications de bureau multiplateformes en Go",
+      "Relier une interface web aux fonctions du backend Go"
+    ],
+    "strengths": [
+      "Utilise les WebView natifs et génère des liaisons entre frontend et backend",
+      "CLI et modèles frontend pour initialiser un projet"
+    ],
+    "limitations": [
+      "La construction dépend des bibliothèques et outils système propres à chaque plateforme",
+      "Les API de WebView et leur comportement varient selon le système"
+    ],
+    "prerequisites": [
+      "Toolchain Go",
+      "Wails CLI",
+      "Node.js et npm pour le modèle TypeScript",
+      "Dépendances natives de la plateforme ciblée"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "compose-multiplatform",
+    "name": "Compose Multiplatform",
+    "language": "Kotlin",
+    "category": "Bureau",
+    "description": "Framework d’interface déclarative Kotlin pour partager des écrans entre bureau, mobile et autres cibles prises en charge.",
+    "documentationUrl": "https://kotlinlang.org/docs/multiplatform/quickstart.html",
+    "creationCommand": "Assistant de projet : https://kmp.jetbrains.com",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces de bureau, Android et iOS en Kotlin",
+      "Partager l’interface et la logique entre plusieurs plateformes"
+    ],
+    "strengths": [
+      "Modèle déclaratif commun fondé sur Kotlin et Compose",
+      "Assistant officiel permettant de choisir les plateformes et de télécharger un projet Gradle"
+    ],
+    "limitations": [
+      "Les plateformes disponibles et les prérequis natifs diffèrent selon les cibles choisies",
+      "Les interfaces partagées peuvent nécessiter des intégrations spécifiques à chaque plateforme"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version de Kotlin et Compose Multiplatform retenue",
+      "Gradle, généré avec le projet ou fourni par l’environnement de développement",
+      "SDK natifs requis pour les plateformes sélectionnées, notamment Android SDK ou Xcode"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "electron",
+    "name": "Electron",
+    "language": "JavaScript, TypeScript",
+    "category": "Bureau",
+    "description": "Framework pour créer des applications de bureau avec les technologies web et un runtime Chromium/Node.js embarqué.",
+    "documentationUrl": "https://www.electronforge.io/",
+    "creationCommand": "npx create-electron-app@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications de bureau avec HTML, CSS et JavaScript",
+      "Réutiliser des compétences et composants web dans une application installable"
+    ],
+    "strengths": [
+      "Même environnement web sur les plateformes prises en charge",
+      "Accès aux API système et à l’écosystème npm"
+    ],
+    "limitations": [
+      "Embarque Chromium et Node.js, ce qui augmente la taille mémoire et disque",
+      "Les processus principal et renderer nécessitent une séparation de sécurité rigoureuse"
+    ],
+    "prerequisites": [
+      "Node.js compatible avec Electron Forge",
+      "npm ou un autre gestionnaire de paquets pris en charge",
+      "Git pour les flux de travail recommandés"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "qt",
+    "name": "Qt",
+    "language": "C++, QML",
+    "category": "Bureau",
+    "description": "Framework multiplateforme et bibliothèque de composants pour créer des interfaces et applications natives.",
+    "documentationUrl": "https://doc.qt.io/qt-6/create-your-first-applications.html",
+    "creationCommand": "Créer un projet avec l’assistant de Qt Creator",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications de bureau multiplateformes en C++",
+      "Créer des interfaces déclaratives avec Qt Quick et QML"
+    ],
+    "strengths": [
+      "Large ensemble de bibliothèques et composants d’interface",
+      "Qt Creator fournit des assistants de création et des outils de conception intégrés"
+    ],
+    "limitations": [
+      "L’installation des kits, compilateurs et licences dépend des plateformes et composants choisis",
+      "Qt Creator crée le squelette par assistant graphique ; cette fiche ne fournit pas de commande CLI de génération"
+    ],
+    "prerequisites": [
+      "Qt SDK et composants correspondant à la plateforme cible",
+      "Compilateur C++ et système de build compatible",
+      "Qt Creator pour utiliser l’assistant de projet"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
   }
 ]

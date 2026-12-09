@@ -141,7 +141,12 @@ public sealed class FrameworkCatalogTests
             "quarkus",
             "micronaut",
             "ktor",
-            "vapor"
+            "vapor",
+            "tauri",
+            "wails",
+            "compose-multiplatform",
+            "electron",
+            "qt"
         };
 
         foreach (var frameworkId in frameworkIds)
