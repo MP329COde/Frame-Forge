@@ -16,8 +16,14 @@ public sealed class LocalProjectScriptRunnerTests : IDisposable
         await File.WriteAllTextAsync(Path.Combine(directory, "Demo.csproj"),
             """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>""");
         await File.WriteAllTextAsync(Path.Combine(directory, "Program.cs"),
-            """System.Console.WriteLine($"READY:{System.Environment.ProcessId}"); await System.Threading.Tasks.Task.Delay(-1);""");
+            """
+            System.Console.WriteLine($"POLICY:{System.Environment.GetEnvironmentVariable("DOTNET_GENERATE_ASPNET_CERTIFICATE")}:{System.Environment.GetEnvironmentVariable("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH")}");
+            System.Console.WriteLine($"READY:{System.Environment.ProcessId}");
+            await System.Threading.Tasks.Task.Delay(-1);
+            """);
         var restore = new ProcessStartInfo("dotnet") { WorkingDirectory = directory, UseShellExecute = false };
+        restore.Environment["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
+        restore.Environment["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "false";
         restore.ArgumentList.Add("restore");
         restore.ArgumentList.Add("Demo.csproj");
         using (var process = Process.Start(restore)!)
@@ -33,6 +39,7 @@ public sealed class LocalProjectScriptRunnerTests : IDisposable
         try
         {
             var pid = await output.Ready.Task.WaitAsync(TimeSpan.FromSeconds(60));
+            Assert.Equal("POLICY:false:false", output.Policy);
             Assert.False(run.IsCompleted);
             using var child = Process.GetProcessById(pid);
             cancellation.Cancel();
@@ -69,8 +76,14 @@ public sealed class LocalProjectScriptRunnerTests : IDisposable
 
         public TaskCompletionSource<int> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        public string? Policy { get; private set; }
+
         public override void WriteLine(string? value)
         {
+            if (value is not null && value.StartsWith("POLICY:", StringComparison.Ordinal))
+            {
+                Policy = value;
+            }
             if (value is not null && value.StartsWith("READY:", StringComparison.Ordinal)
                 && int.TryParse(value["READY:".Length..], out var pid))
             {

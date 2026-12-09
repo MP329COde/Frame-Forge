@@ -55,6 +55,9 @@ Six recettes v1 strictes consommées par le planificateur ; catalogue de modules
 - [x] **BUG-28** Services : identité distincte par profil et validation des ancêtres avant création ; ne pas gérer un conteneur étranger ni accepter un réseau hôte à la place du loopback annoncé.
 - [x] **BUG-29** Services : annoncer la demande d’annulation avant son signal pour ne pas écraser le statut final d’une opération terminant simultanément.
 - [x] **BUG-30** Complétion Bash : proposer aussi les commandes quand le premier mot est déjà partiellement saisi ; nouveaux groupes réellement raccordés et testés.
+- [x] **BUG-31** Premier lancement du SDK : désactiver explicitement la création automatique du certificat ASP.NET et la modification du PATH/profil par les processus enfants .NET ; politique vérifiée dans un véritable script .NET exécuté, deux tests ciblés réussis.
+- [ ] **BUG-32** Projets .NET sans Git local : gérer explicitement la limite SourceLink du SDK 10.0.404 avec un dépôt ancêtre SHA-256, sans désactiver les métadonnées Git ni masquer les tests par un drapeau externe.
+- [ ] **BUG-33** Conserver la lecture des recettes personnelles v1 contenant l’ancienne étape Git, tout en exigeant désormais un opt-in explicite et sans contourner la politique des recettes distantes.
 
 ## P0 — Dépôt et références
 
