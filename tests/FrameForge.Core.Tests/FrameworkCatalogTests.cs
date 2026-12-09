@@ -146,7 +146,14 @@ public sealed class FrameworkCatalogTests
             "wails",
             "compose-multiplatform",
             "electron",
-            "qt"
+            "qt",
+            "dotnet-maui",
+            "jetpack-compose",
+            "swiftui",
+            "flutter",
+            "react-native",
+            "expo",
+            "ionic"
         };
 
         foreach (var frameworkId in frameworkIds)

@@ -1205,5 +1205,210 @@
     ],
     "associatedFrameworkIds": [],
     "recipeIds": []
+  },
+  {
+    "id": "dotnet-maui",
+    "name": ".NET MAUI",
+    "language": "C#",
+    "category": "Mobile",
+    "description": "Framework .NET pour créer des applications natives Android, iOS, macOS et Windows à partir d’un projet partagé.",
+    "documentationUrl": "https://dotnet.microsoft.com/en-us/learn/maui/first-app-tutorial/create",
+    "creationCommand": "dotnet new maui -n MyApp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications mobiles et de bureau en C#",
+      "Partager l’interface et la logique métier entre plateformes compatibles"
+    ],
+    "strengths": [
+      "S’appuie sur .NET et permet de partager le code entre plusieurs plateformes",
+      "Expose des contrôles d’interface adaptés aux plateformes cibles"
+    ],
+    "limitations": [
+      "La compilation et les tests nécessitent les SDK natifs correspondants",
+      "Le développement iOS nécessite macOS et Xcode"
+    ],
+    "prerequisites": [
+      "SDK .NET avec workload .NET MAUI",
+      "SDK et outils natifs propres à chaque plateforme ciblée"
+    ],
+    "associatedFrameworkIds": [
+      "asp-net-core"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "jetpack-compose",
+    "name": "Jetpack Compose",
+    "language": "Kotlin",
+    "category": "Mobile",
+    "description": "Boîte à outils déclarative Kotlin pour créer des interfaces natives Android.",
+    "documentationUrl": "https://developer.android.com/develop/ui/compose/setup",
+    "creationCommand": "Android Studio : Nouveau projet > modèle prenant en charge Compose",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des interfaces Android natives en Kotlin",
+      "Décrire les écrans avec des fonctions composables"
+    ],
+    "strengths": [
+      "Modèle déclaratif intégré à l’écosystème Android",
+      "Prévisualisations et modèles de projet disponibles dans Android Studio"
+    ],
+    "limitations": [
+      "Cible Android et s’intègre au système de build Android",
+      "La création initiale du projet se fait via Android Studio plutôt qu’une commande CLI dédiée"
+    ],
+    "prerequisites": [
+      "Android Studio et Android SDK",
+      "Kotlin et JDK configurés par l’environnement Android"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "swiftui",
+    "name": "SwiftUI",
+    "language": "Swift",
+    "category": "Mobile",
+    "description": "Framework déclaratif Apple pour construire des interfaces sur iOS, macOS, watchOS, tvOS et visionOS.",
+    "documentationUrl": "https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app",
+    "creationCommand": "Xcode : Nouveau projet > App > Interface SwiftUI",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces natives pour les plateformes Apple",
+      "Partager des vues et comportements entre plusieurs types d’appareils Apple"
+    ],
+    "strengths": [
+      "Syntaxe déclarative Swift intégrée aux outils et SDK Apple",
+      "Prévisualisations et modèles de projet intégrés à Xcode"
+    ],
+    "limitations": [
+      "Dépend des plateformes et versions de systèmes Apple prises en charge",
+      "Le développement requiert macOS et Xcode"
+    ],
+    "prerequisites": [
+      "macOS",
+      "Xcode et le SDK de la plateforme ciblée"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "flutter",
+    "name": "Flutter",
+    "language": "Dart",
+    "category": "Mobile",
+    "description": "Framework multiplateforme Dart pour créer des applications mobiles, web et de bureau à partir d’une base de code.",
+    "documentationUrl": "https://docs.flutter.dev/reference/create-new-app",
+    "creationCommand": "flutter create my_app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications mobiles Android et iOS",
+      "Partager l’interface et la logique sur plusieurs plateformes prises en charge"
+    ],
+    "strengths": [
+      "Rendu d’interface cohérent et modèle déclaratif à widgets",
+      "Outils intégrés de développement, test et compilation multiplateforme"
+    ],
+    "limitations": [
+      "Les SDK natifs et les réglages de publication restent spécifiques aux plateformes",
+      "Les intégrations natives peuvent nécessiter du code spécifique à chaque cible"
+    ],
+    "prerequisites": [
+      "Flutter SDK, incluant la toolchain Dart",
+      "SDK natifs correspondant aux plateformes ciblées"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "react-native",
+    "name": "React Native",
+    "language": "JavaScript, TypeScript",
+    "category": "Mobile",
+    "description": "Framework pour créer des applications mobiles natives avec React et des composants d’interface natifs.",
+    "documentationUrl": "https://reactnative.dev/docs/getting-started-without-a-framework",
+    "creationCommand": "npx @react-native-community/cli@latest init MyApp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications iOS et Android avec React",
+      "Partager la logique et les composants entre plateformes mobiles"
+    ],
+    "strengths": [
+      "Utilise React et rend des composants d’interface natifs",
+      "Permet d’intégrer du code natif lorsque les besoins de plateforme l’exigent"
+    ],
+    "limitations": [
+      "La compilation native dépend de chaînes d’outils distinctes pour Android et iOS",
+      "L’interface et certaines intégrations peuvent nécessiter des adaptations par plateforme"
+    ],
+    "prerequisites": [
+      "Node.js et un gestionnaire de paquets",
+      "Android Studio, JDK et Android SDK pour Android",
+      "macOS, Xcode et CocoaPods pour iOS"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "expo",
+    "name": "Expo",
+    "language": "JavaScript, TypeScript",
+    "category": "Mobile",
+    "description": "Plateforme et ensemble d’outils React Native pour créer, tester et distribuer des applications mobiles.",
+    "documentationUrl": "https://docs.expo.dev/get-started/create-a-project/",
+    "creationCommand": "npx create-expo-app@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Démarrer une application React Native avec configuration et routage optionnels",
+      "Tester et distribuer des applications mobiles avec les outils Expo"
+    ],
+    "strengths": [
+      "Fournit un générateur de projet et des outils de développement multiplateformes",
+      "Peut commencer avec Expo Go puis utiliser des builds natifs lorsque nécessaire"
+    ],
+    "limitations": [
+      "L’accès aux API natives et le processus de compilation varient selon le mode de développement choisi"
+    ],
+    "prerequisites": [
+      "Node.js LTS",
+      "npm ou un gestionnaire de paquets compatible"
+    ],
+    "associatedFrameworkIds": [
+      "react-native"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "ionic",
+    "name": "Ionic",
+    "language": "JavaScript, TypeScript",
+    "category": "Mobile",
+    "description": "Boîte à outils d’interface web pour créer des applications mobiles multiplateformes avec des frameworks web.",
+    "documentationUrl": "https://ionicframework.com/docs/react/your-first-app",
+    "creationCommand": "ionic start my-app tabs --type=react",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications mobiles avec technologies web",
+      "Développer une interface commune pour web, iOS et Android"
+    ],
+    "strengths": [
+      "Composants et styles conçus pour les interfaces mobiles",
+      "Intégration à React, Angular et Vue, avec Capacitor pour les fonctions natives"
+    ],
+    "limitations": [
+      "L’accès natif et la distribution mobile nécessitent Capacitor et les outils de plateforme correspondants",
+      "Le rendu repose sur des technologies web dans une WebView"
+    ],
+    "prerequisites": [
+      "Node.js et npm",
+      "Ionic CLI",
+      "SDK natifs et Capacitor pour les builds mobiles"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
   }
 ]
