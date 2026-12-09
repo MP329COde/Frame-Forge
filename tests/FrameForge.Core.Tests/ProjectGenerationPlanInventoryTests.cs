@@ -97,6 +97,9 @@ public sealed class ProjectGenerationPlanInventoryTests
         Assert.Contains(plan.Files, file =>
             file.Path == Path.Combine("config", "frameforge.yaml")
             && file.Action == PlannedFileAction.CreateAndModify);
+        Assert.Contains(plan.Files, file =>
+            file.Path == Path.Combine("config", "frameforge.toml")
+            && file.Action == PlannedFileAction.CreateAndModify);
         Assert.Equal("DemoApi", RecipeVariableSubstitutor.Substitute("{{projectName}}", plan.Variables));
         Assert.Throws<InvalidOperationException>(() =>
             RecipeVariableSubstitutor.Substitute("{{missingVariable}}", plan.Variables));

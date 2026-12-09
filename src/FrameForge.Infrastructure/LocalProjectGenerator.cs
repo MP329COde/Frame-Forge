@@ -5,6 +5,8 @@ using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
 using FrameForge.Core;
+using Tomlyn;
+using Tomlyn.Model;
 using YamlDotNet.RepresentationModel;
 
 namespace FrameForge.Infrastructure;
@@ -134,6 +136,7 @@ public sealed class LocalProjectGenerator
             await ApplyStructuredJsonStepsAsync(plan, cancellationToken);
             await ApplyStructuredXmlStepsAsync(plan, cancellationToken);
             await ApplyStructuredYamlStepsAsync(plan, cancellationToken);
+            await ApplyStructuredTomlStepsAsync(plan, cancellationToken);
             await WriteManifestAsync(plan, cancellationToken);
             ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
@@ -519,6 +522,55 @@ public sealed class LocalProjectGenerator
             stream.SetLength(0);
             await stream.WriteAsync(
                 new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(updatedYaml),
+                cancellationToken);
+        }
+    }
+
+    private static async Task ApplyStructuredTomlStepsAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        foreach (var step in plan.RecipeSteps
+            .OfType<SetStructuredValueRecipeStep>()
+            .Where(step => step.Format == RecipeFileFormat.Toml))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var filePath = ResolveStagingPath(plan.StagingPath, step.FilePath);
+            EnsureSafeParentDirectories(plan.StagingPath, filePath);
+            if (!File.Exists(filePath))
+            {
+                throw new IOException(
+                    $"Le fichier TOML à modifier n'existe pas dans le dossier généré : {step.FilePath}");
+            }
+
+            var attributes = File.GetAttributes(filePath);
+            if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+            {
+                throw new IOException(
+                    $"Le fichier TOML à modifier n'est pas un fichier ordinaire : {step.FilePath}");
+            }
+
+            var tomlContent = await File.ReadAllTextAsync(
+                filePath,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true),
+                cancellationToken);
+            var table = TomlSerializer.Deserialize<TomlTable>(tomlContent);
+            if (table is null)
+            {
+                throw new InvalidDataException(
+                    $"Le fichier TOML doit contenir une table à sa racine : {step.FilePath}");
+            }
+
+            table[step.Key] = RecipeVariableSubstitutor.Substitute(step.Value, plan.Variables);
+            var updatedToml = TomlSerializer.Serialize(table);
+            await using var stream = new FileStream(
+                filePath,
+                FileMode.Open,
+                FileAccess.Write,
+                FileShare.None);
+            stream.SetLength(0);
+            await stream.WriteAsync(
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(updatedToml),
                 cancellationToken);
         }
     }

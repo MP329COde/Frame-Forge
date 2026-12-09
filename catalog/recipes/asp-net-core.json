@@ -71,6 +71,15 @@
           "destinationPath": "frameforge.yaml"
         }
       ]
+    },
+    {
+      "id": "metadata-toml",
+      "files": [
+        {
+          "sourcePath": "metadata.toml",
+          "destinationPath": "frameforge.toml"
+        }
+      ]
     }
   ],
   "steps": [
@@ -107,6 +116,18 @@
       "kind": "set-structured-value",
       "filePath": "config/frameforge.yaml",
       "format": "yaml",
+      "key": "ProjectName",
+      "value": "{{projectName}}"
+    },
+    {
+      "kind": "copy-template",
+      "templateId": "metadata-toml",
+      "destinationPath": "config"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "config/frameforge.toml",
+      "format": "toml",
       "key": "ProjectName",
       "value": "{{projectName}}"
     }
