@@ -29,6 +29,9 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private string? selectedPresetName;
 
     [ObservableProperty]
+    private string? appliedDescriptionSummary;
+
+    [ObservableProperty]
     private string outputDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     [ObservableProperty]
@@ -73,6 +76,10 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public bool HasSelectedPreset => !string.IsNullOrWhiteSpace(SelectedPresetName);
 
+    public bool HasAppliedDescription => !string.IsNullOrWhiteSpace(AppliedDescriptionSummary);
+
+    public bool HasSelectedModules => SelectedModuleIds.Count > 0;
+
     public IReadOnlyList<string> SelectedModuleIds
     {
         get => selectedModuleIds;
@@ -80,12 +87,16 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         {
             if (SetProperty(ref selectedModuleIds, value))
             {
+                OnPropertyChanged(nameof(HasSelectedModules));
+                OnPropertyChanged(nameof(SelectedModuleSummary));
                 InvalidatePendingPlan();
             }
         }
     }
 
     public bool IsNetworkTemplate => pendingPlan?.RequiresNetwork ?? SelectedTemplate?.Framework.Id == "react";
+
+    public string SelectedModuleSummary => string.Join(", ", SelectedModuleIds);
 
     public bool HasGenerationMessage => !string.IsNullOrWhiteSpace(GenerationMessage);
 
@@ -276,10 +287,29 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         }
 
         appliedPresetRecipeId = preset.RecipeId;
+        AppliedDescriptionSummary = null;
         SelectedTemplate = template;
         SelectedModuleIds = Array.AsReadOnly(preset.ModuleIds.ToArray());
         SelectedPresetName = preset.Name;
         OnPropertyChanged(nameof(HasSelectedPreset));
+        NewProjectName = string.Empty;
+        IsPlanReviewed = false;
+        InvalidatePendingPlan();
+    }
+
+    internal void ApplyDescription(
+        FrameworkCardViewModel template,
+        IReadOnlyList<string> moduleIds,
+        string description)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(moduleIds);
+        ArgumentException.ThrowIfNullOrWhiteSpace(description);
+        appliedPresetRecipeId = template.Framework.Id;
+        SelectedTemplate = template;
+        SelectedModuleIds = Array.AsReadOnly(moduleIds.Distinct(StringComparer.Ordinal).ToArray());
+        SelectedPresetName = null;
+        AppliedDescriptionSummary = description.Trim();
         NewProjectName = string.Empty;
         IsPlanReviewed = false;
         InvalidatePendingPlan();
@@ -292,6 +322,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             appliedPresetRecipeId = null;
             SelectedModuleIds = Array.Empty<string>();
             SelectedPresetName = null;
+            AppliedDescriptionSummary = null;
             OnPropertyChanged(nameof(HasSelectedPreset));
         }
 
@@ -301,6 +332,11 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     partial void OnSelectedPresetNameChanged(string? value)
     {
         OnPropertyChanged(nameof(HasSelectedPreset));
+    }
+
+    partial void OnAppliedDescriptionSummaryChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasAppliedDescription));
     }
 
     partial void OnNewProjectNameChanged(string value) => InvalidatePendingPlan();

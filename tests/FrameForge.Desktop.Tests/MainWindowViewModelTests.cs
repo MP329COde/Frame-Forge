@@ -965,6 +965,28 @@ public sealed class MainWindowViewModelTests
             viewModel.DescriptionScreen.MachinePrerequisites.Count > 0,
             viewModel.DescriptionScreen.MachinePrerequisiteError
                 ?? viewModel.DescriptionScreen.MachinePrerequisiteMessage);
+    }
+
+    [Fact]
+    public async Task GenerateDescriptionRecommendationPrefillsWizardWithDetectedModules()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.DescriptionScreen.ProjectDescription = "Une API en C# avec une base de données PostgreSQL";
+
+        await viewModel.DescriptionScreen.AnalyzeDescriptionCommand.ExecuteAsync(null);
+
+        var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
+        Assert.Equal(["db"], viewModel.DescriptionScreen.RequestedModuleIds);
+        viewModel.GenerateFromDescriptionCommand.Execute(recommendation);
+
+        Assert.True(viewModel.IsNewProjectPage);
+        Assert.Equal("asp-net-core", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
+        Assert.Equal(["db"], viewModel.NewProjectScreen.SelectedModuleIds);
+        Assert.Equal(
+                "Une API en C# avec une base de données PostgreSQL",
+                viewModel.NewProjectScreen.AppliedDescriptionSummary);
+        Assert.True(viewModel.NewProjectScreen.HasAppliedDescription);
+        Assert.True(viewModel.NewProjectScreen.HasSelectedModules);
         Assert.True(recommendation.CanCreateProject);
 
         recommendation.ToggleSelectionCommand.Execute(null);

@@ -41,6 +41,16 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
 
     public ObservableCollection<MachinePrerequisiteViewModel> MachinePrerequisites { get; } = new();
 
+    public ProjectDescriptionAnalysis? LatestAnalysis { get; private set; }
+
+    public IReadOnlyList<string> RequestedModuleIds =>
+        LatestAnalysis?.ModuleIntents
+            .Where(module => module.Intent == ResourceIntent.Requested)
+            .Select(module => module.Id)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray()
+        ?? Array.Empty<string>();
+
     public bool HasAnalysisMessage => !string.IsNullOrWhiteSpace(AnalysisMessage);
 
     public bool HasDescriptionRecommendations => DescriptionRecommendations.Count > 0;
@@ -85,7 +95,9 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
             return;
         }
 
-        var analysis = ProjectDescriptionAnalyzer.Analyze(ProjectDescription, catalog);
+        var analyzedDescription = ProjectDescription;
+        var analysis = ProjectDescriptionAnalyzer.Analyze(analyzedDescription, catalog);
+        LatestAnalysis = analysis;
         RecognizedTerms.Clear();
         foreach (var term in analysis.RecognizedTerms)
         {
@@ -147,12 +159,16 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} " +
             $"{moduleSummary} {serviceSummary} {recognizedTermsSummary} " +
             "Analyse locale par mots-clés.";
-        await CheckMachinePrerequisitesAsync(recommendations, cancellationToken);
-        Shell.StatusText = "Analyse locale terminée.";
+        await CheckMachinePrerequisitesAsync(recommendations, analyzedDescription, cancellationToken);
+        if (string.Equals(ProjectDescription, analyzedDescription, StringComparison.Ordinal))
+        {
+            Shell.StatusText = "Analyse locale terminée.";
+        }
     }
 
     private async Task CheckMachinePrerequisitesAsync(
         IReadOnlyList<DescriptionRecommendationViewModel> recommendations,
+        string analyzedDescription,
         CancellationToken cancellationToken)
     {
         IsCheckingMachinePrerequisites = true;
@@ -202,6 +218,11 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
 
             var plannedTools = plans.SelectMany(item => item.Plan.Tools).ToArray();
             var checks = await RecipeToolAvailabilityProbe.CheckAsync(plannedTools, cancellationToken);
+            if (!string.Equals(ProjectDescription, analyzedDescription, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             foreach (var (frameworkName, plan) in plans)
             {
                 foreach (var tool in plan.WithToolChecks(checks).Tools)
@@ -264,6 +285,19 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
     {
         OnPropertyChanged(nameof(CanAnalyze));
         AnalyzeDescriptionCommand.NotifyCanExecuteChanged();
+        LatestAnalysis = null;
+        AnalysisMessage = null;
+        DescriptionRecommendations.Clear();
+        RecognizedTerms.Clear();
+        ServicesToStart.Clear();
+        MachinePrerequisites.Clear();
+        MachinePrerequisiteError = null;
+        MachinePrerequisiteMessage = "Le diagnostic apparaît après l'analyse.";
+        OnPropertyChanged(nameof(HasDescriptionRecommendations));
+        OnPropertyChanged(nameof(HasRecognizedTerms));
+        OnPropertyChanged(nameof(HasServicesToStart));
+        OnPropertyChanged(nameof(HasMachinePrerequisites));
+        OnPropertyChanged(nameof(HasNoMachinePrerequisites));
     }
 
     partial void OnAnalysisMessageChanged(string? value)

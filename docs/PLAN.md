@@ -163,7 +163,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DSC-02** Propositions activables individuellement ; la justification reste visible et la création est proposée uniquement pour un élément retenu et générable.
 - [x] **DSC-03** Commande de création réelle issue des métadonnées du catalogue, affichée et copiable via le presse-papiers natif.
 - [x] **DSC-04** Cartes « Mots compris », « Services à démarrer » et « Prérequis sur la machine » ; les outils vérifiés viennent des recettes locales, et les prérequis sans vérification exécutable restent indiqués « Non vérifié ».
-- [ ] **DSC-05** « Générer ce projet » ouvre l'assistant prérempli.
+- [x] **DSC-05** « Générer ce projet » ouvre l'assistant avec le framework retenu, les modules explicitement demandés et la description originale ; nom et destination restent à compléter.
 
 ### Catalogue, fiche et comparaison
 - [ ] **VIEW-01** Filtres catégories et langages en étiquettes ; pagination numérotée.

@@ -40,6 +40,18 @@
                 </StackPanel>
               </StackPanel>
             </Border>
+            <Border IsVisible="{Binding HasAppliedDescription}" Classes="card" Padding="12">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Assistant prérempli depuis la description" Classes="caption muted"/>
+                <TextBlock Text="{Binding AppliedDescriptionSummary}" TextWrapping="Wrap"/>
+                <TextBlock IsVisible="{Binding HasSelectedModules}"
+                           Text="Modules détectés à partir de la description :"
+                           Classes="caption muted"/>
+                <TextBlock IsVisible="{Binding HasSelectedModules}"
+                           Text="{Binding SelectedModuleSummary}" Classes="caption muted"
+                           TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
             <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
                       IsVisible="{Binding IsNetworkTemplate}">
               Autoriser explicitement l'accès réseau

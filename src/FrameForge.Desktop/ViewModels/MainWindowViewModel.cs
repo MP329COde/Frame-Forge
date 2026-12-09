@@ -649,6 +649,24 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void GenerateFromDescription(DescriptionRecommendationViewModel? recommendation)
+    {
+        if (recommendation is null
+            || !recommendation.CanCreateProject
+            || !DescriptionScreen.DescriptionRecommendations.Contains(recommendation))
+        {
+            return;
+        }
+
+        NewProjectScreen.ApplyDescription(
+            recommendation.FrameworkCard,
+            DescriptionScreen.RequestedModuleIds,
+            DescriptionScreen.ProjectDescription);
+        NavigateToPage(NewProjectPage);
+        StatusText = "Assistant prérempli depuis la description analysée.";
+    }
+
+    [RelayCommand]
     private async Task ToggleFavoriteAsync(FrameworkCardViewModel? framework)
     {
         if (framework is null)
