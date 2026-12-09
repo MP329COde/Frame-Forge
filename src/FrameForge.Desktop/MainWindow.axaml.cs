@@ -42,15 +42,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void HandleGlobalSearchKeyDown(object? sender, KeyEventArgs eventArgs)
-    {
-        if (eventArgs.Key == Key.Enter && DataContext is MainWindowViewModel viewModel)
-        {
-            viewModel.NavigateToCatalogCommand.Execute(null);
-            eventArgs.Handled = true;
-        }
-    }
-
     private void HandlePaletteOverlayPointerPressed(object? sender, PointerPressedEventArgs eventArgs)
     {
         if (ReferenceEquals(sender, eventArgs.Source)

@@ -138,7 +138,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SHELL-02** Groupes de navigation Créer / Gérer / Système avec compteurs ; retirer la carte « Profil ». Les compteurs reflètent les destinations disponibles, et la navigation masque les écrans qui dépendent d'un catalogue ou de modèles indisponibles.
 - [x] **SHELL-03** Icônes vectorielles de style Lucide (trait 1,5 px) à la place des caractères Unicode ; les libellés, infobulles et noms accessibles des commandes sont conservés.
 - [x] **SHELL-04** Logos réels dans l'en-tête (variantes claire et sombre) et icône d'application. L'icône de fenêtre est dérivée du `FrameForgeMark.svg` existant et chargée comme ressource Avalonia.
-- [ ] **SHELL-05** Recherche d'en-tête ouvrant la palette, comme la maquette.
+- [x] **SHELL-05** Recherche d'en-tête ouvrant la palette, comme la maquette ; les termes saisis sont traités par les commandes/fiches réelles, pas par un champ de catalogue séparé.
 - [ ] **SHELL-06** Palette : nouvelles pages et bascule de thème.
 - [ ] **SHELL-07** Raccourcis Cmd/Ctrl + N, P, J, B et virgule.
 - [ ] **SHELL-08** Retour en haut de page à chaque navigation.

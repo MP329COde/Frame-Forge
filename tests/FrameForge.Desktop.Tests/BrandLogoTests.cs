@@ -34,6 +34,18 @@ public sealed class BrandLogoTests
     }
 
     [Fact]
+    public void HeaderSearchOpensThePaletteInsteadOfSearchingTheCatalogDirectly()
+    {
+        var window = File.ReadAllText(Path.Combine(
+            AppContext.BaseDirectory, "brand-assets", "MainWindow.axaml"));
+
+        Assert.Contains("Command=\"{Binding OpenPaletteCommand}\"", window, StringComparison.Ordinal);
+        Assert.Contains("Rechercher un framework, une action…", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("CatalogScreen.SearchQuery", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("HandleGlobalSearchKeyDown", window, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MainWindowLoadsAnAppIconRenderedFromTheBrandMark()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "brand-assets", "FrameForgeAppIcon.png");

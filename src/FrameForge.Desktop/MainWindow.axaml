@@ -55,13 +55,15 @@
           <TextBlock Text="{Binding CurrentPageSection}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
         </Border>
 
-        <Grid Grid.Column="5" ColumnDefinitions="*,Auto" MaxWidth="440" MinWidth="220">
-          <TextBox Text="{Binding CatalogScreen.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                   PlaceholderText="Rechercher un framework…"
-                   KeyDown="HandleGlobalSearchKeyDown"/>
-          <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}"
-                  ToolTip.Tip="Palette de commandes (⌘K / Ctrl+K)" Content="⌘K / Ctrl+K"/>
-        </Grid>
+        <Button Grid.Column="5" Classes="search-trigger" MaxWidth="440" MinWidth="220"
+                Command="{Binding OpenPaletteCommand}"
+                AutomationProperties.Name="Rechercher un framework ou une action"
+                ToolTip.Tip="Ouvrir la palette de commandes (⌘K / Ctrl+K)">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="Rechercher un framework, une action…" Classes="muted"/>
+            <TextBlock Grid.Column="1" Text="⌘K / Ctrl+K" Classes="caption"/>
+          </Grid>
+        </Button>
       </Grid>
     </Border>
 
