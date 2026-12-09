@@ -1,18 +1,18 @@
 # Avancement de FrameForge
 
-Mis à jour le 8 décembre 2026.
+Mis à jour le 9 décembre 2026.
 
 ## État
 
 - Étape 0 — Initialisation : terminée localement.
-- Étape 1 — Core : en cours (catalogue, validation, analyse, planification, moteur transactionnel et résolution déterministe des dépendances présents ; recettes v1 utilisées par le planificateur ; schéma et chargeur strict de modules ajoutés ; sélection des modules dans le flux et exécution des opérations manquantes).
+- Étape 1 — Core : en cours (catalogue, validation, analyse, planification, moteur transactionnel et résolution déterministe des dépendances présents ; recettes v1 utilisées par le planificateur ; schéma et chargeur strict de modules disponibles ; sélection des modules dans le flux et exécution des opérations manquantes).
 - Étape 2 — CLI et recettes : génération ASP.NET Core, Avalonia et React opérationnelle localement ; `doctor` diagnostique les prérequis sans modification ; les autres commandes CLI restent manquantes.
-- Étape 3 — Application desktop : shell reconstruit autour de la maquette, navigation précédente/suivante, barre latérale adaptative, thèmes, palette de commandes clavier et première vue Projets.
+- Étape 3 — Application desktop : shell reconstruit autour de la maquette, navigation précédente/suivante, barre latérale adaptative, thèmes, palette de commandes clavier, logos SVG clair/sombre réels dans l'en-tête et première vue Projets ; icône d'application et rendu visuel multiplateforme à vérifier.
 - Étape 4 — Interface et création : accueil, recommandations locales actionnables, catalogue filtrable avec tri, vues grille/liste et pagination, comparaison jusqu'à trois frameworks, favoris persistés localement, fiches et génération via le planificateur et le moteur partagés avec la CLI. La génération diffuse son journal stdout/stderr en direct, affiche une progression indéterminée et peut être annulée avec nettoyage transactionnel ; intégration des modules et assistant complet restent à construire.
 - Étapes 5, 6 et 9 : non commencées.
 - Étape 7 — Serveur : première API de lecture du catalogue avec santé, fiches, OpenAPI, limitation de débit et HTTPS hors boucle locale ; authentification, persistance, publication et déploiement absents.
 - Étape 8 — Site statique : première version générable avec accueil, catalogue filtrable et triable, fiches, compositeur local, documentation, téléchargements et confidentialité ; tests HTML, génération et tests JavaScript de tri ajoutés ; validation navigateur non effectuée.
-- Produits réellement opérationnels : CLI `catalog list|search|show`, `catalog modules list|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Core résout les dépendances transitives de modules de façon déterministe et rapporte modules inconnus, incompatibilités, conflits et cycles ; leurs opérations déclaratives ne sont pas exécutées par le générateur. Le format de recettes v1 possède un schéma JSON, un chargeur strict avec taille maximale, versions, types d'opérations fermés, chemins relatifs validés et un catalogue qui vérifie les frameworks ; les trois recettes expérimentales embarquées sont consommées par le planificateur pour produire les commandes et fichiers attendus. Le catalogue de modules possède aussi un schéma versionné, un chargement strict qui vérifie frameworks et références, ainsi qu’un premier module déclaratif ; la CLI permet de l’inspecter, mais il n’est pas encore relié à la sélection dans l’application. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable avec tri A–Z/Z–A, vues grille/liste et pagination par 12, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Pendant la génération, les lignes stdout/stderr du processus alimentent un journal en direct et une progression indéterminée ; l'annulation transmet le jeton au moteur, qui arrête l'arbre de processus et nettoie le dossier temporaire. L'historique local SQLite conserve dix générations récentes ; les anciennes entrées `recentProjects` sont migrées une seule fois depuis le JSON, tandis que thèmes et favoris restent en JSON. La vue Projets permet recherche/filtre, sélection, réutilisation de configuration et retrait de l'historique sans supprimer les fichiers du disque. Les erreurs de lecture, migration et écriture sont affichées, sans écraser un historique corrompu. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local et offre le tri A–Z/Z–A. `FrameForge.Server` expose uniquement les routes de lecture documentées.
+- Produits réellement opérationnels : CLI `catalog list|search|show`, `catalog modules list|show`, `describe`, `new` pour ASP.NET Core/Avalonia/React, `doctor`, `--help`, `--version` ; validation des noms ; analyse déterministe et génération transactionnelle. Core résout les dépendances transitives de modules de façon déterministe et rapporte modules inconnus, incompatibilités, conflits et cycles ; leurs opérations déclaratives ne sont pas exécutées par le générateur. Le format de recettes v1 possède un schéma JSON, un chargeur strict avec taille maximale, versions, types d'opérations fermés, chemins relatifs validés et un catalogue qui vérifie les frameworks ; les trois recettes expérimentales embarquées sont consommées par le planificateur pour produire les commandes et fichiers attendus. Le catalogue de modules possède aussi un schéma versionné, un chargement strict qui vérifie frameworks et références, ainsi qu’un premier module déclaratif ; la CLI permet de l’inspecter, mais il n’est pas encore relié à la sélection dans l’application. Les logos SVG clair/sombre fournis sont intégrés comme ressources Avalonia et choisis selon le thème ; l'icône d'application et le rendu visuel ne sont pas encore vérifiés. Le desktop fournit l'accueil, la navigation précédente/suivante, la palette Cmd/Ctrl+K, la recherche, la description et ses recommandations reliées au flux de création, le catalogue filtrable avec tri A–Z/Z–A, vues grille/liste et pagination par 12, la comparaison jusqu'à trois frameworks, les favoris conservés dans les préférences JSON locales, les fiches, les thèmes sombre/clair/contraste élevé/système et la génération avec plan préalable vérifiable. Pendant la génération, les lignes stdout/stderr du processus alimentent un journal en direct et une progression indéterminée ; l'annulation transmet le jeton au moteur, qui arrête l'arbre de processus et nettoie le dossier temporaire. L'historique local SQLite conserve dix générations récentes ; les anciennes entrées `recentProjects` sont migrées une seule fois depuis le JSON, tandis que thèmes et favoris restent en JSON. La vue Projets permet recherche/filtre, sélection, réutilisation de configuration et retrait de l'historique sans supprimer les fichiers du disque. Les erreurs de lecture, migration et écriture sont affichées, sans écraser un historique corrompu. `FrameForge.Site` génère un site entièrement statique depuis le catalogue local et offre le tri A–Z/Z–A. `FrameForge.Server` expose uniquement les routes de lecture documentées.
 - Les trois recettes sont `experimental` : générées et compilées sur macOS arm64, mais pas encore validées en CI Windows/macOS/Linux.
 
 ## Environnement et décisions
@@ -21,7 +21,7 @@ Mis à jour le 8 décembre 2026.
 - Avalonia.Templates 12.2.1 installé comme modèle utilisateur ; Node.js 24.21.0 et npm 11.19.0 sont disponibles. Le générateur React est `create-vite@9.4.0` (Node requis : `^20.19.0 || >=22.12.0`).
 - Versions stables .NET et NuGet vérifiées via l'API officielle NuGet : System.CommandLine 3.0.0, Spectre.Console 0.57.2, xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0, xUnit runner 4.0.2.
 - Le dépôt local utilise le format d'objets Git SHA-256 ; les requêtes SourceLink sont désactivées en développement local car le SDK .NET 10 les rejette. La CI conserve leur comportement par défaut.
-- Les maquettes desktop fournies dans `FrameForge desktop-project/` et les trois logos sont des références visuelles, pas du code de production.
+- La maquette `FrameForge desktop-project/` reste locale, non suivie et non vérifiée côté licences ; les logos SVG sont suivis sous `design/` et utilisés par l'en-tête Desktop.
 - Le dossier `reference/` et le catalogue JSON initial mentionnés dans le cahier des charges ne sont pas présents à la racine.
 - Le dépôt doit rester local-first ; aucune télémétrie ou dépendance à un serveur distant n'est prévue.
 
@@ -29,11 +29,12 @@ Mis à jour le 8 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-restore --verbosity minimal` : réussi, 141 tests (65 Core, 4 infrastructure, 62 desktop, 4 site, 6 serveur).
+- `dotnet test FrameForge.sln --no-build --verbosity minimal` : réussi, 145 tests (65 Core, 4 infrastructure, 66 desktop, 4 site, 6 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` : schéma de recette JSON syntaxiquement valide.
 - `python3 -m json.tool catalog/schema/module.schema.json` : schéma de module JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
-- `dotnet build FrameForge.sln --no-restore --verbosity quiet` : réussi, 0 avertissement, 0 erreur.
+- `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissement, 0 erreur.
+- Tests desktop : les trois SVG sont valides et la vue d'en-tête référence la ressource de logo choisie par thème.
 - L'application Avalonia et le flux de génération compilent avec zéro avertissement ; le shell mis à jour a été lancé et son processus vérifié, mais la comparaison visuelle pixel par pixel reste à faire.
 - `dotnet run --project src/FrameForge.Cli -- --version` et `--help` : exécutés.
 - `dotnet run --project src/FrameForge.Cli -- doctor` et `doctor --json` : exécutés ; SDK .NET 10, modèle Avalonia, Node.js et npm détectés localement, sans modification de l'environnement.
@@ -50,7 +51,7 @@ Mis à jour le 8 décembre 2026.
 
 ## Travail restant
 
-- Compléter le format de recette (plages de versions, chargeur des modules), puis connecter les recettes et opérations au planificateur et au moteur.
+- Compléter le format de recette (plages de versions et étapes ordonnées), puis relier la sélection des modules à l'assistant et exécuter leurs opérations typées de façon sûre.
 - Étendre `doctor` aux outils et prérequis des autres recettes ; implémenter les autres commandes CLI.
 - Terminer l'assistant desktop en quatre étapes (sélection et résolution intégrée des modules, configuration), enrichir la vue Projets en véritable bibliothèque (dossiers existants, scripts, variables masquées et Git) et vérifier le rendu visuellement et sur les plateformes cibles.
 - Ajouter des filtres supplémentaires au site et valider le rendu dans un navigateur.
@@ -58,4 +59,4 @@ Mis à jour le 8 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md), relier les modules à la sélection dans l’assistant, puis appliquer leurs opérations typées lors de la génération transactionnelle.
+Consulter le [plan détaillé](PLAN.md), reprendre le premier défaut P0 restant (lancement de npm sous Windows), puis intégrer les modules à l'assistant.

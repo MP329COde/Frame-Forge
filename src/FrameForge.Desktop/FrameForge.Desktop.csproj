@@ -13,6 +13,7 @@
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent2" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Svg.Controls.Avalonia" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
@@ -26,5 +27,8 @@
     <ProjectReference Include="../FrameForge.Infrastructure/FrameForge.Infrastructure.csproj" />
     <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../global.json" Link="global.json" CopyToOutputDirectory="PreserveNewest" />
+    <AvaloniaResource Include="../../design/FrameForgeLogoDark.svg" Link="Assets/FrameForgeLogoDark.svg" />
+    <AvaloniaResource Include="../../design/FrameForgeLogoLight.svg" Link="Assets/FrameForgeLogoLight.svg" />
+    <AvaloniaResource Include="../../design/FrameForgeMark.svg" Link="Assets/FrameForgeMark.svg" />
   </ItemGroup>
 </Project>

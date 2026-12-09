@@ -3,6 +3,7 @@
                     xmlns:design="using:FrameForge.Desktop.Design">
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
+      <x:String x:Key="FrameForgeLogoPath">/Assets/FrameForgeLogoDark.svg</x:String>
       <SolidColorBrush x:Key="BackgroundBrush" Color="#0F1115" />
       <SolidColorBrush x:Key="SurfaceBrush" Color="#171A21" />
       <SolidColorBrush x:Key="RaisedSurfaceBrush" Color="#1F232C" />
@@ -61,6 +62,7 @@
       <SolidColorBrush x:Key="SyntaxCommentBrush" Color="#9098A5" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
+      <x:String x:Key="FrameForgeLogoPath">/Assets/FrameForgeLogoLight.svg</x:String>
       <SolidColorBrush x:Key="BackgroundBrush" Color="#F7F7F5" />
       <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="RaisedSurfaceBrush" Color="#FFFFFF" />

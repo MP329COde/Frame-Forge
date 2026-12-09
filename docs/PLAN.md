@@ -1,76 +1,330 @@
 # Plan de réalisation FrameForge
 
-Mis à jour le 8 décembre 2026. Ce backlog complète `docs/AVANCEMENT.md` : ce dernier décrit l'état livré, ce fichier les travaux à faire. Les cases ne passent à `[x]` qu'après intégration et validation. Trois agents ont comparé le cahier des charges, le dépôt et les maquettes ; les écarts ci-dessous reflètent cet inventaire.
+Mis à jour le 9 décembre 2026. Ce fichier liste **les travaux à faire** ; `docs/AVANCEMENT.md` décrit l'état livré.
 
-## Livré récemment
+## Règles de suivi
 
-- Shell Desktop, navigation, thèmes, palette clavier, comparaison et préférences locales.
-- Historique des projets générés, tri, vues grille/liste et pagination du catalogue Desktop.
-- Journal réel stdout/stderr, progression indéterminée et annulation de génération.
-- Vue Projets alimentée par un historique SQLite, migration unique de l'ancien historique JSON, recherche, filtre, réutilisation de configuration et retrait sans suppression des fichiers.
-- Ressources de thème Avalonia enrichies avec les couleurs sémantiques et dimensions typographiques du design system ; tests des variantes.
-- Résolution Core des dépendances de modules (fermeture transitive, conflits, cycles, compatibilité), sans exécution des opérations.
-- Tri A–Z/Z–A du site statique.
+- Une case = une tâche. Elle passe à `[x]` après intégration et validation (build, tests, format).
+- Une tâche abandonnée est supprimée, avec la raison dans le message de commit. Les identifiants ne sont jamais réutilisés.
+- Toute tâche découverte en cours de route est ajoutée ici.
+- Priorités : **P0** socle et défauts, **P1** première version utile, **P2** reste du produit, **P3** livraison.
 
-## Comparaison avec la démo et la maquette
+## Références
 
-Références vérifiées : `instruction.txt` (exigences fonctionnelles), `FrameForge desktop-project/canvas.json` (23 artboards, dont clair/sombre et Windows/Linux), `Main.dc.html` (coquille interactive et accueil) et les artboards dédiés. La démo est une référence visuelle/comportementale, pas une source de données : elle affiche explicitement « Données d'exemple ». Reproduire sa hiérarchie et ses interactions avec des données réelles ; ne pas recopier ses faux statuts, compteurs ou actions.
+- `instruction.txt` : cahier des charges.
+- `FrameForge desktop-project/` : maquette (`Main.dc.html` contient tous les écrans ; `canvas.json` liste 23 planches).
+- La maquette utilise des données d'exemple et des actions simulées : reproduire sa hiérarchie et ses interactions avec des données réelles, jamais ses faux statuts, versions ou compteurs.
 
-- **Coquille :** la maquette regroupe la navigation en Créer, Gérer et Système, avec logo, recherche d'actions, palette, thèmes, barre d'état et navigation précédent/suivant. L'application a surtout Créer/Explorer et une carte « Mode local » sous Profil ; plusieurs raccourcis et visuels utilisent des caractères Unicode à la place des icônes Lucide. Reproduire la hiérarchie, les vrais liens et les éléments de marque, sans afficher de destinations inactives.
-- **Accueil :** la démo présente saisie rapide, compteurs, projets récents avec branche/état/heure et ouverture, démarrage rapide, aperçu du diagnostic, favoris et checklist. L'accueil actuel a saisie/analyse, trois compteurs, modèles disponibles, prise en main et historique de génération avec réutilisation de configuration ; il ne possède ni bibliothèque de projets, ni favoris en tuiles, ni diagnostic réel sur l'accueil.
-- **Projets :** l'artboard contient recherche, liste/sélection, chemin et branche, ouverture éditeur, dépendances, retrait et onglets de détail. L'application a maintenant une première page basée sur l'historique SQLite, avec recherche, filtre de modèle, sélection, date, réutilisation et retrait de l'historique sans suppression des fichiers. Restent l'ajout de dossiers existants, scripts, variables masquées, Git, éditeur/dépendances et onglets opérationnels ; aucune donnée d'exemple n'est affichée.
-- **Fiche et création :** la fiche actuelle a description, commande, support et actions, mais pas toutes les forces/limites, documentation et recettes structurées. Le nouvel assistant regroupe encore nom/dossier, framework et aperçu dans une seule vue ; il ne suit pas les quatre étapes maquette (framework, modules, configuration, plan/génération).
-- **Gestion/système :** les artboards Dépendances, Outils, Services, Terminal, Activité, Paramètres, Modèles, Créateur, Documentation et Diagnostic décrivent des filtres, sélections et états interactifs. Ils ne sont pas des écrans opérationnels aujourd'hui ; chaque action doit être connectée à une source locale ou rester explicitement indisponible.
-- **Design system :** le prototype fournit tokens complets, Inter/JetBrains Mono et icônes vectorielles ; les ressources Avalonia couvrent désormais les couleurs sémantiques et les dimensions/typographies principales en sombre, clair et contraste. JetBrains Mono n'est pas embarquée, les ressources ne sont pas générées directement depuis le JSON et plusieurs vues codent encore couleurs/dimensions en dur. Les icônes/logo et états doivent encore être alignés ; le thème système doit rester vérifié.
+## Déjà livré
 
-**Critère de comparaison :** vérifier chaque artboard livré à 1440 × 900 et au minimum 900 × 600, sombre/clair, clavier et états vide/chargement/erreur ; comparer une capture réelle de l'application à la référence, sans échantillons statiques.
+Coquille Desktop (navigation, thèmes, palette, préférences), accueil, description, catalogue (filtres, tri, grille/liste, pagination, favoris), fiche simple, comparaison simple, génération avec plan, journal et annulation, historique SQLite et vue Projets, CLI `catalog|describe|new|doctor`, résolution Core des modules, site statique, API de lecture.
 
-## Priorité 0 — rendre les recettes et modules exécutables de bout en bout
+Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; catalogue de modules versionné et chargé strictement ; commandes CLI pour consulter les modules. Les logos SVG clair/sombre sont rangés sous `design/` et utilisés par l'en-tête Desktop. Les opérations de modules restent déclaratives et ne sont pas exécutées.
 
-- [ ] **CORE-1 — Format de recette versionné** : `catalog/recipes/` et `catalog/modules/` sont absents ; le planificateur encode les trois recettes directement dans `src/FrameForge.Core/ProjectGenerationPlan.cs`. Définir schéma, données et chargeur strict pour frameworks, outils, variables, modules, gabarits et opérations autorisées ; rejeter versions inconnues, champs invalides et chemins traversants. Ajouter des tests de recettes et validation catalogue/recettes en CI.
-- [ ] **CORE-2 — Plan complet** : intégrer les recettes et `ModuleDependencyResolver` au planificateur ; exposer dépendances ajoutées et raisons, commandes/arguments, fichiers, paquets, prérequis, consentements réseau et risques. Un plan invalide ne doit jamais être exécutable.
-- [ ] **CORE-3 — Opérations sûres** : le modèle ne déclare actuellement que références de paquet et valeurs de configuration, et le moteur ne les exécute pas. Ajouter les opérations autorisées manquantes (copie de gabarit, fichier structuré, Git) puis les exécuter dans le staging transactionnel, sans shell arbitraire. Tester traversée, liens symboliques, écrasement, arguments hostiles, annulation et nettoyage.
-- [ ] **CORE-4 — Manifestes et recettes réelles** : le manifeste actuel déclare un tableau de modules vide et une version fixe ; lier version de recette, modules et variables non secrètes à `frameforge.json`. Convertir progressivement les trois générations `experimental` en recettes sans les promouvoir sans preuves multiplateformes.
-- [ ] **CORE-5 — Catalogue de frameworks complet** : compléter schéma, modèle et fiches avec cas d'usage, forces, limites, commande officielle clairement distincte de la génération et recettes associées ; vérifier les valeurs ou conserver `reference`.
+---
 
-**Dépendance :** CORE-1 → CORE-2 → CORE-3/CORE-4. Le bureau et la CLI ne doivent afficher une option de module comme générable qu'une fois son opération réellement planifiée et exécutée.
+## P0 — Défauts constatés à la lecture du code
 
-## Priorité 1 — terminer la première version utile
+- [ ] **BUG-01** Vérifier sous Windows que `npm` se lance (`Process.Start` sans shell ne résout pas `npm.cmd`) ; corriger dans le générateur et dans `doctor`.
+- [ ] **BUG-02** La barre latérale est réinitialisée à chaque redimensionnement (`MainWindow.axaml.cs`) : conserver le choix manuel de l'utilisateur.
+- [ ] **BUG-03** Longueur du nom de projet : 50 caractères dans le compositeur du site, 64 dans le Core. Utiliser la même règle.
+- [ ] **BUG-04** Le message d'échec de démarrage du générateur cite toujours `dotnet`, même pour `npm`.
+- [ ] **BUG-05** Serveur : derrière un reverse proxy, gérer les en-têtes transmis depuis des proxys de confiance (HTTPS et limitation de débit par client réel).
+- [ ] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
 
-- [ ] **CLI-1 — Recettes** : `template list|save|export|import`, réutilisant le schéma et le stockage local ; import strict, export déterministe et tests de round-trip.
-- [ ] **CLI-2 — Projets** : `project list|add|remove|run`, scripts autorisés issus d'un manifeste validé, aucune commande shell arbitraire. Historique local et tests sur projets temporaires.
-- [ ] **CLI-3 — Diagnostic** : compléter `doctor` selon les prérequis effectivement utilisés par les recettes ; `--fix` séparé de l'inspection, `--dry-run`, confirmation explicite, aucun outil installé silencieusement.
-- [ ] **CLI-4 — Contrat CLI** : codes de sortie, `--json` pour lectures, complétions shell, `NO_COLOR`, mode non interactif et validation des commandes affichées.
-- [ ] **CLI-5 — Suites et commandes restantes** : créer `FrameForge.Cli.Tests`; implémenter `deps`, `tools`, `services`, `instance` et `config` seulement avec leurs services réels, puis couvrir options, codes de sortie, erreurs et `--dry-run`. Ne pas exposer de commandes simulées.
-- [ ] **DESKTOP-1 — Assistant en quatre étapes** : framework, modules résolus avec leurs dépendances, configuration, plan puis génération ; l'écran doit partager le même planificateur et moteur que la CLI. Les opérations longues gardent journal réel, annulation et états erreur/succès.
-- [ ] **DESKTOP-2 — Projets locaux** : l'historique SQLite des dix générations récentes est migré une fois depuis l'ancien JSON ; recherche, filtre, réutilisation et retrait sans suppression des fichiers sont livrés. Ajouter dossiers existants, scripts, variables masquées, état Git, ouverture éditeur/dépendances et activité réelle.
-- [ ] **DESKTOP-3 — Écrans outils et maintenance** : diagnostic, dépendances NuGet/npm/pip/uv/Cargo, outils et services Docker/Podman ; afficher les commandes et risques avant toute action, sans faux états ni installation implicite.
-- [ ] **DESKTOP-4 — Écrans de conception** : aperçu latéral de fiche, éditeur/validation/export de recettes, modèles, activité filtrable, documentation hors ligne et paramètres persistés. Ne pas ajouter d'écran sans action opérationnelle.
-- [ ] **DESKTOP-5 — Navigation et accueil fidèles** : remplacer la carte Profil par la navigation Créer/Gérer/Système prévue, ajouter les vues uniquement quand leur action est prête, puis compléter l'accueil (favoris, démarrage rapide et diagnostic calculés depuis l'état réel). Remplacer les caractères décoratifs par des icônes accessibles.
-- [ ] **DESKTOP-6 — États et responsive** : seules sept vues sont opérationnelles (Accueil, Décrire, Catalogue, Comparer, Fiche, Nouveau projet, Projets). Définir états vide/chargement/erreur/hors ligne pour chaque vue, retour en haut lors d'une navigation, navigation clavier et réduction de barre latérale sous 760 px ; supprimer les entrées qui suggèrent des capacités absentes.
+## P0 — Dépôt et références
 
-**Dépendances :** CLI-1 et DESKTOP-1 dépendent de CORE-1 à CORE-3. DESKTOP-2 peut avancer indépendamment du moteur de recettes.
+- [x] **REPO-01** Suivre `instruction.txt` comme cahier des charges ; exclure `FrameForge desktop-project/` tant que les licences du runtime et des polices intégrés ne sont pas vérifiées.
+- [x] **REPO-02** Ranger les trois logos dans `design/` avec des noms sans espace ni « (1) ».
+- [ ] **REPO-03** Aligner `design/tokens.json` sur celui de la maquette (les deux fichiers diffèrent).
+- [ ] **REPO-04** Écrire un ADR sur les écarts maquette / cahier des charges : `frameforge.json` (et non `.yml`), pas de télémétrie, pas d'instance « Cloud », liste des services.
 
-## Priorité 2 — compléter le serveur, le site et l'ergonomie
+## P0 — Recettes et modules (Core)
 
-- [ ] **SERVER-1 — Persistance** : EF Core, SQLite par défaut et option PostgreSQL, migrations et tests d'intégration. Le serveur ne doit jamais exécuter une recette.
-- [ ] **SERVER-2 — Accès** : commande d'administration pour clés aléatoires affichées une fois, hachage au repos, portées `read`/`write`, expiration/révocation, contrôle d'accès et audit sans secret.
-- [ ] **SERVER-3 — Publication/synchronisation** : routes versionnées pour recettes/modèles, validation stricte, versions et synchronisation incrémentale ; tests droits, taille, débit et refus d'exécution.
-- [ ] **SERVER-4 — Hébergement** : Dockerfile non-root, Compose, volumes, configuration sans secret intégré, proxy documenté et procédures de sauvegarde/restauration testées.
-- [ ] **SITE-1 — Compositeur complet** : le compositeur actuel choisit système, framework, nom et dossier, mais pas les outils/modules ; vérifier que chaque commande affichée existe pour le système choisi, afficher les prérequis et laisser les fiches `reference` avec leur seule commande officielle. Centraliser l'URL GitHub.
-- [ ] **SITE-2 — Qualité navigateur** : les tests actuels couvrent HTML et tri JavaScript, pas un navigateur réel. Vérifier responsive, clair/sombre, clavier, accessibilité, liens, état vide, confidentialité locale et absence de ressource externe obligatoire.
+Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 
-## Priorité 3 — qualité de livraison et projet open source
+- [ ] **RCP-01** Compléter le schéma versionné (plages de versions, outils, variables, gabarits et étapes ; le premier format v1 est livré).
+- [x] **RCP-02** Schéma et chargeur strict des modules dans `catalog/modules/`, avec vérification des frameworks et des références.
+- [x] **RCP-03** Chargeur strict de `catalog/recipes/` : refus des versions inconnues, champs invalides et chemins traversants ; catalogue sans identifiants dupliqués ni frameworks inconnus.
+- [x] **RCP-04** Sortir les trois recettes codées en dur de `ProjectGenerationPlan.cs` vers des fichiers JSON intégrés et consommés par le planificateur.
+- [ ] **PLAN-01** Intégrer `ModuleDependencyResolver` au planificateur et expliquer chaque module ajouté.
+- [ ] **PLAN-02** Plan complet : commandes, fichiers créés ou modifiés, paquets, outils manquants, variables, accès réseau, risques.
+- [ ] **PLAN-03** Un plan avec conflit ou prérequis bloquant n'est pas exécutable et indique la cause.
+- [ ] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.
+- [ ] **EXEC-02** Étape « modifier un fichier JSON ».
+- [ ] **EXEC-03** Étape « modifier un fichier XML ».
+- [ ] **EXEC-04** Étape « modifier un fichier YAML ».
+- [ ] **EXEC-05** Étape « modifier un fichier TOML ».
+- [ ] **EXEC-06** Étape « ajouter un paquet » via un gestionnaire déclaré.
+- [ ] **EXEC-07** Étape « initialiser Git ».
+- [ ] **EXEC-08** Écrire dans `frameforge.json` la vraie version de recette, les modules et les variables non secrètes.
 
-- [ ] **CI-1 — Pipelines distincts** : build/tests, format/analyse, sécurité/dépendances et génération du site ; permissions minimales et actions tierces épinglées.
-- [ ] **CI-2 — Matrice multiplateforme** : Windows/macOS/Linux pour build, tests et génération des recettes ; seules les recettes validées sur les trois systèmes peuvent passer à `verified`.
-- [ ] **RELEASE-1 — Préparation** : publier des artefacts autonomes pour les six RID demandés et la CLI en outil .NET ; sommes SHA-256, documentation signature/notarisation. Aucun déclenchement ou publication sans demande explicite.
-- [ ] **DOCS-1 — Guides opérationnels** : les fichiers open source `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md` et `CODE_OF_CONDUCT.md` existent ; compléter les guides d'architecture/flux, recettes, hébergement, sauvegarde/restauration, distribution et signature, après stabilisation des API. Vérifier les commandes et exemples.
-- [ ] **STRUCTURE-1 — Projets manquants** : évaluer la nécessité de `FrameForge.Contracts`, `FrameForge.Cli.Tests` et `FrameForge.Recipes.Tests` (absents) ; n'ajouter les projets que s'ils apportent des contrats ou tests partagés réels.
-- [ ] **DESIGN-1 — Fidélité et accessibilité** : générer les ressources Avalonia/CSS depuis `tokens.json`, embarquer les polices et logos fournis, utiliser les icônes vectorielles du système visuel, vérifier navigation clavier et WCAG 2.2 AA, comparer les vues aux références sur plateformes cibles et ne documenter que des captures réellement produites.
+## P0 — Sécurité
 
-## Ordre et délégation
+- [ ] **SEC-01** Liste centrale des exécutables autorisés et validation des arguments.
+- [ ] **SEC-02** Bloquer les liens symboliques dangereux et les sorties du dossier cible pour toutes les étapes.
+- [ ] **SEC-03** Masquer les secrets dans les journaux, exceptions, interface et sorties de processus.
+- [ ] **SEC-04** Stockage des secrets : Windows Credential Manager.
+- [ ] **SEC-05** Stockage des secrets : macOS Keychain.
+- [ ] **SEC-06** Stockage des secrets : Linux Secret Service, avec avertissement s'il est indisponible.
+- [ ] **SEC-07** Recettes distantes : plan complet, confirmation, nouvelle confirmation si l'empreinte change.
+- [ ] **SEC-08** Tests hostiles : traversées, liens symboliques, arguments, journaux, recettes malveillantes.
 
-Les agents travaillent sur des lots bornés, un livrable par agent, avec chemins exclusifs, tests ciblés et aucun commit ni push. Les lots dépendants ne partent qu'après validation de leur prérequis. Après chaque vague, l'intégration principale vérifie les changements, exécute les tests pertinents, met à jour ce plan et `docs/AVANCEMENT.md`, puis délègue la prochaine tâche prête. La boucle s'arrête à la fin de chaque tâche et reprend au prochain lot ; aucune tâche ne tourne sans limite.
+## P0 — Modules à fournir
 
-**Ordre de délégation :** la première tranche DESKTOP-2 et les ressources visuelles de thème sont intégrées. Prioriser CORE-1, puis les améliorations de bibliothèque/Activité Projets et le shell/design restant dans des lots séparés. DESKTOP-1 attend CORE-2/CORE-3, et les commandes dépendant des recettes attendent CORE-1.
+Chaque module n'est proposé dans l'interface qu'une fois généré et compilé pour au moins un framework.
+
+- [ ] **MOD-01** PostgreSQL (`db`).
+- [ ] **MOD-02** SQLite.
+- [ ] **MOD-03** Redis.
+- [ ] **MOD-04** Authentification (requiert `db`).
+- [ ] **MOD-05** ORM et migrations (requiert `db`).
+- [ ] **MOD-06** Docker.
+- [ ] **MOD-07** Kubernetes (requiert `docker`).
+- [ ] **MOD-08** CI GitLab.
+- [ ] **MOD-09** GitHub Actions.
+- [ ] **MOD-10** Tests.
+- [ ] **MOD-11** Qualité du code.
+- [ ] **MOD-12** Documentation.
+- [ ] **MOD-13** Observabilité.
+- [ ] **MOD-14** Internationalisation.
+
+## P1 — Catalogue
+
+La maquette présente 65 fiches ; `catalog/frameworks.json` en contient 3. Les fiches ajoutées restent `reference` ; documentation et commande officielle sont vérifiées à la source, les versions de la maquette ne sont pas recopiées.
+
+- [ ] **CAT-01** Étendre schéma et modèle : cas d'usage, points forts, limites, prérequis, associations, recettes.
+- [ ] **CAT-02** Compléter ces champs pour ASP.NET Core, Avalonia et React.
+- [ ] **CAT-03** Ajouter Next.js, Vue, Angular, Svelte, SolidJS, Astro, Qwik, Preact.
+- [ ] **CAT-04** Ajouter Blazor, Nuxt, SvelteKit, Remix, Django, Laravel, Ruby on Rails, Phoenix, Leptos.
+- [ ] **CAT-05** Ajouter FastAPI, NestJS, Express, Fastify, Hono, Flask, Litestar, Symfony.
+- [ ] **CAT-06** Ajouter Axum, Actix Web, Gin, Echo, Fiber, Spring Boot, Quarkus, Micronaut, Ktor, Vapor.
+- [ ] **CAT-07** Ajouter Tauri, Wails, Compose Multiplatform, Electron, Qt.
+- [ ] **CAT-08** Ajouter .NET MAUI, Jetpack Compose, SwiftUI, Flutter, React Native, Expo, Ionic.
+- [ ] **CAT-09** Ajouter Streamlit, Gradio, LangChain, PyTorch, Typer, Clap, Cobra.
+- [ ] **CAT-10** Ajouter Bevy, Godot, MonoGame, Phaser, Terraform, Ansible, Helm, Pulumi.
+- [ ] **CAT-11** Valider en CI schéma, identifiants uniques, dépendances, conflits et liens.
+
+## P1 — Analyse de description
+
+- [ ] **DESC-01** Reconnaître le type de projet (jeu, mobile, bureau, CLI, données, DevOps, API, site, full stack).
+- [ ] **DESC-02** Reconnaître le langage et le nom de tout framework du catalogue.
+- [ ] **DESC-03** Détecter modules et services, avec négation pour chacun (pas seulement Docker).
+- [ ] **DESC-04** Retourner proposition justifiée, alternatives, mots compris et prérequis.
+
+## P1 — CLI
+
+- [ ] **CLI-01** `new --with <modules>`.
+- [ ] **CLI-02** `new --template <id>@<version>`.
+- [ ] **CLI-03** Déplacer la logique de `doctor` dans Infrastructure pour la partager avec le Desktop.
+- [ ] **CLI-04** `doctor --fix` et `--dry-run`, sans installation silencieuse.
+- [ ] **CLI-05** `template list|save|export|import`.
+- [ ] **CLI-06** `project list|add|remove|run <script>`.
+- [ ] **CLI-07** `deps check|update <project> [--dry-run]`.
+- [ ] **CLI-08** `tools list|add|update|use`.
+- [ ] **CLI-09** `services list|up|down|logs`.
+- [ ] **CLI-10** `instance login|status|sync|logout`, clé saisie masquée ou par stdin.
+- [ ] **CLI-11** `config get|set`.
+- [ ] **CLI-12** Codes de sortie documentés.
+- [ ] **CLI-13** `--json` sur toutes les commandes de lecture.
+- [ ] **CLI-14** Complétion shell, `NO_COLOR`, mode non interactif.
+- [ ] **CLI-15** Créer `FrameForge.Cli.Tests`.
+
+## P1 — Desktop : coquille et composants communs
+
+- [ ] **SHELL-01** Découper `MainWindow.axaml` et `MainWindowViewModel.cs` en une vue et un ViewModel par écran, avant d'ajouter des écrans.
+- [ ] **SHELL-02** Groupes de navigation Créer / Gérer / Système avec compteurs ; retirer la carte « Profil ». Chaque entrée apparaît quand son écran fonctionne.
+- [ ] **SHELL-03** Icônes Lucide (trait 1,5 px) à la place des caractères Unicode.
+- [ ] **SHELL-04** Logos réels dans l'en-tête (variantes claire et sombre) et icône d'application (logos d'en-tête intégrés ; icône d'application restante).
+- [ ] **SHELL-05** Recherche d'en-tête ouvrant la palette, comme la maquette.
+- [ ] **SHELL-06** Palette : nouvelles pages et bascule de thème.
+- [ ] **SHELL-07** Raccourcis Cmd/Ctrl + N, P, J, B et virgule.
+- [ ] **SHELL-08** Retour en haut de page à chaque navigation.
+- [ ] **SHELL-09** Panneau latéral d'aperçu d'un framework (réutilisé par catalogue et description).
+- [ ] **SHELL-10** Dialogue de confirmation pour les actions destructrices.
+- [ ] **SHELL-11** Notifications temporaires (toasts).
+- [ ] **SHELL-12** Barre d'état : mode, plateforme, services actifs.
+- [ ] **SHELL-13** Copie dans le presse-papiers pour tous les blocs de commande.
+
+## P1 — Desktop : écrans existants à compléter
+
+### Accueil
+- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles).
+- [ ] **HOME-02** Projets récents avec pile, branche, date, état et « Ouvrir ».
+- [ ] **HOME-03** Démarrage rapide depuis les modèles enregistrés.
+- [ ] **HOME-04** Aperçu du diagnostic réel.
+- [ ] **HOME-05** Tuiles des favoris.
+- [ ] **HOME-06** Liste « Prise en main » avec état fait / à faire.
+
+### Décrire un projet
+- [ ] **DSC-01** Carte de proposition avec justification, alternatives et aperçu.
+- [ ] **DSC-02** Éléments retenus activables, avec la raison de chacun.
+- [ ] **DSC-03** Commande équivalente copiable.
+- [ ] **DSC-04** Cartes « Mots compris », « Services à démarrer » et « Prérequis sur la machine ».
+- [ ] **DSC-05** « Générer ce projet » ouvre l'assistant prérempli.
+
+### Catalogue, fiche et comparaison
+- [ ] **VIEW-01** Filtres catégories et langages en étiquettes ; pagination numérotée.
+- [ ] **VIEW-02** Pictogramme et couleur par framework ; action « Aperçu » sur les cartes.
+- [ ] **VIEW-03** Tri « Populaires » : seulement avec une source de données réelle, sinon supprimer la tâche.
+- [ ] **VIEW-04** Fiche : « Idéal pour », points forts, « À savoir ».
+- [ ] **VIEW-05** Fiche : distinguer commande FrameForge et commande officielle, toutes deux copiables.
+- [ ] **VIEW-06** Fiche : structure réellement générée, issue de la recette.
+- [ ] **VIEW-07** Fiche : prérequis avec état détecté sur la machine.
+- [ ] **VIEW-08** Fiche : choix de version limité aux versions déclarées par la recette.
+- [ ] **VIEW-09** Fiche : frameworks souvent associés.
+- [ ] **VIEW-10** Comparaison : « Idéal pour », points forts, limites.
+
+### Assistant Nouveau projet
+- [ ] **WIZ-01** Barre des quatre étapes avec Retour / Continuer.
+- [ ] **WIZ-02** Étape 1 : nom et grille de frameworks avec recherche.
+- [ ] **WIZ-03** Étape 2 : modules, dépendances ajoutées automatiquement, conflits expliqués.
+- [ ] **WIZ-04** Étape 3 : dossier (avec sélecteur natif), gestionnaire de paquets, architecture, licence, Git.
+- [ ] **WIZ-05** Étape 4 : récapitulatif, plan, commande équivalente, journal horodaté, annulation.
+- [ ] **WIZ-06** « Ouvrir le projet » après succès.
+
+## P2 — Desktop : écrans manquants
+
+### Projets
+- [ ] **PRJ-01** Bibliothèque sans la limite actuelle de dix entrées.
+- [ ] **PRJ-02** Ajouter un dossier existant.
+- [ ] **PRJ-03** Onglet Scripts : lancer, arrêter, sortie en direct.
+- [ ] **PRJ-04** Onglet Environnement : fichier `.env`, secrets masqués.
+- [ ] **PRJ-05** Onglet Git : branche, état, derniers commits.
+- [ ] **PRJ-06** Ouvrir dans l'éditeur choisi.
+- [ ] **PRJ-07** Accès aux dépendances du projet.
+
+### Dépendances
+- [ ] **DEP-01** Analyse NuGet.
+- [ ] **DEP-02** Analyse npm.
+- [ ] **DEP-03** Analyse pip / uv.
+- [ ] **DEP-04** Analyse Cargo.
+- [ ] **DEP-05** Écran : choix du projet, filtres Tous / En retard / Alertes, sélection.
+- [ ] **DEP-06** Signaler mises à jour majeures, incompatibilités et alertes de sécurité.
+- [ ] **DEP-07** Mise à jour sélective avec commandes et diff affichés avant action.
+
+### Outils
+- [ ] **TOOL-01** Détection des versions : .NET, Node.js, Python, Git, Docker, Podman.
+- [ ] **TOOL-02** Intégration fnm, uv, rustup.
+- [ ] **TOOL-03** Écran : version active, installer, mettre à jour, désinstaller avec confirmation.
+- [ ] **TOOL-04** Décider du sort des outils de la maquette hors cahier des charges (Go, JDK, kubectl, pnpm, Flutter, Terraform).
+
+### Services
+- [ ] **SVC-01** Détection de Docker / Podman et message clair si absent.
+- [ ] **SVC-02** PostgreSQL.
+- [ ] **SVC-03** Redis.
+- [ ] **SVC-04** Serveur mail de test.
+- [ ] **SVC-05** MinIO.
+- [ ] **SVC-06** Écran : démarrer, arrêter, tout démarrer, journaux, copier l'URL.
+- [ ] **SVC-07** Vérifier maintenance et licence des images ; statuer sur MongoDB et RabbitMQ.
+
+### Diagnostic
+- [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités.
+- [ ] **DIAG-02** Commandes visibles et copiables avant action.
+- [ ] **DIAG-03** Correction unitaire et « Tout corriger », sans installer un outil absent sans accord.
+
+### Modèles
+- [ ] **TPL-01** Stockage local des modèles (framework et modules).
+- [ ] **TPL-02** Écran : enregistrer, utiliser, dupliquer, supprimer.
+- [ ] **TPL-03** Monter / Descendre.
+- [ ] **TPL-04** Importer / exporter.
+
+### Nouveau framework
+- [ ] **BLD-01** Identité : nom, description, langage.
+- [ ] **BLD-02** Fichiers : ajouter, retirer, ordonner, avec validation des chemins.
+- [ ] **BLD-03** Éditeur de contenu, variables et aperçu.
+- [ ] **BLD-04** Valider, enregistrer et exporter comme recette.
+- [ ] **BLD-05** Afficher les créations dans le catalogue, catégorie « Personnel ».
+
+### Terminal, activité, documentation
+- [ ] **TERM-01** Terminal limité aux commandes FrameForge, avec suggestions.
+- [ ] **ACT-01** Journal d'activité réel en SQLite.
+- [ ] **ACT-02** Écran filtrable et effaçable.
+- [ ] **DOCV-01** Lecture hors ligne des fichiers `docs/`.
+- [ ] **DOCV-02** Sommaire et recherche.
+
+### Paramètres
+- [ ] **SET-01** Apparence : thème, densité, navigation repliée.
+- [ ] **SET-02** Général : page d'ouverture, notifications, confirmations.
+- [ ] **SET-03** Général : lancement à l'ouverture de session et barre système.
+- [ ] **SET-04** Éditeur et terminal.
+- [ ] **SET-05** Paquets et mises à jour.
+- [ ] **SET-06** Instance : URL, clé dans le trousseau, test réel de connexion.
+- [ ] **SET-07** Raccourcis.
+- [ ] **SET-08** Données : exporter la configuration, effacer le journal.
+- [ ] **SET-09** Décider si l'anglais est proposé (maquette) alors que l'interface est spécifiée en français.
+
+## P2 — Design et accessibilité
+
+- [ ] **DSGN-01** Générer les ressources Avalonia depuis `tokens.json`.
+- [ ] **DSGN-02** Générer les variables CSS du site depuis `tokens.json`.
+- [ ] **DSGN-03** Embarquer Inter et JetBrains Mono (formats compatibles et licences).
+- [ ] **DSGN-04** Supprimer couleurs et dimensions codées en dur dans les vues.
+- [ ] **DSGN-05** Barre latérale réduite et mise en page correcte de 900 × 600 à 1440 × 900.
+- [ ] **DSGN-06** États vide, chargement, erreur et hors ligne sur chaque écran.
+- [ ] **DSGN-07** Navigation clavier complète et noms accessibles.
+- [ ] **DSGN-08** Contrastes WCAG 2.2 AA et réduction des animations.
+- [ ] **DSGN-09** Tests d'interface Avalonia.Headless.
+- [ ] **DSGN-10** Comparer chaque écran réel à sa planche, sombre et clair.
+- [ ] **DSGN-11** Vérifier le rendu sous Windows et Linux (planches dédiées).
+
+## P2 — Serveur
+
+- [ ] **SRV-01** EF Core et SQLite, avec migrations.
+- [ ] **SRV-02** Option PostgreSQL.
+- [ ] **SRV-03** Commande d'administration : clé affichée une fois, stockée hachée.
+- [ ] **SRV-04** Portées `read` / `write`, expiration et révocation.
+- [ ] **SRV-05** Audit sans secret.
+- [ ] **SRV-06** Routes recettes.
+- [ ] **SRV-07** Modèles partagés : lecture, publication, versions.
+- [ ] **SRV-08** Synchronisation incrémentale.
+- [ ] **SRV-09** OpenAPI générée depuis les routes (aujourd'hui écrite à la main).
+- [ ] **SRV-10** Tests des droits, tailles, débit et absence d'exécution.
+- [ ] **SRV-11** Dockerfile non-root.
+- [ ] **SRV-12** `deploy/compose.yaml`, volumes et exemple de reverse proxy.
+- [ ] **SRV-13** Sauvegarde et restauration testées.
+- [ ] **SRV-14** Évaluer `FrameForge.Contracts` pour les DTO partagés.
+
+## P2 — Site statique
+
+- [ ] **SITE-01** Compositeur : choix des outils et modules.
+- [ ] **SITE-02** Prérequis par framework et par système ; commandes vérifiées pour chacun.
+- [ ] **SITE-03** Retirer les identifiants `react` codés en dur dans le script : lire les données de recette.
+- [ ] **SITE-04** Fiches : cas d'usage, points forts, limites.
+- [ ] **SITE-05** Filtre par langage.
+- [ ] **SITE-06** Bascule clair / sombre manuelle.
+- [ ] **SITE-07** Lien GitHub depuis une valeur centrale.
+- [ ] **SITE-08** Logos et favicon.
+- [ ] **SITE-09** Tests en navigateur : responsive, clavier, liens, état vide, aucune ressource externe.
+
+## P3 — Recettes et niveaux de support
+
+- [ ] **REC-01** Recette FastAPI.
+- [ ] **REC-02** Recette Next.js.
+- [ ] **REC-03** Recette Tauri.
+- [ ] **REC-04** `FrameForge.Recipes.Tests` : générer, compiler et tester chaque recette.
+- [ ] **REC-05** Passer en `verified` les seules recettes validées sur Windows, macOS et Linux.
+- [ ] **REC-06** Valider `new demo --template asp-net-core --with db,docker,tests`.
+
+## P3 — CI, distribution et documentation
+
+- [ ] **CI-01** Ajouter `dotnet format --verify-no-changes` à la CI.
+- [ ] **CI-02** Exécuter le test JavaScript du site en CI.
+- [ ] **CI-03** Matrice Windows / macOS / Linux.
+- [ ] **CI-04** Workflow sécurité et dépendances.
+- [ ] **CI-05** Workflow de génération du site.
+- [ ] **CI-06** Workflow de préparation de release, déclenché manuellement.
+- [ ] **REL-01** Binaires autonomes pour les six RID.
+- [ ] **REL-02** CLI en outil .NET (`frameforge`).
+- [ ] **REL-03** Sommes SHA-256.
+- [ ] **REL-04** Documenter signature et notarisation.
+- [ ] **REL-05** Vérifier que l'application empaquetée trouve `dotnet` et `npm` quand elle est lancée hors terminal.
+- [ ] **DOC-01** Architecture, flux et responsabilités.
+- [ ] **DOC-02** Guide de développement.
+- [ ] **DOC-03** Guide d'écriture et de validation des recettes.
+- [ ] **DOC-04** Guide CLI.
+- [ ] **DOC-05** Guide d'hébergement, sauvegarde et restauration.
+- [ ] **DOC-06** README : installation, démarrage en cinq minutes, captures réelles.
+- [ ] **DOC-07** Tenir `CHANGELOG.md` à jour.
+- [ ] **DOC-08** Modèles d'issues et de Pull Request.
+- [ ] **DOC-09** Vérifier les licences des dépendances et documenter les exceptions.
