@@ -61,6 +61,7 @@ public sealed class StaticSiteGeneratorTests
             Assert.Contains("<select data-catalog-language>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<option value=\"TypeScript\">TypeScript</option>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<select data-catalog-sort>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<a href=\"https://github.com/MP329COde/Frame-Forge\">Dépôt GitHub</a>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("data-theme-toggle aria-label=\"Basculer entre le thème clair et sombre\"", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<option value=\"name-asc\">Nom (A à Z)</option>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<option value=\"name-desc\">Nom (Z à A)</option>", catalogPage, StringComparison.Ordinal);

@@ -7,6 +7,7 @@ namespace FrameForge.Site;
 
 public static class StaticSiteGenerator
 {
+    private const string RepositoryUrl = "https://github.com/MP329COde/Frame-Forge";
     private static readonly UTF8Encoding Utf8WithoutBom = new(encoderShouldEmitUTF8Identifier: false);
 
     public static void Generate(FrameworkCatalog catalog, string outputDirectory)
@@ -128,6 +129,7 @@ public static class StaticSiteGenerator
               <footer>
                 <span>FrameForge — local d'abord, sans télémétrie.</span>
                 <nav aria-label="Informations">
+                  <a href="{Encode(RepositoryUrl)}">Dépôt GitHub</a>
                   <a href="{prefix}/downloads/">Téléchargements</a>
                   <a href="{prefix}/confidentialite/">Confidentialité</a>
                 </nav>

@@ -297,7 +297,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SITE-04** Fiches : cas d'usage, points forts, limites ; le générateur encode les contenus issus du catalogue et les tests incluent des valeurs HTML hostiles.
 - [x] **SITE-05** Filtre par langage, combinable avec la recherche et la catégorie.
 - [x] **SITE-06** Bascule clair / sombre manuelle, initialisée selon la préférence système ; le contraste élevé reste prioritaire.
-- [ ] **SITE-07** Lien GitHub depuis une valeur centrale.
+- [x] **SITE-07** Lien GitHub depuis une constante unique du générateur de site.
 - [ ] **SITE-08** Logos et favicon.
 - [ ] **SITE-09** Tests en navigateur : responsive, clavier, liens, état vide, aucune ressource externe.
 
