@@ -1,6 +1,5 @@
 using System.CommandLine;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FrameForge.Core;
@@ -422,70 +421,13 @@ internal static class Program
 
     private static async Task<int> RunDoctorAsync(bool asJson)
     {
-        var checks = new List<DoctorCheck>();
-        var dotnet = await RunDiagnosticCommandAsync("dotnet", "--list-sdks");
-        var sdkVersions = dotnet.StandardOutput
-            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())
-            .Where(versionText => Version.TryParse(versionText, out var version) && version.Major == 10)
-            .ToArray();
-        var hasDotnet10 = dotnet.ExitCode == 0 && sdkVersions.Length > 0;
-        checks.Add(new DoctorCheck(
-            ".NET SDK 10",
-            "Recettes ASP.NET Core et Avalonia",
-            hasDotnet10,
-            true,
-            hasDotnet10
-                ? $"Disponible : {string.Join(", ", sdkVersions)}"
-                : dotnet.GetFailureDetails("Aucun SDK .NET 10 détecté.")));
-
-        if (dotnet.Started && dotnet.ExitCode == 0)
-        {
-            var avaloniaTemplates = await RunDiagnosticCommandAsync("dotnet", "new", "list", "avalonia");
-            var hasAvaloniaTemplate = avaloniaTemplates.ExitCode == 0
-                && avaloniaTemplates.StandardOutput.Contains("avalonia.app", StringComparison.OrdinalIgnoreCase);
-            checks.Add(new DoctorCheck(
-                "Modèle Avalonia",
-                "Recette Avalonia",
-                hasAvaloniaTemplate,
-                true,
-                hasAvaloniaTemplate
-                    ? "Le modèle avalonia.app est installé."
-                    : avaloniaTemplates.GetFailureDetails("Le modèle avalonia.app n'est pas installé.")));
-        }
-        else
-        {
-            checks.Add(new DoctorCheck(
-                "Modèle Avalonia",
-                "Recette Avalonia",
-                false,
-                true,
-                "Impossible à vérifier sans le SDK .NET."));
-        }
-
-        var node = await RunDiagnosticCommandAsync("node", "--version");
-        checks.Add(new DoctorCheck(
-            "Node.js",
-            "Recette React",
-            node.ExitCode == 0,
-            false,
-            node.ExitCode == 0 ? node.StandardOutput.Trim() : node.GetFailureDetails("Node.js est introuvable.")));
-
-        var npm = await RunDiagnosticCommandAsync("npm", "--version");
-        checks.Add(new DoctorCheck(
-            "npm",
-            "Recette React",
-            npm.ExitCode == 0,
-            false,
-            npm.ExitCode == 0 ? npm.StandardOutput.Trim() : npm.GetFailureDetails("npm est introuvable.")));
-
-        var hasRequiredTools = checks.All(check => !check.Required || check.Available);
+        var diagnostic = await new LocalEnvironmentDoctor().CheckAsync();
         if (asJson)
         {
             Console.WriteLine(JsonSerializer.Serialize(new
             {
-                Checks = checks,
-                HasRequiredTools = hasRequiredTools
+                Checks = diagnostic.Checks,
+                diagnostic.HasRequiredTools
             }, JsonOptions));
         }
         else
@@ -496,7 +438,7 @@ internal static class Program
                 .AddColumn("État")
                 .AddColumn("Détail");
 
-            foreach (var check in checks)
+            foreach (var check in diagnostic.Checks)
             {
                 var state = check.Available
                     ? "[green]Disponible[/]"
@@ -512,80 +454,13 @@ internal static class Program
 
             AnsiConsole.Write(table);
             AnsiConsole.MarkupLine(
-                hasRequiredTools
+                diagnostic.HasRequiredTools
                     ? "[green]Les prérequis indispensables aux recettes .NET sont présents.[/]"
                     : "[red]Des prérequis indispensables manquent. Aucune installation ni modification n'a été effectuée.[/]");
             AnsiConsole.MarkupLine("Node.js et npm sont nécessaires uniquement à la recette React. Ce diagnostic est en lecture seule.");
         }
 
-        return hasRequiredTools ? 0 : 1;
-    }
-
-    private static async Task<DiagnosticCommandResult> RunDiagnosticCommandAsync(
-        string executable,
-        params string[] arguments)
-    {
-        ProcessCommand command;
-        try
-        {
-            command = ProcessCommandResolver.Resolve(executable, arguments);
-        }
-        catch (FileNotFoundException exception)
-        {
-            return new DiagnosticCommandResult(false, null, string.Empty, string.Empty, exception.Message);
-        }
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = command.Executable,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true
-        };
-        foreach (var argument in command.Arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        using var process = new Process { StartInfo = startInfo };
-        try
-        {
-            if (!process.Start())
-            {
-                return new DiagnosticCommandResult(false, null, string.Empty, string.Empty, $"Impossible de démarrer {executable}.");
-            }
-        }
-        catch (Exception exception) when (exception is Win32Exception or FileNotFoundException)
-        {
-            return new DiagnosticCommandResult(false, null, string.Empty, string.Empty, $"{executable} est introuvable.");
-        }
-
-        var outputTask = process.StandardOutput.ReadToEndAsync();
-        var errorTask = process.StandardError.ReadToEndAsync();
-        using var timeoutSource = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        try
-        {
-            await process.WaitForExitAsync(timeoutSource.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            if (!process.HasExited)
-            {
-                process.Kill(entireProcessTree: true);
-            }
-
-            await process.WaitForExitAsync(CancellationToken.None);
-            await Task.WhenAll(outputTask, errorTask);
-            return new DiagnosticCommandResult(false, null, outputTask.Result, errorTask.Result, $"{executable} a dépassé le délai de 10 secondes.");
-        }
-
-        return new DiagnosticCommandResult(
-            true,
-            process.ExitCode,
-            await outputTask,
-            await errorTask,
-            string.Empty);
+        return diagnostic.HasRequiredTools ? 0 : 1;
     }
 
     private static void DisplayFrameworks(IReadOnlyList<FrameworkDefinition> frameworks, bool asJson)
@@ -986,38 +861,4 @@ internal static class Program
 
     }
 
-    private sealed record DoctorCheck(
-        string Name,
-        string Scope,
-        bool Available,
-        bool Required,
-        string Details);
-
-    private sealed record DiagnosticCommandResult(
-        bool Started,
-        int? ExitCode,
-        string StandardOutput,
-        string StandardError,
-        string FailureDetails)
-    {
-        public string GetFailureDetails(string fallback)
-        {
-            if (!string.IsNullOrWhiteSpace(FailureDetails))
-            {
-                return FailureDetails;
-            }
-
-            if (!string.IsNullOrWhiteSpace(StandardError))
-            {
-                return StandardError.Trim();
-            }
-
-            if (!string.IsNullOrWhiteSpace(StandardOutput))
-            {
-                return StandardOutput.Trim();
-            }
-
-            return fallback;
-        }
-    }
 }
