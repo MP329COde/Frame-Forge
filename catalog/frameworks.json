@@ -788,5 +788,276 @@
     ],
     "associatedFrameworkIds": [],
     "recipeIds": []
+  },
+  {
+    "id": "axum",
+    "name": "Axum",
+    "language": "Rust",
+    "category": "Web API",
+    "description": "Bibliothèque HTTP Rust pour le routage et le traitement des requêtes, intégrée à l’écosystème Tokio et Tower.",
+    "documentationUrl": "https://docs.rs/axum/latest/axum/",
+    "creationCommand": "cargo new my-api",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des API et services HTTP asynchrones en Rust",
+      "Composer des routes avec des extracteurs de requête et des services Tower"
+    ],
+    "strengths": [
+      "Utilise les abstractions de service et le middleware de l’écosystème Tower",
+      "Propose une gestion déclarative des routes et des types de requête/réponse"
+    ],
+    "limitations": [
+      "La commande crée un projet Cargo ; les dépendances Axum et Tokio doivent être ajoutées séparément",
+      "Axum est conçu pour fonctionner avec Tokio et Hyper"
+    ],
+    "prerequisites": [
+      "Toolchain Rust avec Cargo",
+      "Dépendances Axum et Tokio ajoutées au projet"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "actix-web",
+    "name": "Actix Web",
+    "language": "Rust",
+    "category": "Web API",
+    "description": "Framework Rust asynchrone pour créer des applications web et des API HTTP.",
+    "documentationUrl": "https://actix.rs/docs/getting-started/",
+    "creationCommand": "cargo new my-api && cd my-api && cargo add actix-web",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP et des serveurs web en Rust",
+      "Créer des applications avec gestionnaires asynchrones et routage typé"
+    ],
+    "strengths": [
+      "Fournit un serveur HTTP, un routeur et des mécanismes d’extraction et de réponse",
+      "S’intègre à Cargo et aux types asynchrones de Rust"
+    ],
+    "limitations": [
+      "Nécessite l’apprentissage du modèle de propriété Rust et des API asynchrones"
+    ],
+    "prerequisites": [
+      "Toolchain Rust compatible avec la version Actix Web retenue",
+      "Cargo"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "gin",
+    "name": "Gin",
+    "language": "Go",
+    "category": "Web API",
+    "description": "Framework web Go pour créer des API HTTP avec routage, middleware et liaison des données.",
+    "documentationUrl": "https://gin-gonic.com/en/docs/quickstart/",
+    "creationCommand": "go mod init my-api && go get github.com/gin-gonic/gin",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API REST et des services HTTP en Go",
+      "Organiser des routes et des middleware dans un serveur web"
+    ],
+    "strengths": [
+      "Routeur HTTP et middleware intégrés",
+      "Liaison et validation des données de requête"
+    ],
+    "limitations": [
+      "Les abstractions et conventions propres à Gin ne sont pas directement interchangeables avec net/http seul"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version de Gin retenue"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "echo",
+    "name": "Echo",
+    "language": "Go",
+    "category": "Web API",
+    "description": "Framework web Go minimaliste avec routeur, middleware et gestion des échanges HTTP.",
+    "documentationUrl": "https://echo.labstack.com/guide/quickstart/",
+    "creationCommand": "go mod init my-api && go get github.com/labstack/echo/v4",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API et applications web en Go",
+      "Composer routes et middleware autour d’un serveur HTTP"
+    ],
+    "strengths": [
+      "API de routage compacte avec gestion centralisée du contexte de requête",
+      "Middleware fourni pour les besoins courants"
+    ],
+    "limitations": [
+      "L’application et son architecture restent à assembler à partir des composants du framework"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version d’Echo retenue"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "fiber",
+    "name": "Fiber",
+    "language": "Go",
+    "category": "Web API",
+    "description": "Framework web Go inspiré d’Express et construit sur le moteur HTTP fasthttp.",
+    "documentationUrl": "https://docs.gofiber.io/",
+    "creationCommand": "go mod init my-api && go get github.com/gofiber/fiber/v3",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API et services web en Go",
+      "Développer des routes et middleware avec une API familière aux utilisateurs d’Express"
+    ],
+    "strengths": [
+      "API de routage et middleware inspirée d’Express",
+      "Construit sur fasthttp et propose une configuration compacte"
+    ],
+    "limitations": [
+      "Basé sur fasthttp plutôt que net/http ; certaines bibliothèques et conventions Go standard ne sont pas compatibles directement"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version de Fiber retenue"
+    ],
+    "associatedFrameworkIds": [
+      "express"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "spring-boot",
+    "name": "Spring Boot",
+    "language": "Java, Kotlin",
+    "category": "Web API",
+    "description": "Cadre Spring pour créer des applications JVM autonomes avec configuration et serveurs embarqués.",
+    "documentationUrl": "https://spring.io/quickstart/",
+    "creationCommand": "spring init --dependencies=web my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API, applications web et services JVM",
+      "Déployer une application Spring comme processus autonome"
+    ],
+    "strengths": [
+      "Auto-configuration et serveurs web intégrés",
+      "Écosystème étendu de dépendances et d’intégrations Spring"
+    ],
+    "limitations": [
+      "L’auto-configuration et l’écosystème peuvent augmenter la complexité et la consommation de ressources"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version de Spring Boot retenue",
+      "Spring Boot CLI pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "quarkus",
+    "name": "Quarkus",
+    "language": "Java, Kotlin",
+    "category": "Web API",
+    "description": "Framework Java orienté cloud-native avec outils de développement et options de déploiement JVM ou natif.",
+    "documentationUrl": "https://quarkus.io/guides/getting-started/",
+    "creationCommand": "quarkus create app org.acme:my-app --extension=rest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API REST et des services Java",
+      "Déployer des applications sur la JVM ou en exécutable natif"
+    ],
+    "strengths": [
+      "Mode de développement avec rechargement à chaud et extensions intégrées",
+      "Prise en charge des déploiements JVM et natifs"
+    ],
+    "limitations": [
+      "Les extensions, versions du JDK et options de compilation doivent être compatibles entre elles"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version Quarkus retenue",
+      "Apache Maven ou Gradle pour le build",
+      "CLI Quarkus pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "micronaut",
+    "name": "Micronaut",
+    "language": "Java, Kotlin, Groovy",
+    "category": "Web API",
+    "description": "Framework JVM pour créer des microservices et applications avec injection de dépendances à la compilation.",
+    "documentationUrl": "https://guides.micronaut.io/latest/creating-your-first-micronaut-app-gradle-java.html",
+    "creationCommand": "mn create-app my-app --build=gradle --lang=java",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des microservices et API sur la JVM",
+      "Créer des applications adaptées aux démarrages rapides et aux environnements contraints"
+    ],
+    "strengths": [
+      "Traite une partie de l’injection de dépendances à la compilation",
+      "CLI et générateur d’applications avec plusieurs langages et systèmes de build"
+    ],
+    "limitations": [
+      "Les processeurs d’annotations et choix de build doivent être configurés selon le langage et les extensions utilisés"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version Micronaut retenue",
+      "Micronaut CLI pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "ktor",
+    "name": "Ktor",
+    "language": "Kotlin",
+    "category": "Web API",
+    "description": "Framework Kotlin asynchrone pour créer des serveurs et clients HTTP modulaires.",
+    "documentationUrl": "https://ktor.io/docs/server-create-a-new-project.html",
+    "creationCommand": "ktor new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des services HTTP et des API en Kotlin",
+      "Créer des applications serveur configurées avec des plugins"
+    ],
+    "strengths": [
+      "Architecture modulaire à plugins et options de configuration flexibles",
+      "Générateur de projet avec plusieurs systèmes de build et moteurs serveur"
+    ],
+    "limitations": [
+      "La configuration serveur et les plugins doivent être sélectionnés selon le projet"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version de Ktor retenue",
+      "Ktor CLI ou accès au générateur officiel"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "vapor",
+    "name": "Vapor",
+    "language": "Swift",
+    "category": "Web API",
+    "description": "Framework serveur Swift pour créer des API, applications web et services HTTP.",
+    "documentationUrl": "https://docs.vapor.codes/getting-started/hello-world/",
+    "creationCommand": "vapor new my-app -n",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP et services backend en Swift",
+      "Partager les modèles et outils Swift entre serveur et autres applications Apple"
+    ],
+    "strengths": [
+      "Outils Swift natifs avec dépendances gérées par Swift Package Manager",
+      "Toolbox officielle pour créer un projet de démarrage"
+    ],
+    "limitations": [
+      "L’écosystème serveur Swift est plus restreint que les écosystèmes JVM, Node.js ou .NET"
+    ],
+    "prerequisites": [
+      "Toolchain Swift compatible avec le modèle Vapor",
+      "Vapor Toolbox"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
   }
 ]

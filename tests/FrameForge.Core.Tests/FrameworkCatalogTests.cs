@@ -131,7 +131,17 @@ public sealed class FrameworkCatalogTests
             "hono",
             "flask",
             "litestar",
-            "symfony"
+            "symfony",
+            "axum",
+            "actix-web",
+            "gin",
+            "echo",
+            "fiber",
+            "spring-boot",
+            "quarkus",
+            "micronaut",
+            "ktor",
+            "vapor"
         };
 
         foreach (var frameworkId in frameworkIds)
