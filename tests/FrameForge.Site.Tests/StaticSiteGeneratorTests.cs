@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using FrameForge.Core;
 using FrameForge.Site;
@@ -136,6 +137,84 @@ public sealed class StaticSiteGeneratorTests
     }
 
     [Fact]
+    public async Task Generate_CssTracksEveryTokenAndThemeFromSource()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var outputDirectory = Path.Combine(root, "site");
+            StaticSiteGenerator.Generate(CreateCatalog("Description"), outputDirectory);
+            var css = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "assets", "site.css"));
+            using var source = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "design", "tokens.json")));
+            var blocks = Regex.Matches(css, @"(?s)(?<![\w-]):root\s*\{([^}]*)\}")
+                .Select(match => Regex.Matches(match.Groups[1].Value, @"--([a-z0-9-]+):\s*([^;]+);")
+                    .ToDictionary(item => item.Groups[1].Value, item => item.Groups[2].Value.Trim(), StringComparer.Ordinal))
+                .ToArray();
+            Assert.Equal(4, blocks.Length);
+            var themes = new[] { "dark", "light", "contrast" };
+            var expected = themes.Select(_ => new Dictionary<string, string>(StringComparer.Ordinal)).ToArray();
+            foreach (var category in source.RootElement.EnumerateObject()
+                .Where(property => property.Name is not ("name" or "version" or "type")))
+            {
+                foreach (var token in category.Value.GetProperty("tokens").EnumerateArray())
+                {
+                    var name = token.GetProperty("name").GetString()!;
+                    var value = token.GetProperty("value");
+                    for (var index = 0; index < themes.Length; index++)
+                    {
+                        if (value.ValueKind == JsonValueKind.Object)
+                        {
+                            expected[index].Add(name, ToCss(value.GetProperty(themes[index])));
+                        }
+                        else if (index == 0)
+                        {
+                            expected[index].Add(name, ToCss(value));
+                        }
+                    }
+                }
+            }
+
+            var type = source.RootElement.GetProperty("type");
+            foreach (var family in type.GetProperty("families").EnumerateObject())
+            {
+                expected[0].Add($"font-family-{family.Name}", ToCss(family.Value));
+            }
+
+            foreach (var group in type.GetProperty("groups").EnumerateArray())
+            {
+                foreach (var style in group.GetProperty("styles").EnumerateArray())
+                {
+                    var prefix = $"type-{style.GetProperty("name").GetString()}";
+                    expected[0].Add($"{prefix}-family", $"var(--font-family-{group.GetProperty("family").GetString()})");
+                    foreach (var property in style.EnumerateObject().Where(property => property.Name is not ("name" or "usage" or "sample")))
+                    {
+                        var suffix = Regex.Replace(property.Name, "[A-Z]", match => "-" + match.Value.ToLowerInvariant());
+                        expected[0].Add($"{prefix}-{suffix}", ToCss(property.Value));
+                    }
+                }
+            }
+
+            for (var index = 0; index < themes.Length; index++)
+            {
+                Assert.Equal(expected[index].OrderBy(pair => pair.Key), blocks[index].OrderBy(pair => pair.Key));
+            }
+
+            Assert.Empty(blocks[3]);
+            Assert.Equal(expected.Sum(block => block.Count), Regex.Matches(css, @"--[a-z0-9-]+:\s*[^;]+;").Count);
+            Assert.Matches(@"(?s)@media \(prefers-color-scheme: light\)\s*\{\s*:root\s*\{\s*color-scheme: light;", css);
+            Assert.Matches(@"(?s)@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{\s*color-scheme: dark;", css);
+            Assert.True(css.IndexOf("@media (prefers-color-scheme: light)", StringComparison.Ordinal)
+                < css.IndexOf("@media (prefers-contrast: more)", StringComparison.Ordinal));
+            Assert.Contains(".button.primary { background: var(--brand); color: var(--on-brand);", css, StringComparison.Ordinal);
+            Assert.Contains(".text-link { color: var(--brand-text); }", css, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Generate_RefusesExistingDestinationWithoutChangingIt()
     {
         var root = CreateTemporaryDirectory();
@@ -153,6 +232,12 @@ public sealed class StaticSiteGeneratorTests
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static string ToCss(JsonElement value)
+    {
+        var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : value.GetRawText();
+        return text.StartsWith('{') && text.EndsWith('}') ? $"var(--{text[1..^1]})" : text;
     }
 
     private static FrameworkCatalog CreateCatalog(string description, string name = "React", string supportLevel = "experimental")

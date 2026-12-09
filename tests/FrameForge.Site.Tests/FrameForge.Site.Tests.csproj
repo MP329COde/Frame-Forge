@@ -17,5 +17,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/FrameForge.Core/FrameForge.Core.csproj" />
     <ProjectReference Include="../../src/FrameForge.Site/FrameForge.Site.csproj" />
+    <None Include="../../design/tokens.json" Link="design/tokens.json" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

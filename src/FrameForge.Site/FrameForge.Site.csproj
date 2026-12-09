@@ -7,5 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
     <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../design/tokens.json" LogicalName="FrameForge.Site.tokens.json" />
   </ItemGroup>
 </Project>

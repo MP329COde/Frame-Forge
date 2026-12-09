@@ -26,19 +26,21 @@ public static class StaticSiteGenerator
             throw new IOException($"La destination existe déjà ; aucun fichier ne sera écrasé : {fullOutputDirectory}");
         }
 
+        var styles = DesignTokens.CreateStyles() + Environment.NewLine + SiteStyles;
         var stagingDirectory = Path.Combine(
             parentDirectory,
             $".{Path.GetFileName(fullOutputDirectory)}.frameforge-{Guid.NewGuid():N}.tmp");
         Directory.CreateDirectory(stagingDirectory);
         try
         {
-            WriteSite(stagingDirectory, catalog);
+            WriteSite(stagingDirectory, catalog, styles);
             Directory.Move(stagingDirectory, fullOutputDirectory);
         }
         catch (Exception generationException) when (
             generationException is IOException
                 or UnauthorizedAccessException
                 or ArgumentException
+                or JsonException
                 or InvalidOperationException)
         {
             if (Directory.Exists(stagingDirectory))
@@ -61,10 +63,10 @@ public static class StaticSiteGenerator
         }
     }
 
-    private static void WriteSite(string root, FrameworkCatalog catalog)
+    private static void WriteSite(string root, FrameworkCatalog catalog, string styles)
     {
         Directory.CreateDirectory(Path.Combine(root, "assets"));
-        WriteFile(root, "assets/site.css", SiteStyles);
+        WriteFile(root, "assets/site.css", styles);
         WriteFile(root, "assets/site.js", SiteScript);
         WriteFile(root, "assets/composer.js", ComposerScript);
         WritePage(root, "index.html", "Des projets de développement, en toute maîtrise", HomePage(catalog), 0);
@@ -402,48 +404,40 @@ public static class StaticSiteGenerator
 
     private const string SiteStyles = """
         :root {
-          color-scheme: light dark;
-          --background: #0f1115;
-          --surface: #171a21;
-          --raised: #1f232c;
-          --border: #2a2f3a;
-          --text: #e8eaee;
-          --muted: #9aa1ae;
-          --accent: #ff7a3d;
-          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          font-family: var(--font-family-sans);
         }
         * { box-sizing: border-box; }
-        body { margin: 0; background: var(--background); color: var(--text); line-height: 1.6; }
+        body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
         a { color: inherit; }
         .site-header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem max(1.25rem, calc((100% - 72rem) / 2)); background: var(--surface); border-bottom: 1px solid var(--border); }
         .site-header nav, footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
-        .brand { color: var(--accent); font-weight: 750; font-size: 1.25rem; text-decoration: none; }
+        .brand { color: var(--brand-text); font-weight: 750; font-size: 1.25rem; text-decoration: none; }
         main { width: min(72rem, calc(100% - 2.5rem)); margin: 0 auto; min-height: 70vh; }
         .hero { padding: clamp(4rem, 10vw, 8rem) 0 4rem; max-width: 52rem; }
         h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -.04em; margin: .25rem 0 1rem; }
         h2 { line-height: 1.2; }
         .page-heading { padding: 3.5rem 0 2rem; }
-        .eyebrow, .meta, .support-note { color: var(--muted); }
+        .eyebrow, .meta, .support-note { color: var(--text-muted); }
         .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 700; }
         .actions, .section-heading, .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
         .actions { justify-content: flex-start; flex-wrap: wrap; margin: 1.5rem 0; }
-        .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--raised); color: var(--text); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
-        .button.primary { background: var(--accent); color: #15171c; border-color: var(--accent); }
+        .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-raised); color: var(--text); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+        .button.primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
         .button:disabled { opacity: .5; cursor: not-allowed; }
         .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin: 1.5rem 0 3rem; }
         .card, .content-panel, .notice { padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
         .card h2 { margin: 0; font-size: 1.2rem; }
-        .card p { color: var(--muted); }
+        .card p { color: var(--text-muted); }
         .card-heading { align-items: flex-start; }
-        .badge { flex: 0 0 auto; padding: .2rem .55rem; background: var(--raised); border: 1px solid var(--border); border-radius: 999px; font-size: .78rem; }
-        .text-link { color: var(--accent); }
-        .notice { margin: 2rem 0; border-left: 4px solid var(--accent); }
+        .badge { flex: 0 0 auto; padding: .2rem .55rem; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 999px; font-size: .78rem; }
+        .text-link { color: var(--brand-text); }
+        .notice { margin: 2rem 0; border-left: 4px solid var(--brand); }
         .notice h2 { margin-top: 0; }
         .compact { margin: .5rem 0; padding: .8rem 1rem; }
         .filters { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
-        .filters p { margin: 0 0 .4rem auto; color: var(--muted); }
+        .filters p { margin: 0 0 .4rem auto; color: var(--text-muted); }
         label { display: grid; gap: .4rem; font-weight: 650; }
-        input, select { width: 100%; min-height: 2.6rem; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--raised); color: var(--text); font: inherit; }
+        input, select { width: 100%; min-height: 2.6rem; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface-raised); color: var(--text); font: inherit; }
         .filters input { min-width: min(20rem, 80vw); }
         .filters select { min-width: 14rem; }
         .composer { display: grid; gap: 1.1rem; max-width: 48rem; }
@@ -451,30 +445,16 @@ public static class StaticSiteGenerator
         .composer .checkbox input { width: 1.1rem; min-height: 1.1rem; margin-top: .3rem; }
         .composer fieldset { display: grid; gap: .75rem; border: 1px solid var(--border); border-radius: .5rem; }
         .composer fieldset[hidden] { display: none; }
-        .command-output pre, pre { max-width: 100%; overflow: auto; padding: 1rem; border-radius: .5rem; background: var(--raised); white-space: pre-wrap; overflow-wrap: anywhere; }
-        .empty-state { color: var(--muted); }
-        footer { margin-top: 4rem; border-top: 1px solid var(--border); border-bottom: 0; color: var(--muted); }
+        .command-output pre, pre { max-width: 100%; overflow: auto; padding: 1rem; border-radius: .5rem; background: var(--surface-raised); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-family-mono); }
+        .empty-state { color: var(--text-muted); }
+        footer { margin-top: 4rem; border-top: 1px solid var(--border); border-bottom: 0; color: var(--text-muted); }
         @media (max-width: 42rem) {
           .site-header, footer { align-items: flex-start; flex-direction: column; }
           .site-header nav { gap: .7rem; }
           .filters p { width: 100%; margin-left: 0; }
         }
         @media (prefers-contrast: more) {
-          :root { --border: #aaa; --muted: #d3d3d3; }
           a, button, input, select { outline-offset: 3px; }
-        }
-        @media (prefers-color-scheme: light) {
-          :root {
-            color-scheme: light;
-            --background: #f7f7f5;
-            --surface: #fff;
-            --raised: #fff;
-            --border: #e2e2dd;
-            --text: #15171c;
-            --muted: #5b6270;
-            --accent: #d9531a;
-          }
-          .button.primary { color: #fff; }
         }
         """;
 
