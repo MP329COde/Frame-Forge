@@ -853,6 +853,37 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task NewProjectWizardFormatsAnEquivalentCliCommandWithModuleAndQuotedPath()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outputDirectory = Path.Combine(directory, "sortie avec espace");
+        Directory.CreateDirectory(outputDirectory);
+        try
+        {
+            var wizard = CreateViewModel().NewProjectScreen;
+            wizard.NewProjectName = "WizardCommand";
+            wizard.OutputDirectory = outputDirectory;
+            wizard.ToggleModuleCommand.Execute(
+                wizard.ModuleOptions.Single(option => option.Module.Id == "db"));
+
+            await wizard.PreviewProjectPlanCommand.ExecuteAsync(null);
+
+            Assert.True(wizard.HasEquivalentCliCommand);
+            Assert.Equal(
+                $"frameforge new WizardCommand --template asp-net-core --dir '{outputDirectory}' --with db --yes",
+                wizard.EquivalentCliCommand);
+
+            wizard.NewProjectName = "ChangedCommand";
+
+            Assert.False(wizard.HasEquivalentCliCommand);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task FrameworkDetailsExposeAndCopyOfficialAndFrameForgeCommands()
     {
         var viewModel = CreateViewModel();
@@ -1328,8 +1359,13 @@ public sealed class MainWindowViewModelTests
             await logUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
             Assert.True(projectScreen.HasGenerationLog);
-            Assert.Contains("OUT · Sortie en cours", projectScreen.GenerationLog);
-            Assert.Contains("ERR · Avertissement de test", projectScreen.GenerationLog);
+            var standardOutputLine = Assert.Single(
+                projectScreen.GenerationLog,
+                line => line.EndsWith("OUT · Sortie en cours", StringComparison.Ordinal));
+            Assert.Matches(@"^\d{2}:\d{2}:\d{2}\.\d{3} ", standardOutputLine);
+            Assert.Contains(
+                projectScreen.GenerationLog,
+                line => line.EndsWith("ERR · Avertissement de test", StringComparison.Ordinal));
         }
         finally
         {

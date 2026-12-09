@@ -182,7 +182,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **WIZ-02** Étape 1 : nom et grille de frameworks avec recherche dans les métadonnées du catalogue.
 - [x] **WIZ-03** Étape 2 : sélection des modules compatibles, résolution automatique des dépendances et affichage des conflits.
 - [x] **WIZ-04** Étape 3 : sélecteur natif du dossier et affichage du gestionnaire imposé par la recette ; masquer les choix non déclarés.
-- [ ] **WIZ-05** Étape 4 : récapitulatif, plan, commande équivalente, journal horodaté, annulation.
+- [x] **WIZ-05** Étape 4 : récapitulatif du plan, commande CLI équivalente copiable, journal horodaté et annulation.
 - [ ] **WIZ-06** « Ouvrir le projet » après succès.
 - [ ] **WIZ-07** Déclarer dans les recettes les choix d'architecture, licence et initialisation Git, puis les appliquer aux générateurs. **BLOQUÉ :** aucune option n'est définie par les recettes actuelles ; la licence implique un choix de politique produit et aucun de ces paramètres n'est consommé par les générateurs déclarés.
 

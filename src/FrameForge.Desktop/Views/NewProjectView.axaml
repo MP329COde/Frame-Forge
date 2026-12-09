@@ -199,6 +199,22 @@
                   IsEnabled="{Binding CanPreviewProjectPlan}">
             Préparer le plan
           </Button>
+          <Border IsVisible="{Binding HasEquivalentCliCommand}" Classes="card" Padding="12">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="Commande CLI équivalente" Classes="section-title"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Classes="nav"
+                        Command="{Binding Shell.CopyTextCommand}"
+                        CommandParameter="{Binding EquivalentCliCommand}"
+                        AutomationProperties.Name="Copier la commande CLI équivalente">
+                  Copier
+                </Button>
+              </Grid>
+              <TextBlock Text="{Binding EquivalentCliCommand}"
+                         FontFamily="Menlo, Consolas, monospace" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
           <Border IsVisible="{Binding HasPlanPreview}"
                   CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
                   Padding="12">

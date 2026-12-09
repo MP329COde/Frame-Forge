@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -120,6 +121,12 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     public bool IsReviewWizardStep => CurrentWizardStep == 4;
 
     public bool HasPlanPreview => pendingPlan is not null;
+
+    public string EquivalentCliCommand => pendingPlan is null
+        ? string.Empty
+        : FormatEquivalentCliCommand(pendingPlan, SelectedModuleIds, AllowNetworkAccess);
+
+    public bool HasEquivalentCliCommand => !string.IsNullOrWhiteSpace(EquivalentCliCommand);
 
     public bool HasSelectedPreset => !string.IsNullOrWhiteSpace(SelectedPresetName);
 
@@ -308,6 +315,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         }
 
         OnPropertyChanged(nameof(HasPlanPreview));
+        OnPropertyChanged(nameof(EquivalentCliCommand));
+        OnPropertyChanged(nameof(HasEquivalentCliCommand));
         OnPropertyChanged(nameof(IsNetworkTemplate));
         OnPropertyChanged(nameof(HasGenerationMessage));
         OnPropertyChanged(nameof(HasGenerationOutput));
@@ -384,6 +393,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             OnPropertyChanged(nameof(HasGenerationMessage));
             OnPropertyChanged(nameof(HasGenerationOutput));
             OnPropertyChanged(nameof(HasPlanPreview));
+            OnPropertyChanged(nameof(EquivalentCliCommand));
+            OnPropertyChanged(nameof(HasEquivalentCliCommand));
             OnPropertyChanged(nameof(IsNetworkTemplate));
             OnPropertyChanged(nameof(CanPreviewProjectPlan));
             OnPropertyChanged(nameof(CanGenerateProject));
@@ -571,6 +582,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     partial void OnAllowNetworkAccessChanged(bool value)
     {
         OnPropertyChanged(nameof(CanGenerateProject));
+        OnPropertyChanged(nameof(EquivalentCliCommand));
         GenerateProjectCommand.NotifyCanExecuteChanged();
     }
 
@@ -605,7 +617,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         var streamLabel = output.Stream == ProjectGenerationOutputStream.StandardError ? "ERR" : "OUT";
         lock (generationLogLock)
         {
-            GenerationLog.Add($"{streamLabel} · {output.Text}");
+            var timestamp = DateTimeOffset.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+            GenerationLog.Add($"{timestamp} {streamLabel} · {output.Text}");
             OnPropertyChanged(nameof(HasGenerationLog));
         }
     }
@@ -616,6 +629,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         PlanPreviewText = string.Empty;
         IsPlanReviewed = false;
         OnPropertyChanged(nameof(HasPlanPreview));
+        OnPropertyChanged(nameof(EquivalentCliCommand));
+        OnPropertyChanged(nameof(HasEquivalentCliCommand));
         OnPropertyChanged(nameof(IsNetworkTemplate));
         OnPropertyChanged(nameof(CanPreviewProjectPlan));
         OnPropertyChanged(nameof(CanGenerateProject));
@@ -734,6 +749,49 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         lines.Add("Le téléchargement des dépendances du projet n'est pas automatique.");
 
         return string.Join(Environment.NewLine, lines);
+    }
+
+    private static string FormatEquivalentCliCommand(
+        ProjectGenerationPlan plan,
+        IReadOnlyList<string> requestedModuleIds,
+        bool allowNetworkAccess)
+    {
+        var arguments = new List<string>
+        {
+            "new",
+            plan.ProjectName,
+            "--template",
+            plan.TemplateId,
+            "--dir",
+            Path.GetDirectoryName(plan.TargetPath)
+                ?? throw new InvalidOperationException("La destination du plan ne contient pas de dossier parent.")
+        };
+        if (requestedModuleIds.Count > 0)
+        {
+            arguments.Add("--with");
+            arguments.Add(string.Join(",", requestedModuleIds));
+        }
+
+        if (plan.RequiresNetwork && allowNetworkAccess)
+        {
+            arguments.Add("--allow-network");
+        }
+
+        arguments.Add("--yes");
+        return "frameforge " + string.Join(" ", arguments.Select(QuoteCommandArgument));
+    }
+
+    private static string QuoteCommandArgument(string argument)
+    {
+        if (argument.All(character =>
+            char.IsLetterOrDigit(character) || character is '_' or '-' or '.' or '/' or '\\' or ':'))
+        {
+            return argument;
+        }
+
+        return OperatingSystem.IsWindows()
+            ? $"'{argument.Replace("'", "''", StringComparison.Ordinal)}'"
+            : $"'{argument.Replace("'", "'\\''", StringComparison.Ordinal)}'";
     }
 
     private static string FormatProcessOutput(string standardOutput, string standardError)
