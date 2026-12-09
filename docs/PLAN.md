@@ -199,7 +199,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Dépendances
 - [x] **DEP-01** Analyse NuGet.
-- [ ] **DEP-02** Analyse npm.
+- [x] **DEP-02** Analyse npm.
 - [ ] **DEP-03** Analyse pip / uv.
 - [ ] **DEP-04** Analyse Cargo.
 - [ ] **DEP-05** Écran : choix du projet, filtres Tous / En retard / Alertes, sélection.

@@ -1,8 +1,6 @@
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
-using Microsoft.Win32.SafeHandles;
 
 namespace FrameForge.Infrastructure;
 
@@ -483,7 +481,7 @@ public static class LocalNuGetDependencyAnalyzer
     private static byte[] ReadBytes(string path, int maximum)
     {
         Require(Exists(path), NuGetAnalysisStatus.Missing);
-        using var stream = OpenRead(path);
+        using var stream = SafeLocalFile.OpenRead(path);
         Require(stream.CanSeek && stream.Length <= maximum);
         using var buffer = new MemoryStream();
         var bytes = new byte[8192];
@@ -497,46 +495,4 @@ public static class LocalNuGetDependencyAnalyzer
         return buffer.ToArray();
     }
 
-    private static FileStream OpenRead(string path)
-    {
-        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
-        {
-            return File.OpenRead(path);
-        }
-
-        // Directory handles prevent following an ancestor replaced with a link during the read.
-        var noFollow = OperatingSystem.IsMacOS() ? 0x100 : 0x20000;
-        var directoryOnly = OperatingSystem.IsMacOS() ? 0x100000 : 0x10000;
-        var nonBlocking = OperatingSystem.IsMacOS() ? 0x4 : 0x800;
-        var root = Path.GetPathRoot(path)!;
-        var descriptor = Open(root, noFollow | directoryOnly);
-        Require(descriptor >= 0, NuGetAnalysisStatus.Unavailable);
-        var handle = new SafeFileHandle((IntPtr)descriptor, ownsHandle: true);
-        try
-        {
-            var parts = Path.GetRelativePath(root, path).Split(Path.DirectorySeparatorChar);
-            for (var index = 0; index < parts.Length; index++)
-            {
-                var last = index == parts.Length - 1;
-                descriptor = OpenAt(handle, parts[index], noFollow | (last ? nonBlocking : directoryOnly));
-                Require(descriptor >= 0, NuGetAnalysisStatus.Unavailable);
-                var next = new SafeFileHandle((IntPtr)descriptor, ownsHandle: true);
-                handle.Dispose();
-                handle = next;
-            }
-
-            return new FileStream(handle, FileAccess.Read);
-        }
-        catch
-        {
-            handle.Dispose();
-            throw;
-        }
-    }
-
-    [DllImport("libc", EntryPoint = "open", ExactSpelling = true)]
-    private static extern int Open([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
-
-    [DllImport("libc", EntryPoint = "openat", ExactSpelling = true)]
-    private static extern int OpenAt(SafeFileHandle directory, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
 }
