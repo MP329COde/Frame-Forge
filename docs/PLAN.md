@@ -139,7 +139,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SHELL-03** Icônes vectorielles de style Lucide (trait 1,5 px) à la place des caractères Unicode ; les libellés, infobulles et noms accessibles des commandes sont conservés.
 - [x] **SHELL-04** Logos réels dans l'en-tête (variantes claire et sombre) et icône d'application. L'icône de fenêtre est dérivée du `FrameForgeMark.svg` existant et chargée comme ressource Avalonia.
 - [x] **SHELL-05** Recherche d'en-tête ouvrant la palette, comme la maquette ; les termes saisis sont traités par les commandes/fiches réelles, pas par un champ de catalogue séparé.
-- [ ] **SHELL-06** Palette : nouvelles pages et bascule de thème.
+- [x] **SHELL-06** Palette : pages réellement disponibles et bascule de thème ; les destinations dépendant du catalogue ou de recettes absents ne sont pas proposées.
 - [ ] **SHELL-07** Raccourcis Cmd/Ctrl + N, P, J, B et virgule.
 - [ ] **SHELL-08** Retour en haut de page à chaque navigation.
 - [ ] **SHELL-09** Panneau latéral d'aperçu d'un framework (réutilisé par catalogue et description).

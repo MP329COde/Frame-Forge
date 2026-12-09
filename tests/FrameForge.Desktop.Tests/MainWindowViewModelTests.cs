@@ -159,11 +159,20 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void PaletteWithMissingCatalogStillOffersPagesAndThemesAndRejectsStaleEntries()
+    public void PaletteWithMissingCatalogOffersOnlyAvailablePagesAndThemes()
     {
         var viewModel = new MainWindowViewModel(null, "unavailable", new FakeProjectGenerationService());
         viewModel.OpenPaletteCommand.Execute(null);
-        var entry = viewModel.FilteredPaletteEntries.Single(item => item.Label == "Ouvrir : Catalogue");
+        var entry = viewModel.FilteredPaletteEntries.Single(item => item.Label == "Ouvrir : Accueil");
+        Assert.Contains(viewModel.FilteredPaletteEntries, item => item.Label == "Ouvrir : Projets");
+        Assert.DoesNotContain(viewModel.FilteredPaletteEntries, item =>
+            item.Label is "Ouvrir : Décrire un projet"
+                or "Ouvrir : Catalogue"
+                or "Ouvrir : Comparer"
+                or "Ouvrir : Nouveau projet");
+        Assert.Equal(
+            viewModel.ThemeOptions.Count,
+            viewModel.FilteredPaletteEntries.Count(item => item.Kind == "Thème"));
         Assert.DoesNotContain(viewModel.FilteredPaletteEntries, item => item.Kind is "Framework" or "Projet");
         viewModel.PaletteQuery = "nothing";
         viewModel.ExecutePaletteEntryCommand.Execute(entry);

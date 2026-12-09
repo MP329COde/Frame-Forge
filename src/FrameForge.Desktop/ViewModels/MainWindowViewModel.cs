@@ -248,12 +248,23 @@ public partial class MainWindowViewModel : ObservableObject
         paletteEntries.AddRange(
         [
             new("Ouvrir : Accueil", "Page", "home", NavigateHomeCommand),
-            new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand),
-            new("Ouvrir : Décrire un projet", "Page", "describe", NavigateToDescriptionCommand),
-            new("Ouvrir : Catalogue", "Page", "catalog", NavigateToCatalogCommand),
-            new("Ouvrir : Comparer", "Page", "compare", NavigateToCompareCommand),
-            new("Ouvrir : Nouveau projet", "Page", "new project", NavigateToNewProjectCommand)
+            new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand)
         ]);
+        if (HasCatalog)
+        {
+            paletteEntries.AddRange(
+            [
+                new("Ouvrir : Décrire un projet", "Page", "describe", NavigateToDescriptionCommand),
+                new("Ouvrir : Catalogue", "Page", "catalog", NavigateToCatalogCommand),
+                new("Ouvrir : Comparer", "Page", "compare", NavigateToCompareCommand)
+            ]);
+        }
+
+        if (HasProjectTemplates)
+        {
+            paletteEntries.Add(new("Ouvrir : Nouveau projet", "Page", "new project", NavigateToNewProjectCommand));
+        }
+
         foreach (var theme in ThemeOptions)
         {
             paletteEntries.Add(new($"Thème : {theme}", "Thème", "theme", SelectThemeCommand, theme));
