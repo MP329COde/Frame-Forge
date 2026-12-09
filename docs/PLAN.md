@@ -128,7 +128,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **CLI-10** `instance login|status|sync|logout`, clé saisie masquée ou par stdin. **BLOQUÉ :** l'ADR REPO-04 exclut l'instance « Cloud » et aucun protocole/end-point auto-hébergé n'est encore défini ; ne pas inventer une authentification ou une synchronisation distante.
 - [x] **CLI-11** `config get|set` pour le thème et les favoris validés du catalogue, sans exposer l'historique privé.
 - [x] **CLI-12** Codes de sortie documentés dans [`docs/CLI.md`](CLI.md).
-- [ ] **CLI-13** `--json` sur toutes les commandes de lecture.
+- [x] **CLI-13** `--json` sur toutes les commandes de lecture (liste complète dans [`docs/CLI.md`](CLI.md)).
 - [ ] **CLI-14** Complétion shell, `NO_COLOR`, mode non interactif.
 - [ ] **CLI-15** Créer `FrameForge.Cli.Tests`.
 

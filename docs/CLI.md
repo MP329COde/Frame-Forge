@@ -11,3 +11,7 @@ Les commandes `frameforge` utilisent les codes suivants :
 | `130` | L'exécution a été interrompue par Ctrl+C ; le processus actif est annulé lorsque la commande le permet. |
 
 `project run <script>` renvoie le code de sortie du processus lancé. Il peut donc retourner un autre code que ceux de FrameForge.
+
+## Sorties JSON
+
+Les commandes de lecture acceptent `--json` : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `template list`, `project list` et `config get`. Les aperçus de commandes de création ou d'exécution (`new --dry-run` et `project run --dry-run`) restent des plans lisibles par un humain et ne lancent aucun processus.
