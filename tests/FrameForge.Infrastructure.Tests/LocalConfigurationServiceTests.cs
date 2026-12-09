@@ -13,13 +13,18 @@ public sealed class LocalConfigurationServiceTests
             "asp-net-core",
             Path.Combine(Path.GetTempPath(), "Demo"),
             DateTimeOffset.UtcNow);
-        var preferences = new LocalPreferences("Sombre", ["react"], [recentProject]);
+        var preferences = new LocalPreferences("Sombre", ["react"], [recentProject],
+            "Compacte", true, "Projets", false);
 
         var updated = LocalConfigurationService.SetTheme(preferences, "Contraste élevé");
 
         Assert.Equal("Contraste élevé", updated.Theme);
         Assert.Equal(["react"], updated.FavoriteFrameworkIds);
         Assert.Equal([recentProject], updated.RecentProjects);
+        Assert.Equal("Compacte", updated.Density);
+        Assert.True(updated.SidebarCollapsed);
+        Assert.Equal("Projets", updated.StartPage);
+        Assert.False(updated.NotificationsEnabled);
     }
 
     [Theory]
@@ -35,11 +40,16 @@ public sealed class LocalConfigurationServiceTests
     public void SetFavoriteFrameworksValidatesAndCanonicalizesIds()
     {
         var updated = LocalConfigurationService.SetFavoriteFrameworks(
-            new LocalPreferences("Clair", []),
+            new LocalPreferences("Clair", [], density: "Compacte", sidebarCollapsed: true,
+                startPage: "Activité", notificationsEnabled: false),
             "react, asp-net-core",
             FrameworkCatalog.LoadEmbedded());
 
         Assert.Equal(["react", "asp-net-core"], updated.FavoriteFrameworkIds);
+        Assert.Equal("Compacte", updated.Density);
+        Assert.True(updated.SidebarCollapsed);
+        Assert.Equal("Activité", updated.StartPage);
+        Assert.False(updated.NotificationsEnabled);
     }
 
     [Fact]

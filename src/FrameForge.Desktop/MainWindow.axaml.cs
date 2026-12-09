@@ -89,6 +89,7 @@ public partial class MainWindow : Window
         viewModel.ClipboardCopyRequested += CopyTextToClipboardAsync;
         viewModel.OutputDirectorySelectionRequested += SelectOutputDirectoryAsync;
         viewModel.ExistingProjectFolderSelectionRequested += SelectExistingProjectFolderAsync;
+        viewModel.ConfigurationExportPathSelectionRequested += SelectConfigurationExportPathAsync;
         ApplyTheme(viewModel.SelectedTheme);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -109,6 +110,30 @@ public partial class MainWindow : Window
 
     private async Task<string?> SelectExistingProjectFolderAsync()
         => await SelectLocalFolderAsync("Ajouter un dossier de projet existant");
+
+    private async Task<string?> SelectConfigurationExportPathAsync()
+    {
+        var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider
+            ?? throw new InvalidOperationException("Le sélecteur de stockage n’est pas disponible.");
+        var selectedFile = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Exporter la configuration FrameForge",
+            SuggestedFileName = "frameforge-configuration.json",
+            DefaultExtension = "json",
+            ShowOverwritePrompt = false,
+            FileTypeChoices =
+            [
+                new FilePickerFileType("Configuration FrameForge (JSON)")
+                {
+                    Patterns = ["*.json"]
+                }
+            ]
+        });
+        return selectedFile?.TryGetLocalPath()
+            ?? (selectedFile is null
+                ? null
+                : throw new InvalidOperationException("Le fichier choisi ne fournit pas de chemin local utilisable."));
+    }
 
     private async Task<string?> SelectLocalFolderAsync(string title)
     {
@@ -224,7 +249,7 @@ public partial class MainWindow : Window
                     eventArgs.Handled = true;
                     break;
                 case Key.OemComma:
-                    viewModel.OpenThemePaletteCommand.Execute(null);
+                    viewModel.NavigateToSettingsCommand.Execute(null);
                     eventArgs.Handled = true;
                     break;
             }

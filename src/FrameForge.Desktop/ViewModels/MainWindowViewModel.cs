@@ -136,6 +136,7 @@ public partial class MainWindowViewModel : ObservableObject
     private const string DocumentationPage = "Documentation";
     private const string TerminalPage = "Terminal";
     private const string ActivityPage = "Activité";
+    private const string SettingsPage = "Paramètres";
 
     private readonly FrameworkCatalog? catalog;
     private readonly LocalPreferencesStore? preferencesStore;
@@ -145,8 +146,12 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
     private readonly List<PaletteEntryViewModel> paletteEntries = [];
+    private readonly SemaphoreSlim preferencesSaveGate = new(1, 1);
     private bool isRestoringNavigation;
     private bool isSidebarManuallyConfigured;
+    private bool isApplyingPreferences;
+    private bool isSelectingThemeFromCommand;
+    private bool? savedSidebarCollapsed;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);
@@ -171,6 +176,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private string selectedTheme = "Sombre";
+
+    [ObservableProperty]
+    private string density = "Confortable";
+
+    [ObservableProperty]
+    private bool sidebarCollapsed;
+
+    [ObservableProperty]
+    private string startPage = "Accueil";
+
+    [ObservableProperty]
+    private bool notificationsEnabled = true;
 
     [ObservableProperty]
     private string statusText = "Prêt";
@@ -247,6 +264,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
+        DensityOptions = SettingsScreenViewModel.DensityChoices;
+        StartPageOptions = SettingsScreenViewModel.StartPageChoices;
         AvailableTemplates = Array.AsReadOnly(catalog?.Frameworks
             .Where(framework => framework.SupportLevel != FrameworkSupportLevel.Reference)
             .Select(FrameworkCardViewModel.From)
@@ -272,8 +291,10 @@ public partial class MainWindowViewModel : ObservableObject
         TerminalScreen = new TerminalScreenViewModel(this, new FrameForgeReadOnlyTerminal(
             catalog, localEnvironmentDoctor ?? new LocalEnvironmentDoctor()));
         ActivityScreen = new ActivityScreenViewModel(this, activityStore);
+        SettingsScreen = new SettingsScreenViewModel(this);
         if (preferences is not null)
         {
+            isApplyingPreferences = true;
             if (ThemeOptions.Contains(preferences.Theme, StringComparer.Ordinal))
             {
                 SelectedTheme = preferences.Theme;
@@ -283,7 +304,41 @@ public partial class MainWindowViewModel : ObservableObject
                 PreferencesError ??= "Le thème enregistré n’est pas reconnu. Choisissez un thème valide pour le remplacer.";
             }
 
+            if (DensityOptions.Contains(preferences.Density, StringComparer.Ordinal))
+            {
+                Density = preferences.Density;
+            }
+            else
+            {
+                PreferencesError ??= "La densité enregistrée n’est pas reconnue. Choisissez une densité valide pour la remplacer.";
+            }
+
+            if (StartPageOptions.Contains(preferences.StartPage, StringComparer.Ordinal))
+            {
+                StartPage = preferences.StartPage;
+            }
+            else
+            {
+                PreferencesError ??= "La page d’ouverture enregistrée n’est pas reconnue. Choisissez une page valide pour la remplacer.";
+            }
+
+            NotificationsEnabled = preferences.NotificationsEnabled;
+            if (preferences.SidebarCollapsed.HasValue)
+            {
+                SidebarCollapsed = preferences.SidebarCollapsed.Value;
+                savedSidebarCollapsed = preferences.SidebarCollapsed.Value;
+                IsSidebarExpanded = !preferences.SidebarCollapsed.Value;
+                isSidebarManuallyConfigured = true;
+            }
+
             favoriteFrameworkIds.UnionWith(preferences.FavoriteFrameworkIds);
+            isApplyingPreferences = false;
+        }
+
+        if (StartPage != HomePage)
+        {
+            CurrentPage = StartPage;
+            committedPageState = new PageState(StartPage, null);
         }
 
         CatalogScreen.RefreshFrameworks();
@@ -308,6 +363,8 @@ public partial class MainWindowViewModel : ObservableObject
     public TerminalScreenViewModel TerminalScreen { get; }
 
     public ActivityScreenViewModel ActivityScreen { get; }
+
+    public SettingsScreenViewModel SettingsScreen { get; }
 
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
@@ -335,6 +392,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     public IReadOnlyList<string> ThemeOptions { get; }
 
+    public IReadOnlyList<string> DensityOptions { get; }
+
+    public IReadOnlyList<string> StartPageOptions { get; }
+
     public string? CatalogError { get; }
 
     public event Func<ConfirmationRequest, Task<bool>>? ConfirmationRequested;
@@ -347,6 +408,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public event Func<Task<string?>>? ExistingProjectFolderSelectionRequested;
 
+    public event Func<Task<string?>>? ConfigurationExportPathSelectionRequested;
+
     public bool HasCatalog => catalog is not null;
 
     public bool HasSavedProjectTemplates => SavedProjectTemplates.Count > 0;
@@ -358,6 +421,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasCatalogError => !string.IsNullOrWhiteSpace(CatalogError);
 
     public bool HasPreferencesError => !string.IsNullOrWhiteSpace(PreferencesError);
+
+    public bool CanExportConfiguration => preferencesStore is not null;
 
     public bool HasCatalogCount => catalog is not null;
 
@@ -423,6 +488,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsActivityPage => CurrentPage == ActivityPage;
 
+    public bool IsSettingsPage => CurrentPage == SettingsPage;
+
+    public bool IsCompactDensity => Density == "Compacte";
+
     public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
@@ -456,6 +525,9 @@ public partial class MainWindowViewModel : ObservableObject
         if (!isSidebarManuallyConfigured)
         {
             IsSidebarExpanded = isExpanded;
+            isApplyingPreferences = true;
+            SidebarCollapsed = !isExpanded;
+            isApplyingPreferences = false;
         }
     }
 
@@ -469,14 +541,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
 
-    public int SystemNavigationCount => 5 + (ThemeOptions.Count > 0 ? 1 : 0);
+    public int SystemNavigationCount => 6 + (ThemeOptions.Count > 0 ? 1 : 0);
 
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage or DependenciesPage or TemplatesPage => "GÉRER",
-        ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage => "SYSTÈME",
+        ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage or SettingsPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
 
@@ -534,6 +606,7 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Documentation", "Page", "documentation docs aide hors ligne", NavigateToDocumentationCommand),
             new("Ouvrir : Terminal", "Page", "terminal commandes lecture seule", NavigateToTerminalCommand),
             new("Ouvrir : Activité", "Page", "activity journal generations", NavigateToActivityCommand),
+            new("Ouvrir : Paramètres", "Page", "settings configuration options", NavigateToSettingsCommand),
             new("Ouvrir : Nouveau framework", "Page", "create define custom framework identity", NavigateToFrameworkDraftCommand)
         ]);
         if (HasTemplateStore)
@@ -691,6 +764,12 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void NavigateToSettings()
+    {
+        NavigateToPage(SettingsPage);
+    }
+
+    [RelayCommand]
     private void NavigateToDescription()
     {
         NavigateToPage(DescriptionPage);
@@ -820,6 +899,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         isSidebarManuallyConfigured = true;
         IsSidebarExpanded = !IsSidebarExpanded;
+        SidebarCollapsed = !IsSidebarExpanded;
     }
 
     [RelayCommand(CanExecute = nameof(CanNavigateBack))]
@@ -839,7 +919,16 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (theme is not null && ThemeOptions.Contains(theme, StringComparer.Ordinal))
         {
-            SelectedTheme = theme;
+            isSelectingThemeFromCommand = true;
+            try
+            {
+                SelectedTheme = theme;
+            }
+            finally
+            {
+                isSelectingThemeFromCommand = false;
+            }
+
             await SavePreferencesAsync();
         }
     }
@@ -993,6 +1082,11 @@ public partial class MainWindowViewModel : ObservableObject
     public void ShowToast(string message, ToastSeverity severity = ToastSeverity.Success)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        if (!NotificationsEnabled)
+        {
+            return;
+        }
+
         ToastSeverity = severity;
         ToastMessage = message;
         ToastShown?.Invoke(this, EventArgs.Empty);
@@ -1024,6 +1118,25 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         return await handler();
+    }
+
+    internal async Task<bool> ExportConfigurationAsync()
+    {
+        if (preferencesStore is null)
+        {
+            throw new InvalidOperationException("L’export de configuration est indisponible tant que les préférences locales ne sont pas accessibles.");
+        }
+
+        var handler = ConfigurationExportPathSelectionRequested
+            ?? throw new InvalidOperationException("Le sélecteur natif de fichiers n’est pas disponible.");
+        var destinationPath = await handler();
+        if (destinationPath is null)
+        {
+            return false;
+        }
+
+        await preferencesStore.ExportConfigurationAsync(destinationPath, CreateCurrentPreferences());
+        return true;
     }
 
     internal async Task<string?> RequestExistingProjectFolderSelectionAsync()
@@ -1070,6 +1183,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDocumentationPage));
         OnPropertyChanged(nameof(IsTerminalPage));
         OnPropertyChanged(nameof(IsActivityPage));
+        OnPropertyChanged(nameof(IsSettingsPage));
         OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));
@@ -1093,6 +1207,53 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLightThemeSelected));
         OnPropertyChanged(nameof(IsHighContrastThemeSelected));
         OnPropertyChanged(nameof(IsSystemThemeSelected));
+        if (!isApplyingPreferences && !isSelectingThemeFromCommand)
+        {
+            _ = SavePreferencesAsync();
+        }
+    }
+
+    partial void OnDensityChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsCompactDensity));
+        if (!isApplyingPreferences)
+        {
+            _ = SavePreferencesAsync();
+        }
+    }
+
+    partial void OnSidebarCollapsedChanged(bool value)
+    {
+        if (isApplyingPreferences)
+        {
+            return;
+        }
+
+        isSidebarManuallyConfigured = true;
+        savedSidebarCollapsed = value;
+        IsSidebarExpanded = !value;
+        _ = SavePreferencesAsync();
+    }
+
+    partial void OnStartPageChanged(string value)
+    {
+        if (!isApplyingPreferences)
+        {
+            _ = SavePreferencesAsync();
+        }
+    }
+
+    partial void OnNotificationsEnabledChanged(bool value)
+    {
+        if (!value)
+        {
+            ClearToast();
+        }
+
+        if (!isApplyingPreferences)
+        {
+            _ = SavePreferencesAsync();
+        }
     }
 
     partial void OnSelectedFrameworkChanged(FrameworkCardViewModel? value)
@@ -1201,13 +1362,10 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        await preferencesSaveGate.WaitAsync();
         try
         {
-            var preferences = new LocalPreferences(
-                SelectedTheme,
-                favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray(),
-                ProjectsScreen.LegacyProjects);
-            await preferencesStore.SaveAsync(preferences);
+            await preferencesStore.SaveAsync(CreateCurrentPreferences());
             PreferencesError = null;
         }
         catch (Exception exception) when (
@@ -1219,6 +1377,19 @@ public partial class MainWindowViewModel : ObservableObject
             PreferencesError = $"Impossible d’enregistrer les préférences locales : {exception.Message}";
             StatusText = "Préférences non sauvegardées.";
         }
+        finally
+        {
+            preferencesSaveGate.Release();
+        }
     }
+
+    private LocalPreferences CreateCurrentPreferences() => new(
+        SelectedTheme,
+        favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray(),
+        ProjectsScreen.LegacyProjects,
+        Density,
+        savedSidebarCollapsed,
+        StartPage,
+        NotificationsEnabled);
 
 }

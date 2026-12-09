@@ -250,15 +250,15 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DOCV-02** Sommaire et recherche sans distinction de casse ni d’accents.
 
 ### Paramètres
-- [ ] **SET-01** Apparence : thème, densité, navigation repliée.
-- [ ] **SET-02** Général : page d'ouverture, notifications, confirmations.
+- [x] **SET-01** Apparence : thème, densité compacte/confortable et navigation repliée, persistés et réellement appliqués ; styles issus des jetons.
+- [x] **SET-02** Général : page d'ouverture et notifications persistées ; politique affichée : les confirmations des actions destructives restent obligatoires.
 - [ ] **SET-03** Général : lancement à l'ouverture de session et barre système.
 - [ ] **SET-04** Éditeur et terminal.
 - [ ] **SET-05** Paquets et mises à jour.
 - [ ] **SET-06** Instance : URL, clé dans le trousseau, test réel de connexion.
-- [ ] **SET-07** Raccourcis.
-- [ ] **SET-08** Données : exporter la configuration, effacer le journal.
-- [ ] **SET-09** Décider si l'anglais est proposé (maquette) alors que l'interface est spécifiée en français.
+- [x] **SET-07** Liste des raccourcis réellement disponibles, avec modificateur de la plateforme ; Cmd/Ctrl+virgule ouvre les paramètres.
+- [x] **SET-08** Données : exporter la configuration sans historique privé/secret et sans écrasement ni lien symbolique ; effacer le journal après sa confirmation existante.
+- [x] **SET-09** Choix conventionnel conforme au cahier des charges : français uniquement ; aucune traduction anglaise fictive n’est proposée.
 
 ## P2 — Design et accessibilité
 

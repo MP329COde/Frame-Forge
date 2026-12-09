@@ -156,7 +156,8 @@ public sealed class MainWindowViewModelTests
             viewModel.FrameworkDetailScreen,
             viewModel.CompareScreen,
             viewModel.NewProjectScreen,
-            viewModel.FrameworkDraftScreen
+            viewModel.FrameworkDraftScreen,
+            viewModel.SettingsScreen
         };
 
         Assert.All(screens, screen => Assert.Same(viewModel, screen.Shell));
@@ -164,7 +165,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.HomeScreen.IsActive);
         Assert.Equal(4, viewModel.CreateNavigationCount);
         Assert.Equal(4, viewModel.ManageNavigationCount);
-        Assert.Equal(6, viewModel.SystemNavigationCount);
+        Assert.Equal(7, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 

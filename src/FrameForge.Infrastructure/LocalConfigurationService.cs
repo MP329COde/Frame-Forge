@@ -20,7 +20,8 @@ public static class LocalConfigurationService
                 nameof(theme));
         }
 
-        return new LocalPreferences(theme, preferences.FavoriteFrameworkIds, preferences.RecentProjects);
+        return new LocalPreferences(theme, preferences.FavoriteFrameworkIds, preferences.RecentProjects,
+            preferences.Density, preferences.SidebarCollapsed, preferences.StartPage, preferences.NotificationsEnabled);
     }
 
     public static LocalPreferences SetFavoriteFrameworks(
@@ -56,6 +57,7 @@ public static class LocalConfigurationService
         return new LocalPreferences(
             preferences.Theme,
             Array.AsReadOnly(canonicalIds.ToArray()),
-            preferences.RecentProjects);
+            preferences.RecentProjects,
+            preferences.Density, preferences.SidebarCollapsed, preferences.StartPage, preferences.NotificationsEnabled);
     }
 }

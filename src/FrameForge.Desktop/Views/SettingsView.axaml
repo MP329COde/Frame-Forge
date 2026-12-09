@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.SettingsView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Préférences locales appliquées à cette installation de FrameForge."
+               Classes="muted" TextWrapping="Wrap"/>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Apparence et navigation" Classes="section-title"/>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap12}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Thème" FontWeight="SemiBold"/>
+            <ComboBox ItemsSource="{Binding ThemeOptions}"
+                      SelectedItem="{Binding Shell.SelectedTheme, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="Thème"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Densité" FontWeight="SemiBold"/>
+            <ComboBox ItemsSource="{Binding DensityOptions}"
+                      SelectedItem="{Binding Shell.Density, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="Densité d’affichage"/>
+          </StackPanel>
+        </Grid>
+        <CheckBox Content="Navigation repliée"
+                  IsChecked="{Binding Shell.SidebarCollapsed, Mode=TwoWay}"
+                  AutomationProperties.Name="Navigation repliée"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Comportement" Classes="section-title"/>
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Page d’ouverture" FontWeight="SemiBold"/>
+          <ComboBox ItemsSource="{Binding StartPageOptions}"
+                    SelectedItem="{Binding Shell.StartPage, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="Page d’ouverture"/>
+          <TextBlock Text="Cette page sera ouverte au prochain démarrage."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Content="Afficher les notifications dans l’application"
+                  IsChecked="{Binding Shell.NotificationsEnabled, Mode=TwoWay}"
+                  AutomationProperties.Name="Notifications dans l’application"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Sécurité" Classes="section-title"/>
+        <TextBlock Text="Les confirmations des actions destructives restent obligatoires. Ce réglage ne permet pas de les désactiver."
+                   TextWrapping="Wrap"/>
+        <Button Classes="nav" HorizontalAlignment="Left"
+                Command="{Binding ClearActivityJournalCommand}">
+          Effacer le journal d’activité…
+        </Button>
+        <TextBlock Text="{Binding JournalActionStatus}"
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Raccourcis clavier" Classes="section-title"/>
+        <ItemsControl ItemsSource="{Binding Shortcuts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KeyboardShortcutViewModel">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}"
+                    Margin="{StaticResource InsetGridRow}">
+                <TextBlock Text="{Binding Action}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Column="1" Text="{Binding Shortcut}" Classes="caption muted"
+                           VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Langue" Classes="section-title"/>
+        <TextBlock Text="Français"/>
+        <TextBlock Text="Seule l’interface française est disponible actuellement."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Configuration locale" Classes="section-title"/>
+        <TextBlock Text="L’export crée un nouveau fichier JSON avec les préférences et favoris. L’historique des projets et les secrets ne sont pas inclus."
+                   TextWrapping="Wrap"/>
+        <Button Classes="primary" HorizontalAlignment="Left"
+                Command="{Binding ExportConfigurationCommand}"
+                IsEnabled="{Binding CanExportConfiguration}">
+          Exporter la configuration…
+        </Button>
+        <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

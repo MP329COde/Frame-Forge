@@ -6,6 +6,7 @@
         x:Class="FrameForge.Desktop.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         x:CompileBindings="True"
+        Classes.compact="{Binding IsCompactDensity}"
         Title="FrameForge"
         Width="{DynamicResource DefaultWindowWidth}"
         Height="{DynamicResource DefaultWindowHeight}"
@@ -224,6 +225,14 @@
                   <TextBlock Text="Activité" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsSettingsPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Paramètres" ToolTip.Tip="Paramètres"
+                      Command="{Binding NavigateToSettingsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <TextBlock Text="Paramètres" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
@@ -282,6 +291,8 @@
           <views:TerminalView DataContext="{Binding TerminalScreen}"/>
 
           <views:ActivityView DataContext="{Binding ActivityScreen}"/>
+
+          <views:SettingsView DataContext="{Binding SettingsScreen}"/>
 
         </StackPanel>
       </ScrollViewer>
@@ -351,4 +362,26 @@
       </Border>
     </Border>
   </Grid>
+  <Window.Styles>
+    <Style Selector="Window.compact Border.card">
+      <Setter Property="Padding" Value="{StaticResource Space12}"/>
+    </Style>
+    <Style Selector="Window.compact Border.hero">
+      <Setter Property="Padding" Value="{StaticResource Space16}"/>
+    </Style>
+    <Style Selector="Window.compact Button.nav">
+      <Setter Property="MinHeight" Value="{StaticResource ControlSmall}"/>
+      <Setter Property="Padding" Value="{StaticResource InsetCompactButton}"/>
+    </Style>
+    <Style Selector="Window.compact Button.primary">
+      <Setter Property="MinHeight" Value="{StaticResource ControlMedium}"/>
+      <Setter Property="Padding" Value="{StaticResource InsetCompactButton}"/>
+    </Style>
+    <Style Selector="Window.compact ListBoxItem">
+      <Setter Property="Padding" Value="{StaticResource Space4}"/>
+    </Style>
+    <Style Selector="Window.compact TextBlock.page-title">
+      <Setter Property="FontSize" Value="{StaticResource FontSize24}"/>
+    </Style>
+  </Window.Styles>
 </Window>
