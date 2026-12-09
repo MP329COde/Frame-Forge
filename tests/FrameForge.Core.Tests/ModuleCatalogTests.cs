@@ -27,6 +27,7 @@ public sealed class ModuleCatalogTests
         Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", module.Operations[0].Target);
         Assert.NotNull(catalog.FindById("sqlite"));
         Assert.NotNull(catalog.FindById("redis"));
+        Assert.NotNull(catalog.FindById("docker"));
     }
 
     [Fact]
@@ -39,6 +40,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("db"));
         Assert.NotNull(catalog.FindById("sqlite"));
         Assert.NotNull(catalog.FindById("redis"));
+        Assert.NotNull(catalog.FindById("docker"));
     }
 
     [Fact]
@@ -57,6 +59,8 @@ public sealed class ModuleCatalogTests
     [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[],"unexpected":true}""")]
     [InlineData("""{"schemaVersion":1,"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[]}""")]
     [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"run-command","target":"dotnet","value":"unsafe"}]}""")]
+    [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"createFile","target":"../outside","value":"unsafe"}]}""")]
+    [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"createFile","target":"Dockerfile","value":"unsafe\u001b"}]}""")]
     [InlineData("""{"schemaVersion":1,"id":"../outside","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[]}""")]
     public void Load_RejectsUnknownFieldsMalformedOrUnsafeDefinitions(string json)
     {

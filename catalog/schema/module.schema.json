@@ -93,6 +93,25 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "target", "value"],
+            "properties": {
+              "kind": {
+                "const": "createFile"
+              },
+              "target": {
+                "type": "string",
+                "maxLength": 260,
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*[\\\\:{}])[^\\u0000-\\u001F\\u007F]+$"
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 262144
+              }
+            }
           }
         ]
       }

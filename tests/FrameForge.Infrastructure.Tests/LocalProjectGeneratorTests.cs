@@ -217,6 +217,32 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_CreatesDockerFilesFromValidatedModuleOperations()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "DockerDemo",
+                root,
+                ["docker"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var dockerfile = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "Dockerfile"));
+            var dockerignore = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, ".dockerignore"));
+
+            Assert.Contains("DockerDemo.dll", dockerfile, StringComparison.Ordinal);
+            Assert.Contains("USER $APP_UID", dockerfile, StringComparison.Ordinal);
+            Assert.Contains("bin/", dockerignore, StringComparison.Ordinal);
+            Assert.DoesNotContain("{{projectName}}", dockerfile, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 

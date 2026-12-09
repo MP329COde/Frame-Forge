@@ -735,6 +735,14 @@ public static class ProjectGenerationPlanner
             if (positions.TryGetValue(path, out var index))
             {
                 var existing = files[index];
+                if (content is not null
+                    && (existing.Content is null
+                        || !string.Equals(existing.Content, content, StringComparison.Ordinal)))
+                {
+                    throw new InvalidOperationException(
+                        $"Plusieurs opérations tentent de créer ou remplacer le fichier « {path} ».");
+                }
+
                 var combinedAction = existing.Action == action
                     ? action
                     : PlannedFileAction.CreateAndModify;
@@ -835,6 +843,14 @@ public static class ProjectGenerationPlanner
                         GetPackageManifestPath(manager, projectName),
                         PlannedFileAction.Modify,
                         $"Référence au paquet {operation.Target} du module {module.Definition.Name}");
+                }
+                else if (operation.Kind == ModuleOperationKind.CreateFile)
+                {
+                    Add(
+                        ReplaceProjectNameInPath(operation.Target, projectName),
+                        PlannedFileAction.Create,
+                        $"Fichier du module {module.Definition.Name}",
+                        RecipeVariableSubstitutor.Substitute(operation.Value, variables));
                 }
             }
         }

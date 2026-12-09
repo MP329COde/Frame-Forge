@@ -114,7 +114,10 @@ public static class ModuleLoader
             EnsureRequiredProperties(operation, "kind", "target", "value");
             var kind = operation.GetProperty("kind");
             if (kind.ValueKind != JsonValueKind.String
-                || kind.GetString() is not ("addPackageReference" or "setConfigurationValue"))
+                || kind.GetString() is not (
+                    "addPackageReference"
+                    or "setConfigurationValue"
+                    or "createFile"))
             {
                 throw new JsonException("The module operation kind is not supported.");
             }
@@ -208,8 +211,29 @@ public static class ModuleLoader
                 operation.Target.All(character =>
                     char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_' or ':')
                 && char.IsAsciiLetterOrDigit(operation.Target[0]),
+            ModuleOperationKind.CreateFile =>
+                IsSafeRelativePath(operation.Target)
+                && operation.Value.Length <= 262_144
+                && !operation.Value.Any(character =>
+                    char.IsControl(character) && character is not '\r' and not '\n' and not '\t'),
             _ => false
         };
+
+    private static bool IsSafeRelativePath(string value)
+    {
+        if (value.Length is 0 or > 260
+            || value[0] == '/'
+            || value.Contains('\\')
+            || value.Contains(':')
+            || value.Contains('{')
+            || value.Contains('}')
+            || value.Any(char.IsControl))
+        {
+            return false;
+        }
+
+        return value.Split('/').All(segment => segment.Length > 0 && segment is not ("." or ".."));
+    }
 
     private static bool IsValidIdentifier(string? identifier) =>
         !string.IsNullOrWhiteSpace(identifier)

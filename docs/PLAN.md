@@ -19,7 +19,7 @@ Mis à jour le 9 décembre 2026. Ce fichier liste **les travaux à faire** ; `do
 
 Coquille Desktop (navigation, thèmes, palette, préférences), accueil, description, catalogue (filtres, tri, grille/liste, pagination, favoris), fiche simple, comparaison simple, génération avec plan, journal et annulation, historique SQLite et vue Projets, CLI `catalog|describe|new|doctor`, résolution Core des modules, site statique, API de lecture.
 
-Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; catalogue de modules versionné et chargé strictement ; commandes CLI pour consulter les modules. Les logos SVG clair/sombre sont rangés sous `design/` et utilisés par l'en-tête Desktop. Les opérations de modules restent déclaratives et ne sont pas exécutées.
+Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; catalogue de modules versionné et chargé strictement ; commandes CLI pour consulter les modules. Les logos SVG clair/sombre sont rangés sous `design/` et utilisés par l'en-tête Desktop. Les opérations déclaratives prises en charge (paquets, configuration et fichiers statiques) sont exécutées ; la sélection des modules dans l'application reste à faire.
 
 ---
 
@@ -80,7 +80,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [ ] **MOD-03** Redis. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
 - [ ] **MOD-04** Authentification (requiert `db`). **BLOQUÉ :** les opérations sûres actuelles ajoutent des paquets et des clés JSON, mais ne peuvent pas enregistrer un DbContext, les services d’identité et le middleware.
 - [ ] **MOD-05** ORM et migrations (requiert `db`). **BLOQUÉ :** ajouter le paquet d’outils seul ne génère ni modèle ORM ni migrations ; le DSL ne décrit pas encore ces fichiers de façon sûre.
-- [ ] **MOD-06** Docker.
+- [ ] **MOD-06** Docker. **BLOQUÉ :** le module génère le Dockerfile et `.dockerignore`, mais la construction de l’image n’a pas été vérifiée : les images .NET 10 de base ne sont pas présentes localement et leur téléchargement n’a pas été autorisé.
 - [ ] **MOD-07** Kubernetes (requiert `docker`).
 - [ ] **MOD-08** CI GitLab.
 - [ ] **MOD-09** GitHub Actions.
@@ -89,6 +89,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [ ] **MOD-12** Documentation.
 - [ ] **MOD-13** Observabilité.
 - [ ] **MOD-14** Internationalisation.
+- [x] **MOD-15** Ajouter une opération déclarative `createFile` aux modules, avec validation des chemins/contenus, prévention des collisions et création sans écrasement implicite.
 
 ## P1 — Catalogue
 

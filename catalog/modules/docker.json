@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "docker",
+  "name": "Docker",
+  "description": "Ajoute un Dockerfile multi-étape et un fichier .dockerignore pour ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "Dockerfile",
+      "value": "FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build\nWORKDIR /src\nCOPY [\"{{projectName}}.csproj\", \"./\"]\nRUN dotnet restore \"./{{projectName}}.csproj\"\nCOPY . .\nRUN dotnet publish \"./{{projectName}}.csproj\" --configuration Release --output /app/publish --no-restore\nFROM mcr.microsoft.com/dotnet/aspnet:10.0\nWORKDIR /app\nCOPY --from=build /app/publish .\nENV ASPNETCORE_HTTP_PORTS=8080\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"{{projectName}}.dll\"]\n"
+    },
+    {
+      "kind": "createFile",
+      "target": ".dockerignore",
+      "value": "bin/\nobj/\n.git/\n.vs/\n.vscode/\n"
+    }
+  ]
+}

@@ -181,6 +181,25 @@ public sealed class ProjectGenerationPlannerTests
         Assert.False(plan.RequiresNetwork);
     }
 
+    [Fact]
+    public void CreatePlan_AddsDockerFilesWithoutUnresolvedProjectNamePlaceholders()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "DockerDemo",
+            "/tmp",
+            ["docker"]);
+        var dockerfile = Assert.Single(plan.Files, file => file.Path == "Dockerfile");
+        var dockerContent = Assert.IsType<string>(dockerfile.Content);
+
+        Assert.Equal(PlannedFileAction.Create, dockerfile.Action);
+        Assert.Contains("DockerDemo.csproj", dockerContent, StringComparison.Ordinal);
+        Assert.Contains("DockerDemo.dll", dockerContent, StringComparison.Ordinal);
+        Assert.Contains("USER $APP_UID", dockerContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("{{projectName}}", dockerContent, StringComparison.Ordinal);
+        Assert.Contains(plan.Files, file => file.Path == ".dockerignore" && file.Content is not null);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {
