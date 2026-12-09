@@ -80,6 +80,46 @@ public sealed class StaticSiteGeneratorTests
     }
 
     [Fact]
+    public async Task Generate_ComposerUsesRecipeMetadataInsteadOfFrameworkIdentifiers()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var outputDirectory = Path.Combine(root, "site");
+            var catalog = FrameworkCatalog.LoadEmbedded();
+            var recipes = RecipeCatalog.LoadEmbedded();
+            StaticSiteGenerator.Generate(catalog, outputDirectory);
+
+            var composerPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
+            var composerScript = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "assets", "composer.js"));
+            Assert.DoesNotContain("react", composerScript, StringComparison.OrdinalIgnoreCase);
+
+            foreach (var framework in catalog.Frameworks)
+            {
+                var recipe = recipes.FindById(framework.Id);
+                var requiresNetwork = recipe is not null
+                    && (recipe.Generator is CreateViteGenerator
+                        || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)
+                        || recipe.Steps.OfType<AddPackageReferenceRecipeStep>()
+                            .Any(step => step.Manager == RecipePackageManager.Npm));
+                var option = Regex.Match(
+                    composerPage,
+                    $"""<option value="{Regex.Escape(framework.Id)}"[^>]+>""");
+
+                Assert.True(option.Success);
+                Assert.Contains(
+                    $"data-requires-network=\"{requiresNetwork.ToString().ToLowerInvariant()}\"",
+                    option.Value,
+                    StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Generate_ReferenceFrameworkDoesNotExposeAnUnverifiedCreationCommand()
     {
         var root = CreateTemporaryDirectory();

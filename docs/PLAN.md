@@ -215,12 +215,12 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Services
 - [x] **SVC-01** Diagnostic local réel de Docker et Podman avec version ou message clair d’indisponibilité, affiché dans l’accueil et la CLI `doctor`.
-- [ ] **SVC-02** PostgreSQL.
+- [x] **SVC-02** PostgreSQL : définition de catalogue locale avec image officielle épinglée (`postgres:19.0-bookworm` et son digest), source de licence, architectures Linux publiées et port du conteneur. Le démarrage et le stockage des identifiants relèvent de SVC-06.
 - [ ] **SVC-03** Redis. **BLOQUÉ :** la licence varie selon la version (BSD-3-Clause pour les anciennes versions, RSALv2/SSPLv1/AGPLv3 pour les récentes) ; aucune version supportée et politique de licence ne sont sélectionnées, donc aucun tag ne peut être fixé sûrement.
-- [ ] **SVC-04** Serveur mail de test.
+- [x] **SVC-04** Serveur mail de test : définition de catalogue locale Mailpit avec tag et digest épinglés, source MIT, architectures Linux publiées et ports du conteneur. Le démarrage relève de SVC-06.
 - [ ] **SVC-05** MinIO. **BLOQUÉ :** le dépôt MinIO Community est archivé et non maintenu ; l'image ELS est payante et les conditions/licences d'AIStor ou ELS ne sont pas établies. Ne pas utiliser ni télécharger l'image historique.
-- [ ] **SVC-06** Écran : démarrer, arrêter, tout démarrer, journaux, copier l'URL.
-- [x] **SVC-07** Vérifier les candidats et décider : PostgreSQL (licence permissive), Mailpit (MIT) et Redis (licence dépendante de la version) ; MinIO Community est archivé/non maintenu. MongoDB (SSPL) et RabbitMQ (MPL-2.0) ne sont pas ajoutés, car absents du cahier des charges. Aucun tag/digest n'est encore sélectionné ni audité.
+- [ ] **SVC-06** Écran : démarrer, arrêter, tout démarrer, journaux, copier l'URL. **BLOQUÉ :** le catalogue est en lecture seule ; démarrer PostgreSQL exige un stockage d’identifiants vérifié sur les systèmes cibles (SEC-04 à SEC-06), et aucun runtime/consentement réseau n’est encore relié à l’interface.
+- [x] **SVC-07** Vérifier les candidats et décider : PostgreSQL (licence permissive) et Mailpit (MIT) ont des tags/digests précis épinglés dans le catalogue et leurs architectures sont relevées depuis le registre ; Redis reste bloqué par sa licence variable, MinIO Community est archivé/non maintenu. MongoDB (SSPL) et RabbitMQ (MPL-2.0) ne sont pas ajoutés, car absents du cahier des charges. Aucune image n’a été tirée ou lancée.
 
 ### Diagnostic
 - [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités.
@@ -293,7 +293,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 - [x] **SITE-01** Compositeur : choix des modules réellement compatibles issus du catalogue, résolution des dépendances/conflits et ajout de `--with` à la commande affichée.
 - [ ] **SITE-02** Prérequis par framework et par système ; commandes vérifiées pour chacun. **BLOQUÉ :** le site expose les prérequis déclarés dans le catalogue et les recettes, mais le contrat Core ne les décrit pas par système ; les commandes PowerShell/POSIX sont testées comme chaînes, pas exécutées sur Windows, macOS et Linux.
-- [ ] **SITE-03** Retirer les identifiants `react` codés en dur dans le script : lire les données de recette.
+- [x] **SITE-03** Retirer les identifiants `react` codés en dur dans le script : lire les données de recette. Le générateur était déjà piloté par les métadonnées des recettes ; des tests empêchent le retour de l’identifiant dans le script ou les tests JavaScript.
 - [ ] **SITE-04** Fiches : cas d'usage, points forts, limites.
 - [ ] **SITE-05** Filtre par langage.
 - [ ] **SITE-06** Bascule clair / sombre manuelle.
