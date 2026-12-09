@@ -55,6 +55,48 @@ public sealed class FrameworkCatalogTests
     }
 
     [Fact]
+    public void LoadAndSearch_UsesExtendedFrameworkMetadata()
+    {
+        using var stream = CreateCatalog(
+            Framework("react", "React", "TypeScript", "Interface web") with
+            {
+                UseCases = ["interfaces interactives"],
+                Strengths = ["écosystème"],
+                Limitations = ["rendu côté client"],
+                Prerequisites = ["Node.js 20"],
+                RecipeIds = ["react"]
+            });
+
+        var catalog = FrameworkCatalog.Load(stream);
+
+        Assert.Single(catalog.Search("interactives"));
+        Assert.Single(catalog.Search("écosystème"));
+        Assert.Single(catalog.Search("côté client"));
+        Assert.Single(catalog.Search("Node.js"));
+        Assert.Equal(["react"], catalog.FindById("react")?.RecipeIds);
+    }
+
+    [Fact]
+    public void Load_ValidatesAssociatedFrameworkReferences()
+    {
+        using var unknownReference = CreateCatalog(
+            Framework("react", "React", "TypeScript", "Interface web") with
+            {
+                AssociatedFrameworkIds = ["missing"]
+            });
+
+        Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(unknownReference));
+
+        using var selfReference = CreateCatalog(
+            Framework("react", "React", "TypeScript", "Interface web") with
+            {
+                AssociatedFrameworkIds = ["react"]
+            });
+
+        Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(selfReference));
+    }
+
+    [Fact]
     public void Load_RejectsNullEntries()
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes("[null]"));

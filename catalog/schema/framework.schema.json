@@ -46,6 +46,42 @@
         "experimental",
         "reference"
       ]
+    },
+    "useCases": {
+      "$ref": "#/$defs/textList"
+    },
+    "strengths": {
+      "$ref": "#/$defs/textList"
+    },
+    "limitations": {
+      "$ref": "#/$defs/textList"
+    },
+    "prerequisites": {
+      "$ref": "#/$defs/textList"
+    },
+    "associatedFrameworkIds": {
+      "$ref": "#/$defs/idList"
+    },
+    "recipeIds": {
+      "$ref": "#/$defs/idList"
+    }
+  },
+  "$defs": {
+    "textList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "idList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "uniqueItems": true
     }
   },
   "additionalProperties": false

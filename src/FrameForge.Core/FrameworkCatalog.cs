@@ -57,7 +57,11 @@ public sealed class FrameworkCatalog
                 || Contains(framework.Id, query)
                 || Contains(framework.Language, query)
                 || Contains(framework.Category, query)
-                || Contains(framework.Description, query))
+                || Contains(framework.Description, query)
+                || ContainsAny(framework.UseCases, query)
+                || ContainsAny(framework.Strengths, query)
+                || ContainsAny(framework.Limitations, query)
+                || ContainsAny(framework.Prerequisites, query))
             .ToArray();
     }
 
@@ -72,20 +76,16 @@ public sealed class FrameworkCatalog
     private static bool Contains(string value, string query) =>
         value.Contains(query, StringComparison.OrdinalIgnoreCase);
 
+    private static bool ContainsAny(IReadOnlyList<string> values, string query) =>
+        values.Any(value => Contains(value, query));
+
     private static void Validate(IReadOnlyList<FrameworkDefinition> frameworks)
     {
         var identifiers = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var framework in frameworks)
         {
-            if (string.IsNullOrWhiteSpace(framework.Id)
-                || framework.Id.Any(character =>
-                    character is not (>= 'a' and <= 'z')
-                        and not (>= '0' and <= '9')
-                        and not '-')
-                || framework.Id.StartsWith('-')
-                || framework.Id.EndsWith('-')
-                || framework.Id.Contains("--", StringComparison.Ordinal))
+            if (!IsValidIdentifier(framework.Id))
             {
                 throw new InvalidDataException($"Identifiant de framework invalide : « {framework.Id} ».");
             }
@@ -116,6 +116,68 @@ public sealed class FrameworkCatalog
             {
                 throw new InvalidDataException($"Niveau de support inconnu pour « {framework.Id} ».");
             }
+
+            ValidateTextList(framework.Id, "cas d’utilisation", framework.UseCases);
+            ValidateTextList(framework.Id, "points forts", framework.Strengths);
+            ValidateTextList(framework.Id, "limites", framework.Limitations);
+            ValidateTextList(framework.Id, "prérequis", framework.Prerequisites);
+            ValidateIdentifierList(framework.Id, "frameworks associés", framework.AssociatedFrameworkIds);
+            ValidateIdentifierList(framework.Id, "recettes", framework.RecipeIds);
+        }
+
+        foreach (var framework in frameworks)
+        {
+            foreach (var associatedFrameworkId in framework.AssociatedFrameworkIds)
+            {
+                if (!identifiers.Contains(associatedFrameworkId))
+                {
+                    throw new InvalidDataException(
+                        $"Le framework « {framework.Id} » référence un framework associé inconnu : « {associatedFrameworkId} ».");
+                }
+
+                if (string.Equals(framework.Id, associatedFrameworkId, StringComparison.Ordinal))
+                {
+                    throw new InvalidDataException(
+                        $"Le framework « {framework.Id} » ne peut pas être associé à lui-même.");
+                }
+            }
         }
     }
+
+    private static void ValidateTextList(
+        string frameworkId,
+        string fieldName,
+        IReadOnlyList<string>? values)
+    {
+        if (values is null
+            || values.Any(string.IsNullOrWhiteSpace)
+            || values.Distinct(StringComparer.OrdinalIgnoreCase).Count() != values.Count)
+        {
+            throw new InvalidDataException(
+                $"La liste « {fieldName} » du framework « {frameworkId} » est vide, dupliquée ou invalide.");
+        }
+    }
+
+    private static void ValidateIdentifierList(
+        string frameworkId,
+        string fieldName,
+        IReadOnlyList<string>? values)
+    {
+        ValidateTextList(frameworkId, fieldName, values);
+        if (values!.Any(value => !IsValidIdentifier(value)))
+        {
+            throw new InvalidDataException(
+                $"La liste « {fieldName} » du framework « {frameworkId} » contient un identifiant invalide.");
+        }
+    }
+
+    private static bool IsValidIdentifier(string? identifier) =>
+        !string.IsNullOrWhiteSpace(identifier)
+        && identifier.All(character =>
+            character is (>= 'a' and <= 'z')
+                or (>= '0' and <= '9')
+                or '-')
+        && !identifier.StartsWith('-')
+        && !identifier.EndsWith('-')
+        && !identifier.Contains("--", StringComparison.Ordinal);
 }

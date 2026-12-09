@@ -95,7 +95,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 
 La maquette présente 65 fiches ; `catalog/frameworks.json` en contient 3. Les fiches ajoutées restent `reference` ; documentation et commande officielle sont vérifiées à la source, les versions de la maquette ne sont pas recopiées.
 
-- [ ] **CAT-01** Étendre schéma et modèle : cas d'usage, points forts, limites, prérequis, associations, recettes.
+- [x] **CAT-01** Étendre schéma et modèle : cas d'usage, points forts, limites, prérequis, associations, recettes.
 - [ ] **CAT-02** Compléter ces champs pour ASP.NET Core, Avalonia et React.
 - [ ] **CAT-03** Ajouter Next.js, Vue, Angular, Svelte, SolidJS, Astro, Qwik, Preact.
 - [ ] **CAT-04** Ajouter Blazor, Nuxt, SvelteKit, Remix, Django, Laravel, Ruby on Rails, Phoenix, Leptos.
