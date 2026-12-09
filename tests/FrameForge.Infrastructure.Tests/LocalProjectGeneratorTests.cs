@@ -322,6 +322,31 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_CreatesQualityConfigurationFromValidatedModuleOperations()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "QualityDemo",
+                root,
+                ["quality"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var props = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "Directory.Build.props"));
+            var editorConfig = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, ".editorconfig"));
+
+            Assert.Contains("<Nullable>enable</Nullable>", props, StringComparison.Ordinal);
+            Assert.Contains("<TreatWarningsAsErrors>true</TreatWarningsAsErrors>", props, StringComparison.Ordinal);
+            Assert.Contains("root = true", editorConfig, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 

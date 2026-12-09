@@ -260,6 +260,25 @@ public sealed class ProjectGenerationPlannerTests
         Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");
     }
 
+    [Fact]
+    public void CreatePlan_AddsNullableAndWarningsAsErrorsQualitySettings()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "QualityDemo",
+            "/tmp",
+            ["quality"]);
+        var props = Assert.Single(plan.Files, file => file.Path == "Directory.Build.props");
+        var editorConfig = Assert.Single(plan.Files, file => file.Path == ".editorconfig");
+        var propsContent = Assert.IsType<string>(props.Content);
+
+        Assert.Contains("<Nullable>enable</Nullable>", propsContent, StringComparison.Ordinal);
+        Assert.Contains("<TreatWarningsAsErrors>true</TreatWarningsAsErrors>", propsContent, StringComparison.Ordinal);
+        Assert.Contains("csharp_style_namespace_declarations = file_scoped:warning",
+            Assert.IsType<string>(editorConfig.Content),
+            StringComparison.Ordinal);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {

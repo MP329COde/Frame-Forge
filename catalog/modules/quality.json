@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "quality",
+  "name": "Qualité du code",
+  "description": "Active nullable, avertissements bloquants, analyse et conventions C#.",
+  "supportedFrameworkIds": ["asp-net-core", "avalonia"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "Directory.Build.props",
+      "value": "<Project>\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>\n    <AnalysisLevel>latest</AnalysisLevel>\n    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>\n    <Deterministic>true</Deterministic>\n  </PropertyGroup>\n</Project>\n"
+    },
+    {
+      "kind": "createFile",
+      "target": ".editorconfig",
+      "value": "root = true\n\n[*]\ncharset = utf-8\nend_of_line = lf\ninsert_final_newline = true\ntrim_trailing_whitespace = true\n\n[*.{cs,csx}]\nindent_style = space\nindent_size = 4\ndotnet_style_require_accessibility_modifiers = always:warning\ncsharp_style_namespace_declarations = file_scoped:warning\ncsharp_style_var_for_built_in_types = true:warning\ncsharp_style_var_when_type_is_apparent = true:warning\ncsharp_style_var_elsewhere = true:warning\n\n[*.{json,yml,yaml}]\nindent_style = space\nindent_size = 2\n"
+    }
+  ]
+}

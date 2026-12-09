@@ -85,7 +85,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [x] **MOD-08** CI GitLab.
 - [x] **MOD-09** GitHub Actions.
 - [x] **MOD-10** Tests.
-- [ ] **MOD-11** Qualité du code.
+- [x] **MOD-11** Qualité du code.
 - [ ] **MOD-12** Documentation.
 - [ ] **MOD-13** Observabilité.
 - [ ] **MOD-14** Internationalisation.
