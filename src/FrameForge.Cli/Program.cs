@@ -654,7 +654,8 @@ internal static class Program
         }
 
         AnsiConsole.Write(table);
-        AnsiConsole.MarkupLine("[grey]Les opérations affichées sont déclaratives et ne sont pas encore appliquées à la génération.[/]");
+        AnsiConsole.MarkupLine(
+            "[grey]Les opérations sont déclaratives ; seules celles prises en charge par le moteur sont appliquées.[/]");
     }
 
     private static void DisplayModule(ModuleDefinition module)
