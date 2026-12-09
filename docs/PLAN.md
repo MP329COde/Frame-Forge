@@ -117,7 +117,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P1 — CLI
 
 - [x] **CLI-01** `new --with <modules>`.
-- [ ] **CLI-02** `new --template <id>@<version>`.
+- [x] **CLI-02** `new --template <id>@<version>`.
 - [ ] **CLI-03** Déplacer la logique de `doctor` dans Infrastructure pour la partager avec le Desktop.
 - [ ] **CLI-04** `doctor --fix` et `--dry-run`, sans installation silencieuse.
 - [ ] **CLI-05** `template list|save|export|import`.

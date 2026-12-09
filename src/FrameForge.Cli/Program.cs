@@ -43,7 +43,7 @@ internal static class Program
         var projectNameArgument = new Argument<string>("name");
         var templateOption = new Option<string>("--template")
         {
-            Description = "Identifiant du modèle de projet."
+            Description = "Identifiant du modèle, éventuellement suivi de @version."
         };
         var directoryOption = new Option<string?>("--dir")
         {
@@ -708,7 +708,7 @@ internal static class Program
 
     private static async Task<int> RunGenerationAsync(
         string projectName,
-        string templateId,
+        string templateReference,
         string outputDirectory,
         bool dryRun,
         bool allowNetwork,
@@ -719,6 +719,38 @@ internal static class Program
         if (catalog is null)
         {
             return 1;
+        }
+
+        var versionSeparator = templateReference.LastIndexOf('@');
+        var templateId = versionSeparator < 0
+            ? templateReference
+            : templateReference[..versionSeparator];
+        var requestedVersion = versionSeparator < 0
+            ? null
+            : templateReference[(versionSeparator + 1)..];
+        if (string.IsNullOrWhiteSpace(templateId)
+            || requestedVersion is not null && string.IsNullOrWhiteSpace(requestedVersion))
+        {
+            AnsiConsole.MarkupLine("[red]Le modèle doit être indiqué sous la forme id ou id@version.[/]");
+            return 2;
+        }
+
+        if (requestedVersion is not null)
+        {
+            var recipe = RecipeCatalog.LoadEmbedded().FindById(templateId);
+            if (recipe is null)
+            {
+                AnsiConsole.MarkupLine(
+                    $"[red]Aucune recette versionnée n'est disponible pour « {Markup.Escape(templateId)} ».[/]");
+                return 2;
+            }
+
+            if (!string.Equals(recipe.Version, requestedVersion, StringComparison.Ordinal))
+            {
+                AnsiConsole.MarkupLine(
+                    $"[red]Version indisponible pour « {Markup.Escape(templateId)} » : demandée {Markup.Escape(requestedVersion)}, disponible {Markup.Escape(recipe.Version)}.[/]");
+                return 2;
+            }
         }
 
         var framework = catalog.FindById(templateId);
