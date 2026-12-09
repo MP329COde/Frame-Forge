@@ -160,7 +160,15 @@ public sealed class FrameworkCatalogTests
             "pytorch",
             "typer",
             "clap",
-            "cobra"
+            "cobra",
+            "bevy",
+            "godot",
+            "monogame",
+            "phaser",
+            "terraform",
+            "ansible",
+            "helm",
+            "pulumi"
         };
 
         foreach (var frameworkId in frameworkIds)

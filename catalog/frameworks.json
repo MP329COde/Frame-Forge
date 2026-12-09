@@ -1602,5 +1602,229 @@
     ],
     "associatedFrameworkIds": [],
     "recipeIds": []
+  },
+  {
+    "id": "bevy",
+    "name": "Bevy",
+    "language": "Rust",
+    "category": "Jeu",
+    "description": "Moteur de jeu Rust fondé sur une architecture ECS et un ensemble de plugins modulaires.",
+    "documentationUrl": "https://bevy.org/learn/quick-start/getting-started/",
+    "creationCommand": "cargo new my-game && cd my-game && cargo add bevy",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des jeux 2D et 3D en Rust",
+      "Construire des simulations interactives avec une architecture ECS"
+    ],
+    "strengths": [
+      "Moteur modulaire construit autour d’entités, composants et systèmes",
+      "Déclarer Bevy comme dépendance Cargo et ajouter uniquement les fonctionnalités nécessaires"
+    ],
+    "limitations": [
+      "L’écosystème et les interfaces de l’éditeur sont moins intégrés que ceux des moteurs établis",
+      "La compilation et l’exécution peuvent nécessiter des bibliothèques système selon la plateforme"
+    ],
+    "prerequisites": [
+      "Toolchain Rust avec Cargo",
+      "Dépendances système graphiques et audio requises par la plateforme"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "godot",
+    "name": "Godot",
+    "language": "GDScript, C#",
+    "category": "Jeu",
+    "description": "Moteur de jeu libre avec éditeur intégré pour créer des jeux 2D et 3D.",
+    "documentationUrl": "https://docs.godotengine.org/en/stable/getting_started/step_by_step/",
+    "creationCommand": "Créer un projet avec le gestionnaire de projets Godot",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des jeux 2D et 3D avec l’éditeur Godot",
+      "Développer des projets en GDScript ou C# selon la version choisie"
+    ],
+    "strengths": [
+      "Éditeur intégré avec scènes, ressources, animation et outils de débogage",
+      "Moteur 2D dédié et pipeline de rendu 3D"
+    ],
+    "limitations": [
+      "Les fonctionnalités et plateformes prises en charge diffèrent entre les projets GDScript et C#",
+      "Le squelette de projet est créé dans l’éditeur, sans commande CLI de génération déclarée ici"
+    ],
+    "prerequisites": [
+      "Éditeur Godot compatible avec la version de projet choisie",
+      "Éditeur .NET de Godot et SDK .NET pour les projets C#"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "monogame",
+    "name": "MonoGame",
+    "language": "C#",
+    "category": "Jeu",
+    "description": "Framework C# multiplateforme pour créer des jeux avec un contrôle direct de la boucle et du rendu.",
+    "documentationUrl": "https://docs.monogame.net/articles/tutorials/building_2d_games/02_getting_started/",
+    "creationCommand": "dotnet new mgdesktopgl -o MyGame",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des jeux 2D et 3D en C#",
+      "Créer des jeux multiplateformes avec une architecture contrôlée par le développeur"
+    ],
+    "strengths": [
+      "Framework .NET avec pipeline de contenu et abstractions de jeu",
+      "Modèles de projet pour initialiser des cibles multiplateformes"
+    ],
+    "limitations": [
+      "Fournit moins d’outils d’édition intégrés qu’un moteur de jeu avec éditeur complet",
+      "Les plateformes de publication nécessitent leurs SDK et configurations propres"
+    ],
+    "prerequisites": [
+      "SDK .NET compatible avec MonoGame",
+      "Modèles MonoGame.Templates.CSharp installés"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "phaser",
+    "name": "Phaser",
+    "language": "JavaScript, TypeScript",
+    "category": "Jeu",
+    "description": "Framework HTML5 pour créer des jeux 2D qui s’exécutent dans les navigateurs et sur appareils mobiles.",
+    "documentationUrl": "https://phaser.io/tutorials/create-game-app",
+    "creationCommand": "npm create @phaserjs/game@latest my-game",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des jeux 2D web avec canvas ou WebGL",
+      "Développer des jeux accessibles dans les navigateurs modernes"
+    ],
+    "strengths": [
+      "API de scènes, entrées, animations, audio et rendu pour jeux 2D",
+      "Générateur officiel proposant des modèles de projet"
+    ],
+    "limitations": [
+      "Cible principalement le web et n’inclut pas un éditeur de scènes comparable aux moteurs de jeu complets"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "terraform",
+    "name": "Terraform",
+    "language": "HCL",
+    "category": "Infrastructure",
+    "description": "Outil déclaratif d’infrastructure as code pour définir et gérer des ressources via des fournisseurs.",
+    "documentationUrl": "https://developer.hashicorp.com/terraform/tutorials/cli/init",
+    "creationCommand": "terraform init",
+    "supportLevel": "reference",
+    "useCases": [
+      "Décrire des ressources d’infrastructure dans des fichiers de configuration",
+      "Planifier et appliquer des changements d’infrastructure reproductibles"
+    ],
+    "strengths": [
+      "Plan d’exécution avant application des changements",
+      "Écosystème de fournisseurs et modules pour différentes plateformes"
+    ],
+    "limitations": [
+      "terraform init initialise une configuration existante et n’en génère pas une",
+      "Les fournisseurs, identifiants et états doivent être configurés et protégés"
+    ],
+    "prerequisites": [
+      "Terraform CLI",
+      "Fichiers de configuration HCL et fournisseur correspondant à la cible"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "ansible",
+    "name": "Ansible",
+    "language": "YAML",
+    "category": "Infrastructure",
+    "description": "Outil d’automatisation et de gestion de configuration sans agent, piloté par des playbooks déclaratifs.",
+    "documentationUrl": "https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html",
+    "creationCommand": "ansible-galaxy init my_role",
+    "supportLevel": "reference",
+    "useCases": [
+      "Automatiser le provisionnement et la configuration de systèmes",
+      "Orchestrer des tâches sur des groupes de machines via SSH"
+    ],
+    "strengths": [
+      "Playbooks YAML lisibles et modèle d’exécution sans agent sur les nœuds gérés",
+      "Rôles et collections réutilisables"
+    ],
+    "limitations": [
+      "ansible-galaxy init génère un rôle, pas un playbook d’infrastructure complet",
+      "Les tâches et inventaires doivent être adaptés aux hôtes et à leurs permissions"
+    ],
+    "prerequisites": [
+      "Python et Ansible sur le nœud de contrôle",
+      "Accès réseau et authentification vers les nœuds gérés"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "helm",
+    "name": "Helm",
+    "language": "YAML",
+    "category": "Infrastructure",
+    "description": "Gestionnaire de paquets Kubernetes pour définir, versionner et installer des charts.",
+    "documentationUrl": "https://helm.sh/docs/helm/helm_create/",
+    "creationCommand": "helm create my-chart",
+    "supportLevel": "reference",
+    "useCases": [
+      "Regrouper des manifestes Kubernetes dans des charts configurables",
+      "Installer et mettre à niveau des applications sur un cluster Kubernetes"
+    ],
+    "strengths": [
+      "Templating et paramètres pour réutiliser les manifestes",
+      "Gestion de versions, dépendances et cycles d’installation des charts"
+    ],
+    "limitations": [
+      "helm create peut écraser les fichiers en conflit dans une destination déjà remplie ; vérifier que le dossier cible est vide",
+      "L’installation d’un chart nécessite un cluster et des accès Kubernetes valides"
+    ],
+    "prerequisites": [
+      "Helm CLI",
+      "Cluster Kubernetes et configuration d’accès pour installer un chart"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "pulumi",
+    "name": "Pulumi",
+    "language": "TypeScript, Python, Go, C#, Java",
+    "category": "Infrastructure",
+    "description": "Plateforme d’infrastructure as code qui décrit des ressources cloud avec des langages de programmation.",
+    "documentationUrl": "https://www.pulumi.com/docs/iac/cli/commands/pulumi_project_new/",
+    "creationCommand": "pulumi new",
+    "supportLevel": "reference",
+    "useCases": [
+      "Décrire et gérer de l’infrastructure avec des langages généralistes",
+      "Réutiliser des bibliothèques et abstractions de l’écosystème du langage choisi"
+    ],
+    "strengths": [
+      "Modèles officiels pour démarrer des projets avec différents langages et fournisseurs",
+      "Aperçu des changements avant leur déploiement"
+    ],
+    "limitations": [
+      "La commande est interactive et les identifiants du fournisseur sont nécessaires pour déployer, pas pour consulter la fiche",
+      "L’état de la pile doit être stocké et protégé selon le backend sélectionné"
+    ],
+    "prerequisites": [
+      "Pulumi CLI",
+      "Runtime du langage choisi",
+      "Fournisseur et identifiants pour les opérations de déploiement"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
   }
 ]
