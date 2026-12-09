@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using FrameForge.Core;
 using FrameForge.Site;
 
@@ -91,6 +92,42 @@ public sealed class StaticSiteGeneratorTests
             Assert.Contains($"<span class=\"badge\">{System.Net.WebUtility.HtmlEncode("Référence")}</span>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("data-support=\"Reference\"", composerPage, StringComparison.Ordinal);
             Assert.Contains("data-command=\"npm create vite\"", composerPage, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Generate_ComposerOffersOnlyCompatibleModulesFromCoreCatalog()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var outputDirectory = Path.Combine(root, "site");
+            StaticSiteGenerator.Generate(FrameworkCatalog.LoadEmbedded(), outputDirectory);
+            var page = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
+            var modules = ModuleCatalog.LoadEmbedded();
+            foreach (var frameworkId in new[] { "asp-net-core", "avalonia", "react" })
+            {
+                var match = Regex.Match(page, $"""<fieldset data-module-group="{frameworkId}"[^>]*>(.*?)</fieldset>""", RegexOptions.Singleline);
+                Assert.True(match.Success);
+                var ids = Regex.Matches(match.Groups[1].Value, """<input type="checkbox" value="([^"]+)" data-composer-module""")
+                    .Select(item => item.Groups[1].Value)
+                    .Order(StringComparer.Ordinal)
+                    .ToArray();
+                var expected = modules.Modules
+                    .Where(module => module.SupportedFrameworkIds.Contains(frameworkId, StringComparer.OrdinalIgnoreCase))
+                    .Select(module => module.Id)
+                    .Order(StringComparer.Ordinal)
+                    .ToArray();
+                Assert.Equal(expected, ids);
+            }
+
+            Assert.DoesNotContain("data-module-group=\"vue\"", page, StringComparison.Ordinal);
+            Assert.Contains("data-baseline=", page, StringComparison.Ordinal);
+            Assert.Contains("data-resolution=", page, StringComparison.Ordinal);
         }
         finally
         {

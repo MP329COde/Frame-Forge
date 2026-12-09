@@ -291,7 +291,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ## P2 — Site statique
 
-- [ ] **SITE-01** Compositeur : choix des outils et modules.
+- [x] **SITE-01** Compositeur : choix des modules réellement compatibles issus du catalogue, résolution des dépendances/conflits et ajout de `--with` à la commande affichée.
 - [ ] **SITE-02** Prérequis par framework et par système ; commandes vérifiées pour chacun.
 - [ ] **SITE-03** Retirer les identifiants `react` codés en dur dans le script : lire les données de recette.
 - [ ] **SITE-04** Fiches : cas d'usage, points forts, limites.

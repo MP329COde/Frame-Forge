@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using FrameForge.Core;
 
 namespace FrameForge.Site;
@@ -252,6 +253,8 @@ public static class StaticSiteGenerator
 
     private static string ComposerPage(FrameworkCatalog catalog)
     {
+        var modules = ModuleCatalog.LoadEmbedded();
+        var recipes = RecipeCatalog.LoadEmbedded();
         var frameworkOptions = string.Join(
             Environment.NewLine,
             catalog.Frameworks
@@ -261,12 +264,60 @@ public static class StaticSiteGenerator
                             data-support="{Encode(framework.SupportLevel.ToString())}"
                             data-command="{Encode(framework.CreationCommand)}">{Encode(framework.Name)} — {Encode(FormatSupport(framework.SupportLevel))}</option>
                     """));
+        var moduleGroups = string.Join(
+            Environment.NewLine,
+            catalog.Frameworks.Select(framework =>
+            {
+                var recipe = recipes.FindById(framework.Id);
+                if (framework.SupportLevel == FrameworkSupportLevel.Reference
+                    || recipe is null
+                    || !string.Equals(recipe.FrameworkId, framework.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    return string.Empty;
+                }
+
+                var compatible = modules.Modules
+                    .Where(module => module.SupportedFrameworkIds.Contains(framework.Id, StringComparer.OrdinalIgnoreCase))
+                    .OrderBy(module => module.Name, StringComparer.CurrentCulture)
+                    .ToArray();
+                var baseline = ModuleDependencyResolver.Resolve(modules.Modules, framework.Id, recipe.Modules);
+                var options = compatible.Select(module =>
+                {
+                    var resolution = ModuleDependencyResolver.Resolve(
+                        modules.Modules, framework.Id, recipe.Modules.Append(module.Id));
+                    var pairs = compatible
+                        .Where(other => other.Id != module.Id)
+                        .Select(other => new
+                        {
+                            id = other.Id,
+                            issues = ModuleDependencyResolver.Resolve(
+                                modules.Modules, framework.Id, recipe.Modules.Concat([module.Id, other.Id]))
+                                .Issues.Select(issue => issue.Message).ToArray()
+                        })
+                        .Where(pair => pair.issues.Length > 0);
+                    return $"""
+                        <label class="checkbox">
+                          <input type="checkbox" value="{Encode(module.Id)}" data-composer-module
+                                 data-resolution="{Encode(JsonSerializer.Serialize(resolution))}"
+                                 data-pairs="{Encode(JsonSerializer.Serialize(pairs))}">
+                          <span>{Encode(module.Name)} — {Encode(module.Description)}</span>
+                        </label>
+                        """;
+                });
+                return $"""
+                    <fieldset data-module-group="{Encode(framework.Id)}" data-baseline="{Encode(JsonSerializer.Serialize(baseline))}" hidden>
+                      <legend>Modules compatibles</legend>
+                      {string.Join(Environment.NewLine, options)}
+                      {(compatible.Length == 0 ? "<p>Aucun module compatible dans le catalogue.</p>" : string.Empty)}
+                    </fieldset>
+                    """;
+            }));
 
         return $"""
             <section class="page-heading">
               <p class="eyebrow">Sans IA, sans exécution dans le navigateur</p>
               <h1>Composer une commande</h1>
-              <p>Choisissez votre système et un framework. La commande reste affichée ici ; rien n'est lancé ni envoyé à un serveur.</p>
+              <p>Choisissez votre système, un framework et ses modules compatibles. La commande reste affichée ici ; rien n'est lancé ni envoyé à un serveur.</p>
               <p class="notice compact">Prérequis : clonez FrameForge et exécutez la commande depuis la racine du dépôt avec le SDK .NET 10.</p>
             </section>
             <form class="content-panel composer" data-composer>
@@ -287,6 +338,8 @@ public static class StaticSiteGenerator
               <label>Dossier parent
                 <input name="directory" data-composer-directory value="." required>
               </label>
+              {moduleGroups}
+              <p data-composer-modules-message aria-live="polite"></p>
               <label class="checkbox" data-network-option hidden>
                 <input type="checkbox" data-composer-network>
                 Autoriser explicitement le téléchargement de create-vite@9.4.0 depuis npm.
@@ -396,6 +449,8 @@ public static class StaticSiteGenerator
         .composer { display: grid; gap: 1.1rem; max-width: 48rem; }
         .composer .checkbox { display: flex; align-items: flex-start; gap: .7rem; }
         .composer .checkbox input { width: 1.1rem; min-height: 1.1rem; margin-top: .3rem; }
+        .composer fieldset { display: grid; gap: .75rem; border: 1px solid var(--border); border-radius: .5rem; }
+        .composer fieldset[hidden] { display: none; }
         .command-output pre, pre { max-width: 100%; overflow: auto; padding: 1rem; border-radius: .5rem; background: var(--raised); white-space: pre-wrap; overflow-wrap: anywhere; }
         .empty-state { color: var(--muted); }
         footer { margin-top: 4rem; border-top: 1px solid var(--border); border-bottom: 0; color: var(--muted); }
@@ -469,6 +524,9 @@ public static class StaticSiteGenerator
           const system = form.querySelector("[data-composer-system]");
           const name = form.querySelector("[data-composer-name]");
           const directory = form.querySelector("[data-composer-directory]");
+          const groups = [...form.querySelectorAll("[data-module-group]")];
+          const moduleInputs = [...form.querySelectorAll("[data-composer-module]")];
+          const modulesMessage = form.querySelector("[data-composer-modules-message]");
           const networkOption = form.querySelector("[data-network-option]");
           const allowNetwork = form.querySelector("[data-composer-network]");
           const output = form.querySelector("[data-composer-output]");
@@ -484,6 +542,14 @@ public static class StaticSiteGenerator
               if (typeof saved.name === "string") name.value = saved.name;
               if (typeof saved.directory === "string") directory.value = saved.directory;
               if (typeof saved.allowNetwork === "boolean") allowNetwork.checked = saved.allowNetwork;
+              if (Array.isArray(saved.modules)) {
+                for (const group of groups) {
+                  if (group.dataset.moduleGroup !== framework.value) continue;
+                  for (const input of group.querySelectorAll("[data-composer-module]")) {
+                    input.checked = saved.modules.includes(input.value);
+                  }
+                }
+              }
             }
           } catch {
             storageStatus.textContent = "Le stockage local est indisponible ; les choix resteront uniquement sur cette page.";
@@ -495,7 +561,8 @@ public static class StaticSiteGenerator
                 system: system.value,
                 name: name.value,
                 directory: directory.value,
-                allowNetwork: allowNetwork.checked
+                allowNetwork: allowNetwork.checked,
+                modules: moduleInputs.filter(input => input.checked).map(input => input.value)
               }));
               storageStatus.textContent = "Vos choix sont conservés uniquement en local dans votre navigateur.";
             } catch {
@@ -509,21 +576,63 @@ public static class StaticSiteGenerator
           const update = () => {
             const selected = framework.selectedOptions[0];
             const isReference = selected.dataset.support === "Reference";
+            const group = groups.find(item => item.dataset.moduleGroup === selected.value);
+            for (const item of groups) {
+              item.hidden = item !== group || isReference;
+              if (item !== group || isReference) {
+                for (const input of item.querySelectorAll("[data-composer-module]")) input.checked = false;
+              }
+            }
+            const chosen = group && !isReference
+              ? [...group.querySelectorAll("[data-composer-module]")].filter(input => input.checked)
+              : [];
+            modulesMessage.textContent = "";
             const requiresNetwork = selected.value === "react";
             networkOption.hidden = !requiresNetwork;
             message.textContent = requiresNetwork
               ? "React nécessite Node.js, npm et un accès réseau autorisé explicitement pour télécharger create-vite@9.4.0."
               : "Vérifiez les prérequis affichés avant d'exécuter la commande.";
-            if (!name.value.match(/^[A-Za-z][A-Za-z0-9._-]{0,63}$/)) {
-              output.textContent = "";
-              copy.disabled = true;
-              message.textContent = "Le nom doit commencer par une lettre et ne contenir que lettres, chiffres, point, tiret ou soulignement (64 caractères maximum).";
-              return;
-            }
             if (isReference) {
               output.textContent = selected.dataset.command;
               copy.disabled = false;
               message.textContent = "Fiche de référence : seule la commande officielle est affichée, sans recette FrameForge.";
+              return;
+            }
+            if (!group) {
+              output.textContent = "";
+              copy.disabled = true;
+              message.textContent = "Aucune recette FrameForge disponible pour ce framework.";
+              return;
+            }
+            const baseline = JSON.parse(group.dataset.baseline);
+            const resolutions = [baseline, ...chosen.map(input => JSON.parse(input.dataset.resolution))];
+            const issues = new Set(resolutions.flatMap(resolution => resolution.Issues.map(issue => issue.Message)));
+            for (const input of chosen) {
+              for (const pair of JSON.parse(input.dataset.pairs)) {
+                if (chosen.some(other => other.value === pair.id)) {
+                  for (const issue of pair.issues) issues.add(issue);
+                }
+              }
+            }
+            if (issues.size) {
+              output.textContent = "";
+              copy.disabled = true;
+              modulesMessage.textContent = [...issues].join(" ");
+              return;
+            }
+            const requested = new Set(chosen.map(input => input.value));
+            const automatic = resolutions.flatMap(resolution => resolution.ResolvedModules)
+              .filter(module => !requested.has(module.Id) && !baseline.Modules.includes(module.Id));
+            const explanations = new Set(automatic.map(module =>
+              `${module.Id} (requis par ${module.RequiredBy.join(", ")})`));
+            const notices = [];
+            if (baseline.Modules.length) notices.push(`Modules inclus par la recette et ses dépendances : ${baseline.Modules.join(", ")}.`);
+            if (explanations.size) notices.push(`Dépendances ajoutées automatiquement : ${[...explanations].join(" ; ")}.`);
+            modulesMessage.textContent = notices.join(" ");
+            if (!name.value.match(/^[A-Za-z][A-Za-z0-9._-]{0,63}$/)) {
+              output.textContent = "";
+              copy.disabled = true;
+              message.textContent = "Le nom doit commencer par une lettre et ne contenir que lettres, chiffres, point, tiret ou soulignement (64 caractères maximum).";
               return;
             }
             if (/[\r\n]/.test(directory.value)) {
@@ -548,9 +657,9 @@ public static class StaticSiteGenerator
               "--template",
               quote(selected.value, windows),
               "--dir",
-              quote(directory.value.trim() || ".", windows),
-              "--yes"
+              quote(directory.value.trim() || ".", windows)
             ];
+            if (chosen.length) args.push("--with", quote(chosen.map(input => input.value).join(","), windows));
             if (requiresNetwork) args.push("--allow-network");
             output.textContent = ["dotnet", ...args].join(" ");
             copy.disabled = false;
