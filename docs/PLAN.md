@@ -172,9 +172,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **VIEW-05** Fiche : commandes FrameForge et officielle distinguées, affichées et copiables séparément.
 - [x] **VIEW-06** Fiche : structure de base issue des fichiers déclarés par la recette intégrée, sans exécuter de commande de génération.
 - [x] **VIEW-07** Fiche : prérequis déclarés par la recette, état local vérifiable sur demande.
-- [ ] **VIEW-08** Fiche : choix de version limité aux versions déclarées par la recette.
 - [ ] **VIEW-09** Fiche : frameworks souvent associés.
 - [ ] **VIEW-10** Comparaison : « Idéal pour », points forts, limites.
+
+> VIEW-08 a été retirée : les recettes actuelles ne déclarent aucune liste de versions de framework sélectionnables. Elles imposent chacune un générateur ou une version fixe ; proposer un choix supplémentaire reviendrait à inventer des options non validées.
 
 ### Assistant Nouveau projet
 - [ ] **WIZ-01** Barre des quatre étapes avec Retour / Continuer.
