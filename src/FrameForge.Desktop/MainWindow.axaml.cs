@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private const double SidebarCollapseWidth = 1100;
     private readonly DispatcherTimer toastTimer;
     private IInputElement? focusBeforePalette;
+    private bool waitingForScriptOnClose;
 
     public MainWindow()
     {
@@ -32,6 +33,35 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, HandleWindowKeyDown, RoutingStrategies.Tunnel);
         AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Tunnel);
         Opened += HandleWindowOpened;
+        Closing += HandleWindowClosing;
+    }
+
+    private async void HandleWindowClosing(object? sender, WindowClosingEventArgs eventArgs)
+    {
+        if (DataContext is not MainWindowViewModel viewModel || !viewModel.ProjectsScreen.Scripts.IsRunning)
+        {
+            return;
+        }
+
+        eventArgs.Cancel = true;
+        if (waitingForScriptOnClose)
+        {
+            return;
+        }
+
+        waitingForScriptOnClose = true;
+        var scripts = viewModel.ProjectsScreen.Scripts;
+        if (scripts.StopCommand.CanExecute(null))
+        {
+            scripts.StopCommand.Execute(null);
+        }
+
+        if (scripts.RunCommand.ExecutionTask is { } execution)
+        {
+            await execution;
+        }
+
+        Close();
     }
 
     public MainWindow(MainWindowViewModel viewModel) : this()

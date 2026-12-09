@@ -39,6 +39,8 @@ dotnet run --project src/FrameForge.Server -- --urls http://127.0.0.1:5000
 
 Les opérations de modules affichées sont déclaratives : elles ne sont pas encore appliquées lors de la génération.
 
+Dans la bibliothèque desktop, l'onglet « Scripts » propose uniquement les commandes prédéfinies `build`, `test` et `run` pour les projets .NET avec un fichier `.csproj` unique, sans restauration automatique. La sortie réelle s'affiche en direct et l'arrêt annule le processus et ses enfants. Vite et les autres types de projets ne sont pas pris en charge dans cet onglet : aucun script défini par le projet n'est proposé. Ces commandes peuvent néanmoins exécuter le code et les tâches de build du projet ; ne les utilisez que pour des projets fiables.
+
 La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
 
 ```sh

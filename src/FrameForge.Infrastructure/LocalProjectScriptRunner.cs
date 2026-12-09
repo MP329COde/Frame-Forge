@@ -112,6 +112,25 @@ public sealed class LocalProjectScriptRunner
         TextWriter standardOutput,
         TextWriter standardError,
         CancellationToken cancellationToken = default)
+        => await RunCoreAsync(script, projectDirectory, standardOutput, standardError, false, cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<int> RunDotnetAsync(
+        string script,
+        string projectDirectory,
+        TextWriter standardOutput,
+        TextWriter standardError,
+        CancellationToken cancellationToken = default)
+        => await RunCoreAsync(script, projectDirectory, standardOutput, standardError, true, cancellationToken)
+            .ConfigureAwait(false);
+
+    private static async Task<int> RunCoreAsync(
+        string script,
+        string projectDirectory,
+        TextWriter standardOutput,
+        TextWriter standardError,
+        bool dotnetOnly,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(standardOutput);
         ArgumentNullException.ThrowIfNull(standardError);
@@ -119,6 +138,10 @@ public sealed class LocalProjectScriptRunner
 
         var command = LocalProjectScriptResolver.Resolve(script, projectDirectory);
         var validatedCommand = command.ProcessCommand;
+        if (dotnetOnly && validatedCommand.Executable != "dotnet")
+        {
+            throw new InvalidDataException("Ce type de projet n’est pas pris en charge.");
+        }
         var startInfo = new ProcessStartInfo
         {
             FileName = validatedCommand.Executable,

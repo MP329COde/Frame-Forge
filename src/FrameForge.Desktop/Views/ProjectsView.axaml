@@ -42,29 +42,51 @@
         </StackPanel>
         <Border Grid.Column="1" Classes="card" VerticalAlignment="Top"
                 IsVisible="{Binding HasSelectedProject}">
-          <StackPanel Spacing="12">
-            <TextBlock Text="{Binding SelectedProject.ProjectName}" Classes="section-title"
-                       TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding SelectedProject.ProjectPath}" Classes="muted" TextWrapping="Wrap"/>
-            <TextBlock Text="Modèle ou type" Classes="caption muted"/>
-            <TextBlock Text="{Binding SelectedProject.TemplateId}" TextWrapping="Wrap"/>
-            <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
-            <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
-            <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
-            <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
-              Réutiliser la configuration
-            </Button>
-            <Button Classes="nav" Command="{Binding RemoveSelectedProjectCommand}"
-                    IsEnabled="{Binding CanRemoveSelectedProject}"
-                    ToolTip.Tip="Retire uniquement l’entrée de l’historique, sans supprimer les fichiers du disque.">
-              Retirer de l’historique
-            </Button>
-            <TextBlock IsVisible="{Binding !CanReuseSelectedProject}"
-                       Text="{Binding SelectedProjectUnavailableMessage}"
-                       Classes="muted" TextWrapping="Wrap"/>
-            <TextBlock Text="La réutilisation prépare un nouveau projet ; elle ne modifie pas les fichiers existants."
-                       Classes="caption muted" TextWrapping="Wrap"/>
-          </StackPanel>
+          <TabControl>
+            <TabItem Header="Projet">
+              <StackPanel Spacing="12" Margin="4,12,4,4">
+                <TextBlock Text="{Binding SelectedProject.ProjectName}" Classes="section-title"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding SelectedProject.ProjectPath}" Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="Modèle ou type" Classes="caption muted"/>
+                <TextBlock Text="{Binding SelectedProject.TemplateId}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
+                <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
+                <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
+                <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
+                  Réutiliser la configuration
+                </Button>
+                <Button Classes="nav" Command="{Binding RemoveSelectedProjectCommand}"
+                        IsEnabled="{Binding CanRemoveSelectedProject}"
+                        ToolTip.Tip="Retire uniquement l’entrée de l’historique, sans supprimer les fichiers du disque.">
+                  Retirer de l’historique
+                </Button>
+                <TextBlock IsVisible="{Binding !CanReuseSelectedProject}"
+                           Text="{Binding SelectedProjectUnavailableMessage}"
+                           Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="La réutilisation prépare un nouveau projet ; elle ne modifie pas les fichiers existants."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Scripts">
+              <StackPanel DataContext="{Binding Scripts}" Spacing="12" Margin="4,12,4,4">
+                <TextBlock Text="Commandes prédéfinies" FontWeight="SemiBold"/>
+                <TextBlock Text="Ces commandes peuvent compiler ou exécuter le code et les tâches de build du projet. Utilisez-les uniquement avec des projets fiables."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+                <ComboBox ItemsSource="{Binding AvailableScripts}" SelectedItem="{Binding SelectedScript}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Commande du projet"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Command="{Binding RunCommand}">Lancer</Button>
+                  <Button Classes="nav" Command="{Binding StopCommand}">Arrêter</Button>
+                </StackPanel>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <TextBlock Text="Sortie en direct (fin du journal conservée)" Classes="caption muted"/>
+                <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                         CaretIndex="{Binding OutputEnd, Mode=OneWay}" TextWrapping="Wrap" Height="220"
+                         AutomationProperties.Name="Sortie de la commande"/>
+              </StackPanel>
+            </TabItem>
+          </TabControl>
         </Border>
       </Grid>
     </StackPanel>

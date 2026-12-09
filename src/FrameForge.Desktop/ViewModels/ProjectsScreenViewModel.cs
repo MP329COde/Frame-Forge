@@ -48,6 +48,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     public ObservableCollection<string> ProjectTemplateFilters { get; } = new([AllProjectTemplates]);
 
+    public ProjectScriptsViewModel Scripts { get; } = new();
+
     public bool HasSelectedProject => SelectedProject is not null;
 
     public bool HasNoProjectResults => FilteredProjects.Count == 0 && !HasProjectHistoryError;
@@ -248,6 +250,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     partial void OnSelectedProjectChanged(RecentProject? value)
     {
+        Scripts.SelectProject(value);
         OnPropertyChanged(nameof(HasSelectedProject));
         OnPropertyChanged(nameof(SelectedProjectGeneratedAt));
         OnPropertyChanged(nameof(SelectedProjectDateLabel));
