@@ -195,10 +195,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **PRJ-04** Onglet Environnement : fichier `.env`, secrets masqués.
 - [x] **PRJ-05** Onglet Git : branche, état, derniers commits.
 - [x] **PRJ-06** Ouvrir dans l'éditeur choisi.
-- [ ] **PRJ-07** Accès aux dépendances du projet.
+- [ ] **PRJ-07** Accès aux dépendances du projet. **BLOQUÉ :** DEP-05 doit d'abord fournir un écran réel de gestion des dépendances ; ne pas ajouter un lien sans destination fonctionnelle.
 
 ### Dépendances
-- [ ] **DEP-01** Analyse NuGet.
+- [x] **DEP-01** Analyse NuGet.
 - [ ] **DEP-02** Analyse npm.
 - [ ] **DEP-03** Analyse pip / uv.
 - [ ] **DEP-04** Analyse Cargo.
