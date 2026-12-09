@@ -1679,7 +1679,7 @@ internal static class Program
 
         if (plan.RequiresNetwork && !allowNetwork)
         {
-            AnsiConsole.MarkupLine("[red]Ce modèle télécharge create-vite depuis npm. Relancez avec --allow-network après avoir vérifié le plan.[/]");
+            AnsiConsole.MarkupLine("[red]Le plan exige un accès réseau. Relancez avec --allow-network après avoir vérifié les commandes prévues.[/]");
             return 2;
         }
 
@@ -1718,7 +1718,12 @@ internal static class Program
             }
 
             AnsiConsole.MarkupLine($"[green]Projet créé : {Markup.Escape(result.ProjectPath)}[/]");
-            AnsiConsole.MarkupLine("Les dépendances du projet ne sont pas téléchargées automatiquement ; utilisez dotnet restore ou npm install.");
+            AnsiConsole.MarkupLine(plan.Recipe.Generator switch
+            {
+                DotnetTemplateGenerator => "Les dépendances du projet ne sont pas téléchargées automatiquement ; utilisez dotnet restore.",
+                CreateViteGenerator => "Les dépendances du projet ne sont pas téléchargées automatiquement ; utilisez npm install.",
+                _ => "Consultez les instructions du projet pour installer ses prérequis et le démarrer ; aucune dépendance n’a été installée."
+            });
             await RecordGeneratedProjectAsync(projectName, plan.TemplateId, result.ProjectPath);
             return 0;
         }

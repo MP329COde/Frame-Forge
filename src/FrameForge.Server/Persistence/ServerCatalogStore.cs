@@ -28,10 +28,12 @@ public sealed class ServerCatalogStore(IDbContextFactory<ServerDbContext> contex
         return json is null ? null : Deserialize<FrameworkDefinition>(json);
     }
 
-    public async Task<IReadOnlyList<RecipeDefinition>> ReadRecipesAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<RecipeDefinition>> ReadRecipesAsync(
+        CancellationToken cancellationToken, int offset = 0, int limit = 20)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-        var records = await context.Recipes.AsNoTracking().OrderBy(recipe => recipe.Position)
+        var records = await context.Recipes.AsNoTracking().OrderBy(recipe => recipe.Position).ThenBy(recipe => recipe.Id)
+            .Skip(offset).Take(limit)
             .Select(recipe => recipe.Json).ToListAsync(cancellationToken);
         return records.Select(Deserialize<RecipeDefinition>).ToArray();
     }

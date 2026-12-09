@@ -216,6 +216,7 @@ public sealed class ProjectGenerationPlan
 
     public string StagingPath { get; }
 
+    // Empty only when the recipe has no external generator.
     public string Executable { get; }
 
     public IReadOnlyList<string> Arguments { get; }
@@ -562,16 +563,25 @@ public static class ProjectGenerationPlanner
                     "--template",
                     generator.TemplateName
                 }, Array.AsReadOnly(generator.ExpectedFiles.ToArray()), true),
+            DeclarativeFilesGenerator => ("", Array.Empty<string>(), Array.Empty<string>(), false),
             _ => throw new NotSupportedException($"Le générateur de « {recipe.Id} » n'est pas pris en charge.")
         };
 
         var modulePackageManager = recipe.Generator is DotnetTemplateGenerator
             ? RecipePackageManager.Dotnet
             : RecipePackageManager.Npm;
-        var plannedCommands = new List<PlannedCommand>
+        if (recipe.Generator is DeclarativeFilesGenerator && plannedModules.Any(module =>
+            module.Definition.Operations.Any(operation => operation.Kind is
+                ModuleOperationKind.AddPackageReference or ModuleOperationKind.SetConfigurationValue)))
         {
-            new(executable, Array.AsReadOnly(arguments), generatorRequiresNetwork, "Générateur de la recette")
-        };
+            throw new NotSupportedException("Les opérations de paquet ou de configuration des modules ne sont pas prises en charge pour les recettes à fichiers déclaratifs.");
+        }
+
+        var plannedCommands = new List<PlannedCommand>();
+        if (executable.Length > 0)
+        {
+            plannedCommands.Add(new(executable, Array.AsReadOnly(arguments), generatorRequiresNetwork, "Générateur de la recette"));
+        }
         plannedCommands.AddRange(recipe.Steps.OfType<RunExecutableRecipeStep>().Select(step =>
             new PlannedCommand(
                 GetExecutable(step.Tool),
@@ -616,12 +626,13 @@ public static class ProjectGenerationPlanner
             AddToolRequirement(toolRequirements, requirement.Tool, requirement.VersionRanges);
         }
 
-        AddToolRequirement(
-            toolRequirements,
-            recipe.Generator is DotnetTemplateGenerator ? RecipeTool.Dotnet : RecipeTool.Npm,
-            []);
+        if (recipe.Generator is DotnetTemplateGenerator)
+        {
+            AddToolRequirement(toolRequirements, RecipeTool.Dotnet, []);
+        }
         if (recipe.Generator is CreateViteGenerator)
         {
+            AddToolRequirement(toolRequirements, RecipeTool.Npm, []);
             AddToolRequirement(toolRequirements, RecipeTool.Node, []);
         }
 

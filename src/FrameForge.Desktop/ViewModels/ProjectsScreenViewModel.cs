@@ -17,6 +17,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     private readonly IProjectHistoryStore? projectHistoryStore;
     private readonly LocalProjectEditorLauncher editorLauncher;
+    private readonly LocalProjectTerminalLauncher terminalLauncher;
     private IReadOnlyList<RecentProject>? legacyProjects;
 
     [ObservableProperty]
@@ -37,17 +38,26 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string editorStatus = string.Empty;
 
+    [ObservableProperty]
+    private ProjectTerminal? selectedTerminal;
+
+    [ObservableProperty]
+    private string terminalStatus = string.Empty;
+
     public ProjectsScreenViewModel(
         MainWindowViewModel shell,
         IProjectHistoryStore? projectHistoryStore,
         IReadOnlyList<RecentProject>? legacyProjects,
-        LocalProjectEditorLauncher? editorLauncher = null)
+        LocalProjectEditorLauncher? editorLauncher = null,
+        LocalProjectTerminalLauncher? terminalLauncher = null)
         : base(shell)
     {
         this.projectHistoryStore = projectHistoryStore;
         this.legacyProjects = legacyProjects;
         this.editorLauncher = editorLauncher ?? new LocalProjectEditorLauncher();
+        this.terminalLauncher = terminalLauncher ?? new LocalProjectTerminalLauncher();
         RefreshEditors();
+        RefreshTerminals();
     }
 
     public override bool IsActive => Shell.IsProjectsPage;
@@ -59,6 +69,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     public ObservableCollection<string> ProjectTemplateFilters { get; } = new([AllProjectTemplates]);
 
     public ObservableCollection<ProjectEditor> AvailableEditors { get; } = new();
+
+    public ObservableCollection<ProjectTerminal> AvailableTerminals { get; } = new();
 
     public ProjectScriptsViewModel Scripts { get; } = new();
 
@@ -144,6 +156,33 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     {
         var result = editorLauncher.Open(SelectedEditor?.Id, SelectedProject?.ProjectPath);
         EditorStatus = result.Message;
+        Shell.StatusText = result.Message;
+        Shell.ShowToast(result.Message, result.Succeeded ? ToastSeverity.Success : ToastSeverity.Error);
+    }
+
+    [RelayCommand]
+    private void RefreshTerminals()
+    {
+        var selectedId = SelectedTerminal?.Id;
+        AvailableTerminals.Clear();
+        foreach (var terminal in terminalLauncher.GetAvailableTerminals())
+        {
+            AvailableTerminals.Add(terminal);
+        }
+
+        SelectedTerminal = AvailableTerminals.FirstOrDefault(terminal => terminal.Id == selectedId);
+        TerminalStatus = AvailableTerminals.Count == 0
+            ? "Aucun terminal pris en charge n’a été trouvé dans les emplacements reconnus."
+            : SelectedTerminal is null
+                ? "Choisissez un terminal dans les paramètres pour ouvrir les dossiers de projets."
+                : $"Terminal sélectionné : {SelectedTerminal.Name}.";
+    }
+
+    [RelayCommand]
+    private void OpenInTerminal()
+    {
+        var result = terminalLauncher.Open(SelectedTerminal?.Id, SelectedProject?.ProjectPath);
+        TerminalStatus = result.Message;
         Shell.StatusText = result.Message;
         Shell.ShowToast(result.Message, result.Succeeded ? ToastSeverity.Success : ToastSeverity.Error);
     }
@@ -314,6 +353,13 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         ReuseSelectedProjectCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanRemoveSelectedProject));
         RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSelectedTerminalChanged(ProjectTerminal? value)
+    {
+        TerminalStatus = value is null
+            ? "Aucun terminal sélectionné."
+            : $"Terminal sélectionné : {value.Name}.";
     }
 
     private void ReplaceRecentProjects(IReadOnlyList<RecentProject> projects)

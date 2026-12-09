@@ -4,6 +4,10 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>frameforge</AssemblyName>
     <Version>0.1.0</Version>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>frameforge</ToolCommandName>
+    <PackageId>FrameForge.Cli</PackageId>
+    <Description>Interface en ligne de commande locale de FrameForge.</Description>
   </PropertyGroup>
 
   <ItemGroup>

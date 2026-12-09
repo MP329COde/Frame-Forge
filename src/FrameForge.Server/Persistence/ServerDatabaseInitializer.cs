@@ -3,24 +3,35 @@ using System.Text.Json;
 using FrameForge.Core;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql;
 
 namespace FrameForge.Server.Persistence;
 
 internal sealed class ServerDatabaseInitializer(
-    ServerStorageOptions storage,
+    ServerDatabaseOptions database,
     IDbContextFactory<ServerDbContext> contextFactory) : IHostedService
 {
+    private const long PostgreSqlInitializationLock = 41556822139003;
+
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         try
         {
-            storage.PrepareDirectory();
-            await using var initializationLock = await AcquireLockAsync(cancellationToken);
-            storage.ValidatePaths();
+            database.SqliteStorage?.PrepareDirectory();
+            await using var initializationLock = database.SqliteStorage is { } storage
+                ? await AcquireLockAsync(storage, cancellationToken)
+                : null;
+            database.SqliteStorage?.ValidatePaths();
 
             await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
             await context.Database.MigrateAsync(cancellationToken);
             await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+            if (database.Provider == ServerDatabaseProvider.PostgreSql)
+            {
+                await AcquirePostgreSqlInitializationLockAsync(context, cancellationToken);
+            }
+
             if (!await context.CatalogImports.AnyAsync(import => import.Source == "bundled-catalog", cancellationToken))
             {
                 var catalogPath = Path.Combine(AppContext.BaseDirectory, "catalog", "frameworks.json");
@@ -64,11 +75,18 @@ internal sealed class ServerDatabaseInitializer(
                 await context.SaveChangesAsync(cancellationToken);
             }
 
+            await SharedDocumentStore.SeedAsync(context, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
-            or SqliteException or DbUpdateException or InvalidOperationException or JsonException)
+            or SqliteException or NpgsqlException or DbUpdateException or InvalidOperationException or JsonException)
         {
+            if (database.Provider == ServerDatabaseProvider.PostgreSql)
+            {
+                throw new InvalidOperationException(
+                    "Impossible d'initialiser le stockage PostgreSQL du serveur. Vérifiez la configuration de connexion et l'état de la base.");
+            }
+
             throw new InvalidOperationException(
                 "Impossible d'initialiser le stockage SQLite du serveur. Vérifiez le répertoire de données, ses droits d'accès et l'état de la base.",
                 exception);
@@ -77,7 +95,8 @@ internal sealed class ServerDatabaseInitializer(
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    private async Task<FileStream> AcquireLockAsync(CancellationToken cancellationToken)
+    private static async Task<FileStream> AcquireLockAsync(
+        ServerStorageOptions storage, CancellationToken cancellationToken)
     {
         var timeout = Stopwatch.StartNew();
         while (true)
@@ -92,5 +111,14 @@ internal sealed class ServerDatabaseInitializer(
                 await Task.Delay(TimeSpan.FromMilliseconds(100), cancellationToken);
             }
         }
+    }
+
+    private static async Task AcquirePostgreSqlInitializationLockAsync(
+        ServerDbContext context, CancellationToken cancellationToken)
+    {
+        await using var command = context.Database.GetDbConnection().CreateCommand();
+        command.CommandText = $"SELECT pg_advisory_xact_lock({PostgreSqlInitializationLock});";
+        command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
+        await command.ExecuteScalarAsync(cancellationToken);
     }
 }

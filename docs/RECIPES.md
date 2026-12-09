@@ -4,7 +4,11 @@ Ce guide décrit le contrat strict des recettes JSON v1. Une recette est une dé
 
 ## Disponibilité et structure
 
-Les recettes de génération intégrées sont `asp-net-core`, `avalonia` et `react` (voir [`catalog/recipes/`](../catalog/recipes/)). L’assistant Desktop permet également de créer et d’enregistrer des recettes personnelles dans `LocalFrameworkRecipeStore` à partir d’une base explicite et de fichiers déclaratifs. Elles apparaissent dans le catalogue local et `new --template id[@version]` peut les résoudre ; la CLI ne charge pas de fichier recette arbitraire depuis un chemin. Le planificateur ne prend en charge que les générateurs `.NET` `webapi` / `avalonia.app` et `create-vite` `react-ts`.
+Les recettes intégrées sont `asp-net-core`, `avalonia`, `react`, `fastapi`, `nextjs` et `tauri` (voir [`catalog/recipes/`](../catalog/recipes/)). L’assistant Desktop permet également de créer et d’enregistrer des recettes personnelles dans `LocalFrameworkRecipeStore` à partir d’une base explicite et de fichiers déclaratifs. Elles apparaissent dans le catalogue local et `new --template id[@version]` peut les résoudre ; la CLI ne charge pas de fichier recette arbitraire depuis un chemin.
+
+Le planificateur prend en charge `.NET` (`webapi` / `avalonia.app`), `create-vite` (`react-ts`) et `declarative-files`. Ce dernier écrit uniquement les fichiers planifiés : aucun exécutable de génération, prérequis d’exécution, téléchargement ou installation de dépendances n’est lancé implicitement. FastAPI, Next.js et Tauri utilisent ce mode ; leur README décrit les outils et commandes nécessaires après création. Les modules ajoutant des paquets ou modifiant une configuration de gestionnaire ne sont pas acceptés avec ce générateur.
+
+Les six recettes restent **expérimentales** : les générations et compilations locales ne constituent pas une validation Windows/macOS/Linux. Tauri fournit un `Cargo.lock` ; FastAPI et Next.js épinglent leurs dépendances directes mais ne verrouillent pas les transitives avant installation. Aucun service externe ni migration de base n’est lancé par la génération.
 
 Les propriétés de premier niveau obligatoires sont `schemaVersion`, `id`, `version`, `frameworkId`, `name`, `supportLevel`, `requiredTools`, `variables`, `modules`, `generator`, `templates` et `steps`. `metadata` est facultative et, si elle existe, exige `description` et `language`. Les noms de propriétés sont sensibles à la casse. Les champs inconnus et propriétés JSON dupliquées sont refusés ; n’ajoutez donc pas de `$schema` dans un document recette.
 

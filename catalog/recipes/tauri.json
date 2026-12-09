@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "tauri",
+  "version": "1.0.0",
+  "frameworkId": "tauri",
+  "name": "Tauri",
+  "supportLevel": "experimental",
+  "requiredTools": [],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "generator": { "kind": "declarative-files" },
+  "templates": [
+    {
+      "id": "app",
+      "files": [
+        { "sourcePath": "Cargo.toml", "destinationPath": "Cargo.toml" },
+        { "sourcePath": "Cargo.lock", "destinationPath": "Cargo.lock" },
+        { "sourcePath": "build.rs", "destinationPath": "build.rs" },
+        { "sourcePath": "tauri.conf.json", "destinationPath": "tauri.conf.json" },
+        { "sourcePath": "main.rs", "destinationPath": "src/main.rs" }
+      ]
+    },
+    {
+      "id": "ui",
+      "files": [
+        { "sourcePath": "index.html", "destinationPath": "index.html" },
+        { "sourcePath": "style.css", "destinationPath": "style.css" }
+      ]
+    }
+  ],
+  "steps": [
+    { "kind": "copy-template", "templateId": "app", "destinationPath": "src-tauri" },
+    { "kind": "copy-template", "templateId": "ui", "destinationPath": "ui" },
+    {
+      "kind": "create-file",
+      "filePath": "README.md",
+      "content": "# {{projectName}}\n\nApplication Tauri minimale avec interface HTML et CSS locale. La génération n'exécute aucune commande et n'installe rien.\n\nPour compiler et démarrer : installez Rust/Cargo et les prérequis natifs de votre système, puis exécutez `cargo run --locked --manifest-path src-tauri/Cargo.toml`. Les dépendances Rust sont téléchargées si nécessaire ; les versions directes et transitives sont verrouillées dans Cargo.lock. `cargo test --locked --manifest-path src-tauri/Cargo.toml` exécute les tests Rust. Aucun outil Node n'est nécessaire. La compilation a été vérifiée sur macOS avec Rust 1.97.1 ; les autres plateformes ne sont pas vérifiées.\n\nSur macOS : Xcode ou les outils en ligne de commande. Sur Windows : les outils C++ Microsoft et WebView2. Sur Linux : les bibliothèques de développement WebKitGTK, GTK et les autres prérequis Tauri de la distribution. Consultez https://v2.tauri.app/start/prerequisites/ pour les versions et paquets requis. Aucun paquet d'installation n'est configuré ; l'identifiant d'application doit être adapté avant distribution. Une icône minimale est créée dans le dossier de compilation Cargo ; adaptez build.rs pour utiliser votre propre icône.\n"
+    }
+  ]
+}

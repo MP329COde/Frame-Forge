@@ -9,6 +9,74 @@ namespace FrameForge.Desktop.Tests;
 public sealed class SettingsScreenViewModelTests
 {
     [Fact]
+    public async Task EditorTerminalAndTrayPreferencesAreRestoredAndPreservedByCliConfiguration()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var store = new LocalPreferencesStore(Path.Combine(directory, "preferences.json"));
+            var viewModel = CreateViewModel(store);
+            var editor = new ProjectEditor("vscode", "Visual Studio Code");
+            viewModel.ProjectsScreen.AvailableEditors.Add(editor);
+            viewModel.ProjectsScreen.SelectedEditor = editor;
+            var terminal = new ProjectTerminal("terminal-test", "Terminal de test");
+            viewModel.ProjectsScreen.AvailableTerminals.Add(terminal);
+            viewModel.SettingsScreen.SelectedTerminal = terminal;
+            viewModel.SystemTrayEnabled = true;
+            await viewModel.SelectThemeCommand.ExecuteAsync("Clair");
+            var preferences = await store.LoadAsync();
+            Assert.Equal("vscode", preferences.EditorId);
+            Assert.Equal("terminal-test", preferences.TerminalId);
+            Assert.True(preferences.SystemTrayEnabled);
+            var changed = LocalConfigurationService.SetTheme(preferences, "Sombre");
+            Assert.Equal("vscode", changed.EditorId);
+            Assert.Equal("terminal-test", changed.TerminalId);
+            Assert.True(changed.SystemTrayEnabled);
+            var restored = CreateViewModel(store, changed);
+            restored.ProjectsScreen.AvailableEditors.Add(editor);
+            restored.ProjectsScreen.AvailableTerminals.Add(terminal);
+            Assert.Equal("vscode", restored.ProjectsScreen.SelectedEditor?.Id);
+            Assert.Equal("terminal-test", restored.SettingsScreen.SelectedTerminal?.Id);
+            Assert.True(restored.SystemTrayEnabled);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void SessionStartupIsExplicitlyToggledAndFailuresAreReported()
+    {
+        var startup = new FakeStartup();
+        var viewModel = new MainWindowViewModel(null, null, new StubProjectGenerationService(), sessionStartup: startup);
+        Assert.False(startup.Enabled);
+        viewModel.SettingsScreen.ToggleSessionStartupCommand.Execute(null);
+        Assert.True(startup.Enabled);
+        Assert.True(viewModel.SettingsScreen.SessionStartupEnabled);
+        startup.Fail = true;
+        viewModel.SettingsScreen.ToggleSessionStartupCommand.Execute(null);
+        Assert.True(startup.Enabled);
+        Assert.Contains("inchangé", viewModel.SettingsScreen.SessionStartupStatus);
+    }
+
+    private sealed class FakeStartup : ISessionStartup
+    {
+        public bool IsSupported => true;
+        public bool Enabled { get; private set; }
+        public bool Fail { get; set; }
+        public bool IsEnabled() => Enabled;
+        public void SetEnabled(bool enabled)
+        {
+            if (Fail)
+            {
+                throw new IOException("refus");
+            }
+            Enabled = enabled;
+        }
+    }
+
+    [Fact]
     public async Task SettingsPersistAndRestoreAppliedPreferences()
     {
         var directory = CreateTestDirectory();

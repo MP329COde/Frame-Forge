@@ -8,6 +8,7 @@ using FrameForge.Server.Persistence;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace FrameForge.Server;
 
@@ -38,10 +39,11 @@ public static class ServerApplication
                 document.Info.Title = "FrameForge Server API";
                 document.Info.Version = "1.0.0";
                 document.Info.Description =
-                    "API locale de lecture du catalogue FrameForge. Le serveur n’exécute aucune recette. "
+                    "API locale de catalogue et de publication déclarative FrameForge. Le serveur n’exécute aucune recette. "
                     + "Par défaut, la lecture est publique. Pour exiger une clé Bearer sur les routes de données "
                     + "et OpenAPI, configurez FrameForge:RequireApiKey=true (ou FrameForge__RequireApiKey=true). "
-                    + "Les clés sont créées localement avec « admin keys create » et portent les scopes read/write.";
+                    + "Les clés sont créées localement avec « admin keys create » et portent les scopes read/write. "
+                    + "Toute mutation exige toujours une clé write, même en lecture publique.";
                 return Task.CompletedTask;
             });
         });
@@ -74,13 +76,30 @@ public static class ServerApplication
                     }));
         });
 
-        var storage = new ServerStorageOptions(
-            builder.Configuration[ServerStorageOptions.DataDirectoryConfigurationKey],
-            builder.Environment.ContentRootPath);
-        builder.Services.AddSingleton(storage);
-        builder.Services.AddDbContextFactory<ServerDbContext>(options => options.UseSqlite(storage.ConnectionString));
+        var database = ServerDatabaseOptions.Create(builder.Configuration, builder.Environment.ContentRootPath);
+        builder.Services.AddSingleton(database);
+        if (database.SqliteStorage is { } storage)
+        {
+            builder.Services.AddSingleton(storage);
+        }
+
+        builder.Services.AddDbContextFactory<ServerDbContext>(options =>
+        {
+            if (database.Provider == ServerDatabaseProvider.Sqlite)
+            {
+                options.UseSqlite(database.SqliteStorage!.ConnectionString);
+            }
+            else
+            {
+                options.UseNpgsql(database.PostgreSqlConnectionString)
+                    // The single snapshot describes the default SQLite provider; migrations branch for PostgreSQL.
+                    .ConfigureWarnings(warnings =>
+                        warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+            }
+        });
         builder.Services.AddSingleton<ServerCatalogStore>();
         builder.Services.AddSingleton<ServerAccessKeyStore>();
+        builder.Services.AddSingleton<SharedDocumentStore>();
         builder.Services.AddSingleton<ServerDatabaseInitializer>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<ServerDatabaseInitializer>());
 
@@ -109,47 +128,45 @@ public static class ServerApplication
             await next();
         });
         app.UseRateLimiter();
-        if (ReadRequireApiKey(builder.Configuration[RequireApiKeyConfigurationKey]))
+        var requireReadKey = ReadRequireApiKey(builder.Configuration[RequireApiKeyConfigurationKey]);
+        app.Use(async (context, next) =>
         {
-            app.Use(async (context, next) =>
+            var requiredScope = context.GetEndpoint()?.Metadata.GetMetadata<ApiScopeMetadata>()?.Scope;
+            if (requiredScope is null || (requiredScope == "read" && !requireReadKey))
             {
-                var requiredScope = context.GetEndpoint()?.Metadata.GetMetadata<ApiScopeMetadata>()?.Scope;
-                if (requiredScope is null)
-                {
-                    await next();
-                    return;
-                }
+                await next();
+                return;
+            }
 
-                var token = ReadBearerToken(context.Request.Headers.Authorization);
-                var access = await context.RequestServices.GetRequiredService<ServerAccessKeyStore>()
-                    .CheckAccessAsync(token, requiredScope, context.RequestAborted);
-                if (access.Authorized)
-                {
-                    await next();
-                    return;
-                }
+            var token = ReadBearerToken(context.Request.Headers.Authorization);
+            var access = await context.RequestServices.GetRequiredService<ServerAccessKeyStore>()
+                .CheckAccessAsync(token, requiredScope, context.RequestAborted);
+            if (access.Authorized)
+            {
+                await next();
+                return;
+            }
 
-                var status = access.Authenticated
-                    ? StatusCodes.Status403Forbidden
-                    : StatusCodes.Status401Unauthorized;
-                if (status == StatusCodes.Status401Unauthorized)
-                {
-                    context.Response.Headers.WWWAuthenticate = "Bearer";
-                }
+            var status = access.Authenticated
+                ? StatusCodes.Status403Forbidden
+                : StatusCodes.Status401Unauthorized;
+            if (status == StatusCodes.Status401Unauthorized)
+            {
+                context.Response.Headers.WWWAuthenticate = "Bearer";
+            }
 
-                context.Response.StatusCode = status;
-                await context.Response.WriteAsJsonAsync(new ProblemDetails
-                {
-                    Status = status,
-                    Title = status == StatusCodes.Status401Unauthorized
-                        ? "Clé d’accès requise"
-                        : "Portée insuffisante",
-                    Detail = status == StatusCodes.Status401Unauthorized
-                        ? "Fournissez une clé Bearer valide et non expirée."
-                        : $"La clé ne possède pas la portée « {requiredScope} »."
-                }, context.RequestAborted);
-            });
-        }
+            context.Response.StatusCode = status;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            {
+                Status = status,
+                Title = status == StatusCodes.Status401Unauthorized
+                    ? "Clé d’accès requise"
+                    : "Portée insuffisante",
+                Detail = status == StatusCodes.Status401Unauthorized
+                    ? "Fournissez une clé Bearer valide et non expirée."
+                    : $"La clé ne possède pas la portée « {requiredScope} »."
+            }, context.RequestAborted);
+        });
 
         var api = app.MapGroup("/api/v1").RequireRateLimiting("api");
         api.MapGet("/health", () => TypedResults.Ok(new ServerHealthResponse("ok")))
@@ -171,23 +188,7 @@ public static class ServerApplication
             .WithMetadata(new ApiScopeMetadata("read"))
             .Produces<FrameworkDefinition>()
             .ProducesProblem(StatusCodes.Status404NotFound);
-        api.MapGet("/recipes", async (ServerCatalogStore catalog, CancellationToken cancellationToken) =>
-            TypedResults.Ok(await catalog.ReadRecipesAsync(cancellationToken)))
-            .WithMetadata(new ApiScopeMetadata("read"))
-            .WithSummary("Lire les recettes déclaratives locales");
-        api.MapGet("/recipes/{id}", async (string id, ServerCatalogStore catalog, CancellationToken cancellationToken) =>
-        {
-            var recipe = await catalog.FindRecipeAsync(id, cancellationToken);
-            return recipe is null
-                ? Results.Problem(
-                    title: "Recette introuvable",
-                    detail: "Aucune recette ne correspond à cet identifiant.",
-                    statusCode: StatusCodes.Status404NotFound)
-                : Results.Ok(recipe);
-        }).WithSummary("Lire une recette déclarative")
-            .WithMetadata(new ApiScopeMetadata("read"))
-            .Produces<RecipeDefinition>()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+        api.MapSharedDocuments();
         app.MapOpenApi("/openapi/{documentName}.json")
             .WithMetadata(new ApiScopeMetadata("read"))
             .RequireRateLimiting("api");
@@ -252,5 +253,5 @@ public static class ServerApplication
         return proxies.ToArray();
     }
 
-    private sealed record ApiScopeMetadata(string Scope);
+    internal sealed record ApiScopeMetadata(string Scope);
 }

@@ -14,7 +14,7 @@ La CLI `frameforge` expose les commandes réellement implémentées dans `src/Fr
 | `describe <description> [--json]` | Analyse localement une description par mots-clés et présente recommandations, types, langages, intentions et termes reconnus. Ce n’est ni une génération ni un service distant. |
 | `new <name> --template <id[@version]> [options]` | Prépare un plan et génère une recette intégrée, une recette personnelle du catalogue local ou un préréglage local validé. Options : `--dir <parent>` (par défaut, dossier courant), `--with <id,id>`, `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. |
 | `doctor [--json] [--fix [--dry-run] [--yes]]` | Vérifie les outils locaux des recettes. Sans `--fix`, lecture seule ; `--fix` affiche les corrections, `--fix --dry-run` simule, et `--fix --yes` les applique avec consentement explicite, y compris pour le réseau. |
-| `template list [--json]` | Liste les trois recettes intégrées et les préréglages locaux enregistrés. |
+| `template list [--json]` | Liste les recettes intégrées et les préréglages locaux enregistrés. |
 | `template save <id> --template <recipe[@version]> [--name <nom>] [--with <id,id>]` | Enregistre localement un préréglage à partir d’une recette intégrée et de modules validés. |
 | `template export <id> --output <fichier.json>` | Exporte un préréglage. Le fichier cible doit être nouveau. |
 | `template import <fichier.json>` | Valide et importe un préréglage, sans remplacer un fichier existant. Celui-ci doit référencer une recette intégrée et une version disponibles. |
@@ -46,7 +46,7 @@ L’assistant Desktop peut saisir les valeurs personnalisées non secrètes déc
 
 La CLI affiche avant exécution l’outil et ses arguments, les fichiers, modules, paquets, outils requis, variables, accès réseau et risques. Elle n’utilise pas de shell assemblé. `--dry-run` n’écrit pas de projet, mais un plan peut être bloqué par un outil indisponible, une recette non prise en charge, une variable obligatoire absente ou un conflit.
 
-La recette React utilise `npm` et télécharge `create-vite` ; les paquets npm déclarés peuvent aussi nécessiter le réseau. Le plan l’indique et la génération requiert `--allow-network`. Le générateur .NET n’effectue pas de restauration automatique ; après création, la CLI rappelle d’exécuter `dotnet restore` ou `npm install`. `--non-interactive` interdit toute invite et exige `--yes` pour une vraie génération. Une annulation par Ctrl+C tente d’arrêter les processus et de nettoyer le dossier temporaire.
+La recette React utilise `npm` et télécharge `create-vite` ; les paquets npm déclarés peuvent aussi nécessiter le réseau. Le plan l’indique et la génération requiert `--allow-network`. Le générateur .NET n’effectue pas de restauration automatique ; après création, la CLI indique `dotnet restore` ou `npm install` selon le générateur. FastAPI (`fastapi`), Next.js (`nextjs`) et Tauri (`tauri`) écrivent leurs fichiers sans processus ni accès réseau pendant la génération ; leurs README décrivent l’installation et l’exécution ultérieures. `--non-interactive` interdit toute invite et exige `--yes` pour une vraie génération. Une annulation par Ctrl+C tente d’arrêter les processus et de nettoyer le dossier temporaire.
 
 `doctor --fix` n’installe rien sans confirmation explicite : utilisez `--fix --dry-run` pour afficher le plan sans action, ou `--fix --yes` pour l’appliquer. Certaines corrections peuvent nécessiter le réseau. Le diagnostic indique que Node.js et npm ne sont requis que pour React.
 

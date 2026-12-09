@@ -11,7 +11,10 @@ public sealed record LocalPreferences
         string density = "Confortable",
         bool? sidebarCollapsed = null,
         string startPage = "Accueil",
-        bool notificationsEnabled = true)
+        bool notificationsEnabled = true,
+        bool systemTrayEnabled = false,
+        string? editorId = null,
+        string? terminalId = null)
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(favoriteFrameworkIds);
@@ -35,6 +38,9 @@ public sealed record LocalPreferences
         SidebarCollapsed = sidebarCollapsed;
         StartPage = startPage;
         NotificationsEnabled = notificationsEnabled;
+        SystemTrayEnabled = systemTrayEnabled;
+        EditorId = editorId;
+        TerminalId = terminalId;
     }
 
     public string Theme { get; }
@@ -50,6 +56,12 @@ public sealed record LocalPreferences
     public string StartPage { get; }
 
     public bool NotificationsEnabled { get; }
+
+    public bool SystemTrayEnabled { get; }
+
+    public string? EditorId { get; }
+
+    public string? TerminalId { get; }
 }
 
 public sealed class LocalPreferencesStore
@@ -109,7 +121,10 @@ public sealed class LocalPreferencesStore
                 storedPreferences.Density ?? "Confortable",
                 storedPreferences.SidebarCollapsed,
                 storedPreferences.StartPage ?? "Accueil",
-                storedPreferences.NotificationsEnabled ?? true);
+                storedPreferences.NotificationsEnabled ?? true,
+                storedPreferences.SystemTrayEnabled ?? false,
+                storedPreferences.EditorId,
+                storedPreferences.TerminalId);
         }
     }
 
@@ -147,6 +162,9 @@ public sealed class LocalPreferencesStore
                     NotificationsEnabled = preferences.NotificationsEnabled
                         ? (bool?)null
                         : preferences.NotificationsEnabled,
+                    SystemTrayEnabled = preferences.SystemTrayEnabled ? (bool?)true : null,
+                    preferences.EditorId,
+                    preferences.TerminalId,
                     RecentProjects = preferences.RecentProjects.Count > 0 ? preferences.RecentProjects : null
                 };
                 await JsonSerializer.SerializeAsync(stream, storedPreferences, JsonOptions, cancellationToken);
@@ -209,6 +227,9 @@ public sealed class LocalPreferencesStore
             preferences.SidebarCollapsed,
             preferences.StartPage,
             preferences.NotificationsEnabled,
+            preferences.SystemTrayEnabled,
+            preferences.EditorId,
+            preferences.TerminalId,
             preferences.FavoriteFrameworkIds
         };
         cancellationToken.ThrowIfCancellationRequested();
@@ -252,5 +273,11 @@ public sealed class LocalPreferencesStore
         public string? StartPage { get; init; }
 
         public bool? NotificationsEnabled { get; init; }
+
+        public bool? SystemTrayEnabled { get; init; }
+
+        public string? EditorId { get; init; }
+
+        public string? TerminalId { get; init; }
     }
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using FrameForge.Infrastructure;
 using FrameForge.Server.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +23,11 @@ internal static class ServerAdminCommand
 
         try
         {
+            if (args.Length > 0 && args[0] == "database")
+            {
+                return ExecuteDatabase(args[1..]);
+            }
+
             if (args.Length < 2 || !string.Equals(args[0], "keys", StringComparison.Ordinal))
             {
                 PrintHelp();
@@ -60,11 +66,41 @@ internal static class ServerAdminCommand
                     return 2;
             }
         }
-        catch (Exception exception) when (exception is ArgumentException or FormatException or InvalidOperationException)
+        catch (Exception exception) when (exception is ArgumentException or FormatException or InvalidOperationException
+            or IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
             Console.Error.WriteLine(exception.Message);
             return 2;
         }
+    }
+
+    private static int ExecuteDatabase(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder([]);
+        var provider = builder.Configuration[ServerDatabaseOptions.ProviderConfigurationKey];
+        if (provider is not null && !string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Les commandes de sauvegarde et restauration nécessitent le fournisseur SQLite.");
+        }
+
+        if (args.Length == 3 && args[0] == "backup" && args[1] == "--destination")
+        {
+            var storage = new ServerStorageOptions(builder.Configuration[ServerStorageOptions.DataDirectoryConfigurationKey], builder.Environment.ContentRootPath);
+            ServerDatabaseBackup.Copy(storage.DatabasePath, args[2]);
+            Console.WriteLine("Sauvegarde SQLite créée.");
+            return 0;
+        }
+
+        if (args.Length == 5 && args[0] == "restore" && args[1] == "--source" && args[3] == "--destination-directory")
+        {
+            var storage = new ServerStorageOptions(args[4], Environment.CurrentDirectory);
+            ServerDatabaseBackup.Copy(args[2], storage.DatabasePath);
+            Console.WriteLine("Base SQLite restaurée dans un nouveau fichier.");
+            return 0;
+        }
+
+        PrintHelp();
+        return 2;
     }
 
     private static (string? Name, string[]? Scopes, DateTime? ExpiresAtUtc, string? Id) ParseOptions(string[] args)
@@ -121,12 +157,15 @@ internal static class ServerAdminCommand
               admin keys create --name <nom> --scopes read[,write] [--expires-at <date ISO 8601>]
               admin keys list
               admin keys revoke --id <identifiant>
+              admin database backup --destination <nouveau-fichier>
+              admin database restore --source <sauvegarde> --destination-directory <répertoire-existant>
 
             La création affiche le secret une seule fois ; seul son hash est conservé.
             La lecture API est publique par défaut. Pour exiger une clé Bearer sur les routes
             de données et OpenAPI, démarrez le serveur avec FrameForge__RequireApiKey=true.
             Le contrôle des scopes et de l'expiration s'applique dans ce mode ; /api/v1/health
             reste public. Les commandes locales utilisent FrameForge__DataDirectory si défini.
+            La restauration crée une nouvelle base et ne remplace jamais une base existante.
             """);
     }
 }

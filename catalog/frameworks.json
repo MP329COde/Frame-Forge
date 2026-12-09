@@ -98,7 +98,7 @@
     "description": "Framework React pour créer des applications web avec routage, rendu serveur et génération statique.",
     "documentationUrl": "https://nextjs.org/docs/app/getting-started/installation",
     "creationCommand": "npx create-next-app@latest my-app",
-    "supportLevel": "reference",
+    "supportLevel": "experimental",
     "useCases": [
       "Créer des applications web React avec rendu serveur ou statique",
       "Construire des sites avec routage intégré"
@@ -108,7 +108,8 @@
       "Prend en charge plusieurs modes de rendu et de déploiement"
     ],
     "limitations": [
-      "Le rendu serveur et les fonctions associées dépendent des conventions et du runtime Next.js"
+      "Le rendu serveur et les fonctions associées dépendent des conventions et du runtime Next.js",
+      "Le squelette est minimal ; les dépendances transitives ne sont pas verrouillées avant installation"
     ],
     "prerequisites": [
       "Node.js 20.9 ou ultérieur",
@@ -117,7 +118,7 @@
     "associatedFrameworkIds": [
       "react"
     ],
-    "recipeIds": []
+    "recipeIds": ["nextjs"]
   },
   {
     "id": "vue",
@@ -576,7 +577,7 @@
     "description": "Framework Python pour créer des API avec validation des données et documentation OpenAPI générée.",
     "documentationUrl": "https://fastapi.tiangolo.com/tutorial/",
     "creationCommand": "uv init my-app --bare && cd my-app && uv add \"fastapi[standard]\"",
-    "supportLevel": "reference",
+    "supportLevel": "experimental",
     "useCases": [
       "Développer des API HTTP en Python",
       "Créer des services asynchrones avec documentation OpenAPI"
@@ -586,14 +587,14 @@
       "Valide et sérialise les données avec les annotations de types Python"
     ],
     "limitations": [
-      "La commande documentée initialise un projet uv et ajoute FastAPI, mais ne génère pas une application métier complète"
+      "Le squelette FrameForge est minimal et ne contient pas d'application métier complète",
+      "Les dépendances transitives ne sont pas verrouillées et leur installation est séparée de la génération"
     ],
     "prerequisites": [
-      "Python compatible avec la version de FastAPI choisie",
-      "uv"
+      "Python 3.10 à 3.13 et pip pour installer et exécuter le projet généré"
     ],
     "associatedFrameworkIds": [],
-    "recipeIds": []
+    "recipeIds": ["fastapi"]
   },
   {
     "id": "nestjs",
@@ -1068,7 +1069,7 @@
     "description": "Framework pour créer des applications de bureau à partir d’un frontend web et d’un backend Rust.",
     "documentationUrl": "https://v2.tauri.app/start/create-project/",
     "creationCommand": "npm create tauri-app@latest my-tauri-app",
-    "supportLevel": "reference",
+    "supportLevel": "experimental",
     "useCases": [
       "Créer des applications de bureau multiplateformes avec une interface web",
       "Associer un frontend JavaScript ou TypeScript à des commandes natives Rust"
@@ -1082,12 +1083,14 @@
       "Les mises à jour et intégrations natives doivent tenir compte des différences entre systèmes"
     ],
     "prerequisites": [
-      "Toolchain Rust",
-      "Node.js et un gestionnaire de paquets pour les modèles frontend",
+      "Rust et Cargo ; recette locale compilée avec Rust 1.97.1",
+      "Aucun outil Node requis pour la recette locale à interface HTML",
       "Dépendances natives requises par la plateforme cible"
     ],
     "associatedFrameworkIds": [],
-    "recipeIds": []
+    "recipeIds": [
+      "tauri"
+    ]
   },
   {
     "id": "wails",

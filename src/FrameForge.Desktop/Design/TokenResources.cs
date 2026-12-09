@@ -188,7 +188,13 @@ public sealed class TokenResources : ResourceDictionary
         var type = root.GetProperty("type");
         foreach (var family in type.GetProperty("families").EnumerateObject())
         {
-            var font = new FontFamily(family.Value.GetString()!.Replace("\"", "", StringComparison.Ordinal));
+            var source = family.Name switch
+            {
+                "sans" => "avares://Avalonia.Fonts.Inter/Assets#",
+                "mono" => "avares://FrameForge.Desktop/Assets/Fonts#",
+                _ => string.Empty
+            };
+            var font = new FontFamily(source + family.Value.GetString()!.Replace("\"", "", StringComparison.Ordinal));
             Add("TokenFontFamily" + Pascal(family.Name), font);
             if (family.Name is "sans" or "mono")
             {

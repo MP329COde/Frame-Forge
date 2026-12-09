@@ -185,12 +185,13 @@ public sealed class LocalEnvironmentDiagnosticService
             AddToolRequirement(requirements, requirement.Tool, requirement.VersionRanges);
         }
 
-        AddToolRequirement(
-            requirements,
-            recipe.Generator is DotnetTemplateGenerator ? RecipeTool.Dotnet : RecipeTool.Npm,
-            []);
+        if (recipe.Generator is DotnetTemplateGenerator)
+        {
+            AddToolRequirement(requirements, RecipeTool.Dotnet, []);
+        }
         if (recipe.Generator is CreateViteGenerator)
         {
+            AddToolRequirement(requirements, RecipeTool.Npm, []);
             AddToolRequirement(requirements, RecipeTool.Node, []);
         }
 

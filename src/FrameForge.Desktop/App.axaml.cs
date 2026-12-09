@@ -38,7 +38,8 @@ public partial class App : Application
                 new LocalProjectHistoryStore(),
                 new LocalProjectTemplateStore(),
                 frameworkRecipeStore: new LocalFrameworkRecipeStore(),
-                activityStore: activityStore);
+                activityStore: activityStore,
+                sessionStartup: new LocalSessionStartup());
             generationService.JournalFailure += (_, _) => Dispatcher.UIThread.Post(() =>
                 viewModel.ShowToast(
                     "Le journal d’activité n’a pas pu être écrit. Le résultat de la génération reste inchangé.",

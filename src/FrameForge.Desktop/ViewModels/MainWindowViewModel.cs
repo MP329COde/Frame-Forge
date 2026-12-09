@@ -152,6 +152,8 @@ public partial class MainWindowViewModel : ObservableObject
     private bool isApplyingPreferences;
     private bool isSelectingThemeFromCommand;
     private bool? savedSidebarCollapsed;
+    private string? preferredEditorId;
+    private string? preferredTerminalId;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);
@@ -190,6 +192,9 @@ public partial class MainWindowViewModel : ObservableObject
     private bool notificationsEnabled = true;
 
     [ObservableProperty]
+    private bool systemTrayEnabled;
+
+    [ObservableProperty]
     private string statusText = "Prêt";
 
     [ObservableProperty]
@@ -217,7 +222,9 @@ public partial class MainWindowViewModel : ObservableObject
         LocalProjectEditorLauncher? projectEditorLauncher = null,
         LocalRuntimeManager? runtimeManager = null,
         LocalFrameworkRecipeStore? frameworkRecipeStore = null,
-        IActivityStore? activityStore = null)
+        IActivityStore? activityStore = null,
+        ISessionStartup? sessionStartup = null,
+        LocalProjectTerminalLauncher? projectTerminalLauncher = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -274,7 +281,8 @@ public partial class MainWindowViewModel : ObservableObject
             this,
             projectHistoryStore,
             preferencesError is null ? preferences?.RecentProjects ?? [] : null,
-            projectEditorLauncher);
+            projectEditorLauncher,
+            projectTerminalLauncher);
         DependenciesScreen = new DependenciesScreenViewModel(this);
         HomeScreen = new HomeScreenViewModel(this, localEnvironmentDoctor);
         ToolsScreen = new ToolsScreenViewModel(this, localEnvironmentDoctor, runtimeManager);
@@ -291,7 +299,7 @@ public partial class MainWindowViewModel : ObservableObject
         TerminalScreen = new TerminalScreenViewModel(this, new FrameForgeReadOnlyTerminal(
             catalog, localEnvironmentDoctor ?? new LocalEnvironmentDoctor()));
         ActivityScreen = new ActivityScreenViewModel(this, activityStore);
-        SettingsScreen = new SettingsScreenViewModel(this);
+        SettingsScreen = new SettingsScreenViewModel(this, sessionStartup);
         if (preferences is not null)
         {
             isApplyingPreferences = true;
@@ -323,6 +331,11 @@ public partial class MainWindowViewModel : ObservableObject
             }
 
             NotificationsEnabled = preferences.NotificationsEnabled;
+            SystemTrayEnabled = preferences.SystemTrayEnabled;
+            preferredEditorId = preferences.EditorId;
+            ProjectsScreen.SelectedEditor = ProjectsScreen.AvailableEditors.FirstOrDefault(editor => editor.Id == preferredEditorId);
+            preferredTerminalId = preferences.TerminalId;
+            ProjectsScreen.SelectedTerminal = ProjectsScreen.AvailableTerminals.FirstOrDefault(terminal => terminal.Id == preferredTerminalId);
             if (preferences.SidebarCollapsed.HasValue)
             {
                 SidebarCollapsed = preferences.SidebarCollapsed.Value;
@@ -334,6 +347,61 @@ public partial class MainWindowViewModel : ObservableObject
             favoriteFrameworkIds.UnionWith(preferences.FavoriteFrameworkIds);
             isApplyingPreferences = false;
         }
+
+        ProjectsScreen.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName != nameof(ProjectsScreenViewModel.SelectedEditor))
+            {
+                return;
+            }
+            if (ProjectsScreen.SelectedEditor is { } editor)
+            {
+                if (preferredEditorId != editor.Id)
+                {
+                    preferredEditorId = editor.Id;
+                    _ = SavePreferencesAsync();
+                }
+            }
+            else
+            {
+                ProjectsScreen.SelectedEditor = ProjectsScreen.AvailableEditors.FirstOrDefault(candidate => candidate.Id == preferredEditorId);
+            }
+        };
+        ProjectsScreen.AvailableEditors.CollectionChanged += (_, _) =>
+        {
+            if (ProjectsScreen.SelectedEditor is null)
+            {
+                ProjectsScreen.SelectedEditor = ProjectsScreen.AvailableEditors.FirstOrDefault(candidate => candidate.Id == preferredEditorId);
+            }
+        };
+        ProjectsScreen.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName != nameof(ProjectsScreenViewModel.SelectedTerminal))
+            {
+                return;
+            }
+            if (ProjectsScreen.SelectedTerminal is { } terminal)
+            {
+                if (preferredTerminalId != terminal.Id)
+                {
+                    preferredTerminalId = terminal.Id;
+                    _ = SavePreferencesAsync();
+                }
+            }
+            else
+            {
+                ProjectsScreen.SelectedTerminal = ProjectsScreen.AvailableTerminals
+                    .FirstOrDefault(candidate => candidate.Id == preferredTerminalId);
+            }
+        };
+        ProjectsScreen.AvailableTerminals.CollectionChanged += (_, _) =>
+        {
+            if (ProjectsScreen.SelectedTerminal is null)
+            {
+                ProjectsScreen.SelectedTerminal = ProjectsScreen.AvailableTerminals
+                    .FirstOrDefault(candidate => candidate.Id == preferredTerminalId);
+            }
+        };
 
         if (StartPage != HomePage)
         {
@@ -1256,6 +1324,14 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    partial void OnSystemTrayEnabledChanged(bool value)
+    {
+        if (!isApplyingPreferences)
+        {
+            _ = SavePreferencesAsync();
+        }
+    }
+
     partial void OnSelectedFrameworkChanged(FrameworkCardViewModel? value)
     {
         OnPropertyChanged(nameof(IsDetailPage));
@@ -1390,6 +1466,9 @@ public partial class MainWindowViewModel : ObservableObject
         Density,
         savedSidebarCollapsed,
         StartPage,
-        NotificationsEnabled);
+        NotificationsEnabled,
+        SystemTrayEnabled,
+        preferredEditorId,
+        preferredTerminalId);
 
 }

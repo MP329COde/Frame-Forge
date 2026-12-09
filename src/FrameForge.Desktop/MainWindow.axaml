@@ -75,7 +75,8 @@
         <ScrollViewer>
           <StackPanel Margin="{StaticResource InsetSidebarStack}" Spacing="{StaticResource Gap14}">
             <StackPanel Spacing="{StaticResource Gap2}">
-              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}">
+              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}"
+                    IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="CRÉER" Classes="caption muted"/>
                 <TextBlock Grid.Column="1" Text="{Binding CreateNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
@@ -117,7 +118,8 @@
             </StackPanel>
 
             <StackPanel Spacing="{StaticResource Gap2}">
-              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}">
+              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}"
+                    IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="GÉRER" Classes="caption muted"/>
                 <TextBlock Grid.Column="1" Text="{Binding ManageNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
@@ -144,10 +146,6 @@
                              IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
-            </StackPanel>
-
-            <StackPanel Spacing="{StaticResource Gap2}">
-              <TextBlock Text="GÉRER" Classes="caption muted" Margin="{StaticResource InsetSidebarSection}"/>
               <Button Classes="nav" Classes.nav-current="{Binding IsProjectsPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Projets"
                       Command="{Binding NavigateToProjectsCommand}" ToolTip.Tip="Projets">
@@ -176,7 +174,8 @@
             </StackPanel>
 
             <StackPanel Spacing="{StaticResource Gap2}">
-              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}">
+              <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}"
+                    IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="SYSTÈME" Classes="caption muted"/>
                 <TextBlock Grid.Column="1" Text="{Binding SystemNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
@@ -262,37 +261,37 @@
             <TextBlock Text="{Binding ProjectsScreen.ProjectHistoryError}" TextWrapping="Wrap"/>
           </Border>
 
-          <views:ProjectsView DataContext="{Binding ProjectsScreen}"/>
+          <views:ProjectsView DataContext="{Binding ProjectsScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DependenciesView DataContext="{Binding DependenciesScreen}"/>
+          <views:DependenciesView DataContext="{Binding DependenciesScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:ToolsView DataContext="{Binding ToolsScreen}"/>
+          <views:ToolsView DataContext="{Binding ToolsScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DiagnosticsView DataContext="{Binding DiagnosticsScreen}"/>
+          <views:DiagnosticsView DataContext="{Binding DiagnosticsScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:TemplatesView DataContext="{Binding TemplatesScreen}"/>
+          <views:TemplatesView DataContext="{Binding TemplatesScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:HomeView DataContext="{Binding HomeScreen}"/>
+          <views:HomeView DataContext="{Binding HomeScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:CatalogView DataContext="{Binding CatalogScreen}"/>
+          <views:CatalogView DataContext="{Binding CatalogScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:CompareView DataContext="{Binding CompareScreen}"/>
+          <views:CompareView DataContext="{Binding CompareScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:FrameworkDetailView DataContext="{Binding FrameworkDetailScreen}"/>
+          <views:FrameworkDetailView DataContext="{Binding FrameworkDetailScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DescriptionView DataContext="{Binding DescriptionScreen}"/>
+          <views:DescriptionView DataContext="{Binding DescriptionScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:NewProjectView DataContext="{Binding NewProjectScreen}"/>
+          <views:NewProjectView DataContext="{Binding NewProjectScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:FrameworkDraftView DataContext="{Binding FrameworkDraftScreen}"/>
+          <views:FrameworkDraftView DataContext="{Binding FrameworkDraftScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DocumentationView DataContext="{Binding DocumentationScreen}"/>
+          <views:DocumentationView DataContext="{Binding DocumentationScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:TerminalView DataContext="{Binding TerminalScreen}"/>
+          <views:TerminalView DataContext="{Binding TerminalScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:ActivityView DataContext="{Binding ActivityScreen}"/>
+          <views:ActivityView DataContext="{Binding ActivityScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:SettingsView DataContext="{Binding SettingsScreen}"/>
+          <views:SettingsView DataContext="{Binding SettingsScreen}" IsVisible="{Binding IsActive}"/>
 
         </StackPanel>
       </ScrollViewer>

@@ -156,6 +156,7 @@ public static class RecipeLoader
         {
             "dotnet-template" => new[] { "kind", "templateName", "targetFramework", "expectedFiles" },
             "create-vite" => new[] { "kind", "packageVersion", "templateName", "expectedFiles" },
+            "declarative-files" => new[] { "kind" },
             _ => throw new JsonException($"Type de générateur inconnu : « {kind.GetString()} ».")
         };
         EnsureRequiredProperties(generator, required);
@@ -382,6 +383,8 @@ public static class RecipeLoader
         IReadOnlyList<string> expectedFiles;
         switch (recipe.Generator)
         {
+            case DeclarativeFilesGenerator:
+                return;
             case DotnetTemplateGenerator generator:
                 if (!HasTool(recipe, RecipeTool.Dotnet)
                     || generator.TemplateName is not ("webapi" or "avalonia.app")

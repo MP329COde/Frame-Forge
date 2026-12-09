@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace FrameForge.Cli.Tests;
 
@@ -36,7 +37,34 @@ public sealed class CliCommandTests
         Assert.Contains("0.1.0", result.StandardOutput, StringComparison.Ordinal);
     }
 
-    private static async Task<CliResult> RunCliAsync(params string[] arguments)
+    [Fact]
+    public async Task FastApiGenerationCreatesItsFilesWithoutNodeOrDotnetInstructions()
+    {
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-generation-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var result = await RunCliAsync(
+                ["new", "CliApi", "--template", "fastapi", "--dir", root, "--yes", "--non-interactive"],
+                Path.Combine(root, "profile"));
+
+            Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
+            Assert.True(File.Exists(Path.Combine(root, "CliApi", "app", "main.py")));
+            using var manifest = JsonDocument.Parse(
+                await File.ReadAllTextAsync(Path.Combine(root, "CliApi", "frameforge.json")));
+            Assert.Equal("fastapi", manifest.RootElement.GetProperty("templateId").GetString());
+            Assert.DoesNotContain("dotnet restore", result.StandardOutput, StringComparison.Ordinal);
+            Assert.DoesNotContain("npm install", result.StandardOutput, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static Task<CliResult> RunCliAsync(params string[] arguments) => RunCliAsync(arguments, null);
+
+    private static async Task<CliResult> RunCliAsync(string[] arguments, string? profileDirectory)
     {
         var startInfo = new ProcessStartInfo("dotnet")
         {
@@ -45,6 +73,14 @@ public sealed class CliCommandTests
             RedirectStandardError = true,
             WorkingDirectory = AppContext.BaseDirectory
         };
+        if (profileDirectory is not null)
+        {
+            Directory.CreateDirectory(profileDirectory);
+            foreach (var variable in new[] { "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "DOTNET_CLI_HOME" })
+            {
+                startInfo.Environment[variable] = profileDirectory;
+            }
+        }
         startInfo.ArgumentList.Add(CliAssemblyPath);
         foreach (var argument in arguments)
         {

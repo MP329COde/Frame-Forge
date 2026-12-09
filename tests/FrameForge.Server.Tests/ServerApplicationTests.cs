@@ -28,7 +28,7 @@ public sealed class ServerApplicationTests
     }
 
     [Fact]
-    public async Task ApiServesCatalogAndOpenApiButDoesNotExposeWriteRoutes()
+    public async Task ApiServesCatalogAndDocumentsEveryActualRouteAndMethod()
     {
         using var data = new ServerTestDirectory();
         await using var app = data.CreateApplication();
@@ -63,10 +63,18 @@ public sealed class ServerApplicationTests
                 .Endpoints.OfType<RouteEndpoint>()
                 .Select(endpoint => endpoint.RoutePattern.RawText!)
                 .Where(route => route.StartsWith("/api/v1/", StringComparison.Ordinal))
-                .Order(StringComparer.Ordinal);
+                .Distinct().Order(StringComparer.Ordinal);
             Assert.Equal(apiRoutes, documentedPaths.EnumerateObject().Select(path => path.Name).Order(StringComparer.Ordinal));
-            Assert.All(documentedPaths.EnumerateObject(), path =>
-                Assert.Single(path.Value.EnumerateObject(), method => method.Name == "get"));
+            foreach (var endpoint in app.Services.GetRequiredService<EndpointDataSource>()
+                .Endpoints.OfType<RouteEndpoint>()
+                .Where(endpoint => endpoint.RoutePattern.RawText!.StartsWith("/api/v1/", StringComparison.Ordinal)))
+            {
+                foreach (var method in endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods)
+                {
+                    Assert.True(documentedPaths.GetProperty(endpoint.RoutePattern.RawText!)
+                        .TryGetProperty(method.ToLowerInvariant(), out _));
+                }
+            }
             Assert.True(documentedPaths.GetProperty("/api/v1/frameworks/{id}")
                 .GetProperty("get").GetProperty("responses").GetProperty("200")
                 .GetProperty("content").GetProperty("application/json").GetProperty("schema")

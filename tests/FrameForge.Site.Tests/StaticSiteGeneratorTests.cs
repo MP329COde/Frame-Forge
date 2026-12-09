@@ -180,10 +180,9 @@ public sealed class StaticSiteGeneratorTests
             StaticSiteGenerator.Generate(FrameworkCatalog.LoadEmbedded(), outputDirectory);
             var composerPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
             var recipes = RecipeCatalog.LoadEmbedded();
-            foreach (var frameworkId in new[] { "asp-net-core", "avalonia", "react" })
+            foreach (var recipe in recipes.Recipes)
             {
-                var recipe = recipes.FindById(frameworkId);
-                Assert.NotNull(recipe);
+                var frameworkId = recipe.FrameworkId;
                 var prerequisitePanel = Regex.Match(
                     composerPage,
                     $"""<section data-composer-prerequisites="{frameworkId}" hidden>(.*?)</section>""",

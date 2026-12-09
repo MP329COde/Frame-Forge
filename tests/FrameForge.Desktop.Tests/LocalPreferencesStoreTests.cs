@@ -38,13 +38,17 @@ public sealed class LocalPreferencesStoreTests
                 DateTimeOffset.Parse("2026-12-08T17:00:00Z"));
 
             await store.SaveAsync(new LocalPreferences("Clair", ["react", "asp-net-core"]));
-            await store.SaveAsync(new LocalPreferences("Contraste élevé", ["avalonia"], [recentProject]));
+            await store.SaveAsync(new LocalPreferences("Contraste élevé", ["avalonia"], [recentProject],
+                systemTrayEnabled: true, editorId: "vscode", terminalId: "konsole"));
 
             var loaded = await store.LoadAsync();
 
             Assert.Equal("Contraste élevé", loaded.Theme);
             Assert.Equal("avalonia", Assert.Single(loaded.FavoriteFrameworkIds));
             Assert.Equal(recentProject, Assert.Single(loaded.RecentProjects));
+            Assert.True(loaded.SystemTrayEnabled);
+            Assert.Equal("vscode", loaded.EditorId);
+            Assert.Equal("konsole", loaded.TerminalId);
             Assert.Equal("preferences.json", Assert.Single(Directory.GetFiles(directory)
                 .Select(Path.GetFileName)));
         }

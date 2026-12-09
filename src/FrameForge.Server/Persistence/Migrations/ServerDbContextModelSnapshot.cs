@@ -17,6 +17,42 @@ namespace FrameForge.Server.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("FrameForge.Server.Persistence.SharedDocumentHead", b =>
+                {
+                    b.Property<string>("Kind").HasColumnType("TEXT");
+                    b.Property<string>("Id").HasColumnType("TEXT");
+                    b.Property<string>("Version").IsRequired().HasColumnType("TEXT");
+                    b.Property<long>("Revision").IsConcurrencyToken().HasColumnType("INTEGER");
+                    b.Property<bool>("Deleted").HasColumnType("INTEGER");
+                    b.HasKey("Kind", "Id");
+                    b.ToTable("DocumentHeads");
+                });
+
+            modelBuilder.Entity("FrameForge.Server.Persistence.SharedDocumentVersion", b =>
+                {
+                    b.Property<string>("Kind").HasColumnType("TEXT");
+                    b.Property<string>("Id").HasColumnType("TEXT");
+                    b.Property<string>("Version").HasColumnType("TEXT");
+                    b.Property<long>("Revision").HasColumnType("INTEGER");
+                    b.Property<string>("Json").IsRequired().HasColumnType("TEXT");
+                    b.HasKey("Kind", "Id", "Version");
+                    b.HasIndex("Kind", "Id", "Revision").IsUnique();
+                    b.ToTable("DocumentVersions");
+                });
+
+            modelBuilder.Entity("FrameForge.Server.Persistence.SharedDocumentChange", b =>
+                {
+                    b.Property<long>("Sequence").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<string>("Kind").IsRequired().HasColumnType("TEXT");
+                    b.Property<string>("Id").IsRequired().HasColumnType("TEXT");
+                    b.Property<string>("Version").IsRequired().HasColumnType("TEXT");
+                    b.Property<long>("Revision").HasColumnType("INTEGER");
+                    b.Property<bool>("Deleted").HasColumnType("INTEGER");
+                    b.Property<string>("Json").HasColumnType("TEXT");
+                    b.HasKey("Sequence");
+                    b.ToTable("DocumentChanges");
+                });
+
             modelBuilder.Entity("FrameForge.Server.Persistence.CatalogImport", b =>
                 {
                     b.Property<string>("Source")

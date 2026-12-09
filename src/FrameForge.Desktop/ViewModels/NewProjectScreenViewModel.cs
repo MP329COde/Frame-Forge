@@ -219,6 +219,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             if (SetProperty(ref selectedModuleIds, value))
             {
                 OnPropertyChanged(nameof(HasSelectedModules));
+                OnPropertyChanged(nameof(SelectedModuleCount));
                 OnPropertyChanged(nameof(SelectedModuleSummary));
                 OnPropertyChanged(nameof(ModuleOptions));
                 OnPropertyChanged(nameof(HasNoAvailableModules));
@@ -232,6 +233,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     }
 
     public bool IsNetworkTemplate => pendingPlan?.RequiresNetwork ?? SelectedTemplate?.Framework.Id == "react";
+
+    public int SelectedModuleCount => SelectedModuleIds.Count;
 
     public string SelectedModuleSummary => string.Join(", ", SelectedModuleIds);
 

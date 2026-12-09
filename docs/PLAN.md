@@ -19,7 +19,7 @@ Mis à jour le 9 décembre 2026. Ce fichier liste **les travaux à faire** ; `do
 
 Coquille Desktop (navigation, thèmes, palette, préférences), accueil, description, catalogue (filtres, tri, grille/liste, pagination, favoris), fiche simple, comparaison simple, génération avec plan, journal et annulation, historique SQLite et vue Projets, CLI `catalog|describe|new|doctor`, résolution Core des modules, site statique, API de lecture.
 
-Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; catalogue de modules versionné et chargé strictement ; commandes CLI pour consulter les modules. Les logos SVG clair/sombre sont rangés sous `design/` et utilisés par l'en-tête Desktop. Les opérations déclaratives prises en charge (paquets, configuration et fichiers statiques) sont exécutées ; la sélection des modules dans l'application reste à faire.
+Six recettes v1 strictes consommées par le planificateur ; catalogue de modules versionné et chargé strictement ; commandes CLI pour consulter les modules. Les logos SVG clair/sombre sont rangés sous `design/` et utilisés par l'en-tête Desktop. Les opérations déclaratives prises en charge (paquets, configuration et fichiers statiques) sont exécutées ; sélection et résolution des modules disponibles dans l’assistant.
 
 ---
 
@@ -34,6 +34,13 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 - [x] **BUG-07** Corriger la liaison XAML de l'accueil qui faisait échouer le démarrage Avalonia ; lancement local resté actif après correction.
 - [x] **BUG-08** Isoler les versions NuGet et les imports MSBuild des projets générés : fichiers locaux déclarés dans le plan, isolation temporaire avant les commandes, test de non-modification des versions/cibles parentes. Préserve les fichiers explicites des modules qualité/tests après la phase de commandes.
 - [x] **BUG-09** Confiner les ajouts npm au projet généré : préfixe local explicite et workspaces désactivés ; un test npm réellement exécuté hors ligne vérifie que le verrou parent reste absent.
+- [x] **BUG-10** Supprimer les casts réflexifs XAML non résolus : 32 liaisons corrigées dans neuf vues ; rendu Headless sans erreur critique de liaison.
+- [x] **BUG-11** Exposer un nombre scalaire de modules sélectionnés : liaison et notifications vérifiées plutôt qu’une propriété `Count` introuvable sur le tableau.
+- [x] **BUG-12** Masquer les vues racines inactives : plus d’espacements fantômes accumulés avant l’écran sélectionné ; régression Headless sur les 17 écrans/états.
+- [x] **BUG-13** Borner les filtres du catalogue et autoriser leur retour à la ligne ; bornes horizontales vérifiées à 900 et 1440 pixels.
+- [x] **BUG-14** Accueil : appeler « Fonctions locales » les capacités du catalogue/générateur/historique, plutôt que les présenter comme des services en cours d’exécution.
+- [x] **BUG-15** Next.js : déplacer le lanceur du dossier `bin/` ignoré par Git vers `launcher/`, dans les sources et le projet généré ; génération et inclusion vérifiées.
+- [x] **BUG-16** Profils Compose : citer l’option `no-new-privileges:true` dans les séquences YAML pour garantir une analyse portable, sans modifier la protection du conteneur.
 
 ## P0 — Dépôt et références
 
@@ -81,17 +88,17 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [x] **MOD-01** PostgreSQL (`db`) : contexte EF Core et enregistrement DI générés, compilés avec Web API ; connexion externe non exercée.
 - [x] **MOD-02** SQLite : contexte EF Core et enregistrement DI générés, compilés avec Web API ; connexion SQLite en mémoire vérifiée. Bundle natif corrigé explicite ; schéma à créer par migrations.
 - [x] **MOD-03** Redis : client partagé enregistré à résolution différée, compilé avec Web API ; connexion externe non exercée.
-- [ ] **MOD-04** Authentification (requiert `db`). **BLOQUÉ :** les opérations sûres actuelles ajoutent des paquets et des clés JSON, mais ne peuvent pas enregistrer un DbContext, les services d’identité et le middleware.
-- [ ] **MOD-05** ORM et migrations (requiert `db`). **BLOQUÉ :** ajouter le paquet d’outils seul ne génère ni modèle ORM ni migrations ; le DSL ne décrit pas encore ces fichiers de façon sûre.
-- [ ] **MOD-06** Docker. **BLOQUÉ :** le module génère le Dockerfile et `.dockerignore`, mais la construction de l’image n’a pas été vérifiée : les images .NET 10 de base ne sont pas présentes localement et leur téléchargement n’a pas été autorisé.
-- [ ] **MOD-07** Kubernetes (requiert `docker`). **BLOQUÉ :** MOD-06 n’est pas validé ; le module Kubernetes dépend d’une image Docker construite et nommée réellement.
+- [x] **MOD-04** Authentification Identity avec contexte PostgreSQL, services et middleware générés ; routes `/auth` désactivées par défaut et activation explicite documentée. Compilation et stockage Identity SQLite en mémoire vérifiés ; aucune connexion PostgreSQL applicative ni inscription publique activée automatiquement.
+- [x] **MOD-05** ORM et migrations : fabrique EF du contexte PostgreSQL, outils de conception et guide générés ; migrations et SQL des contextes métier/Identity produits hors ligne et compilés. Aucune migration appliquée automatiquement.
+- [x] **MOD-06** Docker : images officielles .NET épinglées par versions/digests, exclusions de secrets et fichiers d’isolation respectés ; image réellement construite et démarrée localement, HTTP et UID 1654 vérifiés.
+- [x] **MOD-07** Kubernetes (requiert `docker`) : fichiers déclaratifs générés et API compilée ; YAML validés localement contre l’OpenAPI officiel Kubernetes v1.34.0. Image locale explicitement nommée, aucun déploiement ni validation sur cluster.
 - [x] **MOD-08** CI GitLab.
 - [x] **MOD-09** GitHub Actions.
 - [x] **MOD-10** Tests.
 - [x] **MOD-11** Qualité du code.
 - [x] **MOD-12** Documentation.
 - [x] **MOD-13** Observabilité.
-- [ ] **MOD-14** Internationalisation. **BLOQUÉ :** le DSL sait écrire des fichiers et des valeurs de configuration, mais ne peut pas intégrer sûrement `RequestLocalization` dans le pipeline ASP.NET Core ; ajouter uniquement des paramètres non consommés serait trompeur.
+- [x] **MOD-14** Internationalisation : services et middleware ASP.NET Core générés ; sélection française/anglaise par `Accept-Language`, repli français et route de démonstration vérifiés par HTTP, seuls et avec Identity/ORM.
 - [x] **MOD-15** Ajouter une opération déclarative `createFile` aux modules, avec validation des chemins/contenus, prévention des collisions et création sans écrasement implicite.
 
 ## P1 — Catalogue
@@ -154,7 +161,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P1 — Desktop : écrans existants à compléter
 
 ### Accueil
-- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** les projets, outils et services utilisent leurs données réelles ; le retard des dépendances reste « — » tant qu'une source fiable de versions de paquets n'est pas configurée, plutôt que d'afficher un faux zéro. HOME-04 fournit le diagnostic local des outils mais n'interroge aucun registre externe.
+- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** projets/outils utilisent leurs données réelles, mais les services ne sont pas interrogés et les sources de fraîcheur des paquets restent à intégrer. La carte correspondante est honnêtement nommée « Fonctions locales » ; aucun compteur de conteneurs actifs n’est annoncé.
 - [x] **HOME-02** Projets récents avec pile du catalogue, branche Git lue en lecture seule, date, présence réelle du dossier/dépôt et action « Ouvrir » qui révèle le dossier dans le gestionnaire de fichiers.
 - [x] **HOME-03** Démarrage rapide depuis les modèles enregistrés ; les recettes et modules sont appliqués à l'assistant et reflétés dans le plan avant génération.
 - [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard. **BLOQUÉ :** le diagnostic des outils locaux est livré, mais la fraîcheur des paquets exige une source de versions et une politique d'accès réseau non configurées ; aucune requête externe n'est lancée.
@@ -253,7 +260,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SET-01** Apparence : thème, densité compacte/confortable et navigation repliée, persistés et réellement appliqués ; styles issus des jetons.
 - [x] **SET-02** Général : page d'ouverture et notifications persistées ; politique affichée : les confirmations des actions destructives restent obligatoires.
 - [ ] **SET-03** Général : lancement à l'ouverture de session et barre système.
-- [ ] **SET-04** Éditeur et terminal.
+- [x] **SET-04** Choix d’éditeur et terminal persistés et consommés depuis Projets ; applications/emplacements explicites, chemin validé et arguments séparés, sans shell. Adaptateurs testés ; ouvertures natives non vérifiées sur les trois systèmes.
 - [ ] **SET-05** Paquets et mises à jour.
 - [ ] **SET-06** Instance : URL, clé dans le trousseau, test réel de connexion.
 - [x] **SET-07** Liste des raccourcis réellement disponibles, avec modificateur de la plateforme ; Cmd/Ctrl+virgule ouvre les paramètres.
@@ -264,32 +271,32 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 - [x] **DSGN-01** Générer les ressources Avalonia depuis `tokens.json`, converties au chargement en clés typées avec alias historiques et variantes sombre, claire et contraste élevé.
 - [x] **DSGN-02** Générer les variables CSS du site depuis les tokens embarqués, y compris les thèmes sombre, clair, contraste et styles typographiques, avec un test anti-dérive.
-- [ ] **DSGN-03** Embarquer Inter et JetBrains Mono (formats compatibles et licences).
+- [x] **DSGN-03** Inter et JetBrains Mono embarquées et réellement résolues dans le rendu ; OFL, provenance et empreintes documentées dans `FONTS.md`, familles de repli des jetons conservées.
 - [x] **DSGN-04** Supprimer couleurs et dimensions codées en dur dans les vues ; les couleurs et valeurs numériques de mise en page de `MainWindow.axaml` et `Views/*.axaml` utilisent maintenant les ressources typées générées depuis les jetons.
 - [ ] **DSGN-05** Barre latérale réduite et mise en page correcte de 900 × 600 à 1440 × 900.
 - [ ] **DSGN-06** États vide, chargement, erreur et hors ligne sur chaque écran.
 - [ ] **DSGN-07** Navigation clavier complète et noms accessibles.
 - [ ] **DSGN-08** Contrastes WCAG 2.2 AA et réduction des animations.
-- [ ] **DSGN-09** Tests d'interface Avalonia.Headless.
+- [x] **DSGN-09** Avalonia.Headless avec rendu Skia : 17 écrans/états × deux thèmes × deux tailles, 68 captures, erreurs de liaison, glyphes embarqués, raccourcis et régressions de mise en page. Ne remplace pas une vérification native.
 - [ ] **DSGN-10** Comparer chaque écran réel à sa planche, sombre et clair.
 - [ ] **DSGN-11** Vérifier le rendu sous Windows et Linux (planches dédiées).
 
 ## P2 — Serveur
 
 - [x] **SRV-01** EF Core et SQLite, avec migrations et import transactionnel initial du catalogue et des recettes réels.
-- [ ] **SRV-02** Option PostgreSQL.
+- [x] **SRV-02** PostgreSQL optionnel via Npgsql, migrations et verrou d’initialisation adaptés ; suite serveur entière (93 tests) exécutée contre PostgreSQL 19 réel isolé. SQLite reste le défaut.
 - [x] **SRV-03** Commande locale `admin keys create|list|revoke` : secret aléatoire affiché une fois, seule son empreinte SHA-256 est stockée.
-- [x] **SRV-04** Portées `read` / `write`, expiration et révocation contrôlées. `FrameForge__RequireApiKey=true` protège données et OpenAPI ; lecture publique conservée par défaut, santé publique. Aucun endpoint d’écriture métier à ce stade.
+- [x] **SRV-04** Portées `read` / `write`, expiration et révocation contrôlées. `FrameForge__RequireApiKey=true` protège données et OpenAPI ; lecture publique conservée par défaut, santé publique. Toute mutation exige une clé `write`, même en lecture publique.
 - [x] **SRV-05** Audit SQLite des commandes d’administration et des décisions d’authentification/autorisation, sans secret, en-tête ou corps de requête.
-- [ ] **SRV-06** Routes recettes.
-- [ ] **SRV-07** Modèles partagés : lecture, publication, versions.
-- [ ] **SRV-08** Synchronisation incrémentale.
+- [x] **SRV-06** Recettes persistées : lecture/publication, versions immuables, ETag/If-Match et retrait avec tombstone ; données seulement, aucune exécution.
+- [x] **SRV-07** Modèles partagés stricts : lecture/publication/versionnement, références à des recettes existantes et modules validés.
+- [x] **SRV-08** Synchronisation incrémentale bornée, curseur et borne supérieure cohérente, retraits inclus ; aucun transport de projet ou secret.
 - [x] **SRV-09** OpenAPI générée depuis les routes et leurs schémas de réponse, vérifiée contre les routes effectivement exposées.
-- [ ] **SRV-10** Tests des droits, tailles, débit et absence d'exécution.
-- [ ] **SRV-11** Dockerfile non-root.
-- [ ] **SRV-12** `deploy/compose.yaml`, volumes et exemple de reverse proxy.
-- [ ] **SRV-13** Sauvegarde et restauration testées.
-- [ ] **SRV-14** Évaluer `FrameForge.Contracts` pour les DTO partagés.
+- [x] **SRV-10** Tests des droits, JSON strict, tailles, préconditions, concurrence, débit et absence d’exécution ; SQLite et PostgreSQL testés.
+- [x] **SRV-11** Dockerfile serveur non-root, image réellement construite et démarrée localement.
+- [x] **SRV-12** Deux profils explicites `deploy/compose.local.yml` et `deploy/compose.proxy.yml` plutôt qu’un Compose ambigu : volumes, TLS et proxy local vérifiés, aucun déploiement distant.
+- [x] **SRV-13** Commandes administratives de sauvegarde/restauration SQLite : copie cohérente, intégrité, appartenance FrameForge, permissions et refus des collisions/liens testés, restauration Docker vérifiée ; PostgreSQL explicitement refusé par cet adaptateur.
+- [x] **SRV-14** Décision : conserver les DTO spécifiques dans Server tant qu’aucun consommateur partagé ne justifie `FrameForge.Contracts` ; motivation dans `SERVER-API.md`.
 
 ## P2 — Site statique
 
@@ -305,32 +312,32 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ## P3 — Recettes et niveaux de support
 
-- [ ] **REC-01** Recette FastAPI.
-- [ ] **REC-02** Recette Next.js.
-- [ ] **REC-03** Recette Tauri.
+- [x] **REC-01** FastAPI : génération déclarative sans processus ni réseau, dépendances directes exactes, environnement virtuel et HTTP réellement vérifiés sur macOS ; dépendances transitives non verrouillées.
+- [x] **REC-02** Next.js : génération déclarative hors ligne, lanceur désactivant la télémétrie, installation npm confinée, compilation de production et HTTP réellement vérifiés sur macOS ; verrou produit à l’installation.
+- [x] **REC-03** Tauri : interface HTML/CSS locale sans Node, versions Rust directes/transitives verrouillées ; compilations debug/release et test Rust réussis sur macOS ARM64. Lancement graphique et autres plateformes non vérifiés.
 - [ ] **REC-04** `FrameForge.Recipes.Tests` : générer, compiler et tester chaque recette.
 - [ ] **REC-05** Passer en `verified` les seules recettes validées sur Windows, macOS et Linux.
-- [ ] **REC-06** Valider `new demo --template asp-net-core --with db,docker,tests`.
+- [x] **REC-06** `new demo --template asp-net-core --with db,docker,tests` : génération, restauration, compilation, tests puis image Docker locale non-root vérifiés ; aucune connexion PostgreSQL externe.
 
 ## P3 — CI, distribution et documentation
 
 - [x] **CI-01** Ajouter `dotnet format --verify-no-changes` à la CI ; commande locale validée.
 - [x] **CI-02** Exécuter les tests JavaScript du site en CI ; génération du site et sept tests JS validés localement.
 - [x] **CI-03** Configurer la matrice Windows / macOS / Linux ; exécution distante non vérifiée, aucun push.
-- [ ] **CI-04** Workflow sécurité et dépendances.
-- [ ] **CI-05** Workflow de génération du site.
-- [ ] **CI-06** Workflow de préparation de release, déclenché manuellement.
+- [x] **CI-04** Workflow d’audit des dépendances et Dependabot configurés ; aucune exécution distante annoncée.
+- [x] **CI-05** Workflow de génération du site configuré, sans publication.
+- [x] **CI-06** Préparation manuelle des archives et sommes, sans tag, publication ni déploiement.
 - [ ] **REL-01** Binaires autonomes pour les six RID.
-- [ ] **REL-02** CLI en outil .NET (`frameforge`).
-- [ ] **REL-03** Sommes SHA-256.
-- [ ] **REL-04** Documenter signature et notarisation.
+- [x] **REL-02** CLI empaquetée en outil .NET `frameforge`, paquet local produit et exécution vérifiée.
+- [x] **REL-03** Sommes SHA-256 produites et vérifiées pour les archives autonomes CLI préparées ; régénérer les artefacts après tout changement de source.
+- [x] **REL-04** Signature et notarisation documentées, non effectuées et conditionnées aux identités/certificats externes.
 - [ ] **REL-05** Vérifier que l'application empaquetée trouve `dotnet` et `npm` quand elle est lancée hors terminal.
 - [x] **DOC-01** Architecture, flux et responsabilités, avec limites réelles de génération, stockage et accès serveur.
 - [x] **DOC-02** Guide de développement avec commandes, architecture, données locales, sécurité et limites de vérification.
 - [x] **DOC-03** Guide d'écriture et de validation des recettes v1, fichiers déclaratifs, variables et blocages explicites.
 - [x] **DOC-04** Guide CLI confronté aux commandes réelles, avec résolution personnelle et limites de saisie.
-- [ ] **DOC-05** Guide d'hébergement, sauvegarde et restauration.
+- [x] **DOC-05** Hébergement, profils TLS locaux/proxy, limites PostgreSQL et procédures de sauvegarde/restauration réelles documentés dans `HOSTING.md`.
 - [ ] **DOC-06** README : installation, démarrage en cinq minutes, captures réelles.
-- [ ] **DOC-07** Tenir `CHANGELOG.md` à jour.
-- [ ] **DOC-08** Modèles d'issues et de Pull Request.
+- [x] **DOC-07** `CHANGELOG.md` mis à jour avec les fonctionnalités intégrées et limites de publication.
+- [x] **DOC-08** Formulaires français de bug/demande fonctionnelle et modèle de Pull Request.
 - [ ] **DOC-09** Vérifier les licences des dépendances et documenter les exceptions.

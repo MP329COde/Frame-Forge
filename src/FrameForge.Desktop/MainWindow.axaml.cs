@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer toastTimer;
     private IInputElement? focusBeforePalette;
     private bool waitingForProcessesOnClose;
+    private TrayIcon? trayIcon;
 
     public MainWindow()
     {
@@ -28,6 +29,7 @@ public partial class MainWindow : Window
         toastTimer.Tick += HandleToastTimerTick;
         Closed += (_, _) =>
         {
+            trayIcon?.Dispose();
             toastTimer.Stop();
             if (DataContext is MainWindowViewModel viewModel)
             {
@@ -91,6 +93,7 @@ public partial class MainWindow : Window
         viewModel.ExistingProjectFolderSelectionRequested += SelectExistingProjectFolderAsync;
         viewModel.ConfigurationExportPathSelectionRequested += SelectConfigurationExportPathAsync;
         ApplyTheme(viewModel.SelectedTheme);
+        UpdateTrayIcon(viewModel.SystemTrayEnabled);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
 
@@ -292,7 +295,12 @@ public partial class MainWindow : Window
 
     private void HandleViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
-        if (eventArgs.PropertyName == nameof(MainWindowViewModel.SelectedTheme)
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.SystemTrayEnabled)
+            && DataContext is MainWindowViewModel trayViewModel)
+        {
+            UpdateTrayIcon(trayViewModel.SystemTrayEnabled);
+        }
+        else if (eventArgs.PropertyName == nameof(MainWindowViewModel.SelectedTheme)
             && DataContext is MainWindowViewModel viewModel)
         {
             ApplyTheme(viewModel.SelectedTheme);
@@ -327,6 +335,45 @@ public partial class MainWindow : Window
                 });
             }
         }
+    }
+
+    private void UpdateTrayIcon(bool enabled)
+    {
+        if (!enabled)
+        {
+            trayIcon?.Dispose();
+            trayIcon = null;
+            return;
+        }
+        if (trayIcon is not null)
+        {
+            return;
+        }
+        var show = new NativeMenuItem("Afficher FrameForge");
+        show.Click += (_, _) =>
+        {
+            Show();
+            WindowState = WindowState.Normal;
+            Activate();
+        };
+        var quit = new NativeMenuItem("Quitter");
+        quit.Click += (_, _) => Close();
+        var menu = new NativeMenu();
+        menu.Items.Add(show);
+        menu.Items.Add(quit);
+        trayIcon = new TrayIcon
+        {
+            Icon = Icon,
+            ToolTipText = "FrameForge",
+            Menu = menu,
+            IsVisible = true
+        };
+        trayIcon.Clicked += (_, _) =>
+        {
+            Show();
+            WindowState = WindowState.Normal;
+            Activate();
+        };
     }
 
     private static void ApplyTheme(string themeName)

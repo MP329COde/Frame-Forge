@@ -8,61 +8,54 @@
     <StackPanel Spacing="{StaticResource Gap12}">
       <TextBlock Text="{Binding Shell.PersonalRecipeError}" Classes="muted" TextWrapping="Wrap"/>
       <Border Classes="card" Padding="{StaticResource Space12}">
-        <Grid ColumnSpacing="{StaticResource Gap8}">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="{StaticResource GridCatalogFilterColumn}"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                   PlaceholderText="Nom, langage, usage…"/>
-          <StackPanel Grid.Column="1" Spacing="{StaticResource Gap6}">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
-              <TextBlock Text="Catégories" Classes="caption muted" VerticalAlignment="Center"/>
-              <ItemsControl ItemsSource="{Binding CategoryFilters}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel ItemSpacing="{StaticResource Gap4}"/>
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
-                    <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
-                            Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
-              <TextBlock Text="Langages" Classes="caption muted" VerticalAlignment="Center"/>
-              <ItemsControl ItemsSource="{Binding LanguageFilters}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel ItemSpacing="{StaticResource Gap4}"/>
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
-                    <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
-                            Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </StackPanel>
-          <Button Grid.Column="2" Classes="nav"
-                  Classes.nav-current="{Binding ShowFavoritesOnly}"
-                  Command="{Binding ToggleFavoritesOnlyCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
-              <TextBlock Text="Favoris"/>
-              <TextBlock Text="{Binding FavoriteCount}" Classes="caption"/>
-            </StackPanel>
-          </Button>
-          <Button Grid.Column="3" Command="{Binding ResetCatalogFiltersCommand}">
-            Réinitialiser
-          </Button>
-        </Grid>
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+            <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="Nom, langage, usage…"/>
+            <Button Grid.Column="1" Classes="nav"
+                    Classes.nav-current="{Binding ShowFavoritesOnly}"
+                    Command="{Binding ToggleFavoritesOnlyCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
+                <TextBlock Text="Favoris"/>
+                <TextBlock Text="{Binding FavoriteCount}" Classes="caption"/>
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Command="{Binding ResetCatalogFiltersCommand}">
+              Réinitialiser
+            </Button>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto"
+                ColumnSpacing="{StaticResource Gap8}" RowSpacing="{StaticResource Gap6}">
+            <TextBlock Text="Catégories" Classes="caption muted" VerticalAlignment="Center"/>
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding CategoryFilters}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="{StaticResource Gap4}"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
+                  <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
+                          Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Grid.Row="1" Text="Langages" Classes="caption muted" VerticalAlignment="Center"/>
+            <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding LanguageFilters}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="{StaticResource Gap4}"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
+                  <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
+                          Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+        </StackPanel>
       </Border>
 
       <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}">
@@ -89,13 +82,13 @@
                     HorizontalAlignment="Stretch">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <UniformGrid Columns="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogScreen.CatalogColumns}"/>
+            <UniformGrid Columns="{Binding $parent[Window].DataContext.CatalogScreen.CatalogColumns}"/>
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FrameworkCardViewModel">
             <Border Classes="card framework-card" Margin="{StaticResource Space4}"
-                    MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogScreen.CatalogCardMinHeight}">
+                    MinHeight="{Binding $parent[Window].DataContext.CatalogScreen.CatalogCardMinHeight}">
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource Gap10}">
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
                 <Border Width="{StaticResource ControlLarge}" Height="{StaticResource ControlLarge}"
@@ -112,7 +105,7 @@
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                   </StackPanel>
                 <Button Grid.Column="2" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space4}"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
+                          Command="{Binding $parent[Window].DataContext.ToggleFavoriteCommand}"
                           CommandParameter="{Binding}"
                           ToolTip.Tip="Ajouter ou retirer des favoris">
                     <StackPanel>
@@ -132,22 +125,22 @@
                 </StackPanel>
                 <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="{StaticResource Gap6}">
                   <Button Classes="nav"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFrameworkPreviewCommand}"
+                          Command="{Binding $parent[Window].DataContext.ShowFrameworkPreviewCommand}"
                           CommandParameter="{Binding}">
                     Aperçu
                   </Button>
                   <Button Classes="nav"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFrameworkDetailsCommand}"
+                          Command="{Binding $parent[Window].DataContext.OpenFrameworkDetailsCommand}"
                           CommandParameter="{Binding}">
                     Fiche
                   </Button>
                   <Button Classes="nav"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CompareScreen.ToggleComparisonCommand}"
+                          Command="{Binding $parent[Window].DataContext.CompareScreen.ToggleComparisonCommand}"
                           CommandParameter="{Binding}">
                     Comparer
                   </Button>
                   <Button Classes="primary"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          Command="{Binding $parent[Window].DataContext.UseFrameworkForProjectCommand}"
                           CommandParameter="{Binding Framework.Id}"
                           IsVisible="{Binding CanCreate}">
                     Créer

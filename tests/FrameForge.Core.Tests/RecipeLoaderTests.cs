@@ -17,7 +17,7 @@ public sealed class RecipeLoaderTests
         var catalog = RecipeCatalog.LoadDirectory(recipeDirectory, frameworks);
         var recipes = catalog.Recipes;
 
-        Assert.Equal(3, recipes.Count);
+        Assert.Equal(Directory.EnumerateFiles(recipeDirectory, "*.json").Count(), recipes.Count);
         Assert.All(recipes, recipe =>
         {
             Assert.Equal(RecipeLoader.CurrentSchemaVersion, recipe.SchemaVersion);
@@ -25,20 +25,76 @@ public sealed class RecipeLoaderTests
             Assert.Empty(recipe.Modules);
             Assert.All(recipe.Steps, step =>
                 Assert.True(step is CopyTemplateRecipeStep
+                    or CreateFileRecipeStep
                     or SetStructuredValueRecipeStep
                     or InitializeGitRecipeStep));
             Assert.All(recipe.Templates, template => Assert.NotEmpty(template.Files));
             Assert.Contains(recipe.Variables, variable => variable.Id == "projectName" && !variable.Secret);
-            Assert.DoesNotContain("command", JsonSerializer.Serialize(recipe), StringComparison.OrdinalIgnoreCase);
+            using var document = JsonDocument.Parse(JsonSerializer.Serialize(recipe));
+            AssertNoCommandProperty(document.RootElement);
             Assert.NotNull(catalog.FindById(recipe.Id));
         });
         Assert.Contains(recipes, recipe => recipe.Generator is DotnetTemplateGenerator);
         Assert.Contains(recipes, recipe => recipe.Generator is CreateViteGenerator);
+        Assert.Contains(recipes, recipe => recipe.Generator is DeclarativeFilesGenerator);
         var reactRecipe = catalog.FindById("react")!;
         Assert.Contains(reactRecipe.RequiredTools, requirement => requirement.Tool == RecipeTool.Node);
         Assert.Equal(2, reactRecipe.RequiredTools
             .Single(requirement => requirement.Tool == RecipeTool.Node)
             .VersionRanges.Count);
+    }
+
+    [Fact]
+    public void DeclarativeGeneratorRejectsExtraFields()
+    {
+        var json = ValidRecipe("""
+            "generator": {
+              "kind": "declarative-files",
+              "command": "python"
+            }
+            """);
+
+        Assert.Throws<JsonException>(() => Load(json));
+    }
+
+    [Fact]
+    public void FastApiPlanContainsOnlyDeclarativeFilesAndNoGeneratorCommand()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan("fastapi", "Demo-api", ".");
+
+        Assert.IsType<DeclarativeFilesGenerator>(plan.Recipe.Generator);
+        Assert.Empty(plan.Executable);
+        Assert.Empty(plan.Arguments);
+        Assert.Empty(plan.Commands);
+        Assert.Empty(plan.Tools);
+        Assert.Empty(plan.ExpectedFiles);
+        Assert.False(plan.RequiresNetwork);
+        Assert.True(plan.IsExecutable);
+        Assert.Contains(plan.Files, file => file.Path == Path.Combine("app", "main.py")
+            && file.Content!.Contains("FastAPI", StringComparison.Ordinal));
+        Assert.Contains(plan.Files, file => file.Path == "requirements.txt"
+            && file.Content!.Contains("fastapi==", StringComparison.Ordinal));
+        Assert.Contains(plan.Files, file => file.Path == "README.md"
+            && file.Content!.Contains("Demo-api", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void DeclarativeGeneratorDoesNotTreatDotnetPackagesAsNpm()
+    {
+        Assert.Throws<NotSupportedException>(() =>
+            ProjectGenerationPlanner.CreatePlan("fastapi", "Demo", ".", ["sqlite"]));
+    }
+
+    [Fact]
+    public void DeclarativeGeneratorRejectsFileCollisions()
+    {
+        var recipe = RecipeCatalog.LoadEmbedded().FindById("fastapi")!;
+        recipe = recipe with
+        {
+            Steps = recipe.Steps.Append(new CreateFileRecipeStep("requirements.txt", "unexpected")).ToArray()
+        };
+
+        Assert.Throws<InvalidOperationException>(() => ProjectGenerationPlanner.CreatePlan(recipe, "Demo", "."));
     }
 
     [Fact]
@@ -350,6 +406,25 @@ public sealed class RecipeLoaderTests
         finally
         {
             Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static void AssertNoCommandProperty(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                Assert.False(string.Equals(property.Name, "command", StringComparison.OrdinalIgnoreCase));
+                AssertNoCommandProperty(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in element.EnumerateArray())
+            {
+                AssertNoCommandProperty(item);
+            }
         }
     }
 

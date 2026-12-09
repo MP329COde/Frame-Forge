@@ -57,7 +57,7 @@
                         <TextBlock Text="{Binding AlternativesSummary}" Classes="caption muted"
                                    TextWrapping="Wrap"/>
                       </StackPanel>
-                      <TextBlock Text="{Binding CreationCommand}" FontFamily="Menlo, Consolas, monospace"
+                      <TextBlock Text="{Binding CreationCommand}" FontFamily="{StaticResource CodeFontFamily}"
                                  Classes="caption muted" TextWrapping="Wrap"
                                  IsVisible="{Binding HasCreationCommand}"/>
                     </StackPanel>
@@ -72,18 +72,18 @@
                       </Button>
                     </StackPanel>
                     <Button Grid.Column="2" Classes="nav" VerticalAlignment="Center"
-                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFrameworkPreviewCommand}"
+                            Command="{Binding $parent[Window].DataContext.ShowFrameworkPreviewCommand}"
                             CommandParameter="{Binding FrameworkCard}">
                       Aperçu
                     </Button>
                     <Button Grid.Column="3" Classes="primary" VerticalAlignment="Center"
-                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).GenerateFromDescriptionCommand}"
+                            Command="{Binding $parent[Window].DataContext.GenerateFromDescriptionCommand}"
                             CommandParameter="{Binding}"
                             IsVisible="{Binding CanCreateProject}">
                       Générer ce projet
                     </Button>
                     <Button Grid.Column="4" Classes="nav" VerticalAlignment="Center"
-                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyTextCommand}"
+                            Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
                             CommandParameter="{Binding CreationCommand}"
                             IsVisible="{Binding HasCreationCommand}">
                       Copier la commande

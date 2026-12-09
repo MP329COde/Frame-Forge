@@ -45,34 +45,34 @@
                            Classes="caption muted"/>
               </StackPanel>
               <Button Grid.Column="1"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.MovePresetUpCommand}"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetUpCommand}"
                       CommandParameter="{Binding}"
                       AutomationProperties.Name="Monter le modèle">
                 Monter
               </Button>
               <Button Grid.Column="2"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.MovePresetDownCommand}"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetDownCommand}"
                       CommandParameter="{Binding}"
                       AutomationProperties.Name="Descendre le modèle">
                 Descendre
               </Button>
               <Button Grid.Column="3"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.UsePresetCommand}"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.UsePresetCommand}"
                       CommandParameter="{Binding}">
                 Utiliser
               </Button>
               <Button Grid.Column="4"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.DuplicatePresetCommand}"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.DuplicatePresetCommand}"
                       CommandParameter="{Binding}">
                 Dupliquer
               </Button>
               <Button Grid.Column="5"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.DeletePresetCommand}"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.DeletePresetCommand}"
                       CommandParameter="{Binding}">
                 Supprimer
               </Button>
               <Button Grid.Column="6" Click="OnExportClicked" CommandParameter="{Binding}"
-                      IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.HasStore}"
+                      IsEnabled="{Binding $parent[Window].DataContext.TemplatesScreen.HasStore}"
                       AutomationProperties.Name="Exporter le modèle en JSON">
                 Exporter
               </Button>

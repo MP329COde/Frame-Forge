@@ -278,7 +278,7 @@ public static class StaticSiteGenerator
         var creationAction = framework.SupportLevel != FrameworkSupportLevel.Reference
             && recipe is not null
             && string.Equals(recipe.FrameworkId, framework.Id, StringComparison.OrdinalIgnoreCase)
-            && (recipe.Generator is DotnetTemplateGenerator or CreateViteGenerator)
+            && (recipe.Generator is DotnetTemplateGenerator or CreateViteGenerator or DeclarativeFilesGenerator)
                 ? """<a class="button" href="../../composer/">Composer une commande FrameForge</a>"""
                 : "<p>Commande de création : Non vérifié — aucune recette Core prise en charge.</p>";
         return $"""
@@ -326,7 +326,7 @@ public static class StaticSiteGenerator
                     var supportsCliGeneration = framework.SupportLevel != FrameworkSupportLevel.Reference
                         && recipe is not null
                         && string.Equals(recipe.FrameworkId, framework.Id, StringComparison.OrdinalIgnoreCase)
-                        && (recipe.Generator is DotnetTemplateGenerator or CreateViteGenerator);
+                        && (recipe.Generator is DotnetTemplateGenerator or CreateViteGenerator or DeclarativeFilesGenerator);
                     var requiresNetwork = recipe is not null
                         && (recipe.Generator is CreateViteGenerator
                             || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)

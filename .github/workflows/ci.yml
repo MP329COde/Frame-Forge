@@ -38,3 +38,30 @@ jobs:
         run: node tests/FrameForge.Site.Tests/composer.test.js artifacts/site
       - run: python3 scripts/validate_catalog_links.py
         if: runner.os == 'Linux'
+
+  postgresql:
+    name: Persistance PostgreSQL réelle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
+        env:
+          POSTGRES_DB: frameforge_test
+          POSTGRES_PASSWORD: frameforge-ci-tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d frameforge_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      FRAMEFORGE_TEST_POSTGRES_PORT: '5432'
+      PGPASSWORD: frameforge-ci-tests
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
+        with:
+          dotnet-version: 10.0.404
+      - run: dotnet test tests/FrameForge.Server.Tests/FrameForge.Server.Tests.csproj

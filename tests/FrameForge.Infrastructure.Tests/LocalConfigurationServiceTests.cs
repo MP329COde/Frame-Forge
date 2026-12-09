@@ -14,7 +14,7 @@ public sealed class LocalConfigurationServiceTests
             Path.Combine(Path.GetTempPath(), "Demo"),
             DateTimeOffset.UtcNow);
         var preferences = new LocalPreferences("Sombre", ["react"], [recentProject],
-            "Compacte", true, "Projets", false);
+            "Compacte", true, "Projets", false, systemTrayEnabled: true, editorId: "vscode", terminalId: "konsole");
 
         var updated = LocalConfigurationService.SetTheme(preferences, "Contraste élevé");
 
@@ -25,6 +25,9 @@ public sealed class LocalConfigurationServiceTests
         Assert.True(updated.SidebarCollapsed);
         Assert.Equal("Projets", updated.StartPage);
         Assert.False(updated.NotificationsEnabled);
+        Assert.True(updated.SystemTrayEnabled);
+        Assert.Equal("vscode", updated.EditorId);
+        Assert.Equal("konsole", updated.TerminalId);
     }
 
     [Theory]

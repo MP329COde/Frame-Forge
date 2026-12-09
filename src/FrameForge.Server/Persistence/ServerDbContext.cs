@@ -14,19 +14,34 @@ public sealed class ServerDbContext(DbContextOptions<ServerDbContext> options) :
 
     public DbSet<ServerAuditEntry> AuditEntries => Set<ServerAuditEntry>();
 
+    public DbSet<SharedDocumentHead> DocumentHeads => Set<SharedDocumentHead>();
+
+    public DbSet<SharedDocumentVersion> DocumentVersions => Set<SharedDocumentVersion>();
+
+    public DbSet<SharedDocumentChange> DocumentChanges => Set<SharedDocumentChange>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<StoredFramework>(entity =>
         {
             entity.HasKey(framework => framework.Id);
-            entity.Property(framework => framework.Id).UseCollation("NOCASE");
+            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            {
+                entity.Property(framework => framework.Id).UseCollation("NOCASE");
+            }
+
             entity.Property(framework => framework.Json).IsRequired();
         });
         modelBuilder.Entity<StoredRecipe>(entity =>
         {
             entity.HasKey(recipe => recipe.Id);
-            entity.Property(recipe => recipe.Id).UseCollation("NOCASE");
-            entity.Property(recipe => recipe.FrameworkId).UseCollation("NOCASE").IsRequired();
+            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            {
+                entity.Property(recipe => recipe.Id).UseCollation("NOCASE");
+                entity.Property(recipe => recipe.FrameworkId).UseCollation("NOCASE");
+            }
+
+            entity.Property(recipe => recipe.FrameworkId).IsRequired();
             entity.Property(recipe => recipe.Version).IsRequired();
             entity.Property(recipe => recipe.Json).IsRequired();
             entity.HasOne<StoredFramework>().WithMany().HasForeignKey(recipe => recipe.FrameworkId)
@@ -48,7 +63,56 @@ public sealed class ServerDbContext(DbContextOptions<ServerDbContext> options) :
             entity.Property(entry => entry.Scope).IsRequired();
             entity.Property(entry => entry.OccurredAtUtc).IsRequired();
         });
+        modelBuilder.Entity<SharedDocumentHead>(entity =>
+        {
+            entity.HasKey(document => new { document.Kind, document.Id });
+            entity.Property(document => document.Revision).IsConcurrencyToken();
+            entity.Property(document => document.Version).IsRequired();
+        });
+        modelBuilder.Entity<SharedDocumentVersion>(entity =>
+        {
+            entity.HasKey(document => new { document.Kind, document.Id, document.Version });
+            entity.HasIndex(document => new { document.Kind, document.Id, document.Revision }).IsUnique();
+            entity.Property(document => document.Json).IsRequired();
+        });
+        modelBuilder.Entity<SharedDocumentChange>(entity =>
+        {
+            entity.HasKey(change => change.Sequence);
+            entity.Property(change => change.Sequence).ValueGeneratedOnAdd();
+            entity.Property(change => change.Kind).IsRequired();
+            entity.Property(change => change.Id).IsRequired();
+            entity.Property(change => change.Version).IsRequired();
+        });
     }
+}
+
+public sealed class SharedDocumentHead
+{
+    public required string Kind { get; set; }
+    public required string Id { get; set; }
+    public required string Version { get; set; }
+    public long Revision { get; set; }
+    public bool Deleted { get; set; }
+}
+
+public sealed class SharedDocumentVersion
+{
+    public required string Kind { get; set; }
+    public required string Id { get; set; }
+    public required string Version { get; set; }
+    public long Revision { get; set; }
+    public required string Json { get; set; }
+}
+
+public sealed class SharedDocumentChange
+{
+    public long Sequence { get; set; }
+    public required string Kind { get; set; }
+    public required string Id { get; set; }
+    public required string Version { get; set; }
+    public long Revision { get; set; }
+    public bool Deleted { get; set; }
+    public string? Json { get; set; }
 }
 
 public sealed class StoredFramework

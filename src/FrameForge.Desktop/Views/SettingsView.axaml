@@ -44,6 +44,48 @@
         <CheckBox Content="Afficher les notifications dans l’application"
                   IsChecked="{Binding Shell.NotificationsEnabled, Mode=TwoWay}"
                   AutomationProperties.Name="Notifications dans l’application"/>
+        <Button Classes="nav" HorizontalAlignment="Left"
+                Command="{Binding ToggleSessionStartupCommand}"
+                IsEnabled="{Binding CanConfigureSessionStartup}">
+          Activer ou désactiver le lancement à l’ouverture de session
+        </Button>
+        <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Linux (autostart XDG) et macOS (LaunchAgent) avec exécutable natif uniquement ; Windows et lancement via dotnet non pris en charge."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Le changement s’applique à la prochaine session. Une entrée existante différente, notamment après déplacement de l’application, n’est jamais remplacée ni supprimée."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <CheckBox Content="Afficher une icône dans la barre système"
+                  IsChecked="{Binding Shell.SystemTrayEnabled, Mode=TwoWay}"/>
+        <TextBlock Text="La fermeture de la fenêtre quitte l’application. Sous Linux, l’icône dépend de la prise en charge par l’environnement de bureau."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Éditeur et terminal" Classes="section-title"/>
+        <TextBlock Text="Éditeur pour Projets" FontWeight="SemiBold"/>
+        <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}"
+                  SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Éditeur pour Projets"/>
+        <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">
+          Actualiser les éditeurs détectés
+        </Button>
+        <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Terminal externe pour les dossiers de Projets" FontWeight="SemiBold"/>
+        <ComboBox ItemsSource="{Binding AvailableTerminals}"
+                  SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Terminal externe pour Projets"/>
+        <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">
+          Actualiser les terminaux détectés
+        </Button>
+        <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Détection dans des emplacements fixes uniquement : Terminal/iTerm2 sur macOS, GNOME Terminal/Konsole/Xfce Terminal dans /usr/bin sous Linux, Windows Terminal dans l’alias WindowsApps. Aucun autre exécutable n’est recherché."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="L’ouverture transmet uniquement le dossier comme chemin séparé aux options natives du terminal reconnu ; aucune commande, aucun script ni shell n’est exécuté."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Les terminaux Linux listés et l’alias Windows Terminal doivent être installés aux emplacements reconnus ; les autres systèmes ne sont pas pris en charge."
+                   Classes="caption muted" TextWrapping="Wrap"/>
       </StackPanel>
     </Border>
 

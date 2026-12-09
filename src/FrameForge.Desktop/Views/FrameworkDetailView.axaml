@@ -162,7 +162,7 @@
               <DataTemplate x:DataType="vm:FrameworkStructureItemViewModel">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}" Margin="{StaticResource InsetOptionRow}">
                   <StackPanel Spacing="{StaticResource Gap2}">
-                    <TextBlock Text="{Binding Path}" FontFamily="Menlo, Consolas, monospace"
+                    <TextBlock Text="{Binding Path}" FontFamily="{StaticResource CodeFontFamily}"
                                TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding Purpose}" Classes="caption muted"
                                TextWrapping="Wrap"/>
@@ -197,7 +197,7 @@
               <Border CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
                       Padding="{StaticResource Space12}">
                 <TextBlock Text="{Binding SelectedFrameworkCreationCommand}"
-                           FontFamily="Menlo, Consolas, monospace"/>
+                           FontFamily="{StaticResource CodeFontFamily}"/>
               </Border>
             </StackPanel>
           </Border>
@@ -216,7 +216,7 @@
               <Border CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
                       Padding="{StaticResource Space12}">
                 <TextBlock Text="{Binding SelectedFrameworkFrameForgeCommand}"
-                           FontFamily="Menlo, Consolas, monospace" TextWrapping="Wrap"/>
+                           FontFamily="{StaticResource CodeFontFamily}" TextWrapping="Wrap"/>
               </Border>
             </StackPanel>
           </Border>

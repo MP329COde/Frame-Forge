@@ -19,7 +19,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate>
           <Button Content="{Binding}" HorizontalAlignment="Left"
-                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TerminalScreen.UseSuggestionCommand}"
+                  Command="{Binding $parent[Window].DataContext.TerminalScreen.UseSuggestionCommand}"
                   CommandParameter="{Binding}"/>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

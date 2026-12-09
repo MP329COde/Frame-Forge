@@ -30,6 +30,9 @@
     <AvaloniaResource Include="../../design/FrameForgeLogoLight.svg" Link="Assets/FrameForgeLogoLight.svg" />
     <AvaloniaResource Include="../../design/FrameForgeMark.svg" Link="Assets/FrameForgeMark.svg" />
     <AvaloniaResource Include="../../design/FrameForgeAppIcon.png" Link="Assets/FrameForgeAppIcon.png" />
+    <AvaloniaResource Include="../../design/fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+    <Content Include="../../design/fonts/OFL.txt" Link="Licenses/Fonts-OFL.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../design/tokens.json" LogicalName="FrameForge.Desktop.Design.tokens.json" />
     <EmbeddedResource Include="../../docs/**/*.md" LogicalName="FrameForge.Desktop.Documentation.%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

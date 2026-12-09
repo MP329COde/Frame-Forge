@@ -70,7 +70,9 @@ public sealed class PersonalCatalogTests : IDisposable
 
         Assert.NotNull(shell.PersonalRecipeError);
         Assert.Equal(FrameworkCatalog.LoadEmbedded().Frameworks.Count, shell.CatalogScreen.FilteredFrameworks.Count);
-        Assert.Equal(3, shell.AvailableTemplates.Count);
+        Assert.Equal(
+            RecipeCatalog.LoadEmbedded().Recipes.Select(recipe => recipe.FrameworkId).Order(StringComparer.Ordinal),
+            shell.AvailableTemplates.Select(template => template.Framework.Id).Order(StringComparer.Ordinal));
     }
 
     private static MainWindowViewModel CreateShell(LocalFrameworkRecipeStore store, CapturingGeneration generator) =>

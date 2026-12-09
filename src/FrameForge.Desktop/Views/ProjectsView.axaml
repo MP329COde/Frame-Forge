@@ -69,6 +69,11 @@
                   <Button Classes="nav" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
                 </StackPanel>
                 <TextBlock Text="{Binding EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+                <TextBlock Text="Ouvrir le dossier dans le terminal externe sélectionné" FontWeight="SemiBold"/>
+                <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding OpenInTerminalCommand}">
+                  Ouvrir dans le terminal
+                </Button>
+                <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"/>
                 <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
                   Réutiliser la configuration
                 </Button>

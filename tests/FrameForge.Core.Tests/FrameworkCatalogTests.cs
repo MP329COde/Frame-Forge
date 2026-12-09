@@ -116,7 +116,7 @@ public sealed class FrameworkCatalogTests
             "frameworks.json"));
         var catalog = FrameworkCatalog.Load(stream);
 
-        foreach (var frameworkId in new[] { "asp-net-core", "avalonia", "react" })
+        foreach (var frameworkId in new[] { "asp-net-core", "avalonia", "react", "fastapi" })
         {
             var framework = Assert.IsType<FrameworkDefinition>(catalog.FindById(frameworkId));
 
@@ -136,6 +136,7 @@ public sealed class FrameworkCatalogTests
             "catalog",
             "frameworks.json"));
         var catalog = FrameworkCatalog.Load(stream);
+        var recipes = RecipeCatalog.LoadDirectory(Path.Combine(AppContext.BaseDirectory, "catalog", "recipes"), catalog);
         var frameworkIds = new[]
         {
             "nextjs",
@@ -155,7 +156,6 @@ public sealed class FrameworkCatalogTests
             "ruby-on-rails",
             "phoenix",
             "leptos",
-            "fastapi",
             "nestjs",
             "express",
             "fastify",
@@ -205,6 +205,14 @@ public sealed class FrameworkCatalogTests
         foreach (var frameworkId in frameworkIds)
         {
             var framework = Assert.IsType<FrameworkDefinition>(catalog.FindById(frameworkId));
+
+            if (framework.RecipeIds.Count > 0)
+            {
+                Assert.Equal(FrameworkSupportLevel.Experimental, framework.SupportLevel);
+                Assert.All(framework.RecipeIds, recipeId =>
+                    Assert.Equal(framework.Id, Assert.IsType<RecipeDefinition>(recipes.FindById(recipeId)).FrameworkId));
+                continue;
+            }
 
             Assert.Equal(FrameworkSupportLevel.Reference, framework.SupportLevel);
             Assert.Empty(framework.RecipeIds);

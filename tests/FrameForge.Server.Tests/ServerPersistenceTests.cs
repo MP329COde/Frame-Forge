@@ -26,10 +26,10 @@ public sealed class ServerPersistenceTests
         {
             var factory = app.Services.GetRequiredService<IDbContextFactory<ServerDbContext>>();
             await using var context = await factory.CreateDbContextAsync();
-            Assert.Equal(2, (await context.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Equal(3, (await context.Database.GetAppliedMigrationsAsync()).Count());
             Assert.Empty(await context.Database.GetPendingMigrationsAsync());
             Assert.False(context.Database.HasPendingModelChanges());
-            Assert.Single(await context.CatalogImports.ToListAsync());
+            Assert.Equal(2, await context.CatalogImports.CountAsync());
             Assert.True(File.Exists(app.Services.GetRequiredService<ServerStorageOptions>().DatabasePath));
 
             using var client = ServerTestDirectory.CreateClient(app);
@@ -47,7 +47,7 @@ public sealed class ServerPersistenceTests
             using var missing = await client.GetAsync("/api/v1/recipes/unknown");
             Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
             Assert.Contains("Recette introuvable", await missing.Content.ReadAsStringAsync(), StringComparison.Ordinal);
-            foreach (var route in new[] { "/api/v1/catalog", "/api/v1/frameworks/react", "/api/v1/recipes", $"/api/v1/recipes/{recipe.Id}" })
+            foreach (var route in new[] { "/api/v1/catalog", "/api/v1/frameworks/react" })
             {
                 foreach (var method in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
                 {
@@ -84,7 +84,7 @@ public sealed class ServerPersistenceTests
                 framework.Json = JsonSerializer.Serialize(expectedFramework, SerializerOptions);
                 var recipe = await context.Recipes.SingleAsync(recipe => recipe.Id == expectedRecipe.Id);
                 recipe.Json = JsonSerializer.Serialize(expectedRecipe, SerializerOptions);
-                importedAt = (await context.CatalogImports.SingleAsync()).ImportedAtUtc;
+                importedAt = (await context.CatalogImports.SingleAsync(import => import.Source == "bundled-catalog")).ImportedAtUtc;
                 await context.SaveChangesAsync();
             }
 
@@ -104,7 +104,7 @@ public sealed class ServerPersistenceTests
             Assert.Contains("Recette locale", await client.GetStringAsync("/api/v1/recipes"), StringComparison.Ordinal);
             var factory = restartedApp.Services.GetRequiredService<IDbContextFactory<ServerDbContext>>();
             await using var context = await factory.CreateDbContextAsync();
-            Assert.Equal(importedAt, (await context.CatalogImports.SingleAsync()).ImportedAtUtc);
+            Assert.Equal(importedAt, (await context.CatalogImports.SingleAsync(import => import.Source == "bundled-catalog")).ImportedAtUtc);
             Assert.Equal(FrameworkCatalog.LoadEmbedded().Frameworks.Count, await context.Frameworks.CountAsync());
             Assert.Equal(RecipeCatalog.LoadEmbedded().Recipes.Count, await context.Recipes.CountAsync());
         }
@@ -128,8 +128,8 @@ public sealed class ServerPersistenceTests
             Assert.Equal(await firstClient.GetStringAsync("/api/v1/catalog"), await secondClient.GetStringAsync("/api/v1/catalog"));
             var factory = second.Services.GetRequiredService<IDbContextFactory<ServerDbContext>>();
             await using var context = await factory.CreateDbContextAsync();
-            Assert.Single(await context.CatalogImports.ToListAsync());
-            Assert.Equal(2, (await context.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Equal(2, await context.CatalogImports.CountAsync());
+            Assert.Equal(3, (await context.Database.GetAppliedMigrationsAsync()).Count());
             Assert.Equal(FrameworkCatalog.LoadEmbedded().Frameworks.Count, await context.Frameworks.CountAsync());
             Assert.Equal(RecipeCatalog.LoadEmbedded().Recipes.Count, await context.Recipes.CountAsync());
         }

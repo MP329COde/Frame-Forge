@@ -11,12 +11,15 @@ public partial class InitialServerCatalog : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        var isPostgreSql = ActiveProvider == "Npgsql.EntityFrameworkCore.PostgreSQL";
+
         migrationBuilder.CreateTable(
             name: "CatalogImports",
             columns: table => new
             {
                 Source = table.Column<string>(type: "TEXT", nullable: false),
-                ImportedAtUtc = table.Column<DateTime>(type: "TEXT", nullable: false)
+                ImportedAtUtc = table.Column<DateTime>(
+                    type: isPostgreSql ? "timestamp with time zone" : "TEXT", nullable: false)
             },
             constraints: table =>
             {
@@ -27,7 +30,8 @@ public partial class InitialServerCatalog : Migration
             name: "Frameworks",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE"),
+                Id = table.Column<string>(type: "TEXT", nullable: false,
+                    collation: isPostgreSql ? null : "NOCASE"),
                 Position = table.Column<int>(type: "INTEGER", nullable: false),
                 Json = table.Column<string>(type: "TEXT", nullable: false)
             },
@@ -40,8 +44,10 @@ public partial class InitialServerCatalog : Migration
             name: "Recipes",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE"),
-                FrameworkId = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE"),
+                Id = table.Column<string>(type: "TEXT", nullable: false,
+                    collation: isPostgreSql ? null : "NOCASE"),
+                FrameworkId = table.Column<string>(type: "TEXT", nullable: false,
+                    collation: isPostgreSql ? null : "NOCASE"),
                 Version = table.Column<string>(type: "TEXT", nullable: false),
                 Position = table.Column<int>(type: "INTEGER", nullable: false),
                 Json = table.Column<string>(type: "TEXT", nullable: false)

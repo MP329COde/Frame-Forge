@@ -1,5 +1,6 @@
 using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -11,6 +12,8 @@ public partial class AddServerAccessControl : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        var isPostgreSql = ActiveProvider == "Npgsql.EntityFrameworkCore.PostgreSQL";
+
         migrationBuilder.CreateTable(
             name: "AccessKeys",
             columns: table => new
@@ -19,9 +22,12 @@ public partial class AddServerAccessControl : Migration
                 Name = table.Column<string>(type: "TEXT", nullable: false),
                 TokenHash = table.Column<string>(type: "TEXT", nullable: false),
                 Scopes = table.Column<string>(type: "TEXT", nullable: false),
-                CreatedAtUtc = table.Column<DateTime>(type: "TEXT", nullable: false),
-                ExpiresAtUtc = table.Column<DateTime>(type: "TEXT", nullable: true),
-                RevokedAtUtc = table.Column<DateTime>(type: "TEXT", nullable: true)
+                CreatedAtUtc = table.Column<DateTime>(
+                    type: isPostgreSql ? "timestamp with time zone" : "TEXT", nullable: false),
+                ExpiresAtUtc = table.Column<DateTime>(
+                    type: isPostgreSql ? "timestamp with time zone" : "TEXT", nullable: true),
+                RevokedAtUtc = table.Column<DateTime>(
+                    type: isPostgreSql ? "timestamp with time zone" : "TEXT", nullable: true)
             },
             constraints: table =>
             {
@@ -32,12 +38,19 @@ public partial class AddServerAccessControl : Migration
             name: "AuditEntries",
             columns: table => new
             {
-                Id = table.Column<long>(type: "INTEGER", nullable: false),
+                Id = table.Column<long>(
+                    type: isPostgreSql ? "bigint" : "INTEGER",
+                    nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", isPostgreSql
+                        ? NpgsqlValueGenerationStrategy.IdentityByDefaultColumn
+                        : null),
                 KeyId = table.Column<string>(type: "TEXT", nullable: true),
                 Action = table.Column<string>(type: "TEXT", nullable: false),
                 Scope = table.Column<string>(type: "TEXT", nullable: false),
-                OccurredAtUtc = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Succeeded = table.Column<bool>(type: "INTEGER", nullable: false)
+                OccurredAtUtc = table.Column<DateTime>(
+                    type: isPostgreSql ? "timestamp with time zone" : "TEXT", nullable: false),
+                Succeeded = table.Column<bool>(
+                    type: isPostgreSql ? "boolean" : "INTEGER", nullable: false)
             },
             constraints: table =>
             {

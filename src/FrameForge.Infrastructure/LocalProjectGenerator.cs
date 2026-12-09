@@ -107,11 +107,9 @@ public sealed class LocalProjectGenerator
                     overwrite: false);
             }
 
-            var (standardOutput, standardError) = await RunTemplateAsync(
-                plan,
-                sensitiveValues,
-                progress,
-                cancellationToken);
+            var (standardOutput, standardError) = plan.Recipe.Generator is DeclarativeFilesGenerator
+                ? (string.Empty, string.Empty)
+                : await RunTemplateAsync(plan, sensitiveValues, progress, cancellationToken);
             GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             foreach (var packageStep in plan.RecipeSteps.OfType<AddPackageReferenceRecipeStep>())
             {

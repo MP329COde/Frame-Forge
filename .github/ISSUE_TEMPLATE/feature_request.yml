@@ -1,0 +1,33 @@
+name: Proposer une amélioration
+description: Expliquer un besoin concret ou un écart avec le cahier des charges.
+title: "[Amélioration] "
+body:
+  - type: markdown
+    attributes:
+      value: Ne publiez aucun secret ou contenu de projet confidentiel dans cette demande.
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin rencontré
+      description: Quel travail souhaitez-vous accomplir et quelle limite rencontrez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Comportement souhaité
+      description: Précisez le produit concerné (CLI, Desktop, serveur ou site) et les critères de réussite.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Solutions alternatives
+      description: Contournement actuel, compromis et éventuel identifiant dans docs/PLAN.md.
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principes du projet
+      options:
+        - label: La proposition conserve un fonctionnement local sans télémétrie ni service distant obligatoire.
+          required: true

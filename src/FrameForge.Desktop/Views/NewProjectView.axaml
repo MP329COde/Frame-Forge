@@ -100,7 +100,7 @@
                 <TextBlock Text="{Binding SelectedPresetName}" FontWeight="SemiBold"
                            TextWrapping="Wrap"/>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
-                  <TextBlock Text="{Binding SelectedModuleIds.Count}" Classes="caption muted"/>
+                  <TextBlock Text="{Binding SelectedModuleCount}" Classes="caption muted"/>
                   <TextBlock Text="modules inclus" Classes="caption muted"/>
                 </StackPanel>
               </StackPanel>
@@ -229,7 +229,7 @@
                 </Button>
               </Grid>
               <TextBlock Text="{Binding EquivalentCliCommand}"
-                         FontFamily="Menlo, Consolas, monospace" TextWrapping="Wrap"/>
+                         FontFamily="{StaticResource CodeFontFamily}" TextWrapping="Wrap"/>
             </StackPanel>
           </Border>
           <Border IsVisible="{Binding HasPlanPreview}"
@@ -243,7 +243,7 @@
                 Copier le plan
               </Button>
               <TextBlock Grid.Row="1" Text="{Binding PlanPreviewText}" TextWrapping="Wrap"
-                         FontFamily="Menlo, Consolas, monospace"/>
+                         FontFamily="{StaticResource CodeFontFamily}"/>
             </Grid>
           </Border>
           <CheckBox IsChecked="{Binding IsPlanReviewed, Mode=TwoWay}"
@@ -269,7 +269,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
                       <TextBlock Text="{Binding}" TextWrapping="Wrap"
-                                 FontFamily="Menlo, Consolas, monospace"/>
+                                 FontFamily="{StaticResource CodeFontFamily}"/>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

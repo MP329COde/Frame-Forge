@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "fastapi",
+  "version": "1.0.0",
+  "frameworkId": "fastapi",
+  "name": "FastAPI",
+  "supportLevel": "experimental",
+  "requiredTools": [],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "generator": { "kind": "declarative-files" },
+  "templates": [
+    {
+      "id": "app",
+      "files": [
+        { "sourcePath": "main.py", "destinationPath": "main.py" }
+      ]
+    }
+  ],
+  "steps": [
+    { "kind": "copy-template", "templateId": "app", "destinationPath": "app" },
+    {
+      "kind": "create-file",
+      "filePath": "requirements.txt",
+      "content": "fastapi==0.166.0\nuvicorn==0.56.0\n"
+    },
+    {
+      "kind": "create-file",
+      "filePath": "README.md",
+      "content": "# {{projectName}}\n\nAPI FastAPI minimale. Python 3.10 à 3.13 et pip sont nécessaires pour l'exécuter ; la génération ne les installe pas.\n\nCréez un environnement virtuel avec `python3 -m venv .venv`, activez-le selon votre système, puis installez les dépendances avec `python -m pip install -r requirements.txt` (accès réseau potentiellement nécessaire). Les dépendances directes sont épinglées ; les dépendances transitives ne sont pas verrouillées.\n\nDémarrez localement avec `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`. La route `/` répond en JSON et le schéma OpenAPI est disponible sur `/openapi.json`. Les interfaces de documentation sont désactivées pour éviter le chargement de ressources distantes.\n"
+    }
+  ]
+}

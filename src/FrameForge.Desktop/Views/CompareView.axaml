@@ -72,7 +72,7 @@
                     Retirer
                   </Button>
                   <Button Classes="primary"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          Command="{Binding $parent[Window].DataContext.UseFrameworkForProjectCommand}"
                           CommandParameter="{Binding Framework.Id}"
                           IsVisible="{Binding CanCreate}">
                     Créer

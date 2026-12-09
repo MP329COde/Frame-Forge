@@ -26,6 +26,42 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void ProjectTerminalActionOpensValidatedFolderThroughInjectedLauncher()
+    {
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"project ; $(not-run) {Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            ProcessStartInfo? captured = null;
+            var terminalLauncher = new LocalProjectTerminalLauncher(_ => true, info =>
+            {
+                captured = info;
+                return true;
+            });
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                projectTerminalLauncher: terminalLauncher);
+            var selectedTerminal = viewModel.ProjectsScreen.AvailableTerminals.First();
+            viewModel.ProjectsScreen.SelectedTerminal = selectedTerminal;
+            viewModel.ProjectsScreen.SelectedProject = new RecentProject(
+                "Projet test", "test", directory, DateTimeOffset.UtcNow);
+
+            viewModel.ProjectsScreen.OpenInTerminalCommand.Execute(null);
+
+            Assert.NotNull(captured);
+            Assert.False(captured.UseShellExecute);
+            Assert.Equal(directory, captured.ArgumentList[^1]);
+            Assert.Equal(directory, captured.WorkingDirectory);
+            Assert.True(viewModel.ProjectsScreen.TerminalStatus.Contains("lancé", StringComparison.Ordinal));
+            Assert.Equal(ToastSeverity.Success, viewModel.ToastSeverity);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void FrameworkDraftRequiresANameDescriptionAndLanguageWithinTheirLimits()
     {
         var draft = CreateViewModel().FrameworkDraftScreen;

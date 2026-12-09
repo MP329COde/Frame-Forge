@@ -68,7 +68,10 @@ public sealed record RecipeTemplateFile(
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(DotnetTemplateGenerator), "dotnet-template")]
 [JsonDerivedType(typeof(CreateViteGenerator), "create-vite")]
+[JsonDerivedType(typeof(DeclarativeFilesGenerator), "declarative-files")]
 public abstract record RecipeGenerator;
+
+public sealed record DeclarativeFilesGenerator() : RecipeGenerator;
 
 public sealed record DotnetTemplateGenerator(
     string TemplateName,

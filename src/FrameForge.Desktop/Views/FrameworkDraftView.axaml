@@ -97,25 +97,25 @@
                   <TextBlock Text="{Binding}" VerticalAlignment="Center" TextWrapping="Wrap"
                              AutomationProperties.Name="{Binding}"/>
                   <Button Grid.Column="1"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.SelectFileCommand}"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.SelectFileCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Modifier le contenu de ce fichier">
                     Modifier
                   </Button>
                   <Button Grid.Column="2"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.MoveFileUpCommand}"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.MoveFileUpCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Monter ce chemin">
                     Monter
                   </Button>
                   <Button Grid.Column="3"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.MoveFileDownCommand}"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.MoveFileDownCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Descendre ce chemin">
                     Descendre
                   </Button>
                   <Button Grid.Column="4"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.RemoveFileCommand}"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.RemoveFileCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Retirer ce chemin">
                     Retirer
@@ -178,7 +178,7 @@
                          MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumVariableValueLength}"
                          AutomationProperties.Name="Valeur de remplacement de la variable"/>
                 <Button Grid.Column="2"
-                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.RemoveVariableCommand}"
+                        Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.RemoveVariableCommand}"
                         CommandParameter="{Binding Name}"
                         AutomationProperties.Name="Retirer la variable">
                   Retirer

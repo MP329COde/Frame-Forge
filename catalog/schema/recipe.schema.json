@@ -54,7 +54,8 @@
       "description": "Le générateur de base s'exécute avant les étapes ordonnées.",
       "oneOf": [
         { "$ref": "#/$defs/dotnetGenerator" },
-        { "$ref": "#/$defs/viteGenerator" }
+        { "$ref": "#/$defs/viteGenerator" },
+        { "$ref": "#/$defs/declarativeFilesGenerator" }
       ]
     },
     "templates": {
@@ -78,6 +79,12 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "declarativeFilesGenerator": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "const": "declarative-files" } },
+      "additionalProperties": false
+    },
     "createFileStep": {
       "type": "object",
       "required": ["kind", "filePath", "content"],

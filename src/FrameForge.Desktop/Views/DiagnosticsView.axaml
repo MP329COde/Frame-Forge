@@ -56,7 +56,7 @@
               <TextBlock Text="Exécutable" FontWeight="SemiBold"/>
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="{Binding Executable}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                <Button Grid.Column="1" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyTextCommand}"
+                <Button Grid.Column="1" Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
                         CommandParameter="{Binding Executable}" AutomationProperties.Name="Copier l’exécutable">Copier</Button>
               </Grid>
               <TextBlock Text="Arguments dans l’ordre (copie individuelle)" FontWeight="SemiBold"/>
@@ -65,13 +65,13 @@
                   <DataTemplate>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                       <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                      <Button Grid.Column="1" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyTextCommand}"
+                      <Button Grid.Column="1" Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
                               CommandParameter="{Binding}" AutomationProperties.Name="Copier cet argument">Copier</Button>
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DiagnosticsScreen.ApplyFixCommand}"
+              <Button Command="{Binding $parent[Window].DataContext.DiagnosticsScreen.ApplyFixCommand}"
                       CommandParameter="{Binding}" AutomationProperties.Name="Confirmer et appliquer cette correction">Corriger</Button>
             </StackPanel>
           </Border>

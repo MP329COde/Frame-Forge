@@ -23,7 +23,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate>
             <Button Content="{Binding Label}" HorizontalAlignment="Stretch"
-                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DocumentationScreen.OpenSearchResultCommand}"
+                    Command="{Binding $parent[Window].DataContext.DocumentationScreen.OpenSearchResultCommand}"
                     CommandParameter="{Binding}"/>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
