@@ -98,6 +98,37 @@ public sealed class FrameworkCatalogTests
     }
 
     [Fact]
+    public void NewlyAddedFrontendFrameworksRemainReferenceOnly()
+    {
+        using var stream = File.OpenRead(Path.Combine(
+            AppContext.BaseDirectory,
+            "catalog",
+            "frameworks.json"));
+        var catalog = FrameworkCatalog.Load(stream);
+        var frameworkIds = new[]
+        {
+            "nextjs",
+            "vue",
+            "angular",
+            "svelte",
+            "solidjs",
+            "astro",
+            "qwik",
+            "preact"
+        };
+
+        foreach (var frameworkId in frameworkIds)
+        {
+            var framework = Assert.IsType<FrameworkDefinition>(catalog.FindById(frameworkId));
+
+            Assert.Equal(FrameworkSupportLevel.Reference, framework.SupportLevel);
+            Assert.Empty(framework.RecipeIds);
+            Assert.NotEmpty(framework.UseCases);
+            Assert.NotEmpty(framework.Prerequisites);
+        }
+    }
+
+    [Fact]
     public void Load_ValidatesAssociatedFrameworkReferences()
     {
         using var unknownReference = CreateCatalog(

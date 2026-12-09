@@ -89,5 +89,231 @@
     "recipeIds": [
       "react"
     ]
+  },
+  {
+    "id": "nextjs",
+    "name": "Next.js",
+    "language": "TypeScript",
+    "category": "Application web",
+    "description": "Framework React pour créer des applications web avec routage, rendu serveur et génération statique.",
+    "documentationUrl": "https://nextjs.org/docs/app/getting-started/installation",
+    "creationCommand": "npx create-next-app@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web React avec rendu serveur ou statique",
+      "Construire des sites avec routage intégré"
+    ],
+    "strengths": [
+      "Fournit un cadre de routage et de rendu au-dessus de React",
+      "Prend en charge plusieurs modes de rendu et de déploiement"
+    ],
+    "limitations": [
+      "Le rendu serveur et les fonctions associées dépendent des conventions et du runtime Next.js"
+    ],
+    "prerequisites": [
+      "Node.js 20.9 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "vue",
+    "name": "Vue",
+    "language": "JavaScript, TypeScript",
+    "category": "Interface web",
+    "description": "Framework progressif pour construire des interfaces utilisateur à partir de composants.",
+    "documentationUrl": "https://vuejs.org/guide/quick-start.html",
+    "creationCommand": "npm create vue@latest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web interactives",
+      "Ajouter progressivement une interface à une application existante"
+    ],
+    "strengths": [
+      "Syntaxe déclarative à composants et intégration progressive",
+      "Outil officiel de création qui propose les options courantes du projet"
+    ],
+    "limitations": [
+      "Le routage et la gestion d’état avancée demandent des outils complémentaires selon le projet"
+    ],
+    "prerequisites": [
+      "Node.js 22.18 ou ultérieur, ou 24.12 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "angular",
+    "name": "Angular",
+    "language": "TypeScript",
+    "category": "Application web",
+    "description": "Framework web avec composants, outils de ligne de commande et conventions intégrés.",
+    "documentationUrl": "https://angular.dev/installation",
+    "creationCommand": "ng new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications web structurées en composants",
+      "Construire des applications avec le routage et les outils du framework"
+    ],
+    "strengths": [
+      "Fournit un ensemble cohérent d’outils et de conventions",
+      "La CLI officielle génère et gère la structure du projet"
+    ],
+    "limitations": [
+      "La structure et les outils Angular demandent l’apprentissage de conventions propres au framework"
+    ],
+    "prerequisites": [
+      "Node.js 22.22.3 ou ultérieur",
+      "Angular CLI et npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "svelte",
+    "name": "Svelte",
+    "language": "JavaScript, TypeScript",
+    "category": "Interface web",
+    "description": "Framework d’interface qui compile les composants Svelte pendant la construction.",
+    "documentationUrl": "https://svelte.dev/docs/svelte/overview",
+    "creationCommand": "npm create vite@latest my-app -- --template svelte-ts",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web à partir de composants compilés",
+      "Développer des applications monopages avec Vite"
+    ],
+    "strengths": [
+      "La compilation transforme les composants en JavaScript ciblé pour l’application",
+      "Vite fournit un modèle Svelte avec prise en charge TypeScript"
+    ],
+    "limitations": [
+      "Les composants et outils s’appuient sur la syntaxe et le modèle de compilation propres à Svelte"
+    ],
+    "prerequisites": [
+      "Node.js 20.19 ou ultérieur, ou 22.12 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "solidjs",
+    "name": "SolidJS",
+    "language": "TypeScript",
+    "category": "Interface web",
+    "description": "Bibliothèque réactive à composants pour construire des interfaces web.",
+    "documentationUrl": "https://docs.solidjs.com/getting-started/quick-start/",
+    "creationCommand": "npm create vite@latest my-app -- --template solid-ts",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web réactives",
+      "Développer des applications monopages avec composants"
+    ],
+    "strengths": [
+      "Modèle réactif finement ciblé et composants sans virtual DOM",
+      "Modèle de démarrage Vite officiel pour JavaScript ou TypeScript"
+    ],
+    "limitations": [
+      "Les composants et bibliothèques React ne sont pas directement interchangeables avec Solid"
+    ],
+    "prerequisites": [
+      "Version récente de Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "astro",
+    "name": "Astro",
+    "language": "JavaScript, TypeScript",
+    "category": "Site web",
+    "description": "Framework web orienté contenu qui réduit le JavaScript envoyé par défaut et peut intégrer des composants d’interface.",
+    "documentationUrl": "https://docs.astro.build/en/install-and-setup/",
+    "creationCommand": "npm create astro@latest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des sites de contenu et des sites statiques",
+      "Combiner des composants issus de plusieurs frameworks d’interface"
+    ],
+    "strengths": [
+      "Architecture en îlots pour charger l’interactivité à la demande",
+      "Prise en charge d’intégrations React, Vue, Svelte, Solid et Preact"
+    ],
+    "limitations": [
+      "Une application très interactive peut nécessiter des îlots clients et davantage de JavaScript"
+    ],
+    "prerequisites": [
+      "Node.js 22.23.4 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react",
+      "vue",
+      "svelte",
+      "solidjs",
+      "preact"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "qwik",
+    "name": "Qwik",
+    "language": "TypeScript",
+    "category": "Application web",
+    "description": "Framework web basé sur la résumabilité pour différer l’exécution JavaScript côté client.",
+    "documentationUrl": "https://qwik.dev/docs/getting-started/",
+    "creationCommand": "npm create qwik@latest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web qui reprennent leur exécution côté client à la demande",
+      "Construire des sites avec Qwik City et son routage"
+    ],
+    "strengths": [
+      "La résumabilité évite l’hydratation initiale classique de l’application",
+      "Le CLI officiel génère des projets Qwik et Qwik City"
+    ],
+    "limitations": [
+      "Le modèle de résumabilité impose des conventions spécifiques aux événements et à la sérialisation"
+    ],
+    "prerequisites": [
+      "Node.js 18.17 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "preact",
+    "name": "Preact",
+    "language": "JavaScript, TypeScript",
+    "category": "Interface web",
+    "description": "Bibliothèque légère à composants pour construire des interfaces web compatibles avec des modèles React.",
+    "documentationUrl": "https://preactjs.com/guide/v11/getting-started/",
+    "creationCommand": "npm init preact",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web à composants avec une petite bibliothèque",
+      "Développer des interfaces avec Vite et le CLI Preact"
+    ],
+    "strengths": [
+      "API familière et compatibilité React disponible via preact/compat",
+      "Prise en charge du rendu serveur et de l’hydratation"
+    ],
+    "limitations": [
+      "Certaines bibliothèques React nécessitent preact/compat et ne sont pas automatiquement compatibles"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
   }
 ]
