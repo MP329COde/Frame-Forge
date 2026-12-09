@@ -813,6 +813,28 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task FrameworkDetailsCanCheckRecipePrerequisitesOnTheDevice()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        var react = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "react");
+        viewModel.OpenFrameworkDetailsCommand.Execute(react);
+
+        Assert.NotEmpty(viewModel.FrameworkDetailScreen.SelectedFrameworkPrerequisites);
+        Assert.All(
+            viewModel.FrameworkDetailScreen.SelectedFrameworkPrerequisites,
+            prerequisite => Assert.Equal("non vérifié", prerequisite.Status));
+
+        await viewModel.FrameworkDetailScreen.CheckSelectedFrameworkPrerequisitesCommand.ExecuteAsync(null);
+
+        Assert.All(
+            viewModel.FrameworkDetailScreen.SelectedFrameworkPrerequisites,
+            prerequisite => Assert.NotEqual("non vérifié", prerequisite.Status));
+        Assert.Contains("prérequis", viewModel.FrameworkDetailScreen.SelectedFrameworkPrerequisiteMessage);
+    }
+
+    [Fact]
     public async Task FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
     {
         var viewModel = CreateViewModel();
