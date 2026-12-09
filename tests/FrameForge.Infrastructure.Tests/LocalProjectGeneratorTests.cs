@@ -180,8 +180,12 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
-    [Fact]
-    public async Task GenerateAsync_AddsPostgreSqlModulePackageAndManifestWithoutRestoringPackages()
+    [Theory]
+    [InlineData("db", "Npgsql.EntityFrameworkCore.PostgreSQL")]
+    [InlineData("sqlite", "Microsoft.EntityFrameworkCore.Sqlite")]
+    public async Task GenerateAsync_AddsDatabaseModulePackageAndManifestWithoutRestoringPackages(
+        string moduleId,
+        string packageId)
     {
         var root = CreateTemporaryDirectory();
         try
@@ -190,7 +194,7 @@ public sealed class LocalProjectGeneratorTests
                 "asp-net-core",
                 "DemoApi",
                 root,
-                ["db"]);
+                [moduleId]);
 
             var result = await CreateGenerator().GenerateAsync(plan);
             var projectFilePath = Path.Combine(result.ProjectPath, "DemoApi.csproj");
@@ -198,10 +202,10 @@ public sealed class LocalProjectGeneratorTests
             var projectFile = await File.ReadAllTextAsync(projectFilePath);
             using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(manifestPath));
 
-            Assert.Contains("Npgsql.EntityFrameworkCore.PostgreSQL", projectFile, StringComparison.Ordinal);
+            Assert.Contains(packageId, projectFile, StringComparison.Ordinal);
             Assert.Contains(
                 manifest.RootElement.GetProperty("modules").EnumerateArray(),
-                module => module.GetString() == "db");
+                module => module.GetString() == moduleId);
             Assert.DoesNotContain(
                 Directory.GetDirectories(root),
                 path => Path.GetFileName(path).StartsWith(".DemoApi.frameforge-", StringComparison.Ordinal));

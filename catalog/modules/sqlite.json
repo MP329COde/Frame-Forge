@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "sqlite",
+  "name": "SQLite",
+  "description": "Ajoute le fournisseur Entity Framework Core SQLite aux projets ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "Microsoft.EntityFrameworkCore.Sqlite",
+      "value": "10.0.0"
+    }
+  ]
+}

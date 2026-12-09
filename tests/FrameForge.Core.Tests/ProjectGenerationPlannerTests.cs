@@ -147,6 +147,23 @@ public sealed class ProjectGenerationPlannerTests
         Assert.False(plan.RequiresNetwork);
     }
 
+    [Fact]
+    public void CreatePlan_IncludesSqliteProviderForAspNetCore()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "DatabaseDemo",
+            "/tmp",
+            ["sqlite"]);
+
+        Assert.Contains(plan.Packages, package =>
+            package.PackageId == "Microsoft.EntityFrameworkCore.Sqlite"
+            && package.Version == "10.0.0"
+            && package.Manager == RecipePackageManager.Dotnet);
+        Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");
+        Assert.False(plan.RequiresNetwork);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {
