@@ -216,6 +216,23 @@ public sealed class ProjectGenerationPlannerTests
         Assert.Contains("npm ci", pipelineContent, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void CreatePlan_AddsPinnedGitHubWorkflowForDotnetAndNodeProjects()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "PipelineDemo",
+            "/tmp",
+            ["github-actions"]);
+        var workflow = Assert.Single(plan.Files, file => file.Path == ".github/workflows/ci.yml");
+        var workflowContent = Assert.IsType<string>(workflow.Content);
+
+        Assert.Equal(PlannedFileAction.Create, workflow.Action);
+        Assert.Contains("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", workflowContent, StringComparison.Ordinal);
+        Assert.Contains("actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020", workflowContent, StringComparison.Ordinal);
+        Assert.Contains("npm ci && npm run build", workflowContent, StringComparison.Ordinal);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {

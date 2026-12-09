@@ -40,6 +40,7 @@ Mis à jour le 9 décembre 2026.
 - MOD-06 fournit un module Docker ASP.NET Core avec Dockerfile multi-étape, `.dockerignore` et exécution sous `$APP_UID`. Les tests valident le chargement, le plan et la création des fichiers sans écrasement. La construction réelle de l’image reste bloquée : les images .NET 10 de base ne sont pas en cache et leur téléchargement n’a pas été autorisé.
 - MOD-07 reste bloqué par MOD-06 : le manifeste Kubernetes doit référencer l’image produite et nommée par la construction Docker validée.
 - MOD-08 ajoute `.gitlab-ci.yml` pour projets .NET/Avalonia et React avec règles de détection des fichiers et tâches dédiées ; les tests vérifient son chargement, son plan et sa génération. Aucun runner GitLab réel n’a été exécuté.
+- MOD-09 ajoute `.github/workflows/ci.yml` aux projets .NET/Avalonia et React, avec permissions minimales, actions épinglées et étapes conditionnelles selon les fichiers du projet. Les tests vérifient le plan et la génération, et les deux configurations CI passent l’analyse syntaxique YAML ; aucun runner GitHub Actions réel n’a été lancé.
 - MOD-15 est livré : les fichiers statiques de module sont planifiés et générés uniquement après validation des chemins/contenus ; les fichiers déjà présents ne sont pas remplacés.
 
 ## Environnement et décisions
@@ -56,9 +57,9 @@ Mis à jour le 9 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 228 tests (102 Core, 46 infrastructure, 67 desktop, 5 site, 8 serveur).
+- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 230 tests (103 Core, 47 infrastructure, 67 desktop, 5 site, 8 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` et les trois fichiers `catalog/recipes/*.json` : syntaxe JSON valide ; les recettes chargées passent les validations du schéma strict.
-- `python3 -m json.tool catalog/schema/module.schema.json`, `catalog/modules/docker.json` et `catalog/modules/gitlab-ci.json` : JSON syntaxiquement valides.
+- `python3 -m json.tool catalog/schema/module.schema.json` et les modules Docker, GitLab CI et GitHub Actions : JSON valides ; les configurations CI GitLab/GitHub passent l’analyse syntaxique YAML.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
 - `dotnet build FrameForge.sln --no-restore` : réussi, 0 avertissement, 0 erreur.
 - Tests desktop : les trois SVG sont valides et la vue d'en-tête référence la ressource de logo choisie par thème.
@@ -88,4 +89,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-09 ; MOD-06/07 attendent la validation Docker, MOD-01 attend la compilation Npgsql, MOD-02 la compilation SQLite, MOD-03 la compilation Redis, MOD-04/05 attendent l’extension sûre du DSL, MOD-08 n’a pas été exécuté sur un runner réel, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-10 ; MOD-06/07 attendent la validation Docker, MOD-01 attend la compilation Npgsql, MOD-02 la compilation SQLite, MOD-03 la compilation Redis, MOD-04/05 attendent l’extension sûre du DSL, MOD-08/09 n’ont pas été exécutés sur des runners réels, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.

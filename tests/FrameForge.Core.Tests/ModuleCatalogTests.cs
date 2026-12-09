@@ -29,6 +29,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("redis"));
         Assert.NotNull(catalog.FindById("docker"));
         Assert.NotNull(catalog.FindById("gitlab-ci"));
+        Assert.NotNull(catalog.FindById("github-actions"));
     }
 
     [Fact]
@@ -43,6 +44,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("redis"));
         Assert.NotNull(catalog.FindById("docker"));
         Assert.NotNull(catalog.FindById("gitlab-ci"));
+        Assert.NotNull(catalog.FindById("github-actions"));
     }
 
     [Fact]

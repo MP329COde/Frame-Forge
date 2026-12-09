@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "github-actions",
+  "name": "GitHub Actions",
+  "description": "Ajoute un workflow de validation .NET et React avec actions épinglées.",
+  "supportedFrameworkIds": ["asp-net-core", "avalonia", "react"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": ".github/workflows/ci.yml",
+      "value": "name: CI\n\non:\n  push:\n  pull_request:\n\npermissions:\n  contents: read\n\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n      - name: Configure .NET\n        if: hashFiles('*.csproj') != ''\n        uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1\n        with:\n          dotnet-version: 10.0.404\n      - name: Configure Node.js\n        if: hashFiles('package-lock.json') != ''\n        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0\n        with:\n          node-version: 24.21.0\n      - name: Validate .NET project\n        if: hashFiles('*.csproj') != ''\n        run: dotnet restore && dotnet build --no-restore && dotnet test --no-build --no-restore\n      - name: Validate React project\n        if: hashFiles('package-lock.json') != ''\n        run: npm ci && npm run build\n"
+    }
+  ]
+}

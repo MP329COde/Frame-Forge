@@ -266,6 +266,31 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_CreatesGitHubWorkflowFromValidatedModuleOperations()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "PipelineDemo",
+                root,
+                ["github-actions"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var workflow = await File.ReadAllTextAsync(
+                Path.Combine(result.ProjectPath, ".github", "workflows", "ci.yml"));
+
+            Assert.Contains("dotnet build --no-restore", workflow, StringComparison.Ordinal);
+            Assert.Contains("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", workflow, StringComparison.Ordinal);
+            Assert.Contains("npm ci && npm run build", workflow, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 
