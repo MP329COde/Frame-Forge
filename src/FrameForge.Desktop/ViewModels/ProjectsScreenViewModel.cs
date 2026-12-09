@@ -49,6 +49,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     public bool HasProjectHistoryError => !string.IsNullOrWhiteSpace(ProjectHistoryError);
 
+    public bool HasHistoryStore => projectHistoryStore is not null;
+
     public string ProjectHistorySummary => $"{FilteredProjects.Count} / {RecentProjects.Count} projet(s) dans l’historique local";
 
     public string SelectedProjectGeneratedAt =>

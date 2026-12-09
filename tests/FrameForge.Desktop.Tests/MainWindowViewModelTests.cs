@@ -82,6 +82,22 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.ProjectsScreen.IsActive);
     }
 
+    [Fact]
+    public void StatusSummaryReflectsPlatformAndAvailableLocalServices()
+    {
+        var viewModel = CreateViewModel();
+        Assert.Contains(viewModel.PlatformLabel, viewModel.StatusSummary, StringComparison.Ordinal);
+        Assert.Contains("Mode local", viewModel.StatusSummary, StringComparison.Ordinal);
+        Assert.Contains("Catalogue local", viewModel.StatusSummary, StringComparison.Ordinal);
+        Assert.Contains("Génération disponible", viewModel.StatusSummary, StringComparison.Ordinal);
+        Assert.DoesNotContain("Historique local", viewModel.StatusSummary, StringComparison.Ordinal);
+
+        var unavailable = new MainWindowViewModel(
+            null, "Catalogue absent", new FakeProjectGenerationService());
+        Assert.Contains("Catalogue indisponible", unavailable.StatusSummary, StringComparison.Ordinal);
+        Assert.Contains("Génération indisponible", unavailable.StatusSummary, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Accueil")]
     [InlineData("Projets")]

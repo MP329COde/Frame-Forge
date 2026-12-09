@@ -214,7 +214,7 @@
     <Border Grid.Row="3" Classes="status-bar" Background="{DynamicResource SurfaceBrush}"
             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,4">
-        <TextBlock Text="Mode local · aucun compte" Classes="caption"/>
+        <TextBlock Text="{Binding StatusSummary}" Classes="caption"/>
         <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="caption muted"
                    HorizontalAlignment="Center"/>
         <TextBlock Grid.Column="2" Text="{Binding FrameworkCount}" Classes="caption"

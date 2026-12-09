@@ -196,6 +196,32 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool HasProjectTemplates => AvailableTemplates.Count > 0;
 
+    public string PlatformLabel => OperatingSystem.IsWindows()
+        ? "Windows"
+        : OperatingSystem.IsMacOS()
+            ? "macOS"
+            : OperatingSystem.IsLinux()
+                ? "Linux"
+                : "Plateforme inconnue";
+
+    public string StatusSummary
+    {
+        get
+        {
+            var services = new List<string>
+            {
+                HasCatalog ? "Catalogue local" : "Catalogue indisponible",
+                HasProjectTemplates ? "Génération disponible" : "Génération indisponible"
+            };
+            if (ProjectsScreen.HasHistoryStore)
+            {
+                services.Add("Historique local");
+            }
+
+            return $"Mode local · {PlatformLabel} · {string.Join(" · ", services)}";
+        }
+    }
+
     public bool IsHomePage => CurrentPage == HomePage;
 
     public bool IsProjectsPage => CurrentPage == ProjectsPage;

@@ -145,7 +145,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SHELL-09** Panneau latéral d'aperçu d'un framework réutilisé par le catalogue et les recommandations de description ; il présente les métadonnées disponibles du catalogue et permet d'ouvrir la fiche ou la création lorsque celle-ci est prise en charge.
 - [x] **SHELL-10** Dialogue modal de confirmation avant de retirer un projet de l'historique ; l'annulation ou l'absence de gestionnaire de dialogue ne modifie ni l'historique ni les fichiers du projet.
 - [x] **SHELL-11** Notifications temporaires accessibles en succès, information, avertissement ou erreur ; elles disparaissent après 2,6 secondes et leur délai repart lorsqu'une nouvelle notification arrive.
-- [ ] **SHELL-12** Barre d'état : mode, plateforme, services actifs.
+- [x] **SHELL-12** Barre d'état décrivant le mode local, le système détecté et la disponibilité réelle du catalogue, de la génération et de l'historique local.
 - [ ] **SHELL-13** Copie dans le presse-papiers pour tous les blocs de commande.
 
 ## P1 — Desktop : écrans existants à compléter
