@@ -23,7 +23,7 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
 
     public override bool IsActive => Shell.IsDescriptionPage;
 
-    public ObservableCollection<FrameworkCardViewModel> DescriptionRecommendations { get; } = new();
+    public ObservableCollection<DescriptionRecommendationViewModel> DescriptionRecommendations { get; } = new();
 
     public bool HasAnalysisMessage => !string.IsNullOrWhiteSpace(AnalysisMessage);
 
@@ -53,7 +53,7 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         }
 
         var analysis = ProjectDescriptionAnalyzer.Analyze(ProjectDescription, catalog);
-        var recommendations = new List<FrameworkCardViewModel>();
+        var recommendations = new List<DescriptionRecommendationViewModel>();
         DescriptionRecommendations.Clear();
         foreach (var recommendation in analysis.Recommendations)
         {
@@ -61,8 +61,9 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
             if (framework is not null)
             {
                 var card = Shell.CreateFrameworkCard(framework);
-                recommendations.Add(card);
-                DescriptionRecommendations.Add(card);
+                var recommendationViewModel = new DescriptionRecommendationViewModel(card, recommendation);
+                recommendations.Add(recommendationViewModel);
+                DescriptionRecommendations.Add(recommendationViewModel);
             }
         }
 
@@ -96,21 +97,8 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         var recognizedTermsSummary = analysis.RecognizedTerms.Count == 0
             ? string.Empty
             : $"Mots compris : {string.Join(", ", analysis.RecognizedTerms)}.";
-        var recommendationDetails = string.Join(
-            " ",
-            analysis.Recommendations.Select(recommendation =>
-            {
-                var alternatives = recommendation.Alternatives.Count == 0
-                    ? string.Empty
-                    : $"Alternatives : {string.Join(", ", recommendation.Alternatives)}.";
-                var prerequisites = recommendation.Prerequisites.Count == 0
-                    ? string.Empty
-                    : $"Prérequis : {string.Join(", ", recommendation.Prerequisites)}.";
-                return $"{alternatives} {prerequisites}".Trim();
-            }).Where(detail => detail.Length > 0));
-
         AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} " +
-            $"{moduleSummary} {serviceSummary} {recognizedTermsSummary} {recommendationDetails} " +
+            $"{moduleSummary} {serviceSummary} {recognizedTermsSummary} " +
             "Analyse locale par mots-clés.";
         Shell.StatusText = "Analyse locale terminée.";
     }
@@ -132,4 +120,25 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         ResourceIntent.Excluded => "exclu",
         _ => throw new ArgumentOutOfRangeException(nameof(intent), intent, null)
     };
+}
+
+public sealed class DescriptionRecommendationViewModel(
+    FrameworkCardViewModel frameworkCard,
+    FrameworkRecommendation recommendation)
+{
+    public FrameworkCardViewModel FrameworkCard { get; } = frameworkCard;
+
+    public FrameworkDefinition Framework => FrameworkCard.Framework;
+
+    public string SupportLabel => FrameworkCard.SupportLabel;
+
+    public bool CanCreate => FrameworkCard.CanCreate;
+
+    public string Reason { get; } = recommendation.Reason;
+
+    public IReadOnlyList<string> Alternatives { get; } = recommendation.Alternatives;
+
+    public bool HasAlternatives => Alternatives.Count > 0;
+
+    public string AlternativesSummary => string.Join(", ", Alternatives);
 }

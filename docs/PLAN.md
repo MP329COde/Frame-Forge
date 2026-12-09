@@ -159,7 +159,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **HOME-06** Liste « Prise en main » dont l'état fait / à faire est calculé depuis le diagnostic local, les favoris et l'historique réel.
 
 ### Décrire un projet
-- [ ] **DSC-01** Carte de proposition avec justification, alternatives et aperçu.
+- [x] **DSC-01** Carte de proposition par framework avec justification issue de l'analyse, alternatives du catalogue et aperçu réutilisé.
 - [ ] **DSC-02** Éléments retenus activables, avec la raison de chacun.
 - [ ] **DSC-03** Commande équivalente copiable.
 - [ ] **DSC-04** Cartes « Mots compris », « Services à démarrer » et « Prérequis sur la machine ».

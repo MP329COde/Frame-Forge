@@ -409,14 +409,21 @@
           <ItemsControl ItemsSource="{Binding DescriptionScreen.DescriptionRecommendations}"
                         IsVisible="{Binding DescriptionScreen.HasDescriptionRecommendations}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+              <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
                 <Grid ColumnDefinitions="*,Auto" Margin="0,4">
-                  <StackPanel>
+                  <StackPanel Spacing="4">
                     <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                    <TextBlock Text="{Binding Reason}" Classes="caption" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="4"
+                                IsVisible="{Binding HasAlternatives}">
+                      <TextBlock Text="Alternatives :" Classes="caption muted"/>
+                      <TextBlock Text="{Binding AlternativesSummary}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
                   </StackPanel>
                   <Button Grid.Column="1" Classes="primary"
-                          Command="{Binding UseFrameworkForProjectCommand}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
                           CommandParameter="{Binding Framework.Id}"
                           IsVisible="{Binding CanCreate}">
                     Créer

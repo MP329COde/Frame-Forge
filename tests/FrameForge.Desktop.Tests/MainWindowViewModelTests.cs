@@ -744,7 +744,8 @@ public sealed class MainWindowViewModelTests
         viewModel.DescriptionScreen.ProjectDescription = "Créer une interface React pour le web";
         viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
         var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
-        viewModel.ShowFrameworkPreviewCommand.Execute(recommendation);
+        Assert.False(string.IsNullOrWhiteSpace(recommendation.Reason));
+        viewModel.ShowFrameworkPreviewCommand.Execute(recommendation.FrameworkCard);
 
         Assert.True(viewModel.FrameworkPreviewPanel.IsOpen);
         Assert.Equal("React", viewModel.FrameworkPreviewPanel.FrameworkName);
@@ -920,6 +921,42 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.IsNewProjectPage);
         Assert.Equal("react", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
+    }
+
+    [Fact]
+    public void DescriptionRecommendationShowsItsReasonAndCatalogAlternatives()
+    {
+        const string catalogJson = """
+            [{
+              "id": "asp-net-core",
+              "name": "ASP.NET Core",
+              "language": "C#",
+              "category": "Web API",
+              "description": "Framework web .NET",
+              "documentationUrl": "https://learn.microsoft.com/aspnet/core/",
+              "creationCommand": "dotnet new webapi",
+              "supportLevel": "experimental"
+            }, {
+              "id": "minimal-api",
+              "name": "Minimal API",
+              "language": "C#",
+              "category": "Web API",
+              "description": "Alternative API",
+              "documentationUrl": "https://example.com/",
+              "creationCommand": "dotnet new webapi",
+              "supportLevel": "reference"
+            }]
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(catalogJson));
+        var viewModel = new MainWindowViewModel(
+            FrameworkCatalog.Load(stream), null, new FakeProjectGenerationService());
+        viewModel.DescriptionScreen.ProjectDescription = "Une API en C#";
+
+        viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
+
+        var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
+        Assert.Contains("type de projet", recommendation.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(["Minimal API"], recommendation.Alternatives);
     }
 
     [Fact]
