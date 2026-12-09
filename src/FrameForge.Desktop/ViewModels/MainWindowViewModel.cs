@@ -989,6 +989,9 @@ public partial class MainWindowViewModel : ObservableObject
         }
         OnPropertyChanged(nameof(HasDescriptionRecommendations));
 
+        var projectTypeSummary = analysis.ProjectTypes.Count == 0
+            ? "Type de projet non reconnu."
+            : $"Type de projet détecté : {string.Join(", ", analysis.ProjectTypes.Select(FormatProjectType))}.";
         var frameworkSummary = recommendations.Count == 0
             ? "Aucun framework du catalogue ne correspond aux mots-clés reconnus."
             : $"Frameworks recommandés : {string.Join(", ", recommendations.Select(item => $"{item.Framework.Name} ({item.SupportLabel.ToLowerInvariant()})"))}.";
@@ -1000,9 +1003,24 @@ public partial class MainWindowViewModel : ObservableObject
             _ => throw new ArgumentOutOfRangeException(nameof(analysis), analysis.DockerIntent, null)
         };
 
-        AnalysisMessage = $"{frameworkSummary} {dockerSummary} Analyse locale par mots-clés.";
+        AnalysisMessage = $"{projectTypeSummary} {frameworkSummary} {dockerSummary} Analyse locale par mots-clés.";
         StatusText = "Analyse locale terminée.";
     }
+
+    private static string FormatProjectType(ProjectType projectType) =>
+        projectType switch
+        {
+            ProjectType.Game => "jeu",
+            ProjectType.Mobile => "application mobile",
+            ProjectType.Desktop => "application de bureau",
+            ProjectType.CommandLine => "outil en ligne de commande",
+            ProjectType.Data => "application de données",
+            ProjectType.DevOps => "infrastructure/DevOps",
+            ProjectType.Api => "API",
+            ProjectType.Website => "site ou interface web",
+            ProjectType.FullStack => "application full-stack",
+            _ => throw new ArgumentOutOfRangeException(nameof(projectType), projectType, null)
+        };
 
     partial void OnCurrentPageChanged(string value)
     {

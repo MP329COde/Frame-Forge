@@ -109,7 +109,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ## P1 — Analyse de description
 
-- [ ] **DESC-01** Reconnaître le type de projet (jeu, mobile, bureau, CLI, données, DevOps, API, site, full stack).
+- [x] **DESC-01** Reconnaître localement le type de projet (jeu, mobile, bureau, CLI, données, DevOps, API, site et full stack) et l’afficher dans l’analyse.
 - [ ] **DESC-02** Reconnaître le langage et le nom de tout framework du catalogue.
 - [ ] **DESC-03** Détecter modules et services, avec négation pour chacun (pas seulement Docker).
 - [ ] **DESC-04** Retourner proposition justifiée, alternatives, mots compris et prérequis.

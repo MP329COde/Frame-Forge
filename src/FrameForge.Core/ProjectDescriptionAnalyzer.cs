@@ -11,11 +11,25 @@ public enum DockerIntent
     Excluded
 }
 
+public enum ProjectType
+{
+    Game,
+    Mobile,
+    Desktop,
+    CommandLine,
+    Data,
+    DevOps,
+    Api,
+    Website,
+    FullStack
+}
+
 public sealed record FrameworkRecommendation(string FrameworkId, string Reason);
 
 public sealed record ProjectDescriptionAnalysis(
     IReadOnlyList<FrameworkRecommendation> Recommendations,
-    DockerIntent DockerIntent);
+    DockerIntent DockerIntent,
+    IReadOnlyList<ProjectType> ProjectTypes);
 
 public static partial class ProjectDescriptionAnalyzer
 {
@@ -25,6 +39,87 @@ public static partial class ProjectDescriptionAnalyzer
 
         var normalizedDescription = Normalize(description);
         var recommendations = new List<FrameworkRecommendation>();
+        var projectTypes = new List<ProjectType>();
+
+        AddProjectType(
+            projectTypes,
+            ProjectType.Game,
+            normalizedDescription,
+            "jeu",
+            "jeux",
+            "game",
+            "gaming");
+        AddProjectType(
+            projectTypes,
+            ProjectType.Mobile,
+            normalizedDescription,
+            "mobile",
+            "android",
+            "ios",
+            "iphone");
+        AddProjectType(
+            projectTypes,
+            ProjectType.Desktop,
+            normalizedDescription,
+            "application de bureau",
+            "application desktop",
+            "desktop");
+        AddProjectType(
+            projectTypes,
+            ProjectType.CommandLine,
+            normalizedDescription,
+            "cli",
+            "ligne de commande",
+            "command line",
+            "outil terminal");
+        AddProjectType(
+            projectTypes,
+            ProjectType.Data,
+            normalizedDescription,
+            "donnees",
+            "data",
+            "analytique",
+            "machine learning",
+            "apprentissage automatique",
+            "intelligence artificielle",
+            "ia");
+        AddProjectType(
+            projectTypes,
+            ProjectType.DevOps,
+            normalizedDescription,
+            "devops",
+            "infrastructure",
+            "ci/cd",
+            "deploiement",
+            "pipeline",
+            "kubernetes",
+            "terraform",
+            "ansible");
+        AddProjectType(
+            projectTypes,
+            ProjectType.Api,
+            normalizedDescription,
+            "api",
+            "backend",
+            "back-end",
+            "serveur web",
+            "service http");
+        AddProjectType(
+            projectTypes,
+            ProjectType.Website,
+            normalizedDescription,
+            "site web",
+            "website",
+            "application web",
+            "interface web",
+            "frontend",
+            "front-end");
+
+        if (ContainsAny(normalizedDescription, "full stack", "full-stack", "fullstack")
+            || projectTypes.Contains(ProjectType.Api) && projectTypes.Contains(ProjectType.Website))
+        {
+            projectTypes.Add(ProjectType.FullStack);
+        }
 
         if (ContainsAny(normalizedDescription, "avalonia", "application de bureau", "application desktop", "desktop"))
         {
@@ -64,7 +159,19 @@ public static partial class ProjectDescriptionAnalyzer
                 ? DockerIntent.Excluded
                 : DockerIntent.Requested;
 
-        return new ProjectDescriptionAnalysis(recommendations, dockerIntent);
+        return new ProjectDescriptionAnalysis(recommendations, dockerIntent, projectTypes);
+    }
+
+    private static void AddProjectType(
+        ICollection<ProjectType> projectTypes,
+        ProjectType projectType,
+        string normalizedDescription,
+        params string[] phrases)
+    {
+        if (ContainsAny(normalizedDescription, phrases))
+        {
+            projectTypes.Add(projectType);
+        }
     }
 
     private static bool ContainsAny(string text, params string[] phrases) =>

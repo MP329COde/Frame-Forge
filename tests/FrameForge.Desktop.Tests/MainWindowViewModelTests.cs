@@ -525,6 +525,7 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(
             ["react", "asp-net-core"],
             viewModel.DescriptionRecommendations.Select(item => item.Framework.Id));
+        Assert.Contains("Type de projet détecté : API.", viewModel.AnalysisMessage);
         Assert.True(viewModel.HasDescriptionRecommendations);
 
         viewModel.UseFrameworkForProjectCommand.Execute("react");
