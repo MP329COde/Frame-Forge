@@ -53,7 +53,7 @@
         </Border>
 
         <Grid Grid.Column="5" ColumnDefinitions="*,Auto" MaxWidth="440" MinWidth="220">
-          <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+          <TextBox Text="{Binding CatalogScreen.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                    PlaceholderText="Rechercher un framework…"
                    KeyDown="HandleGlobalSearchKeyDown"/>
           <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}"

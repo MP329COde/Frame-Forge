@@ -5,7 +5,7 @@
              x:Class="FrameForge.Desktop.Views.CatalogView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel DataContext="{Binding Shell}" Spacing="12">
+    <StackPanel Spacing="12">
       <Border Classes="card" Padding="12">
         <Grid ColumnDefinitions="220,180,180,Auto,*,Auto" ColumnSpacing="8">
           <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -54,13 +54,13 @@
                     HorizontalAlignment="Stretch">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <UniformGrid Columns="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogColumns}"/>
+            <UniformGrid Columns="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogScreen.CatalogColumns}"/>
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FrameworkCardViewModel">
             <Border Classes="card framework-card" Margin="4"
-                    MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogCardMinHeight}">
+                    MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogScreen.CatalogCardMinHeight}">
               <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel>

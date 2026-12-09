@@ -47,7 +47,6 @@ public sealed record PaletteEntryViewModel(
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    private const int CatalogPageSize = 12;
     private const string HomePage = "Accueil";
     private const string ProjectsPage = "Projets";
     private const string DescriptionPage = "Décrire un projet";
@@ -68,16 +67,12 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly object generationLogLock = new();
     private bool isRestoringNavigation;
     private bool isSidebarManuallyConfigured;
-    private int catalogPage = 1;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);
 
     [ObservableProperty]
     private string currentPage = HomePage;
-
-    [ObservableProperty]
-    private string searchQuery = string.Empty;
 
     [ObservableProperty]
     private bool isPaletteOpen;
@@ -87,21 +82,6 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private PaletteEntryViewModel? selectedPaletteEntry;
-
-    [ObservableProperty]
-    private string selectedCategory = "Toutes";
-
-    [ObservableProperty]
-    private string selectedLanguage = "Tous";
-
-    [ObservableProperty]
-    private bool showFavoritesOnly;
-
-    [ObservableProperty]
-    private string selectedCatalogSort = "Ordre du catalogue";
-
-    [ObservableProperty]
-    private bool isCatalogGridView = true;
 
     [ObservableProperty]
     private FrameworkCardViewModel? selectedFramework;
@@ -162,8 +142,6 @@ public partial class MainWindowViewModel : ObservableObject
         this.preferencesStore = preferencesStore;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
-        FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
-        PagedFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         ProjectsScreen = new ProjectsScreenViewModel(
             this,
@@ -171,21 +149,11 @@ public partial class MainWindowViewModel : ObservableObject
             preferencesError is null ? preferences?.RecentProjects ?? [] : null);
         HomeScreen = new HomeScreenViewModel(this);
         DescriptionScreen = new DescriptionScreenViewModel(this, catalog);
-        CatalogScreen = new CatalogScreenViewModel(this);
+        CatalogScreen = new CatalogScreenViewModel(this, catalog);
         FrameworkDetailScreen = new FrameworkDetailScreenViewModel(this);
         CompareScreen = new CompareScreenViewModel(this, catalog);
         NewProjectScreen = new NewProjectScreenViewModel(this);
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
-        CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
-            .Select(framework => framework.Category)
-            .Distinct(StringComparer.CurrentCultureIgnoreCase)
-            .OrderBy(category => category, StringComparer.CurrentCultureIgnoreCase)
-            .ToArray() ?? Array.Empty<string>()).ToArray());
-        LanguageOptions = Array.AsReadOnly(new[] { "Tous" }.Concat(catalog?.Frameworks
-            .Select(framework => framework.Language)
-            .Distinct(StringComparer.CurrentCultureIgnoreCase)
-            .OrderBy(language => language, StringComparer.CurrentCultureIgnoreCase)
-            .ToArray() ?? Array.Empty<string>()).ToArray());
         AvailableTemplates = Array.AsReadOnly(catalog?.Frameworks
             .Where(framework => framework.SupportLevel != FrameworkSupportLevel.Reference)
             .Select(FrameworkCardViewModel.From)
@@ -206,10 +174,8 @@ public partial class MainWindowViewModel : ObservableObject
             favoriteFrameworkIds.UnionWith(preferences.FavoriteFrameworkIds);
         }
 
-        RefreshFrameworks();
+        CatalogScreen.RefreshFrameworks();
     }
-
-    public ObservableCollection<FrameworkCardViewModel> FilteredFrameworks { get; }
 
     public HomeScreenViewModel HomeScreen { get; }
 
@@ -225,18 +191,6 @@ public partial class MainWindowViewModel : ObservableObject
 
     public NewProjectScreenViewModel NewProjectScreen { get; }
 
-    public ObservableCollection<FrameworkCardViewModel> PagedFrameworks { get; }
-
-    public int CatalogResultCount => FilteredFrameworks.Count;
-
-    public int CatalogPageNumber => catalogPage;
-
-    public int CatalogPageCount => (CatalogResultCount + CatalogPageSize - 1) / CatalogPageSize;
-
-    public string CatalogPageStatus => CatalogPageCount == 0
-        ? "0 résultat · Page 0 / 0"
-        : $"{CatalogResultCount} résultat(s) · Page {CatalogPageNumber} / {CatalogPageCount}";
-
     public ObservableCollection<PaletteEntryViewModel> FilteredPaletteEntries { get; }
 
     public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
@@ -244,19 +198,6 @@ public partial class MainWindowViewModel : ObservableObject
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
     public IReadOnlyList<string> ThemeOptions { get; }
-
-    public IReadOnlyList<string> CategoryOptions { get; }
-
-    public IReadOnlyList<string> LanguageOptions { get; }
-
-    public IReadOnlyList<string> CatalogSortOptions { get; } =
-        Array.AsReadOnly(new[] { "Ordre du catalogue", "Nom : A à Z", "Nom : Z à A" });
-
-    public bool IsCatalogListView => !IsCatalogGridView;
-
-    public int CatalogColumns => IsCatalogGridView ? 3 : 1;
-
-    public double CatalogCardMinHeight => IsCatalogGridView ? 190 : 0;
 
     public string? CatalogError { get; }
 
@@ -267,12 +208,6 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasPreferencesError => !string.IsNullOrWhiteSpace(PreferencesError);
 
     public bool HasCatalogCount => catalog is not null;
-
-    public bool HasNoSearchResults =>
-        catalog is not null
-        && (ShowFavoritesOnly || !string.IsNullOrWhiteSpace(SearchQuery)
-            || SelectedCategory != "Toutes" || SelectedLanguage != "Tous")
-        && FilteredFrameworks.Count == 0;
 
     public bool IsHomePage => CurrentPage == HomePage;
 
@@ -354,8 +289,10 @@ public partial class MainWindowViewModel : ObservableObject
     internal FrameworkCardViewModel CreateFrameworkCard(FrameworkDefinition framework)
     {
         var card = FrameworkCardViewModel.From(framework);
-        return card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) };
+        return card with { IsFavorite = IsFrameworkFavorite(framework.Id) };
     }
+
+    internal bool IsFrameworkFavorite(string frameworkId) => favoriteFrameworkIds.Contains(frameworkId);
 
     [RelayCommand]
     private void OpenPalette()
@@ -542,7 +479,7 @@ public partial class MainWindowViewModel : ObservableObject
             favoriteFrameworkIds.Remove(framework.Framework.Id);
         }
 
-        RefreshFrameworks();
+        CatalogScreen.RefreshFrameworks();
         if (SelectedFramework?.Framework.Id == framework.Framework.Id)
         {
             SelectedFramework = SelectedFramework with
@@ -555,55 +492,6 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(FavoriteCount));
         await SavePreferencesAsync();
     }
-
-    [RelayCommand]
-    private void ToggleFavoritesOnly()
-    {
-        ShowFavoritesOnly = !ShowFavoritesOnly;
-    }
-
-    [RelayCommand]
-    private void ResetCatalogFilters()
-    {
-        SearchQuery = string.Empty;
-        SelectedCategory = "Toutes";
-        SelectedLanguage = "Tous";
-        ShowFavoritesOnly = false;
-    }
-
-    [RelayCommand]
-    private void ShowCatalogGrid() => IsCatalogGridView = true;
-
-    [RelayCommand]
-    private void ShowCatalogList() => IsCatalogGridView = false;
-
-    [RelayCommand(CanExecute = nameof(CanGoToPreviousCatalogPage))]
-    private void PreviousCatalogPage()
-    {
-        if (!CanGoToPreviousCatalogPage())
-        {
-            return;
-        }
-
-        catalogPage--;
-        RefreshCatalogPage();
-    }
-
-    private bool CanGoToPreviousCatalogPage() => catalogPage > 1;
-
-    [RelayCommand(CanExecute = nameof(CanGoToNextCatalogPage))]
-    private void NextCatalogPage()
-    {
-        if (!CanGoToNextCatalogPage())
-        {
-            return;
-        }
-
-        catalogPage++;
-        RefreshCatalogPage();
-    }
-
-    private bool CanGoToNextCatalogPage() => catalogPage < CatalogPageCount;
 
     [RelayCommand]
     private void OpenDocumentation()
@@ -831,41 +719,9 @@ public partial class MainWindowViewModel : ObservableObject
         StatusText = value;
     }
 
-    partial void OnSearchQueryChanged(string value)
-    {
-        RefreshFrameworks(resetPage: true);
-    }
-
     partial void OnPaletteQueryChanged(string value)
     {
         RefreshPaletteEntries();
-    }
-
-    partial void OnSelectedCategoryChanged(string value)
-    {
-        RefreshFrameworks(resetPage: true);
-    }
-
-    partial void OnSelectedLanguageChanged(string value)
-    {
-        RefreshFrameworks(resetPage: true);
-    }
-
-    partial void OnShowFavoritesOnlyChanged(bool value)
-    {
-        RefreshFrameworks(resetPage: true);
-    }
-
-    partial void OnSelectedCatalogSortChanged(string value)
-    {
-        RefreshFrameworks(resetPage: true);
-    }
-
-    partial void OnIsCatalogGridViewChanged(bool value)
-    {
-        OnPropertyChanged(nameof(IsCatalogListView));
-        OnPropertyChanged(nameof(CatalogColumns));
-        OnPropertyChanged(nameof(CatalogCardMinHeight));
     }
 
     partial void OnSelectedThemeChanged(string value)
@@ -939,53 +795,6 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnIsSidebarExpandedChanged(bool value)
     {
         OnPropertyChanged(nameof(SidebarWidth));
-    }
-
-    private void RefreshFrameworks(bool resetPage = false)
-    {
-        FilteredFrameworks.Clear();
-        if (catalog is not null)
-        {
-            var matches = catalog.Search(SearchQuery)
-                .Where(framework => SelectedCategory == "Toutes"
-                    || string.Equals(framework.Category, SelectedCategory, StringComparison.CurrentCultureIgnoreCase))
-                .Where(framework => SelectedLanguage == "Tous"
-                    || string.Equals(framework.Language, SelectedLanguage, StringComparison.CurrentCultureIgnoreCase))
-                .Where(framework => !ShowFavoritesOnly || favoriteFrameworkIds.Contains(framework.Id));
-
-            matches = SelectedCatalogSort switch
-            {
-                "Nom : A à Z" => matches.OrderBy(framework => framework.Name, StringComparer.CurrentCultureIgnoreCase),
-                "Nom : Z à A" => matches.OrderByDescending(framework => framework.Name, StringComparer.CurrentCultureIgnoreCase),
-                _ => matches
-            };
-
-            foreach (var framework in matches)
-            {
-                var card = FrameworkCardViewModel.From(framework);
-                FilteredFrameworks.Add(card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) });
-            }
-        }
-
-        catalogPage = resetPage ? 1 : Math.Min(catalogPage, Math.Max(1, CatalogPageCount));
-        OnPropertyChanged(nameof(CatalogResultCount));
-        OnPropertyChanged(nameof(CatalogPageCount));
-        OnPropertyChanged(nameof(HasNoSearchResults));
-        RefreshCatalogPage();
-    }
-
-    private void RefreshCatalogPage()
-    {
-        PagedFrameworks.Clear();
-        foreach (var card in FilteredFrameworks.Skip((catalogPage - 1) * CatalogPageSize).Take(CatalogPageSize))
-        {
-            PagedFrameworks.Add(card);
-        }
-
-        OnPropertyChanged(nameof(CatalogPageNumber));
-        OnPropertyChanged(nameof(CatalogPageStatus));
-        PreviousCatalogPageCommand.NotifyCanExecuteChanged();
-        NextCatalogPageCommand.NotifyCanExecuteChanged();
     }
 
     private void NavigateToPage(
