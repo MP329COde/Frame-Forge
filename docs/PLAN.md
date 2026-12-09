@@ -299,7 +299,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SITE-06** Bascule clair / sombre manuelle, initialisée selon la préférence système ; le contraste élevé reste prioritaire.
 - [x] **SITE-07** Lien GitHub depuis une constante unique du générateur de site.
 - [x] **SITE-08** Logos FrameForge clair/sombre et favicon SVG intégrés aux ressources du site ; les fichiers sont copiés à la génération.
-- [ ] **SITE-09** Tests en navigateur : responsive, clavier, liens, état vide, aucune ressource externe.
+- [x] **SITE-09** Test Playwright Chromium : mise en page mobile, navigation clavier, liens locaux, état vide et absence de requêtes externes.
 
 ## P3 — Recettes et niveaux de support
 
