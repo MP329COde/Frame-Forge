@@ -36,8 +36,8 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 
 - [x] **REPO-01** Suivre `instruction.txt` comme cahier des charges ; exclure `FrameForge desktop-project/` tant que les licences du runtime et des polices intégrés ne sont pas vérifiées.
 - [x] **REPO-02** Ranger les trois logos dans `design/` avec des noms sans espace ni « (1) ».
-- [ ] **REPO-03** Aligner `design/tokens.json` sur celui de la maquette (les deux fichiers diffèrent).
-- [ ] **REPO-04** Écrire un ADR sur les écarts maquette / cahier des charges : `frameforge.json` (et non `.yml`), pas de télémétrie, pas d'instance « Cloud », liste des services.
+- [x] **REPO-03** Aligner `design/tokens.json` sur celui de la maquette (les deux fichiers diffèrent).
+- [x] **REPO-04** Écrire un ADR sur les écarts maquette / cahier des charges : `frameforge.json` (et non `.yml`), pas de télémétrie, pas d'instance « Cloud », liste des services.
 
 ## P0 — Recettes et modules (Core)
 

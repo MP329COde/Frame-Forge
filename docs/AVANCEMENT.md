@@ -21,7 +21,7 @@ Mis à jour le 9 décembre 2026.
 - Avalonia.Templates 12.2.1 installé comme modèle utilisateur ; Node.js 24.21.0 et npm 11.19.0 sont disponibles. Le générateur React est `create-vite@9.4.0` (Node requis : `^20.19.0 || >=22.12.0`).
 - Versions stables .NET et NuGet vérifiées via l'API officielle NuGet : System.CommandLine 3.0.0, Spectre.Console 0.57.2, xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0, xUnit runner 4.0.2.
 - Le dépôt local utilise le format d'objets Git SHA-256 ; les requêtes SourceLink sont désactivées en développement local car le SDK .NET 10 les rejette. La CI conserve leur comportement par défaut.
-- La maquette `FrameForge desktop-project/` reste locale, non suivie et non vérifiée côté licences ; les logos SVG sont suivis sous `design/` et utilisés par l'en-tête Desktop.
+- La maquette `FrameForge desktop-project/` reste locale, non suivie et non vérifiée côté licences ; `design/tokens.json` reprend ses tokens. L'ADR 0002 fixe les écarts produit prioritaires (JSON plutôt que YAML, aucune télémétrie ni instance Cloud, services spécifiés et aucune donnée fictive).
 - Le dossier `reference/` et le catalogue JSON initial mentionnés dans le cahier des charges ne sont pas présents à la racine.
 - Le dépôt doit rester local-first ; aucune télémétrie ou dépendance à un serveur distant n'est prévue.
 
@@ -60,4 +60,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : BUG-01 attend une exécution réelle sur Windows ; poursuivre ensuite avec l'alignement des tokens de design (REPO-03), puis les tâches P0 de recettes et modules.
+Consulter le [plan détaillé](PLAN.md) : BUG-01 attend une exécution réelle sur Windows ; REPO-03/04 sont terminées. Reprendre par RCP-01, premier travail restant dans la séquence P0.
