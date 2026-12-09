@@ -48,7 +48,16 @@
         <StackPanel Spacing="16">
           <Border Classes="card">
             <StackPanel Spacing="8">
-              <TextBlock Text="Commande de création" Classes="section-title"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="Commande de création" Classes="section-title"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Classes="nav"
+                        Command="{Binding Shell.CopyTextCommand}"
+                        CommandParameter="{Binding SelectedFrameworkCreationCommand}"
+                        AutomationProperties.Name="Copier la commande de création">
+                  Copier
+                </Button>
+              </Grid>
               <Border CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
                       Padding="12">
                 <TextBlock Text="{Binding SelectedFrameworkCreationCommand}"

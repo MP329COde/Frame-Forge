@@ -46,6 +46,17 @@ public sealed record PaletteEntryViewModel(
 
 public sealed record ConfirmationRequest(string Title, string Message, string ConfirmLabel);
 
+public sealed record ClipboardCopyResult(bool Succeeded, string? ErrorMessage = null)
+{
+    public static ClipboardCopyResult Success { get; } = new(true);
+
+    public static ClipboardCopyResult Failure(string errorMessage)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(errorMessage);
+        return new ClipboardCopyResult(false, errorMessage);
+    }
+}
+
 public enum ToastSeverity
 {
     Info,
@@ -185,6 +196,8 @@ public partial class MainWindowViewModel : ObservableObject
     public event Func<ConfirmationRequest, Task<bool>>? ConfirmationRequested;
 
     public event EventHandler? ToastShown;
+
+    public event Func<string, Task<ClipboardCopyResult>>? ClipboardCopyRequested;
 
     public bool HasCatalog => catalog is not null;
 
@@ -440,6 +453,34 @@ public partial class MainWindowViewModel : ObservableObject
     private void ShowFrameworkPreview(FrameworkCardViewModel? framework)
     {
         FrameworkPreviewPanel.Show(framework);
+    }
+
+    [RelayCommand]
+    private async Task CopyTextAsync(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            ShowToast("Il n’y a aucun contenu à copier.", ToastSeverity.Error);
+            return;
+        }
+
+        var handler = ClipboardCopyRequested;
+        if (handler is null)
+        {
+            ShowToast("Le presse-papiers n’est pas disponible.", ToastSeverity.Error);
+            return;
+        }
+
+        var result = await handler(text);
+        if (result.Succeeded)
+        {
+            ShowToast("Copié dans le presse-papiers.", ToastSeverity.Success);
+        }
+        else
+        {
+            ShowToast($"Impossible de copier dans le presse-papiers : {result.ErrorMessage ?? "erreur inconnue"}",
+                ToastSeverity.Error);
+        }
     }
 
     [RelayCommand]

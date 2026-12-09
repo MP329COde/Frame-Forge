@@ -581,6 +581,33 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task CopyTextCommandCopiesThroughTheWindowAndReportsSuccessOrFailure()
+    {
+        var viewModel = CreateViewModel();
+        string? copiedText = null;
+        Func<string, Task<ClipboardCopyResult>> copyHandler = text =>
+        {
+            copiedText = text;
+            return Task.FromResult(ClipboardCopyResult.Success);
+        };
+        viewModel.ClipboardCopyRequested += copyHandler;
+
+        await viewModel.CopyTextCommand.ExecuteAsync("dotnet new webapi");
+
+        Assert.Equal("dotnet new webapi", copiedText);
+        Assert.Equal("Copié dans le presse-papiers.", viewModel.ToastMessage);
+        Assert.True(viewModel.IsSuccessToast);
+
+        viewModel.ClipboardCopyRequested -= copyHandler;
+        viewModel.ClipboardCopyRequested += _ =>
+            Task.FromResult(ClipboardCopyResult.Failure("accès refusé"));
+        await viewModel.CopyTextCommand.ExecuteAsync("commande");
+
+        Assert.Contains("accès refusé", viewModel.ToastMessage, StringComparison.Ordinal);
+        Assert.True(viewModel.IsErrorToast);
+    }
+
+    [Fact]
     public async Task SelectThemeCommandOnlyAcceptsAvailableThemes()
     {
         var viewModel = CreateViewModel();

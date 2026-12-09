@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -37,6 +38,7 @@ public partial class MainWindow : Window
         viewModel.PropertyChanged += HandleViewModelPropertyChanged;
         viewModel.ConfirmationRequested += ConfirmActionAsync;
         viewModel.ToastShown += HandleToastShown;
+        viewModel.ClipboardCopyRequested += CopyTextToClipboardAsync;
         ApplyTheme(viewModel.SelectedTheme);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -51,6 +53,30 @@ public partial class MainWindow : Window
 
     private Task<bool> ConfirmActionAsync(ConfirmationRequest request) =>
         new ConfirmationDialog(request).ShowDialog<bool>(this);
+
+    private async Task<ClipboardCopyResult> CopyTextToClipboardAsync(string text)
+    {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null)
+        {
+            return ClipboardCopyResult.Failure("Le presse-papiers n’est pas disponible.");
+        }
+
+        try
+        {
+            await clipboard.SetTextAsync(text);
+            return ClipboardCopyResult.Success;
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or InvalidOperationException
+                or NotSupportedException
+                or System.Runtime.InteropServices.COMException)
+        {
+            return ClipboardCopyResult.Failure(exception.Message);
+        }
+    }
 
     private void HandleToastShown(object? sender, EventArgs eventArgs)
     {

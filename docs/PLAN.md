@@ -146,7 +146,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SHELL-10** Dialogue modal de confirmation avant de retirer un projet de l'historique ; l'annulation ou l'absence de gestionnaire de dialogue ne modifie ni l'historique ni les fichiers du projet.
 - [x] **SHELL-11** Notifications temporaires accessibles en succès, information, avertissement ou erreur ; elles disparaissent après 2,6 secondes et leur délai repart lorsqu'une nouvelle notification arrive.
 - [x] **SHELL-12** Barre d'état décrivant le mode local, le système détecté et la disponibilité réelle du catalogue, de la génération et de l'historique local.
-- [ ] **SHELL-13** Copie dans le presse-papiers pour tous les blocs de commande.
+- [x] **SHELL-13** Copier la commande affichée sur la fiche et le plan de génération complet via le presse-papiers natif ; afficher le succès ou l'erreur au lieu de simuler la copie.
 
 ## P1 — Desktop : écrans existants à compléter
 

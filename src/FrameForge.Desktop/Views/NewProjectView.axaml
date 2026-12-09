@@ -48,8 +48,16 @@
           <Border IsVisible="{Binding HasPlanPreview}"
                   CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
                   Padding="12">
-            <TextBlock Text="{Binding PlanPreviewText}" TextWrapping="Wrap"
-                       FontFamily="Menlo, Consolas, monospace"/>
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+              <Button Classes="nav" HorizontalAlignment="Right"
+                      Command="{Binding Shell.CopyTextCommand}"
+                      CommandParameter="{Binding PlanPreviewText}"
+                      AutomationProperties.Name="Copier le plan de génération">
+                Copier le plan
+              </Button>
+              <TextBlock Grid.Row="1" Text="{Binding PlanPreviewText}" TextWrapping="Wrap"
+                         FontFamily="Menlo, Consolas, monospace"/>
+            </Grid>
           </Border>
           <CheckBox IsChecked="{Binding IsPlanReviewed, Mode=TwoWay}"
                     IsVisible="{Binding HasPlanPreview}">
