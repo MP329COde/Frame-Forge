@@ -43,6 +43,8 @@ Dans la bibliothèque desktop, l'onglet « Scripts » propose uniquement les com
 
 L'onglet « Environnement » lit uniquement le fichier `.env` local du projet sélectionné : seuls les noms sont affichés, toutes les valeurs restent masquées et aucune n'est appliquée à l'environnement. Les lignes vides, commentaires, affectations `NOM=valeur` et préfixes `export` sont acceptés ; le fichier UTF-8 est limité à 64 Kio et 1 000 lignes. Les liens symboliques et fichiers mal formés sont refusés ; aucune édition ni révélation n'est proposée.
 
+L'onglet « Git » affiche la branche (ou HEAD détachée), l'état de l'arbre de travail et les dix derniers commits du projet sélectionné, y compris les dépôts sans commit et les worktrees liés. Le dossier sélectionné doit être la racine du dépôt de travail, et `git` doit être disponible dans le PATH. Aucune écriture Git ni synchronisation réseau n'est effectuée. Les lectures sont limitées à dix secondes (plus une seconde de nettoyage au besoin) et 256 K caractères par flux et commande ; une sortie trop volumineuse est refusée sans afficher d'état partiel. Changer de projet annule la lecture précédente.
+
 La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
 
 ```sh

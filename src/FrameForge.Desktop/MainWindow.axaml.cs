@@ -19,14 +19,21 @@ public partial class MainWindow : Window
     private const double SidebarCollapseWidth = 1100;
     private readonly DispatcherTimer toastTimer;
     private IInputElement? focusBeforePalette;
-    private bool waitingForScriptOnClose;
+    private bool waitingForProcessesOnClose;
 
     public MainWindow()
     {
         InitializeComponent();
         toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2600) };
         toastTimer.Tick += HandleToastTimerTick;
-        Closed += (_, _) => toastTimer.Stop();
+        Closed += (_, _) =>
+        {
+            toastTimer.Stop();
+            if (DataContext is MainWindowViewModel viewModel)
+            {
+                viewModel.ProjectsScreen.Git.Dispose();
+            }
+        };
         using var iconStream = AssetLoader.Open(
             new Uri("avares://FrameForge.Desktop/Assets/FrameForgeAppIcon.png"));
         Icon = new WindowIcon(iconStream);
@@ -38,24 +45,33 @@ public partial class MainWindow : Window
 
     private async void HandleWindowClosing(object? sender, WindowClosingEventArgs eventArgs)
     {
-        if (DataContext is not MainWindowViewModel viewModel || !viewModel.ProjectsScreen.Scripts.IsRunning)
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        var scripts = viewModel.ProjectsScreen.Scripts;
+        var git = viewModel.ProjectsScreen.Git;
+        var gitProbe = git.LoadingTask;
+        if (!scripts.IsRunning && gitProbe.IsCompleted)
         {
             return;
         }
 
         eventArgs.Cancel = true;
-        if (waitingForScriptOnClose)
+        if (waitingForProcessesOnClose)
         {
             return;
         }
 
-        waitingForScriptOnClose = true;
-        var scripts = viewModel.ProjectsScreen.Scripts;
+        waitingForProcessesOnClose = true;
+        git.Dispose();
         if (scripts.StopCommand.CanExecute(null))
         {
             scripts.StopCommand.Execute(null);
         }
 
+        await gitProbe;
         if (scripts.RunCommand.ExecutionTask is { } execution)
         {
             await execution;

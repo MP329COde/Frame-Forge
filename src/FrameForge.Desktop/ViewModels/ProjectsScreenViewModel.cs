@@ -52,6 +52,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     public ProjectEnvironmentViewModel Environment { get; } = new();
 
+    public ProjectGitViewModel Git { get; } = new();
+
     public bool HasSelectedProject => SelectedProject is not null;
 
     public bool HasNoProjectResults => FilteredProjects.Count == 0 && !HasProjectHistoryError;
@@ -254,6 +256,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     {
         Scripts.SelectProject(value);
         Environment.SelectProject(value);
+        Git.SelectProject(value);
         OnPropertyChanged(nameof(HasSelectedProject));
         OnPropertyChanged(nameof(SelectedProjectGeneratedAt));
         OnPropertyChanged(nameof(SelectedProjectDateLabel));
