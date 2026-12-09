@@ -44,6 +44,22 @@
       "Properties/launchSettings.json"
     ]
   },
-  "templates": [],
-  "steps": []
+  "templates": [
+    {
+      "id": "readme",
+      "files": [
+        {
+          "sourcePath": "readme.md",
+          "destinationPath": "README.md"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "kind": "copy-template",
+      "templateId": "readme",
+      "destinationPath": "docs"
+    }
+  ]
 }

@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace FrameForge.Core;
 
 public sealed record PlannedModule(
@@ -43,7 +45,8 @@ public enum PlannedFileAction
 public sealed record PlannedFile(
     string Path,
     PlannedFileAction Action,
-    string Purpose);
+    string Purpose,
+    string? Content = null);
 
 public sealed record PlannedPackage(
     string PackageId,
@@ -186,7 +189,8 @@ public sealed class ProjectGenerationPlan
 
     public IReadOnlyList<RecipeStep> RecipeSteps { get; }
 
-    public bool HasUnimplementedRecipeSteps => RecipeSteps.Count > 0;
+    public bool HasUnimplementedRecipeSteps =>
+        RecipeSteps.Any(step => step is not CopyTemplateRecipeStep);
 
     public IReadOnlyList<ProjectPlanBlocker> BlockingIssues
     {
@@ -573,7 +577,7 @@ public static class ProjectGenerationPlanner
             plannedRisks.Add(new PlannedRisk("Les opérations déclaratives des modules ne sont pas encore exécutées."));
         }
 
-        if (recipe.Steps.Count > 0)
+        if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep))
         {
             plannedRisks.Add(new PlannedRisk("Les étapes déclaratives de la recette sont inventoriées, mais le moteur ne les exécute pas encore."));
         }
@@ -611,7 +615,7 @@ public static class ProjectGenerationPlanner
             : StringComparer.Ordinal;
         var positions = new Dictionary<string, int>(comparison);
 
-        void Add(string path, PlannedFileAction action, string purpose)
+        void Add(string path, PlannedFileAction action, string purpose, string? content = null)
         {
             if (string.IsNullOrWhiteSpace(path))
             {
@@ -627,12 +631,17 @@ public static class ProjectGenerationPlanner
                 var combinedPurpose = existing.Purpose.Contains(purpose, StringComparison.Ordinal)
                     ? existing.Purpose
                     : $"{existing.Purpose}; {purpose}";
-                files[index] = existing with { Action = combinedAction, Purpose = combinedPurpose };
+                files[index] = existing with
+                {
+                    Action = combinedAction,
+                    Purpose = combinedPurpose,
+                    Content = content ?? existing.Content
+                };
             }
             else
             {
                 positions.Add(path, files.Count);
-                files.Add(new PlannedFile(path, action, purpose));
+                files.Add(new PlannedFile(path, action, purpose, content));
             }
         }
 
@@ -658,12 +667,17 @@ public static class ProjectGenerationPlanner
                     {
                         foreach (var file in template.Files)
                         {
+                            var content = RecipeTemplateAssetCatalog.ReadEmbedded(
+                                recipe.Id,
+                                copyStep.TemplateId,
+                                file.SourcePath);
                             Add(
                                 ReplaceProjectNameInPath(
                                     Path.Combine(copyStep.DestinationPath, file.DestinationPath),
                                     projectName),
                                 PlannedFileAction.Create,
-                                $"Copie du gabarit {copyStep.TemplateId}");
+                                $"Copie du gabarit {copyStep.TemplateId}",
+                                SubstituteTemplateVariables(content, recipe.Variables, projectName));
                         }
                     }
 
@@ -758,4 +772,46 @@ public static class ProjectGenerationPlanner
     private static string ReplaceProjectNameInPath(string path, string projectName) =>
         path.Replace("{projectName}", projectName, StringComparison.Ordinal)
             .Replace('/', Path.DirectorySeparatorChar);
+
+    private static string SubstituteTemplateVariables(
+        string content,
+        IReadOnlyList<RecipeVariable> variables,
+        string projectName)
+    {
+        var substituted = Regex.Replace(
+            content,
+            @"\{\{([A-Za-z][A-Za-z0-9_]*)\}\}",
+            match =>
+            {
+                var variableId = match.Groups[1].Value;
+                var variable = variables.FirstOrDefault(item =>
+                    string.Equals(item.Id, variableId, StringComparison.Ordinal));
+                if (variable is null)
+                {
+                    throw new InvalidOperationException(
+                        $"Le gabarit référence la variable inconnue « {variableId} ».");
+                }
+
+                if (variable.Secret)
+                {
+                    throw new InvalidOperationException(
+                        $"Le gabarit ne peut pas substituer la variable secrète « {variableId} ».");
+                }
+
+                if (string.Equals(variableId, "projectName", StringComparison.Ordinal))
+                {
+                    return projectName;
+                }
+
+                throw new InvalidOperationException(
+                    $"Aucune valeur n'est fournie pour la variable « {variableId} » du gabarit.");
+            },
+            RegexOptions.CultureInvariant);
+        if (Regex.IsMatch(substituted, @"\{\{.*?\}\}", RegexOptions.CultureInvariant))
+        {
+            throw new InvalidOperationException("Le gabarit contient une variable qui ne respecte pas le format autorisé.");
+        }
+
+        return substituted;
+    }
 }

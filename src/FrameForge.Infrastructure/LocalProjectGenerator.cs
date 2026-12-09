@@ -127,7 +127,9 @@ public sealed class LocalProjectGenerator
                 await SetReactPackageNameAsync(plan, cancellationToken);
             }
 
+            await CopyTemplateFilesAsync(plan, cancellationToken);
             await WriteManifestAsync(plan, cancellationToken);
+            ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
             Directory.Move(plan.StagingPath, plan.TargetPath);
 
@@ -281,6 +283,124 @@ public sealed class LocalProjectGenerator
             FileShare.None);
         await JsonSerializer.SerializeAsync(stream, manifest, ManifestOptions, cancellationToken);
     }
+
+    private static async Task CopyTemplateFilesAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        foreach (var file in plan.Files.Where(file => file.Content is not null))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var destinationPath = ResolveStagingPath(plan.StagingPath, file.Path);
+            EnsureSafeParentDirectories(plan.StagingPath, destinationPath);
+            if (EntryExists(destinationPath))
+            {
+                throw new IOException(
+                    $"Le fichier du gabarit existe déjà et ne sera pas écrasé : {file.Path}");
+            }
+
+            await using var stream = new FileStream(
+                destinationPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None);
+            await using var writer = new StreamWriter(
+                stream,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+                bufferSize: 1024,
+                leaveOpen: true);
+            await writer.WriteAsync(file.Content.AsMemory(), cancellationToken);
+        }
+    }
+
+    private static string ResolveStagingPath(string stagingPath, string relativePath)
+    {
+        var root = Path.GetFullPath(stagingPath);
+        var fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
+        var prefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        if (!fullPath.StartsWith(prefix, comparison))
+        {
+            throw new InvalidOperationException(
+                $"Le chemin du gabarit sort du dossier temporaire autorisé : {relativePath}");
+        }
+
+        return fullPath;
+    }
+
+    private static void EnsureSafeParentDirectories(string stagingPath, string destinationPath)
+    {
+        var root = Path.GetFullPath(stagingPath);
+        var rootAttributes = File.GetAttributes(root);
+        if ((rootAttributes & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new IOException("Le dossier temporaire ne peut pas être un lien symbolique.");
+        }
+
+        var parentPath = Path.GetDirectoryName(destinationPath)
+            ?? throw new InvalidOperationException("Le chemin du gabarit ne possède pas de dossier parent.");
+        var relativeParent = Path.GetRelativePath(root, parentPath);
+        var currentPath = root;
+        foreach (var segment in relativeParent.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            currentPath = Path.Combine(currentPath, segment);
+            if (!Directory.Exists(currentPath))
+            {
+                if (EntryExists(currentPath))
+                {
+                    throw new IOException($"Un élément non répertoire bloque le chemin du gabarit : {currentPath}");
+                }
+
+                Directory.CreateDirectory(currentPath);
+            }
+
+            if ((File.GetAttributes(currentPath) & FileAttributes.ReparsePoint) != 0)
+            {
+                throw new IOException($"Le chemin du gabarit contient un lien symbolique : {currentPath}");
+            }
+        }
+    }
+
+    private static void ValidateFinalFileInventory(
+        ProjectGenerationPlan plan,
+        string standardOutput,
+        string standardError)
+    {
+        var expectedFiles = plan.Files
+            .Select(file => NormalizeRelativePath(file.Path))
+            .ToHashSet(StringComparer.Ordinal);
+        var actualFiles = Directory.EnumerateFiles(plan.StagingPath, "*", SearchOption.AllDirectories)
+            .Select(path => NormalizeRelativePath(Path.GetRelativePath(plan.StagingPath, path)))
+            .ToHashSet(StringComparer.Ordinal);
+        var missingFiles = expectedFiles.Except(actualFiles, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+        var unplannedFiles = actualFiles.Except(expectedFiles, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+        if (missingFiles.Length > 0 || unplannedFiles.Length > 0)
+        {
+            var details = new List<string>();
+            if (missingFiles.Length > 0)
+            {
+                details.Add($"fichiers absents : {string.Join(", ", missingFiles)}");
+            }
+
+            if (unplannedFiles.Length > 0)
+            {
+                details.Add($"fichiers non planifiés : {string.Join(", ", unplannedFiles)}");
+            }
+
+            throw new ProjectGenerationException(
+                $"La sortie ne correspond pas au plan : {string.Join("; ", details)}.",
+                null,
+                standardOutput,
+                standardError);
+        }
+    }
+
+    private static string NormalizeRelativePath(string path) =>
+        path.Replace(Path.DirectorySeparatorChar, '/');
 
     private static async Task SetReactPackageNameAsync(
         ProjectGenerationPlan plan,

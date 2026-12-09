@@ -74,4 +74,20 @@ public sealed class ProjectGenerationPlanInventoryTests
         Assert.Contains(plan.Files, file =>
             file.Path == "package.json" && file.Action == PlannedFileAction.CreateAndModify);
     }
+
+    [Fact]
+    public void PlanIncludesRenderedDeclaredTemplateFiles()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "DemoApi",
+            Path.Combine(Path.GetTempPath(), "frameforge-template-inventory"));
+        var templateFile = Assert.Single(
+            plan.Files,
+            file => file.Path == Path.Combine("docs", "README.md"));
+
+        Assert.Equal(PlannedFileAction.Create, templateFile.Action);
+        Assert.Equal("# DemoApi\n\nProjet généré avec FrameForge.\n", templateFile.Content);
+        Assert.False(plan.HasUnimplementedRecipeSteps);
+    }
 }

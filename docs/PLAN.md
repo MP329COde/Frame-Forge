@@ -51,7 +51,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **PLAN-02** Plan complet : commandes, fichiers créés ou modifiés, paquets, outils manquants, variables, accès réseau, risques.
 - [x] **PLAN-03** Un plan avec conflit ou prérequis bloquant n'est pas exécutable et indique la cause.
 - [x] **PLAN-04** Décrire exhaustivement les fichiers réellement produits par chaque générateur externe ; le moteur refuse désormais tout fichier produit mais absent du plan.
-- [ ] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.
+- [x] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.
 - [ ] **EXEC-02** Étape « modifier un fichier JSON ».
 - [ ] **EXEC-03** Étape « modifier un fichier XML ».
 - [ ] **EXEC-04** Étape « modifier un fichier YAML ».
