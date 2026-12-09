@@ -15,7 +15,23 @@ public sealed class LocalEnvironmentDoctorTests
             ("python3 --version", new DiagnosticCommandResult(true, 0, "Python 3.14.0rc1", string.Empty, string.Empty)),
             ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1.windows.1", string.Empty, string.Empty)),
             ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", string.Empty, string.Empty)),
-            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", string.Empty, string.Empty)));
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", string.Empty, string.Empty)),
+            ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm 1.38.1", string.Empty, string.Empty)),
+            ("fnm list", new DiagnosticCommandResult(true, 0, "* v22.11.0 default\n  v20.18.1", string.Empty, string.Empty)),
+            ("uv --version", new DiagnosticCommandResult(true, 0, "uv 0.11.28 (ebf0f43d)", string.Empty, string.Empty)),
+            ("uv python list --only-installed --no-python-downloads", new DiagnosticCommandResult(
+                true,
+                0,
+                "cpython-3.13.18-macos-aarch64-none /Users/example/python3.13\ncpython-3.12.16-macos-aarch64-none /usr/bin/python3.12",
+                string.Empty,
+                string.Empty)),
+            ("rustup --version", new DiagnosticCommandResult(true, 0, "rustup 1.29.0 (build)", string.Empty, string.Empty)),
+            ("rustup toolchain list", new DiagnosticCommandResult(
+                true,
+                0,
+                "stable-aarch64-apple-darwin (active, default)\n1.85.0-aarch64-apple-darwin\n\u001b[31mforged\u001b[0m",
+                string.Empty,
+                string.Empty)));
 
         var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
 
@@ -28,6 +44,14 @@ public sealed class LocalEnvironmentDoctorTests
         AssertCheck("Git", true, false, "2.50.1.windows.1");
         AssertCheck("Docker", true, false, "28.3.3");
         AssertCheck("Podman", true, false, "5.5.2");
+        AssertCheck("fnm", true, false, "22.11.0 (active), 20.18.1");
+        AssertCheck("uv", true, false, "3.13.18, 3.12.16");
+        AssertCheck("rustup", true, false, "stable-aarch64-apple-darwin (active, default)");
+        Assert.DoesNotContain("\u001b", diagnostic.Checks.Single(check => check.Name == "rustup").Details, StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "/Users/example",
+            diagnostic.Checks.Single(check => check.Name == "uv").Details,
+            StringComparison.Ordinal);
         Assert.Equal(
             [
                 "dotnet --list-sdks",
@@ -37,7 +61,13 @@ public sealed class LocalEnvironmentDoctorTests
                 "python3 --version",
                 "git --version",
                 "docker --version",
-                "podman --version"
+                "podman --version",
+                "fnm --version",
+                "fnm list",
+                "uv --version",
+                "uv python list --only-installed --no-python-downloads",
+                "rustup --version",
+                "rustup toolchain list"
             ],
             runner.Commands);
 
@@ -61,7 +91,10 @@ public sealed class LocalEnvironmentDoctorTests
             ("python --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "python introuvable")),
             ("git --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "git introuvable")),
             ("docker --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "docker introuvable")),
-            ("podman --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "podman introuvable")));
+            ("podman --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "podman introuvable")),
+            ("fnm --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "fnm introuvable")),
+            ("uv --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "uv introuvable")),
+            ("rustup --version", new DiagnosticCommandResult(false, null, string.Empty, string.Empty, "rustup introuvable")));
 
         var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
 
@@ -72,6 +105,8 @@ public sealed class LocalEnvironmentDoctorTests
         Assert.False(diagnostic.Checks[3].Required);
         Assert.False(diagnostic.Checks.Single(check => check.Name == "Python").Available);
         Assert.Contains("introuvable", diagnostic.Checks.Single(check => check.Name == "Docker").Details);
+        Assert.DoesNotContain(runner.Commands, command => command.EndsWith(" list", StringComparison.Ordinal));
+        Assert.DoesNotContain(runner.Commands, command => command.Contains("python list", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -86,7 +121,10 @@ public sealed class LocalEnvironmentDoctorTests
             ("python --version", new DiagnosticCommandResult(true, 2, string.Empty, "python failed", string.Empty)),
             ("git --version", new DiagnosticCommandResult(true, 0, "git custom", string.Empty, string.Empty)),
             ("docker --version", new DiagnosticCommandResult(true, 1, string.Empty, "daemon not contacted", string.Empty)),
-            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version ???", string.Empty, string.Empty)));
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version ???", string.Empty, string.Empty)),
+            ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm unknown", string.Empty, string.Empty)),
+            ("uv --version", new DiagnosticCommandResult(true, 0, "uv ???", string.Empty, string.Empty)),
+            ("rustup --version", new DiagnosticCommandResult(true, 0, "rustup unknown", string.Empty, string.Empty)));
 
         var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
 

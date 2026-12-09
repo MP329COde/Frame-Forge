@@ -209,7 +209,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Outils
 - [x] **TOOL-01** Détection locale des versions de .NET, Node.js, npm, Python, Git, Docker et Podman ; commandes fixes, sorties bornées et délais limités.
-- [ ] **TOOL-02** Intégration fnm, uv, rustup.
+- [x] **TOOL-02** Intégration locale en lecture seule de fnm, uv et rustup : versions des gestionnaires et inventaires des runtimes/toolchains installés, commandes fixes, sorties bornées, sans accès réseau ni mutation ; l'écran de gestion reste TOOL-03.
 - [ ] **TOOL-03** Écran : version active, installer, mettre à jour, désinstaller avec confirmation.
 - [ ] **TOOL-04** Décider du sort des outils de la maquette hors cahier des charges (Go, JDK, kubectl, pnpm, Flutter, Terraform).
 

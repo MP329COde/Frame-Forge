@@ -124,6 +124,12 @@ public static class ProcessCommandResolver
             "node" => arguments.SequenceEqual(["--version"]),
             "python" or "python3" => arguments.SequenceEqual(["--version"]),
             "docker" or "podman" => arguments.SequenceEqual(["--version"]),
+            "fnm" => arguments.SequenceEqual(["--version"])
+                || arguments.SequenceEqual(["list"]),
+            "uv" => arguments.SequenceEqual(["--version"])
+                || arguments.SequenceEqual(["python", "list", "--only-installed", "--no-python-downloads"]),
+            "rustup" => arguments.SequenceEqual(["--version"])
+                || arguments.SequenceEqual(["toolchain", "list"]),
             "secret-tool" => IsAllowedSecretToolCommand(arguments),
             _ => false
         };

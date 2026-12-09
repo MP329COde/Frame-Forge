@@ -130,6 +130,36 @@ public sealed class ProcessCommandResolverTests
     }
 
     [Theory]
+    [InlineData("fnm", "--version")]
+    [InlineData("fnm", "list")]
+    [InlineData("uv", "--version")]
+    [InlineData("uv", "python list --only-installed --no-python-downloads")]
+    [InlineData("rustup", "--version")]
+    [InlineData("rustup", "toolchain list")]
+    public void AllowsOnlyReadOnlyVersionManagerInspectionCommands(string executable, string commandText)
+    {
+        var arguments = commandText.Split(' ');
+
+        var command = ProcessCommandResolver.Resolve(executable, arguments);
+
+        Assert.Equal(executable, command.Executable);
+        Assert.Equal(arguments, command.Arguments);
+    }
+
+    [Theory]
+    [InlineData("fnm", "install", "22")]
+    [InlineData("fnm", "use", "22")]
+    [InlineData("uv", "python", "install", "3.13")]
+    [InlineData("uv", "self", "update")]
+    [InlineData("rustup", "update")]
+    [InlineData("rustup", "toolchain", "install", "stable")]
+    public void RejectsVersionManagerMutationCommands(string executable, params string[] arguments)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve(executable, arguments));
+    }
+
+    [Theory]
     [InlineData("python", "-c")]
     [InlineData("python3", "script.py")]
     [InlineData("docker", "run")]

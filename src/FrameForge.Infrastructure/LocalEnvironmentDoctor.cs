@@ -74,6 +74,10 @@ public sealed class LocalEnvironmentDoctor
         @"(?<!\d)v?(\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.-]+|\.[A-Za-z][0-9A-Za-z.-]*|(?:a|b|rc)\d+)?)",
         RegexOptions.CultureInvariant,
         VersionPatternTimeout);
+    private static readonly Regex RustupToolchainPattern = new(
+        @"^[A-Za-z0-9._+-]{1,128}$",
+        RegexOptions.CultureInvariant,
+        VersionPatternTimeout);
 
     private readonly ILocalDiagnosticCommandRunner commandRunner;
 
@@ -175,7 +179,125 @@ public sealed class LocalEnvironmentDoctor
         var podman = await commandRunner.RunAsync("podman", ["--version"], cancellationToken);
         checks.Add(CreateVersionCheck("Podman", "Conteneurisation locale", podman));
 
+        checks.Add(await CheckManagerAsync(
+            "fnm",
+            ["--version"],
+            ["list"],
+            "Versions Node.js locales",
+            FormatFnmVersions,
+            cancellationToken));
+        checks.Add(await CheckManagerAsync(
+            "uv",
+            ["--version"],
+            ["python", "list", "--only-installed", "--no-python-downloads"],
+            "Interpréteurs Python visibles localement",
+            FormatUvInterpreters,
+            cancellationToken));
+        checks.Add(await CheckManagerAsync(
+            "rustup",
+            ["--version"],
+            ["toolchain", "list"],
+            "Toolchains Rust installées",
+            FormatRustupToolchains,
+            cancellationToken));
+
         return new LocalEnvironmentDiagnostic(Array.AsReadOnly(checks.ToArray()));
+    }
+
+    private async Task<LocalEnvironmentCheck> CheckManagerAsync(
+        string manager,
+        IReadOnlyList<string> versionArguments,
+        IReadOnlyList<string> inventoryArguments,
+        string inventoryLabel,
+        Func<string, string> formatInventory,
+        CancellationToken cancellationToken)
+    {
+        var versionResult = await commandRunner.RunAsync(manager, versionArguments, cancellationToken);
+        if (!TryGetVersion(versionResult, out var version))
+        {
+            return new LocalEnvironmentCheck(
+                manager,
+                "Gestionnaire local",
+                false,
+                false,
+                GetUnsupportedToolDetails(versionResult, manager));
+        }
+
+        var inventoryResult = await commandRunner.RunAsync(manager, inventoryArguments, cancellationToken);
+        var inventory = inventoryResult.Started && inventoryResult.ExitCode == 0
+            ? formatInventory(inventoryResult.StandardOutput)
+            : "Liste locale indisponible.";
+        return new LocalEnvironmentCheck(
+            manager,
+            "Gestionnaire local",
+            true,
+            false,
+            $"Version {version} ; {inventoryLabel} : {inventory}");
+    }
+
+    private static string FormatFnmVersions(string output)
+    {
+        var versions = output
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(line =>
+            {
+                var match = VersionPattern.Match(line);
+                return match.Success
+                    ? $"{match.Groups[1].Value}{(line.Contains('*') ? " (active)" : string.Empty)}"
+                    : null;
+            })
+            .Where(version => version is not null)
+            .Distinct(StringComparer.Ordinal)
+            .Take(12)
+            .ToArray();
+        return versions.Length == 0 ? "aucune" : string.Join(", ", versions);
+    }
+
+    private static string FormatUvInterpreters(string output)
+    {
+        var versions = output
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => VersionPattern.Match(line))
+            .Where(match => match.Success)
+            .Select(match => match.Groups[1].Value.Split(['-', '+'])[0])
+            .Distinct(StringComparer.Ordinal)
+            .Take(12)
+            .ToArray();
+        return versions.Length == 0 ? "aucun" : string.Join(", ", versions);
+    }
+
+    private static string FormatRustupToolchains(string output)
+    {
+        var toolchains = output
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0)
+            .Take(12)
+            .Select(line =>
+            {
+                var name = line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+                if (!RustupToolchainPattern.IsMatch(name))
+                {
+                    return null;
+                }
+
+                var markers = new List<string>(2);
+                if (line.Contains("(active", StringComparison.Ordinal))
+                {
+                    markers.Add("active");
+                }
+
+                if (line.Contains("default", StringComparison.Ordinal))
+                {
+                    markers.Add("default");
+                }
+
+                return markers.Count == 0 ? name : $"{name} ({string.Join(", ", markers)})";
+            })
+            .Where(toolchain => toolchain is not null)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        return toolchains.Length == 0 ? "aucune" : string.Join(", ", toolchains);
     }
 
     private static LocalEnvironmentCheck CreateVersionCheck(

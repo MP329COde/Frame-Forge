@@ -226,7 +226,13 @@ public sealed class MainWindowViewModelTests
             ("python3 --version", new DiagnosticCommandResult(true, 0, "Python 3.13.2", "", "")),
             ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1", "", "")),
             ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", "", "")),
-            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", "", "")));
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", "", "")),
+            ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm 1.38.1", "", "")),
+            ("fnm list", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
+            ("uv --version", new DiagnosticCommandResult(true, 0, "uv 0.11.28", "", "")),
+            ("uv python list --only-installed --no-python-downloads", new DiagnosticCommandResult(true, 0, "cpython-3.13.2-macos-aarch64-none /python3.13", "", "")),
+            ("rustup --version", new DiagnosticCommandResult(true, 0, "rustup 1.29.0", "", "")),
+            ("rustup toolchain list", new DiagnosticCommandResult(true, 0, "stable-aarch64-apple-darwin (active, default)", "", "")));
         var viewModel = new MainWindowViewModel(
             CreateCatalog(),
             null,
@@ -235,7 +241,7 @@ public sealed class MainWindowViewModelTests
 
         await viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
 
-        Assert.Equal(8, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
+        Assert.Equal(11, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
         Assert.All(viewModel.HomeScreen.LocalDiagnosticChecks, check => Assert.True(check.Available));
         Assert.Contains("10.0.100", viewModel.HomeScreen.LocalDiagnosticChecks[0].Details, StringComparison.Ordinal);
         Assert.Contains("3.13.2", viewModel.HomeScreen.LocalDiagnosticChecks.Single(check => check.Name == "Python").Details);
@@ -251,7 +257,13 @@ public sealed class MainWindowViewModelTests
                 "python3 --version",
                 "git --version",
                 "docker --version",
-                "podman --version"
+                "podman --version",
+                "fnm --version",
+                "fnm list",
+                "uv --version",
+                "uv python list --only-installed --no-python-downloads",
+                "rustup --version",
+                "rustup toolchain list"
             ],
             runner.Commands);
     }
@@ -267,7 +279,13 @@ public sealed class MainWindowViewModelTests
             ("python3 --version", new DiagnosticCommandResult(true, 0, "Python 3.13.2", "", "")),
             ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1", "", "")),
             ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", "", "")),
-            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", "", "")));
+            ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", "", "")),
+            ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm 1.38.1", "", "")),
+            ("fnm list", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
+            ("uv --version", new DiagnosticCommandResult(true, 0, "uv 0.11.28", "", "")),
+            ("uv python list --only-installed --no-python-downloads", new DiagnosticCommandResult(true, 0, "cpython-3.13.2-macos-aarch64-none /python3.13", "", "")),
+            ("rustup --version", new DiagnosticCommandResult(true, 0, "rustup 1.29.0", "", "")),
+            ("rustup toolchain list", new DiagnosticCommandResult(true, 0, "stable-aarch64-apple-darwin (active, default)", "", "")));
         var viewModel = new MainWindowViewModel(
             CreateCatalog(),
             null,
