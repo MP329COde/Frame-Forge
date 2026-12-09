@@ -54,7 +54,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.
 - [x] **EXEC-02** Étape « modifier un fichier JSON ».
 - [x] **EXEC-03** Étape « modifier un fichier XML ».
-- [ ] **EXEC-04** Étape « modifier un fichier YAML ».
+- [x] **EXEC-04** Étape « modifier un fichier YAML ».
 - [ ] **EXEC-05** Étape « modifier un fichier TOML ».
 - [ ] **EXEC-06** Étape « ajouter un paquet » via un gestionnaire déclaré.
 - [ ] **EXEC-07** Étape « initialiser Git ».

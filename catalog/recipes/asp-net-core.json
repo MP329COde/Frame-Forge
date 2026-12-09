@@ -62,6 +62,15 @@
           "destinationPath": "frameforge.xml"
         }
       ]
+    },
+    {
+      "id": "metadata-yaml",
+      "files": [
+        {
+          "sourcePath": "metadata.yaml",
+          "destinationPath": "frameforge.yaml"
+        }
+      ]
     }
   ],
   "steps": [
@@ -86,6 +95,18 @@
       "kind": "set-structured-value",
       "filePath": "config/frameforge.xml",
       "format": "xml",
+      "key": "ProjectName",
+      "value": "{{projectName}}"
+    },
+    {
+      "kind": "copy-template",
+      "templateId": "metadata-yaml",
+      "destinationPath": "config"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "config/frameforge.yaml",
+      "format": "yaml",
       "key": "ProjectName",
       "value": "{{projectName}}"
     }

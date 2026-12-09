@@ -8,4 +8,7 @@
     <AssemblyName>FrameForge.Infrastructure</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
 </Project>

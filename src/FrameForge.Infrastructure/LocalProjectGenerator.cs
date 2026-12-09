@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
 using FrameForge.Core;
+using YamlDotNet.RepresentationModel;
 
 namespace FrameForge.Infrastructure;
 
@@ -132,6 +133,7 @@ public sealed class LocalProjectGenerator
             await CopyTemplateFilesAsync(plan, cancellationToken);
             await ApplyStructuredJsonStepsAsync(plan, cancellationToken);
             await ApplyStructuredXmlStepsAsync(plan, cancellationToken);
+            await ApplyStructuredYamlStepsAsync(plan, cancellationToken);
             await WriteManifestAsync(plan, cancellationToken);
             ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
@@ -442,6 +444,82 @@ public sealed class LocalProjectGenerator
                 FileShare.None);
             output.SetLength(0);
             await document.SaveAsync(output, SaveOptions.None, cancellationToken);
+        }
+    }
+
+    private static async Task ApplyStructuredYamlStepsAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        foreach (var step in plan.RecipeSteps
+            .OfType<SetStructuredValueRecipeStep>()
+            .Where(step => step.Format == RecipeFileFormat.Yaml))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var filePath = ResolveStagingPath(plan.StagingPath, step.FilePath);
+            EnsureSafeParentDirectories(plan.StagingPath, filePath);
+            if (!File.Exists(filePath))
+            {
+                throw new IOException(
+                    $"Le fichier YAML à modifier n'existe pas dans le dossier généré : {step.FilePath}");
+            }
+
+            var attributes = File.GetAttributes(filePath);
+            if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+            {
+                throw new IOException(
+                    $"Le fichier YAML à modifier n'est pas un fichier ordinaire : {step.FilePath}");
+            }
+
+            var yamlContent = await File.ReadAllTextAsync(
+                filePath,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true),
+                cancellationToken);
+            var yamlStream = new YamlStream();
+            using (var input = new StringReader(yamlContent))
+            {
+                yamlStream.Load(input);
+            }
+
+            if (yamlStream.Documents.Count != 1
+                || yamlStream.Documents[0].RootNode is not YamlMappingNode root)
+            {
+                throw new InvalidDataException(
+                    $"Le fichier YAML doit contenir un document dont la racine est une correspondance : {step.FilePath}");
+            }
+
+            var matchingKeys = root.Children.Keys
+                .OfType<YamlScalarNode>()
+                .Where(key => string.Equals(key.Value, step.Key, StringComparison.Ordinal))
+                .ToArray();
+            if (matchingKeys.Length > 1)
+            {
+                throw new InvalidDataException(
+                    $"Le fichier YAML contient plusieurs clés « {step.Key} » à la racine.");
+            }
+
+            var value = RecipeVariableSubstitutor.Substitute(step.Value, plan.Variables);
+            if (matchingKeys.Length == 0)
+            {
+                root.Add(new YamlScalarNode(step.Key), new YamlScalarNode(value));
+            }
+            else
+            {
+                root.Children[matchingKeys[0]] = new YamlScalarNode(value);
+            }
+
+            using var output = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+            yamlStream.Save(output);
+            var updatedYaml = output.ToString();
+            await using var stream = new FileStream(
+                filePath,
+                FileMode.Open,
+                FileAccess.Write,
+                FileShare.None);
+            stream.SetLength(0);
+            await stream.WriteAsync(
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(updatedYaml),
+                cancellationToken);
         }
     }
 
