@@ -33,7 +33,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="core:ProjectTemplatePreset">
           <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
               <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding RecipeId}" Classes="caption muted"/>
@@ -41,16 +41,28 @@
                            Classes="caption muted"/>
               </StackPanel>
               <Button Grid.Column="1"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.MovePresetUpCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Monter le modèle">
+                Monter
+              </Button>
+              <Button Grid.Column="2"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.MovePresetDownCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Descendre le modèle">
+                Descendre
+              </Button>
+              <Button Grid.Column="3"
                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.UsePresetCommand}"
                       CommandParameter="{Binding}">
                 Utiliser
               </Button>
-              <Button Grid.Column="2"
+              <Button Grid.Column="4"
                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.DuplicatePresetCommand}"
                       CommandParameter="{Binding}">
                 Dupliquer
               </Button>
-              <Button Grid.Column="3"
+              <Button Grid.Column="5"
                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.DeletePresetCommand}"
                       CommandParameter="{Binding}">
                 Supprimer

@@ -80,7 +80,12 @@ public sealed partial class TemplatesScreenViewModel : ScreenViewModel
     {
         if (preset is not null)
         {
-            Shell.UseSavedProjectTemplateCommand.Execute(preset);
+            var currentPreset = Presets.FirstOrDefault(item =>
+                string.Equals(item.Id, preset.Id, StringComparison.OrdinalIgnoreCase));
+            if (currentPreset is not null)
+            {
+                Shell.UseSavedProjectTemplateCommand.Execute(currentPreset);
+            }
         }
     }
 
@@ -108,6 +113,14 @@ public sealed partial class TemplatesScreenViewModel : ScreenViewModel
             Status = $"Impossible de dupliquer le modèle : {exception.Message}";
         }
     }
+
+    [RelayCommand(CanExecute = nameof(CanMovePresetUp))]
+    private void MovePresetUp(ProjectTemplatePreset? preset) =>
+        MovePreset(preset, -1);
+
+    [RelayCommand(CanExecute = nameof(CanMovePresetDown))]
+    private void MovePresetDown(ProjectTemplatePreset? preset) =>
+        MovePreset(preset, 1);
 
     [RelayCommand(CanExecute = nameof(CanManagePreset))]
     private async Task DeletePresetAsync(ProjectTemplatePreset? preset)
@@ -170,8 +183,61 @@ public sealed partial class TemplatesScreenViewModel : ScreenViewModel
     private bool CanManagePreset(ProjectTemplatePreset? preset) =>
         store is not null
             && !IsBusy
-            && preset is not null
-            && Presets.Contains(preset);
+            && GetPresetIndex(preset) >= 0;
+
+    private bool CanMovePresetUp(ProjectTemplatePreset? preset) =>
+        CanManagePreset(preset) && GetPresetIndex(preset) > 0;
+
+    private bool CanMovePresetDown(ProjectTemplatePreset? preset) =>
+        CanManagePreset(preset) && GetPresetIndex(preset) < Presets.Count - 1;
+
+    private void MovePreset(ProjectTemplatePreset? preset, int offset)
+    {
+        if (store is null || preset is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var orderedPresets = Presets.ToList();
+            var currentIndex = orderedPresets.FindIndex(item =>
+                string.Equals(item.Id, preset.Id, StringComparison.OrdinalIgnoreCase));
+            var targetIndex = currentIndex + offset;
+            if (currentIndex < 0 || targetIndex < 0 || targetIndex >= orderedPresets.Count)
+            {
+                return;
+            }
+
+            (orderedPresets[currentIndex], orderedPresets[targetIndex]) =
+                (orderedPresets[targetIndex], orderedPresets[currentIndex]);
+            store.SetOrder(orderedPresets.Select(item => item.Id).ToArray());
+            Shell.ReloadSavedProjectTemplates();
+            Status = $"Ordre des modèles mis à jour : « {preset.Name} ».";
+        }
+        catch (Exception exception) when (IsStoreException(exception))
+        {
+            Status = $"Impossible de modifier l’ordre des modèles : {exception.Message}";
+        }
+    }
+
+    private int GetPresetIndex(ProjectTemplatePreset? preset)
+    {
+        if (preset is null)
+        {
+            return -1;
+        }
+
+        for (var index = 0; index < Presets.Count; index++)
+        {
+            if (string.Equals(Presets[index].Id, preset.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
 
     private static bool IsStoreException(Exception exception) =>
         exception is IOException or UnauthorizedAccessException or ArgumentException
@@ -256,5 +322,7 @@ public sealed partial class TemplatesScreenViewModel : ScreenViewModel
         UsePresetCommand.NotifyCanExecuteChanged();
         DuplicatePresetCommand.NotifyCanExecuteChanged();
         DeletePresetCommand.NotifyCanExecuteChanged();
+        MovePresetUpCommand.NotifyCanExecuteChanged();
+        MovePresetDownCommand.NotifyCanExecuteChanged();
     }
 }

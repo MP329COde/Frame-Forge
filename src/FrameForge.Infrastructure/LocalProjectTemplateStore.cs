@@ -8,6 +8,7 @@ namespace FrameForge.Infrastructure;
 public sealed class LocalProjectTemplateStore
 {
     private const int MaximumPresetBytes = 65_536;
+    private const string OrderFileName = ".order.json";
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -34,11 +35,24 @@ public sealed class LocalProjectTemplateStore
 
         EnsureDirectoryIsSafe();
         var presets = Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.TopDirectoryOnly)
+            .Where(path => !string.Equals(Path.GetFileName(path), OrderFileName, StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)
             .Select(ReadPreset)
             .OrderBy(preset => preset.Id, StringComparer.Ordinal)
             .ToArray();
-        return Array.AsReadOnly(presets);
+        var storedOrder = ReadOrder();
+        if (storedOrder is null)
+        {
+            return Array.AsReadOnly(presets);
+        }
+
+        var byId = presets.ToDictionary(preset => preset.Id, StringComparer.OrdinalIgnoreCase);
+        var orderedIds = storedOrder.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var orderedPresets = storedOrder
+            .Where(byId.ContainsKey)
+            .Select(id => byId[id]);
+        var unorderedPresets = presets.Where(preset => !orderedIds.Contains(preset.Id));
+        return Array.AsReadOnly(orderedPresets.Concat(unorderedPresets).ToArray());
     }
 
     public ProjectTemplatePreset? FindById(string id)
@@ -82,8 +96,32 @@ public sealed class LocalProjectTemplateStore
             throw new InvalidDataException("Un modèle local ne peut pas être un lien symbolique.");
         }
 
+        var storedOrder = ReadOrder();
+        if (storedOrder is not null)
+        {
+            WriteOrder(storedOrder.Where(item => !string.Equals(item, id, StringComparison.OrdinalIgnoreCase)).ToArray());
+        }
+
         File.Delete(path);
         return true;
+    }
+
+    public void SetOrder(IReadOnlyList<string> orderedIds)
+    {
+        ArgumentNullException.ThrowIfNull(orderedIds);
+        EnsureDirectoryIsSafe();
+        var presets = List();
+        var ids = orderedIds.ToArray();
+        if (ids.Any(id => !IsValidPresetId(id))
+            || ids.Distinct(StringComparer.OrdinalIgnoreCase).Count() != ids.Length
+            || ids.Length != presets.Count
+            || !ids.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(
+                presets.Select(preset => preset.Id)))
+        {
+            throw new InvalidDataException("L’ordre fourni doit contenir exactement les identifiants des modèles enregistrés.");
+        }
+
+        WriteOrder(ids);
     }
 
     public ProjectTemplatePreset Import(string sourcePath)
@@ -212,6 +250,79 @@ public sealed class LocalProjectTemplateStore
         if ((File.GetAttributes(directoryPath) & FileAttributes.ReparsePoint) != 0)
         {
             throw new IOException("Le dossier des modèles locaux ne peut pas être un lien symbolique.");
+        }
+    }
+
+    private string[]? ReadOrder()
+    {
+        var path = Path.Combine(directoryPath, OrderFileName);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new InvalidDataException("L’ordre des modèles ne peut pas être un lien symbolique.");
+        }
+
+        var fileInfo = new FileInfo(path);
+        if (fileInfo.Length is <= 0 or > MaximumPresetBytes)
+        {
+            throw new InvalidDataException("L’ordre des modèles est vide ou dépasse la taille maximale.");
+        }
+
+        string[] ids;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            ids = JsonSerializer.Deserialize<string[]>(stream, SerializerOptions)
+                ?? throw new InvalidDataException("L’ordre des modèles est invalide.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("L’ordre des modèles n’est pas un JSON valide.", exception);
+        }
+
+        if (ids.Any(id => !IsValidPresetId(id))
+            || ids.Distinct(StringComparer.OrdinalIgnoreCase).Count() != ids.Length)
+        {
+            throw new InvalidDataException("L’ordre des modèles contient un identifiant invalide ou dupliqué.");
+        }
+
+        return ids;
+    }
+
+    private void WriteOrder(IReadOnlyList<string> orderedIds)
+    {
+        var path = Path.Combine(directoryPath, OrderFileName);
+        var temporaryPath = Path.Combine(directoryPath, $".order-{Guid.NewGuid():N}.tmp");
+        var contents = JsonSerializer.SerializeToUtf8Bytes(orderedIds, SerializerOptions);
+        if (contents.Length > MaximumPresetBytes)
+        {
+            throw new InvalidDataException("L’ordre des modèles dépasse la taille maximale autorisée.");
+        }
+
+        var created = false;
+        try
+        {
+            using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                created = true;
+                stream.Write(contents);
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        catch
+        {
+            if (created && File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+
+            throw;
         }
     }
 

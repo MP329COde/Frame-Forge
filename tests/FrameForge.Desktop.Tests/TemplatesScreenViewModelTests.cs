@@ -41,6 +41,16 @@ public sealed class TemplatesScreenViewModelTests
             Assert.Contains("(copie)", duplicate.Name, StringComparison.Ordinal);
             Assert.Equal(original.ModuleIds, duplicate.ModuleIds);
 
+            Assert.False(screen.MovePresetUpCommand.CanExecute(original));
+            Assert.True(screen.MovePresetDownCommand.CanExecute(original));
+            screen.MovePresetDownCommand.Execute(original);
+            Assert.Equal(duplicate.Id, screen.Presets[0].Id);
+            Assert.Equal(duplicate.Id, store.List()[0].Id);
+            Assert.False(screen.MovePresetDownCommand.CanExecute(original));
+            screen.MovePresetUpCommand.Execute(original);
+            Assert.Equal(original.Id, screen.Presets[0].Id);
+            Assert.Equal(original.Id, store.List()[0].Id);
+
             screen.UsePresetCommand.Execute(duplicate);
             Assert.True(shell.NewProjectScreen.HasSelectedPreset);
             Assert.True(shell.NewProjectScreen.IsActive);

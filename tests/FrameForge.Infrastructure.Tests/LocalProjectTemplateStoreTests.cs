@@ -119,6 +119,41 @@ public sealed class LocalProjectTemplateStoreTests
         }
     }
 
+    [Fact]
+    public void SetOrderPersistsReorderingAndRejectsAnIncompleteOrDuplicatedOrder()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var store = new LocalProjectTemplateStore(Path.Combine(root, "templates"));
+            var first = CreatePreset();
+            var second = first with { Id = "second-preset", Name = "Deuxième modèle" };
+            var third = first with { Id = "third-preset", Name = "Troisième modèle" };
+            store.Save(first);
+            store.Save(second);
+            store.Save(third);
+
+            var reorderedIds = new[] { third.Id, first.Id, second.Id };
+            store.SetOrder(reorderedIds);
+
+            Assert.Equal(reorderedIds, store.List().Select(preset => preset.Id));
+            Assert.Throws<InvalidDataException>(() => store.SetOrder([first.Id, first.Id, second.Id]));
+            Assert.Throws<InvalidDataException>(() => store.SetOrder([first.Id, second.Id]));
+            Assert.Equal(reorderedIds, store.List().Select(preset => preset.Id));
+
+            var fourth = first with { Id = "fourth-preset", Name = "Quatrième modèle" };
+            store.Save(fourth);
+            Assert.Equal([third.Id, first.Id, second.Id, fourth.Id], store.List().Select(preset => preset.Id));
+
+            Assert.True(store.Delete(first.Id));
+            Assert.Equal([third.Id, second.Id, fourth.Id], store.List().Select(preset => preset.Id));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static ProjectTemplatePreset CreatePreset() =>
         new(
             ProjectTemplatePreset.CurrentSchemaVersion,
