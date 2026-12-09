@@ -67,11 +67,30 @@ public static class RecipeLoader
         EnsureGeneratorProperties(root.GetProperty("generator"));
         EnsureTemplates(root.GetProperty("templates"));
         EnsureSteps(root.GetProperty("steps"));
+        if (root.TryGetProperty("metadata", out var metadata) && metadata.ValueKind != JsonValueKind.Null)
+        {
+            EnsureRequiredProperties(metadata, "description", "language");
+        }
 
         var recipe = JsonSerializer.Deserialize<RecipeDefinition>(json, SerializerOptions)
             ?? throw new JsonException("La recette est vide.");
         Validate(recipe);
         return recipe;
+    }
+
+    public static byte[] Serialize(RecipeDefinition recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+
+        var json = JsonSerializer.SerializeToUtf8Bytes(recipe, SerializerOptions);
+        if (json.Length > MaximumRecipeBytes)
+        {
+            throw new JsonException($"Une recette ne peut pas dépasser {MaximumRecipeBytes} octets.");
+        }
+
+        using var stream = new MemoryStream(json, writable: false);
+        _ = Load(stream);
+        return json;
     }
 
     private static byte[] ReadBounded(Stream stream)
@@ -200,6 +219,7 @@ public static class RecipeLoader
             {
                 "run-executable" => new[] { "kind", "tool", "arguments", "timeoutSeconds", "requiresNetwork" },
                 "copy-template" => new[] { "kind", "templateId", "destinationPath" },
+                "create-file" => new[] { "kind", "filePath", "content" },
                 "set-structured-value" => new[] { "kind", "filePath", "format", "key", "value" },
                 "add-package-reference" => new[] { "kind", "manager", "packageId", "version" },
                 "initialize-git" => new[] { "kind" },
@@ -281,6 +301,16 @@ public static class RecipeLoader
         }
 
         ValidateTools(recipe);
+        if (recipe.Metadata is { } metadata
+            && (string.IsNullOrWhiteSpace(metadata.Description)
+                || metadata.Description.Length > 500
+                || metadata.Description.Any(character => char.IsControl(character) && character is not '\r' and not '\n' and not '\t')
+                || string.IsNullOrWhiteSpace(metadata.Language)
+                || metadata.Language.Length > 64
+                || metadata.Language.Any(char.IsControl)))
+        {
+            throw new JsonException("Les métadonnées du brouillon sont invalides.");
+        }
 
         var variableIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var variable in recipe.Variables)
@@ -434,6 +464,12 @@ public static class RecipeLoader
                 CopyTemplateRecipeStep copy =>
                     templateIds.Contains(copy.TemplateId)
                     && IsSafeRelativePath(copy.DestinationPath, allowProjectNamePlaceholder: true),
+                CreateFileRecipeStep file =>
+                    IsSafeRelativePath(file.FilePath, allowProjectNamePlaceholder: true)
+                    && file.Content is not null
+                    && file.Content.Length <= 64_000
+                    && !file.Content.Contains('\0')
+                    && HasValidVariableReferences(file.Content, recipe.Variables),
                 SetStructuredValueRecipeStep setting =>
                     Enum.IsDefined(setting.Format)
                     && IsSafeRelativePath(setting.FilePath)
@@ -490,7 +526,7 @@ public static class RecipeLoader
     private static bool IsValidVariableId(string? value) =>
         !string.IsNullOrWhiteSpace(value)
         && value.Length <= 64
-        && char.IsAsciiLetter(value[0])
+        && (char.IsAsciiLetter(value[0]) || value[0] == '_')
         && value.All(character => char.IsAsciiLetterOrDigit(character) || character == '_');
 
     private static bool IsValidVersion(string? value)
@@ -568,6 +604,18 @@ public static class RecipeLoader
             return false;
         }
 
-        return path.Split('/').All(segment => segment.Length > 0 && segment is not ("." or ".."));
+        return FrameworkRecipeBuilder.ValidateRelativeFilePath(path).Length == 0;
+    }
+
+    private static bool HasValidVariableReferences(string content, IReadOnlyList<RecipeVariable> variables)
+    {
+        var remainder = System.Text.RegularExpressions.Regex.Replace(
+            content,
+            @"\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}",
+            match => variables.Any(variable => variable.Id == match.Groups[1].Value && !variable.Secret)
+                ? string.Empty
+                : "{{invalid}}",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        return !remainder.Contains("{{", StringComparison.Ordinal);
     }
 }

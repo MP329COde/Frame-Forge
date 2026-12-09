@@ -133,6 +133,9 @@ public partial class MainWindowViewModel : ObservableObject
     private const string NewProjectPage = "Nouveau projet";
     private const string TemplatesPage = "Modèles";
     private const string FrameworkDraftPage = "Nouveau framework";
+    private const string DocumentationPage = "Documentation";
+    private const string TerminalPage = "Terminal";
+    private const string ActivityPage = "Activité";
 
     private readonly FrameworkCatalog? catalog;
     private readonly LocalPreferencesStore? preferencesStore;
@@ -191,7 +194,9 @@ public partial class MainWindowViewModel : ObservableObject
         LocalProjectTemplateStore? projectTemplateStore = null,
         LocalEnvironmentDoctor? localEnvironmentDoctor = null,
         LocalProjectEditorLauncher? projectEditorLauncher = null,
-        LocalRuntimeManager? runtimeManager = null)
+        LocalRuntimeManager? runtimeManager = null,
+        LocalFrameworkRecipeStore? frameworkRecipeStore = null,
+        IActivityStore? activityStore = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -241,7 +246,11 @@ public partial class MainWindowViewModel : ObservableObject
         CompareScreen = new CompareScreenViewModel(this, catalog);
         NewProjectScreen = new NewProjectScreenViewModel(this, projectGenerationService, AvailableTemplates);
         TemplatesScreen = new TemplatesScreenViewModel(this, projectTemplateStore);
-        FrameworkDraftScreen = new FrameworkDraftScreenViewModel(this);
+        FrameworkDraftScreen = new FrameworkDraftScreenViewModel(this, frameworkRecipeStore);
+        DocumentationScreen = new DocumentationScreenViewModel(this);
+        TerminalScreen = new TerminalScreenViewModel(this, new FrameForgeReadOnlyTerminal(
+            catalog, localEnvironmentDoctor ?? new LocalEnvironmentDoctor()));
+        ActivityScreen = new ActivityScreenViewModel(this, activityStore);
         if (preferences is not null)
         {
             if (ThemeOptions.Contains(preferences.Theme, StringComparer.Ordinal))
@@ -273,6 +282,12 @@ public partial class MainWindowViewModel : ObservableObject
 
     public FrameworkDraftScreenViewModel FrameworkDraftScreen { get; }
 
+    public DocumentationScreenViewModel DocumentationScreen { get; }
+
+    public TerminalScreenViewModel TerminalScreen { get; }
+
+    public ActivityScreenViewModel ActivityScreen { get; }
+
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
     public CatalogScreenViewModel CatalogScreen { get; }
@@ -290,6 +305,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
+
+    public FrameworkCatalog? LoadedFrameworkCatalog => catalog;
 
     public ObservableCollection<ProjectTemplatePreset> SavedProjectTemplates { get; } = new();
 
@@ -379,6 +396,12 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsFrameworkDraftPage => CurrentPage == FrameworkDraftPage;
 
+    public bool IsDocumentationPage => CurrentPage == DocumentationPage;
+
+    public bool IsTerminalPage => CurrentPage == TerminalPage;
+
+    public bool IsActivityPage => CurrentPage == ActivityPage;
+
     public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
@@ -425,14 +448,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
 
-    public int SystemNavigationCount => 2 + (ThemeOptions.Count > 0 ? 1 : 0);
+    public int SystemNavigationCount => 5 + (ThemeOptions.Count > 0 ? 1 : 0);
 
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage or DependenciesPage or TemplatesPage => "GÉRER",
-        ToolsPage or DiagnosticsPage => "SYSTÈME",
+        ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
 
@@ -455,6 +478,9 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Dépendances", "Page", "dependencies packages", NavigateToDependenciesCommand),
             new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand),
             new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand),
+            new("Ouvrir : Documentation", "Page", "documentation docs aide hors ligne", NavigateToDocumentationCommand),
+            new("Ouvrir : Terminal", "Page", "terminal commandes lecture seule", NavigateToTerminalCommand),
+            new("Ouvrir : Activité", "Page", "activity journal generations", NavigateToActivityCommand),
             new("Ouvrir : Nouveau framework", "Page", "create define custom framework identity", NavigateToFrameworkDraftCommand)
         ]);
         if (HasTemplateStore)
@@ -591,6 +617,24 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToFrameworkDraft()
     {
         NavigateToPage(FrameworkDraftPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToDocumentation()
+    {
+        NavigateToPage(DocumentationPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToTerminal()
+    {
+        NavigateToPage(TerminalPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToActivity()
+    {
+        NavigateToPage(ActivityPage);
     }
 
     [RelayCommand]
@@ -970,6 +1014,9 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDiagnosticsPage));
         OnPropertyChanged(nameof(IsTemplatesPage));
         OnPropertyChanged(nameof(IsFrameworkDraftPage));
+        OnPropertyChanged(nameof(IsDocumentationPage));
+        OnPropertyChanged(nameof(IsTerminalPage));
+        OnPropertyChanged(nameof(IsActivityPage));
         OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));

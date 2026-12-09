@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:services="using:FrameForge.Desktop.Services"
+             x:Class="FrameForge.Desktop.Views.TerminalView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Terminal FrameForge en lecture seule : catalogue, description et diagnostic. Les commandes de modification ne sont pas proposées ; aucun shell système n’est exécuté. Entrée et sortie restent en mémoire, sans historique sur disque."
+               Classes="muted" TextWrapping="Wrap"/>
+    <TextBox Text="{Binding CommandLine, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             MaxLength="{x:Static services:FrameForgeReadOnlyTerminal.MaximumInputLength}"
+             PlaceholderText="frameforge --help" IsEnabled="{Binding !IsRunning}"
+             AutomationProperties.Name="Commande FrameForge">
+      <TextBox.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding RunCommand}"/>
+      </TextBox.KeyBindings>
+    </TextBox>
+    <ItemsControl ItemsSource="{Binding Suggestions}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Button Content="{Binding}" HorizontalAlignment="Left"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TerminalScreen.UseSuggestionCommand}"
+                  CommandParameter="{Binding}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+      <Button Classes="primary" Command="{Binding RunCommand}">Exécuter</Button>
+      <Button Command="{Binding RunCancelCommand}">Annuler</Button>
+    </StackPanel>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+             MinHeight="{StaticResource ScriptOutputHeight}" AutomationProperties.Name="Résultat réel de la commande"/>
+  </StackPanel>
+</UserControl>

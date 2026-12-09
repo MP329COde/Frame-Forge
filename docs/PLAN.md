@@ -141,7 +141,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SHELL-04** Logos réels dans l'en-tête (variantes claire et sombre) et icône d'application. L'icône de fenêtre est dérivée du `FrameForgeMark.svg` existant et chargée comme ressource Avalonia.
 - [x] **SHELL-05** Recherche d'en-tête ouvrant la palette, comme la maquette ; les termes saisis sont traités par les commandes/fiches réelles, pas par un champ de catalogue séparé.
 - [x] **SHELL-06** Palette : pages réellement disponibles et bascule de thème ; les destinations dépendant du catalogue ou de recettes absents ne sont pas proposées.
-- [ ] **SHELL-07** Raccourcis Cmd/Ctrl + N, P, J, B et virgule. **BLOQUÉ :** N/P/B sont liés aux écrans existants et la virgule ouvre les options d’apparence ; J attend l’écran Terminal réel de TERM-01, qui ne doit pas être remplacé par une commande simulée.
+- [x] **SHELL-07** Raccourcis Cmd/Ctrl + N, P, J, B et virgule ; J ouvre le terminal limité aux commandes de lecture FrameForge réelles.
 - [x] **SHELL-08** Retour en haut de page à chaque navigation ; le défilement du contenu central est remis à zéro après un changement de page.
 - [x] **SHELL-09** Panneau latéral d'aperçu d'un framework réutilisé par le catalogue et les recommandations de description ; il présente les métadonnées disponibles du catalogue et permet d'ouvrir la fiche ou la création lorsque celle-ci est prise en charge.
 - [x] **SHELL-10** Dialogue modal de confirmation avant de retirer un projet de l'historique ; l'annulation ou l'absence de gestionnaire de dialogue ne modifie ni l'historique ni les fichiers du projet.
@@ -236,16 +236,16 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Nouveau framework
 - [x] **BLD-01** Brouillon d’identité Desktop : nom, description et langage, avec validation locale des champs ; aucun enregistrement, fichier ou ajout au catalogue.
 - [x] **BLD-02** Liste de chemins relatifs dans le brouillon en mémoire uniquement : ajout, retrait, réordonnancement et validation portable (chemins absolus, traversée, segments vides/invalides, caractères non sûrs et doublons insensibles à la casse refusés).
-- [ ] **BLD-03** Éditeur de contenu, variables et aperçu.
-- [ ] **BLD-04** Valider, enregistrer et exporter comme recette.
+- [x] **BLD-03** Éditeur de contenu par fichier, variables déclaratives `{{nom_variable}}` et aperçu en mémoire du contenu sélectionné ; identifiants invalides, marqueurs mal formés, variables non définies et aperçus hors limites signalés explicitement. Aucun script n’est exécuté et aucun fichier n’est écrit.
+- [x] **BLD-04** Valider strictement et enregistrer/exporter un JSON de recette sans écrasement : choix explicite d’une base Web API, Avalonia ou React, métadonnées et fichiers texte déclaratifs avec variables. Les collisions avec les fichiers du générateur sont refusées ; l’intégration au catalogue reste BLD-05.
 - [ ] **BLD-05** Afficher les créations dans le catalogue, catégorie « Personnel ».
 
 ### Terminal, activité, documentation
-- [ ] **TERM-01** Terminal limité aux commandes FrameForge, avec suggestions.
-- [ ] **ACT-01** Journal d'activité réel en SQLite.
-- [ ] **ACT-02** Écran filtrable et effaçable.
-- [ ] **DOCV-01** Lecture hors ligne des fichiers `docs/`.
-- [ ] **DOCV-02** Sommaire et recherche.
+- [x] **TERM-01** Terminal limité aux commandes de lecture FrameForge réelles, avec suggestions ; aucune commande de mutation ni shell.
+- [x] **ACT-01** Journal d'activité réel en SQLite, relié aux générations Desktop ; événements typés sans noms, chemins, messages ni sorties.
+- [x] **ACT-02** Écran filtrable, paginé et effaçable après confirmation.
+- [x] **DOCV-01** Lecture hors ligne des fichiers `docs/` embarqués au build, comme texte Markdown.
+- [x] **DOCV-02** Sommaire et recherche sans distinction de casse ni d’accents.
 
 ### Paramètres
 - [ ] **SET-01** Apparence : thème, densité, navigation repliée.
@@ -274,7 +274,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ## P2 — Serveur
 
-- [ ] **SRV-01** EF Core et SQLite, avec migrations.
+- [x] **SRV-01** EF Core et SQLite, avec migrations et import transactionnel initial du catalogue et des recettes réels.
 - [ ] **SRV-02** Option PostgreSQL.
 - [ ] **SRV-03** Commande d'administration : clé affichée une fois, stockée hachée.
 - [ ] **SRV-04** Portées `read` / `write`, expiration et révocation.
@@ -282,7 +282,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **SRV-06** Routes recettes.
 - [ ] **SRV-07** Modèles partagés : lecture, publication, versions.
 - [ ] **SRV-08** Synchronisation incrémentale.
-- [ ] **SRV-09** OpenAPI générée depuis les routes (aujourd'hui écrite à la main).
+- [x] **SRV-09** OpenAPI générée depuis les routes et leurs schémas de réponse, vérifiée contre les routes effectivement exposées.
 - [ ] **SRV-10** Tests des droits, tailles, débit et absence d'exécution.
 - [ ] **SRV-11** Dockerfile non-root.
 - [ ] **SRV-12** `deploy/compose.yaml`, volumes et exemple de reverse proxy.
@@ -312,9 +312,9 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ## P3 — CI, distribution et documentation
 
-- [ ] **CI-01** Ajouter `dotnet format --verify-no-changes` à la CI.
-- [ ] **CI-02** Exécuter le test JavaScript du site en CI.
-- [ ] **CI-03** Matrice Windows / macOS / Linux.
+- [x] **CI-01** Ajouter `dotnet format --verify-no-changes` à la CI ; commande locale validée.
+- [x] **CI-02** Exécuter les tests JavaScript du site en CI ; génération du site et sept tests JS validés localement.
+- [x] **CI-03** Configurer la matrice Windows / macOS / Linux ; exécution distante non vérifiée, aucun push.
 - [ ] **CI-04** Workflow sécurité et dépendances.
 - [ ] **CI-05** Workflow de génération du site.
 - [ ] **CI-06** Workflow de préparation de release, déclenché manuellement.
@@ -324,7 +324,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **REL-04** Documenter signature et notarisation.
 - [ ] **REL-05** Vérifier que l'application empaquetée trouve `dotnet` et `npm` quand elle est lancée hors terminal.
 - [ ] **DOC-01** Architecture, flux et responsabilités.
-- [ ] **DOC-02** Guide de développement.
+- [x] **DOC-02** Guide de développement avec commandes, architecture, données locales, sécurité et limites de vérification.
 - [ ] **DOC-03** Guide d'écriture et de validation des recettes.
 - [ ] **DOC-04** Guide CLI.
 - [ ] **DOC-05** Guide d'hébergement, sauvegarde et restauration.

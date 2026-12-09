@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.DocumentationView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Documentation embarquée à la compilation, consultable sans réseau. Les liens et les commandes ne sont pas exécutés."
+               Classes="muted" TextWrapping="Wrap"/>
+    <Border IsVisible="{Binding HasLoadError}" Classes="error-card">
+      <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap"/>
+    </Border>
+    <TextBlock IsVisible="{Binding HasNoDocuments}" Text="Aucun document n’est embarqué dans cette version."
+               Classes="muted" TextWrapping="Wrap"/>
+    <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             PlaceholderText="Rechercher dans les documents hors ligne"
+             AutomationProperties.Name="Rechercher dans la documentation"/>
+    <StackPanel IsVisible="{Binding IsSearching}" Spacing="{StaticResource Gap8}">
+      <TextBlock Text="{Binding SearchResults.Count, StringFormat='Sections trouvées : {0}'}"
+                 Classes="muted" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock IsVisible="{Binding HasNoResults}" Text="Aucune section ne correspond à cette recherche."
+                 Classes="muted" TextWrapping="Wrap"/>
+      <ItemsControl ItemsSource="{Binding SearchResults}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Content="{Binding Label}" HorizontalAlignment="Stretch"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DocumentationScreen.OpenSearchResultCommand}"
+                    CommandParameter="{Binding}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Document" Classes="section-title"/>
+        <ComboBox ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Document hors ligne">
+          <ComboBox.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Text="Sommaire" Classes="section-title"/>
+        <ComboBox ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Section du document">
+          <ComboBox.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
+          Afficher tout le document
+        </Button>
+        <TextBlock Text="Texte Markdown en lecture seule" Classes="caption muted"/>
+        <TextBox Text="{Binding DisplayContent, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                 TextWrapping="Wrap" AutomationProperties.Name="Contenu de la documentation"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

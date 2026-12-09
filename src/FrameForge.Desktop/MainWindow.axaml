@@ -200,6 +200,30 @@
                           SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
                           HorizontalAlignment="Stretch"/>
               </StackPanel>
+              <Button Classes="nav" Classes.nav-current="{Binding IsDocumentationPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Documentation hors ligne" ToolTip.Tip="Documentation hors ligne"
+                      Command="{Binding NavigateToDocumentationCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <TextBlock Text="Documentation" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsTerminalPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Terminal FrameForge" ToolTip.Tip="Terminal FrameForge"
+                      Command="{Binding NavigateToTerminalCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <TextBlock Text="Terminal" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsActivityPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Journal d’activité" ToolTip.Tip="Journal d’activité"
+                      Command="{Binding NavigateToActivityCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <TextBlock Text="Activité" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
@@ -252,6 +276,12 @@
           <views:NewProjectView DataContext="{Binding NewProjectScreen}"/>
 
           <views:FrameworkDraftView DataContext="{Binding FrameworkDraftScreen}"/>
+
+          <views:DocumentationView DataContext="{Binding DocumentationScreen}"/>
+
+          <views:TerminalView DataContext="{Binding TerminalScreen}"/>
+
+          <views:ActivityView DataContext="{Binding ActivityScreen}"/>
 
         </StackPanel>
       </ScrollViewer>

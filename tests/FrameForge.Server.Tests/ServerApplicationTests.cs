@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +30,8 @@ public sealed class ServerApplicationTests
     [Fact]
     public async Task ApiServesCatalogAndOpenApiButDoesNotExposeWriteRoutes()
     {
-        await using var app = ServerApplication.Create(["--urls", "http://127.0.0.1:0"]);
+        using var data = new ServerTestDirectory();
+        await using var app = data.CreateApplication();
         await app.StartAsync();
         try
         {
@@ -53,8 +56,23 @@ public sealed class ServerApplicationTests
             using var openApiResponse = await client.GetAsync("/openapi/v1.json");
             Assert.Equal(HttpStatusCode.OK, openApiResponse.StatusCode);
             var openApi = await openApiResponse.Content.ReadAsStringAsync();
-            Assert.Contains("\"openapi\": \"3.1.0\"", openApi, StringComparison.Ordinal);
-            Assert.Contains("/api/v1/frameworks/{id}", openApi, StringComparison.Ordinal);
+            using var specification = JsonDocument.Parse(openApi);
+            Assert.StartsWith("3.1.", specification.RootElement.GetProperty("openapi").GetString());
+            var documentedPaths = specification.RootElement.GetProperty("paths");
+            var apiRoutes = app.Services.GetRequiredService<EndpointDataSource>()
+                .Endpoints.OfType<RouteEndpoint>()
+                .Select(endpoint => endpoint.RoutePattern.RawText!)
+                .Where(route => route.StartsWith("/api/v1/", StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal);
+            Assert.Equal(apiRoutes, documentedPaths.EnumerateObject().Select(path => path.Name).Order(StringComparer.Ordinal));
+            Assert.All(documentedPaths.EnumerateObject(), path =>
+                Assert.Single(path.Value.EnumerateObject(), method => method.Name == "get"));
+            Assert.True(documentedPaths.GetProperty("/api/v1/frameworks/{id}")
+                .GetProperty("get").GetProperty("responses").GetProperty("200")
+                .GetProperty("content").GetProperty("application/json").GetProperty("schema")
+                .TryGetProperty("$ref", out _));
+            Assert.True(documentedPaths.GetProperty("/api/v1/recipes/{id}")
+                .GetProperty("get").GetProperty("responses").TryGetProperty("404", out _));
 
             using var writeResponse = await client.PostAsync("/api/v1/catalog", content: null);
             Assert.Equal(HttpStatusCode.MethodNotAllowed, writeResponse.StatusCode);
@@ -68,8 +86,8 @@ public sealed class ServerApplicationTests
     [Fact]
     public async Task ForwardedHeadersFromTrustedProxySetHttpsAndRateLimitClientAddress()
     {
-        await using var app = ServerApplication.Create(
-            ["--urls", "http://127.0.0.1:0", "--FrameForge:TrustedProxies", "127.0.0.1"]);
+        using var data = new ServerTestDirectory();
+        await using var app = data.CreateApplication("--FrameForge:TrustedProxies", "127.0.0.1");
         await app.StartAsync();
         try
         {
@@ -97,7 +115,8 @@ public sealed class ServerApplicationTests
     [Fact]
     public async Task ForwardedHeadersAreIgnoredWhenNoTrustedProxyIsConfigured()
     {
-        await using var app = ServerApplication.Create(["--urls", "http://127.0.0.1:0"]);
+        using var data = new ServerTestDirectory();
+        await using var app = data.CreateApplication();
         await app.StartAsync();
         try
         {

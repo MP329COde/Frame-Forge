@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using FrameForge.Core;
 using FrameForge.Desktop.Services;
 using FrameForge.Desktop.ViewModels;
@@ -22,7 +23,9 @@ public partial class App : Application
         {
             var (catalog, error) = LoadCatalog();
             var generator = new LocalProjectGenerator(Path.Combine(AppContext.BaseDirectory, "global.json"));
-            var generationService = new LocalProjectGenerationService(generator);
+            var activityStore = new LocalActivityStore();
+            var generationService = new AuditedProjectGenerationService(
+                new LocalProjectGenerationService(generator), activityStore);
             var preferencesStore = new LocalPreferencesStore();
             var (preferences, preferencesError) = LoadPreferences(preferencesStore);
             var viewModel = new MainWindowViewModel(
@@ -33,7 +36,13 @@ public partial class App : Application
                 preferences,
                 preferencesError,
                 new LocalProjectHistoryStore(),
-                new LocalProjectTemplateStore());
+                new LocalProjectTemplateStore(),
+                frameworkRecipeStore: new LocalFrameworkRecipeStore(),
+                activityStore: activityStore);
+            generationService.JournalFailure += (_, _) => Dispatcher.UIThread.Post(() =>
+                viewModel.ShowToast(
+                    "Le journal d’activité n’a pas pu être écrit. Le résultat de la génération reste inchangé.",
+                    ToastSeverity.Warning));
             Task.Run(viewModel.ProjectsScreen.LoadProjectHistoryAsync).GetAwaiter().GetResult();
             desktop.MainWindow = new MainWindow(viewModel);
             _ = viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);

@@ -61,11 +61,16 @@ public sealed record PlannedVariable(
 
 public static class RecipeVariableSubstitutor
 {
+    public static bool CanSubstitute(string content, IReadOnlyList<PlannedVariable> variables) =>
+        Regex.Matches(content, @"\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}", RegexOptions.CultureInvariant)
+            .All(match => variables.Any(variable => variable.Definition.Id == match.Groups[1].Value
+                && variable.IsProvided && variable.Value is not null && !variable.Definition.Secret));
+
     public static string Substitute(string content, IReadOnlyList<PlannedVariable> variables)
     {
         var substituted = Regex.Replace(
             content,
-            @"\{\{([A-Za-z][A-Za-z0-9_]*)\}\}",
+            @"\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}",
             match =>
             {
                 var variableId = match.Groups[1].Value;
@@ -92,11 +97,16 @@ public static class RecipeVariableSubstitutor
                 return variable.Value;
             },
             RegexOptions.CultureInvariant);
-        if (substituted.Contains("{{", StringComparison.Ordinal)
-            || substituted.Contains("}}", StringComparison.Ordinal))
+        var remainder = Regex.Replace(content, @"\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}", string.Empty, RegexOptions.CultureInvariant);
+        if (remainder.Contains("{{", StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
                 "La recette contient une variable qui ne respecte pas le format autorisé.");
+        }
+
+        if (substituted.Length > 128_000 || substituted.Contains('\0'))
+        {
+            throw new InvalidOperationException("Le contenu substitué dépasse les limites autorisées.");
         }
 
         return substituted;
@@ -150,6 +160,8 @@ public static class ProjectPlanLabels
 
 public sealed class ProjectGenerationPlan
 {
+    private readonly byte[] recipeJson;
+
     internal ProjectGenerationPlan(
         string templateId,
         string recipeVersion,
@@ -169,7 +181,8 @@ public sealed class ProjectGenerationPlan
         IReadOnlyList<PlannedVariable> variables,
         IReadOnlyList<string> networkAccesses,
         IReadOnlyList<PlannedRisk> risks,
-        IReadOnlyList<RecipeStep> recipeSteps)
+        IReadOnlyList<RecipeStep> recipeSteps,
+        RecipeDefinition recipe)
     {
         TemplateId = templateId;
         RecipeVersion = recipeVersion;
@@ -190,6 +203,7 @@ public sealed class ProjectGenerationPlan
         NetworkAccesses = networkAccesses;
         Risks = risks;
         RecipeSteps = recipeSteps;
+        recipeJson = RecipeLoader.Serialize(recipe);
     }
 
     public string TemplateId { get; }
@@ -237,8 +251,18 @@ public sealed class ProjectGenerationPlan
 
     public IReadOnlyList<RecipeStep> RecipeSteps { get; }
 
+    public RecipeDefinition Recipe
+    {
+        get
+        {
+            using var stream = new MemoryStream(recipeJson, writable: false);
+            return RecipeLoader.Load(stream);
+        }
+    }
+
     public bool HasUnimplementedRecipeSteps =>
         RecipeSteps.Any(step => step is not CopyTemplateRecipeStep
+            and not CreateFileRecipeStep
             and not AddPackageReferenceRecipeStep
             and not InitializeGitRecipeStep
             and not SetStructuredValueRecipeStep
@@ -254,6 +278,15 @@ public sealed class ProjectGenerationPlan
             var blockers = new List<ProjectPlanBlocker>();
             blockers.AddRange(ModuleIssues.Select(issue =>
                 new ProjectPlanBlocker($"module-{issue.Kind}", issue.Message)));
+            blockers.AddRange(Variables.Where(variable => variable.Definition.Required && !variable.IsProvided)
+                .Select(variable => new ProjectPlanBlocker("variable-required",
+                    $"La variable obligatoire « {variable.Definition.Id} » n’est pas renseignée.")));
+            if (RecipeSteps.OfType<CreateFileRecipeStep>()
+                .Any(step => !RecipeVariableSubstitutor.CanSubstitute(step.Content, Variables)))
+            {
+                blockers.Add(new ProjectPlanBlocker("file-variable-required",
+                    "Un fichier référence une variable dont la valeur n’est pas renseignée."));
+            }
 
             if (HasUnimplementedRecipeSteps)
             {
@@ -355,7 +388,8 @@ public sealed class ProjectGenerationPlan
             Variables,
             NetworkAccesses,
             Array.AsReadOnly(risks),
-            RecipeSteps);
+            RecipeSteps,
+            Recipe);
     }
 
     private static bool IsVersionInRange(string value, RecipeVersionRange range)
@@ -413,6 +447,27 @@ public static class ProjectGenerationPlanner
         var recipe = EmbeddedRecipes.Value.FindById(templateId)
             ?? throw new NotSupportedException(
                 $"La génération du modèle « {templateId} » n'est pas disponible. Consultez son niveau de support dans le catalogue.");
+        return CreatePlan(recipe, projectName, outputDirectory, moduleCatalog, requestedModuleIds);
+    }
+
+    public static ProjectGenerationPlan CreatePlan(
+        RecipeDefinition recipe,
+        string projectName,
+        string outputDirectory,
+        ModuleCatalog? moduleCatalog = null,
+        IEnumerable<string>? requestedModuleIds = null,
+        IReadOnlyDictionary<string, string>? variableValues = null)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        using var stream = new MemoryStream(RecipeLoader.Serialize(recipe), writable: false);
+        recipe = RecipeLoader.Load(stream);
+        moduleCatalog ??= EmbeddedModules.Value;
+        if (variableValues is not null && variableValues.Any(pair =>
+                !recipe.Variables.Any(variable => variable.Id == pair.Key && !variable.Secret)
+                || pair.Value is null || pair.Value.Length > 16_000 || pair.Value.Contains('\0')))
+        {
+            throw new ArgumentException("Les valeurs des variables sont invalides ou non déclarées.", nameof(variableValues));
+        }
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
 
@@ -618,10 +673,10 @@ public static class ProjectGenerationPlanner
             .Select(variable =>
             {
                 var isProjectName = string.Equals(variable.Id, "projectName", StringComparison.Ordinal);
-                var hasValue = isProjectName && !variable.Secret;
+                var hasValue = !variable.Secret && (isProjectName || variableValues?.ContainsKey(variable.Id) == true);
                 return new PlannedVariable(
                     variable,
-                    hasValue ? projectName : null,
+                    hasValue ? isProjectName ? projectName : variableValues![variable.Id] : null,
                     hasValue);
             })
             .ToArray();
@@ -679,6 +734,7 @@ public static class ProjectGenerationPlanner
         }
 
         if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep
+            and not CreateFileRecipeStep
             and not AddPackageReferenceRecipeStep
             and not InitializeGitRecipeStep
             and not SetStructuredValueRecipeStep
@@ -709,7 +765,8 @@ public static class ProjectGenerationPlanner
             Array.AsReadOnly(plannedVariables),
             Array.AsReadOnly(networkAccesses.ToArray()),
             Array.AsReadOnly(plannedRisks.ToArray()),
-            recipe.Steps);
+            recipe.Steps,
+            recipe);
     }
 
     private static IReadOnlyList<PlannedFile> BuildPlannedFiles(
@@ -720,9 +777,7 @@ public static class ProjectGenerationPlanner
         IReadOnlyList<PlannedVariable> variables)
     {
         var files = new List<PlannedFile>();
-        var comparison = OperatingSystem.IsWindows()
-            ? StringComparer.OrdinalIgnoreCase
-            : StringComparer.Ordinal;
+        var comparison = StringComparer.OrdinalIgnoreCase;
         var positions = new Dictionary<string, int>(comparison);
 
         void Add(string path, PlannedFileAction action, string purpose, string? content = null)
@@ -735,9 +790,8 @@ public static class ProjectGenerationPlanner
             if (positions.TryGetValue(path, out var index))
             {
                 var existing = files[index];
-                if (content is not null
-                    && (existing.Content is null
-                        || !string.Equals(existing.Content, content, StringComparison.Ordinal)))
+                if (action == PlannedFileAction.Create && existing.Action != PlannedFileAction.Modify
+                    && !(purpose == "Fichier de verrouillage npm" && existing.Purpose == purpose))
                 {
                     throw new InvalidOperationException(
                         $"Plusieurs opérations tentent de créer ou remplacer le fichier « {path} ».");
@@ -758,6 +812,13 @@ public static class ProjectGenerationPlanner
             }
             else
             {
+                if (positions.Keys.Any(existing =>
+                        existing.StartsWith(path + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                        || path.StartsWith(existing + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException($"Collision entre fichier et dossier : « {path} ».");
+                }
+
                 positions.Add(path, files.Count);
                 files.Add(new PlannedFile(path, action, purpose, content));
             }
@@ -778,6 +839,15 @@ public static class ProjectGenerationPlanner
         {
             switch (step)
             {
+                case CreateFileRecipeStep fileStep:
+                    Add(
+                        ReplaceProjectNameInPath(fileStep.FilePath, projectName),
+                        PlannedFileAction.Create,
+                        "Fichier déclaratif de la recette",
+                        RecipeVariableSubstitutor.CanSubstitute(fileStep.Content, variables)
+                            ? RecipeVariableSubstitutor.Substitute(fileStep.Content, variables)
+                            : null);
+                    break;
                 case CopyTemplateRecipeStep copyStep:
                     var template = recipe.Templates.FirstOrDefault(item =>
                         string.Equals(item.Id, copyStep.TemplateId, StringComparison.Ordinal));

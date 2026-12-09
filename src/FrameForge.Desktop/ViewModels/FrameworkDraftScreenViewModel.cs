@@ -1,6 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FrameForge.Core;
+using FrameForge.Infrastructure;
 using System.Collections.ObjectModel;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace FrameForge.Desktop.ViewModels;
 
@@ -9,6 +13,17 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
     public const int MaximumNameLength = 100;
     public const int MaximumDescriptionLength = 500;
     public const int MaximumLanguageLength = 64;
+    public const int MaximumFileContentLength = 64_000;
+    public const int MaximumVariableNameLength = 64;
+    public const int MaximumVariableValueLength = 16_000;
+    public const int MaximumPreviewLength = 128_000;
+    public const int MaximumVariableCount = 50;
+    public const int MaximumRecipeDraftFiles = 100;
+
+    private static readonly Regex PlaceholderPattern = new(@"\{\{([^{}]*)\}\}", RegexOptions.CultureInvariant);
+    private readonly Dictionary<string, string> fileContents = new(StringComparer.Ordinal);
+    private readonly LocalFrameworkRecipeStore? recipeStore;
+    private string? selectedFilePath;
 
     [ObservableProperty]
     private string name = string.Empty;
@@ -18,6 +33,29 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
 
     [ObservableProperty]
     private string language = string.Empty;
+
+    public IReadOnlyList<string> BaseGenerators { get; } = [".NET Web API", "Application Avalonia", "React / TypeScript"];
+
+    [ObservableProperty]
+    private FrameworkRecipeBase? selectedBaseGenerator;
+
+    public string? SelectedBaseGeneratorLabel
+    {
+        get => SelectedBaseGenerator is { } value ? BaseGenerators[(int)value] : null;
+        set => SelectedBaseGenerator = value is null ? null : value switch
+        {
+            ".NET Web API" => FrameworkRecipeBase.DotnetWebApi,
+            "Application Avalonia" => FrameworkRecipeBase.Avalonia,
+            "React / TypeScript" => FrameworkRecipeBase.React,
+            _ => null
+        };
+    }
+
+    partial void OnSelectedBaseGeneratorChanged(FrameworkRecipeBase? value)
+    {
+        MarkDraftChanged();
+        OnPropertyChanged(nameof(SelectedBaseGeneratorLabel));
+    }
 
     [ObservableProperty]
     private string filePathInput = string.Empty;
@@ -29,11 +67,46 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string fileStatus = "Aucun fichier dans le brouillon.";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasContentError))]
+    private string contentError = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVariableError))]
+    private string variableError = string.Empty;
+
+    [ObservableProperty]
+    private string variableNameInput = string.Empty;
+
+    [ObservableProperty]
+    private string variableValueInput = string.Empty;
+
+    [ObservableProperty]
+    private string content = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPreviewError))]
+    private string previewError = "Ajoutez un chemin de fichier pour afficher un aperçu.";
+
+    [ObservableProperty]
+    private string previewContent = string.Empty;
+
+    [ObservableProperty]
+    private string recipeStatus = "Le brouillon reste en mémoire : rien n’est encore enregistré ou exporté.";
+
+    [ObservableProperty]
+    private bool isSavingRecipe;
+
+    private bool hasSuccessfulTransfer;
+
     public ObservableCollection<string> Files { get; } = new();
 
-    public FrameworkDraftScreenViewModel(MainWindowViewModel shell)
+    public ObservableCollection<FrameworkDraftVariableViewModel> Variables { get; } = new();
+
+    public FrameworkDraftScreenViewModel(MainWindowViewModel shell, LocalFrameworkRecipeStore? recipeStore)
         : base(shell)
     {
+        this.recipeStore = recipeStore;
     }
 
     public override bool IsActive => Shell.IsFrameworkDraftPage;
@@ -53,7 +126,7 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
     public bool IsIdentityValid => !HasNameError && !HasDescriptionError && !HasLanguageError;
 
     public string IdentityStatus => IsIdentityValid
-        ? "Identité complète — ce brouillon n’est pas encore enregistré."
+        ? "Identité complète — le framework reste un brouillon ; seule une recette JSON peut être enregistrée."
         : "Complétez les trois champs pour renseigner l’identité du framework.";
 
     public bool HasFiles => Files.Count > 0;
@@ -61,6 +134,31 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
     public bool HasNoFiles => !HasFiles;
 
     public bool HasFilePathError => FilePathError.Length > 0;
+
+    public string? SelectedFilePath
+    {
+        get => selectedFilePath;
+        private set
+        {
+            if (selectedFilePath == value)
+            {
+                return;
+            }
+
+            selectedFilePath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool HasSelectedFile => SelectedFilePath is not null;
+
+    public bool HasContentError => ContentError.Length > 0;
+
+    public bool HasVariableError => VariableError.Length > 0;
+
+    public bool HasPreviewError => PreviewError.Length > 0;
+
+    public bool IsSavingOrExportingRecipe => IsSavingRecipe;
 
     [RelayCommand]
     private void AddFile()
@@ -79,6 +177,13 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
         }
 
         Files.Add(FilePathInput);
+        fileContents.Add(FilePathInput, string.Empty);
+        MarkDraftChanged();
+        if (SelectedFilePath is null)
+        {
+            SetSelectedFile(FilePathInput);
+        }
+
         FilePathInput = string.Empty;
         FilePathError = string.Empty;
         FileStatus = "Chemin ajouté au brouillon en mémoire uniquement.";
@@ -94,7 +199,28 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
             return;
         }
 
-        Files.RemoveAt(index);
+        if (string.Equals(SelectedFilePath, relativePath, StringComparison.Ordinal))
+        {
+            StoreCurrentContent();
+            fileContents.Remove(relativePath!);
+            Files.RemoveAt(index);
+            SelectedFilePath = null;
+            Content = string.Empty;
+            OnPropertyChanged(nameof(HasSelectedFile));
+            if (Files.Count > 0)
+            {
+                SetSelectedFile(Files[Math.Min(index, Files.Count - 1)]);
+            }
+        }
+        else
+        {
+            fileContents.Remove(relativePath!);
+            Files.RemoveAt(index);
+        }
+
+        ContentError = string.Empty;
+        UpdatePreview();
+        MarkDraftChanged();
         FileStatus = "Chemin retiré du brouillon en mémoire.";
         NotifyFileCollectionChanged();
     }
@@ -105,53 +231,138 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
     [RelayCommand(CanExecute = nameof(CanMoveFileDown))]
     private void MoveFileDown(string? relativePath) => MoveFile(relativePath, 1);
 
-    public static string ValidateRelativeFilePath(string? path)
+    [RelayCommand]
+    private void SelectFile(string? relativePath)
     {
-        if (string.IsNullOrWhiteSpace(path))
+        if (relativePath is not null && fileContents.ContainsKey(relativePath))
         {
-            return "Saisissez un chemin de fichier relatif.";
+            SetSelectedFile(relativePath);
+        }
+    }
+
+    [RelayCommand]
+    private void AddVariable()
+    {
+        var nameError = ValidateVariableName(VariableNameInput);
+        if (nameError.Length > 0)
+        {
+            VariableError = nameError;
+            return;
         }
 
-        if (path[0] is '/' or '\\'
-            || (path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':'))
+        if (Variables.Count >= MaximumVariableCount)
         {
-            return "Le chemin doit être relatif, sans racine ni lettre de lecteur.";
+            VariableError = $"Le brouillon ne peut pas contenir plus de {MaximumVariableCount} variables.";
+            return;
         }
 
-        var segments = path.Split('/');
-        foreach (var segment in segments)
+        if (Variables.Any(variable => string.Equals(variable.Name, VariableNameInput, StringComparison.Ordinal)))
         {
-            if (segment.Length == 0)
-            {
-                return "Le chemin ne peut pas contenir de segment vide.";
-            }
+            VariableError = "Une variable portant ce nom existe déjà.";
+            return;
+        }
 
-            if (segment is "." or "..")
-            {
-                return "Les segments « . » et « .. » ne sont pas autorisés.";
-            }
+        if (VariableValueInput.Length > MaximumVariableValueLength)
+        {
+            VariableError = $"Une valeur de variable ne peut pas dépasser {MaximumVariableValueLength} caractères.";
+            return;
+        }
 
-            if (segment[^1] == '.' || char.IsWhiteSpace(segment[^1]))
-            {
-                return "Un segment ne peut pas se terminer par un point ou un espace.";
-            }
+        var variable = new FrameworkDraftVariableViewModel(VariableNameInput, VariableValueInput);
+        variable.PropertyChanged += OnVariableChanged;
+        Variables.Add(variable);
+        MarkDraftChanged();
+        VariableNameInput = string.Empty;
+        VariableValueInput = string.Empty;
+        VariableError = string.Empty;
+        UpdatePreview();
+    }
 
-            if (segment.Any(character =>
-                    char.IsControl(character)
-                    || character is ':' or '*' or '?' or '"' or '<' or '>' or '|' or '\\'))
-            {
-                return "Le chemin contient un caractère interdit sur un système pris en charge.";
-            }
+    [RelayCommand]
+    private void RemoveVariable(string? name)
+    {
+        var variable = Variables.FirstOrDefault(item => item.Name == name);
+        if (variable is null)
+        {
+            return;
+        }
 
-            var deviceName = segment.Split('.')[0];
-            if (IsReservedDeviceName(deviceName))
-            {
-                return "Ce chemin utilise un nom de périphérique réservé sur Windows.";
-            }
+        variable.PropertyChanged -= OnVariableChanged;
+        Variables.Remove(variable);
+        MarkDraftChanged();
+        UpdatePreview();
+    }
+
+    public static string ValidateVariableName(string? name)
+    {
+        if (string.IsNullOrEmpty(name)
+            || name.Length > MaximumVariableNameLength
+            || !IsValidVariableIdentifier(name))
+        {
+            return $"Le nom doit commencer par une lettre ou « _ », ne contenir que des lettres ASCII, chiffres ou « _ », et ne pas dépasser {MaximumVariableNameLength} caractères.";
         }
 
         return string.Empty;
     }
+
+    [RelayCommand(CanExecute = nameof(CanSaveRecipe))]
+    private void SaveRecipe()
+    {
+        if (recipeStore is null)
+        {
+            RecipeStatus = "Le stockage local des recettes est indisponible ; le brouillon reste en mémoire.";
+            return;
+        }
+
+        IsSavingRecipe = true;
+        try
+        {
+            var recipe = CreateValidatedRecipe();
+            recipeStore.Save(recipe);
+            hasSuccessfulTransfer = true;
+            RecipeStatus = $"Recette « {recipe.Id} » enregistrée localement avec ses fichiers et métadonnées. Les valeurs des variables restent en mémoire.";
+        }
+        catch (Exception exception) when (IsRecipeOperationException(exception))
+        {
+            RecipeStatus = $"Impossible d’enregistrer la recette ; le brouillon reste en mémoire : {exception.Message}";
+        }
+        finally
+        {
+            IsSavingRecipe = false;
+        }
+    }
+
+    public void ExportToPath(string destinationPath)
+    {
+        if (recipeStore is null)
+        {
+            RecipeStatus = "Le stockage des recettes est indisponible ; le brouillon reste en mémoire.";
+            return;
+        }
+
+        IsSavingRecipe = true;
+        try
+        {
+            var recipe = CreateValidatedRecipe(allowExistingSavedRecipe: true);
+            recipeStore.Export(recipe, destinationPath);
+            hasSuccessfulTransfer = true;
+            RecipeStatus = $"Recette « {recipe.Id} » exportée avec ses fichiers et métadonnées. Les valeurs des variables restent en mémoire.";
+        }
+        catch (Exception exception) when (IsRecipeOperationException(exception))
+        {
+            RecipeStatus = $"Impossible d’exporter la recette ; le brouillon reste en mémoire : {exception.Message}";
+        }
+        finally
+        {
+            IsSavingRecipe = false;
+        }
+    }
+
+    public void ReportRecipePickerError(string message) =>
+        RecipeStatus = $"Sélecteur de fichiers indisponible ; le brouillon reste en mémoire : {message}";
+
+    public static string ValidateRelativeFilePath(string? path) =>
+        FrameworkRecipeBuilder.ValidateRelativeFilePath(path);
 
     private static string RequiredFieldError(string value, string label, int maximumLength)
     {
@@ -171,8 +382,30 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
 
     partial void OnLanguageChanged(string value) => OnIdentityFieldChanged();
 
+    partial void OnContentChanging(string value)
+    {
+        ContentError = value.Length > MaximumFileContentLength
+            ? $"Le contenu ne peut pas dépasser {MaximumFileContentLength} caractères."
+            : string.Empty;
+    }
+
+    partial void OnContentChanged(string value)
+    {
+        if (value.Length > MaximumFileContentLength)
+        {
+            Content = value[..MaximumFileContentLength];
+            ContentError = $"Le contenu a été limité à {MaximumFileContentLength} caractères.";
+            return;
+        }
+
+        StoreCurrentContent();
+        MarkDraftChanged();
+        UpdatePreview();
+    }
+
     private void OnIdentityFieldChanged()
     {
+        MarkDraftChanged();
         OnPropertyChanged(nameof(NameError));
         OnPropertyChanged(nameof(DescriptionError));
         OnPropertyChanged(nameof(LanguageError));
@@ -206,6 +439,7 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
         }
 
         Files.Move(index, destination);
+        MarkDraftChanged();
         FileStatus = "Ordre des chemins modifié dans le brouillon en mémoire.";
         NotifyFileCollectionChanged();
     }
@@ -219,13 +453,210 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
         MoveFileDownCommand.NotifyCanExecuteChanged();
     }
 
-    private static bool IsReservedDeviceName(string name)
+    private void SetSelectedFile(string path)
     {
-        var upperName = name.ToUpperInvariant();
-        return upperName is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$"
-            || (upperName.Length == 4
-                && (upperName.StartsWith("COM", StringComparison.Ordinal)
-                    || upperName.StartsWith("LPT", StringComparison.Ordinal))
-                && upperName[3] is >= '1' and <= '9');
+        StoreCurrentContent();
+        SelectedFilePath = path;
+        Content = fileContents[path];
+        ContentError = string.Empty;
+        OnPropertyChanged(nameof(HasSelectedFile));
+        UpdatePreview();
     }
+
+    private void StoreCurrentContent()
+    {
+        if (SelectedFilePath is not null)
+        {
+            fileContents[SelectedFilePath] = Content;
+        }
+    }
+
+    private void OnVariableChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(FrameworkDraftVariableViewModel.Value))
+        {
+            MarkDraftChanged();
+            UpdatePreview();
+        }
+    }
+
+    private bool CanSaveRecipe() => recipeStore is not null && !IsSavingRecipe;
+
+    private RecipeDefinition CreateValidatedRecipe(bool allowExistingSavedRecipe = false)
+    {
+        StoreCurrentContent();
+        if (HasContentError)
+        {
+            throw new InvalidDataException(ContentError);
+        }
+
+        if (fileContents.Count != Files.Count)
+        {
+            throw new InvalidDataException("La liste des chemins et les contenus du brouillon ne correspondent pas.");
+        }
+
+        var recipe = FrameworkRecipeBuilder.Build(
+            Name, Description, Language, SelectedBaseGenerator,
+            Files.Select(path => new FrameworkDraftFile(path, fileContents[path])).ToArray(),
+            Variables.Select(variable => new RecipeVariable(
+                variable.Name, "Variable déclarée dans le brouillon.", true, false)).ToArray());
+        var serializedRecipe = RecipeLoader.Serialize(recipe);
+        var existingLocalRecipe = recipeStore?.FindById(recipe.Id);
+        if (existingLocalRecipe is not null
+            && (!allowExistingSavedRecipe
+                || !serializedRecipe.AsSpan().SequenceEqual(RecipeLoader.Serialize(existingLocalRecipe))))
+        {
+            throw new InvalidDataException(
+                $"L’identifiant stable « {recipe.Id} » est déjà utilisé par une autre recette locale.");
+        }
+
+        return recipe;
+    }
+
+    private static bool HasMalformedVariableMarkers(string content)
+    {
+        var unmatchedContent = PlaceholderPattern.Replace(content, string.Empty);
+        if (unmatchedContent.Contains("{{", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        var openBraceCount = 0;
+        foreach (var character in unmatchedContent)
+        {
+            if (character == '{')
+            {
+                openBraceCount++;
+            }
+            else if (character == '}')
+            {
+                if (openBraceCount == 0)
+                {
+                    return true;
+                }
+
+                openBraceCount--;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsRecipeOperationException(Exception exception) =>
+        exception is IOException
+            or UnauthorizedAccessException
+            or ArgumentException
+            or InvalidDataException
+            or InvalidOperationException
+            or System.Text.Json.JsonException
+            or System.Security.SecurityException
+            or NotSupportedException;
+
+    private void MarkDraftChanged()
+    {
+        if (hasSuccessfulTransfer)
+        {
+            hasSuccessfulTransfer = false;
+            RecipeStatus = "Le brouillon a changé ; les modifications restent en mémoire jusqu’au prochain enregistrement ou export.";
+        }
+    }
+
+    partial void OnIsSavingRecipeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsSavingOrExportingRecipe));
+        SaveRecipeCommand.NotifyCanExecuteChanged();
+    }
+
+    private void UpdatePreview()
+    {
+        if (SelectedFilePath is null)
+        {
+            PreviewContent = string.Empty;
+            PreviewError = "Ajoutez un chemin de fichier pour afficher un aperçu.";
+            return;
+        }
+
+        var variables = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var variable in Variables)
+        {
+            var validationError = ValidateVariableName(variable.Name);
+            if (validationError.Length > 0)
+            {
+                SetPreviewError($"Variable « {variable.Name} » invalide : {validationError}");
+                return;
+            }
+
+            if (variable.Value.Length > MaximumVariableValueLength)
+            {
+                SetPreviewError($"La valeur de « {variable.Name} » dépasse la limite autorisée.");
+                return;
+            }
+
+            variables[variable.Name] = variable.Value;
+        }
+
+        var output = new StringBuilder(Math.Min(Content.Length, MaximumPreviewLength));
+        var previousIndex = 0;
+        foreach (Match match in PlaceholderPattern.Matches(Content))
+        {
+            var literalLength = match.Index - previousIndex;
+            if (output.Length + literalLength > MaximumPreviewLength)
+            {
+                SetPreviewError($"L’aperçu dépasse la limite de {MaximumPreviewLength} caractères.");
+                return;
+            }
+
+            output.Append(Content, previousIndex, literalLength);
+            var name = match.Groups[1].Value;
+            if (!IsValidVariableIdentifier(name))
+            {
+                SetPreviewError($"Le nom de variable « {name} » dans le contenu est invalide.");
+                return;
+            }
+
+            if (!variables.TryGetValue(name, out var value))
+            {
+                SetPreviewError($"La variable « {name} » n’est pas définie.");
+                return;
+            }
+
+            if (output.Length + value.Length > MaximumPreviewLength)
+            {
+                SetPreviewError($"L’aperçu dépasse la limite de {MaximumPreviewLength} caractères.");
+                return;
+            }
+
+            output.Append(value);
+            previousIndex = match.Index + match.Length;
+        }
+
+        var remainingLength = Content.Length - previousIndex;
+        if (output.Length + remainingLength > MaximumPreviewLength)
+        {
+            SetPreviewError($"L’aperçu dépasse la limite de {MaximumPreviewLength} caractères.");
+            return;
+        }
+
+        output.Append(Content, previousIndex, remainingLength);
+        if (HasMalformedVariableMarkers(Content))
+        {
+            SetPreviewError("Un marqueur de variable est mal formé ; utilisez {{nom_variable}}.");
+            return;
+        }
+
+        PreviewContent = output.ToString();
+        PreviewError = string.Empty;
+    }
+
+    private void SetPreviewError(string error)
+    {
+        PreviewContent = string.Empty;
+        PreviewError = error;
+    }
+
+    private static bool IsValidVariableIdentifier(string name) =>
+        name.Length > 0
+        && (char.IsAsciiLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsAsciiLetterOrDigit(character) || character == '_');
+
 }

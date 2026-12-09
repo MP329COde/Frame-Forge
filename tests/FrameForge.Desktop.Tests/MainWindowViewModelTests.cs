@@ -47,7 +47,9 @@ public sealed class MainWindowViewModelTests
         draft.Language = "C#";
 
         Assert.True(draft.IsIdentityValid);
-        Assert.Equal("Identité complète — ce brouillon n’est pas encore enregistré.", draft.IdentityStatus);
+        Assert.Equal(
+            "Identité complète — le framework reste un brouillon ; seule une recette JSON peut être enregistrée.",
+            draft.IdentityStatus);
     }
 
     [Fact]
@@ -162,7 +164,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.HomeScreen.IsActive);
         Assert.Equal(4, viewModel.CreateNavigationCount);
         Assert.Equal(4, viewModel.ManageNavigationCount);
-        Assert.Equal(3, viewModel.SystemNavigationCount);
+        Assert.Equal(6, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 

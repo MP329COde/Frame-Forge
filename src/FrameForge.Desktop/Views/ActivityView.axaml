@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.ActivityView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Journal local des générations. Seuls les types d’événements et leurs dates sont conservés."
+               Classes="muted" TextWrapping="Wrap"/>
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+      <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="Filtre des activités"/>
+      <Button Grid.Column="1" Classes="nav" Command="{Binding RefreshActivityCommand}"
+              IsEnabled="{Binding !IsBusy}">Actualiser</Button>
+      <Button Grid.Column="2" Classes="nav" Command="{Binding ClearActivityCommand}"
+              IsEnabled="{Binding CanClearActivity}">Effacer le journal</Button>
+    </Grid>
+    <TextBlock Text="{Binding ActivityStatus}" TextWrapping="Wrap"/>
+    <Border IsVisible="{Binding HasNoActivities}" Classes="card">
+      <TextBlock Text="Aucune activité à afficher." Classes="muted"/>
+    </Border>
+    <ListBox ItemsSource="{Binding Activities}" MaxHeight="{StaticResource ContentListMaxHeight}"
+             AutomationProperties.Name="Événements de génération">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:ActivityItemViewModel">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}"
+                Margin="{StaticResource InsetDependencyRow}">
+            <StackPanel Spacing="{StaticResource Gap3}">
+              <TextBlock Text="{Binding Event}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding OperationId}" Classes="caption muted"/>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding OccurredAt}" Classes="caption muted"
+                       VerticalAlignment="Center"/>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap8}">
+      <Button Classes="nav" Command="{Binding PreviousPageCommand}"
+              IsEnabled="{Binding CanGoToPreviousPage}">Précédent</Button>
+      <TextBlock Grid.Column="1" Text="{Binding PageStatus}" Classes="muted"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <Button Grid.Column="2" Classes="nav" Command="{Binding NextPageCommand}"
+              IsEnabled="{Binding CanGoToNextPage}">Suivant</Button>
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -36,7 +36,10 @@ public sealed record RecipeDefinition(
     IReadOnlyList<string> Modules,
     RecipeGenerator Generator,
     IReadOnlyList<RecipeTemplate> Templates,
-    IReadOnlyList<RecipeStep> Steps);
+    IReadOnlyList<RecipeStep> Steps,
+    RecipeMetadata? Metadata = null);
+
+public sealed record RecipeMetadata(string Description, string Language);
 
 public sealed record RecipeToolRequirement(
     RecipeTool Tool,
@@ -80,6 +83,7 @@ public sealed record CreateViteGenerator(
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(RunExecutableRecipeStep), "run-executable")]
 [JsonDerivedType(typeof(CopyTemplateRecipeStep), "copy-template")]
+[JsonDerivedType(typeof(CreateFileRecipeStep), "create-file")]
 [JsonDerivedType(typeof(SetStructuredValueRecipeStep), "set-structured-value")]
 [JsonDerivedType(typeof(AddPackageReferenceRecipeStep), "add-package-reference")]
 [JsonDerivedType(typeof(InitializeGitRecipeStep), "initialize-git")]
@@ -94,6 +98,8 @@ public sealed record RunExecutableRecipeStep(
 public sealed record CopyTemplateRecipeStep(
     string TemplateId,
     string DestinationPath) : RecipeStep;
+
+public sealed record CreateFileRecipeStep(string FilePath, string Content) : RecipeStep;
 
 public sealed record SetStructuredValueRecipeStep(
     string FilePath,

@@ -219,6 +219,10 @@ public partial class MainWindow : Window
                     viewModel.ToggleSidebarCommand.Execute(null);
                     eventArgs.Handled = true;
                     break;
+                case Key.J:
+                    viewModel.NavigateToTerminalCommand.Execute(null);
+                    eventArgs.Handled = true;
+                    break;
                 case Key.OemComma:
                     viewModel.OpenThemePaletteCommand.Execute(null);
                     eventArgs.Handled = true;

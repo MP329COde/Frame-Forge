@@ -22,6 +22,20 @@
     "version": { "$ref": "#/$defs/version" },
     "frameworkId": { "$ref": "#/$defs/id" },
     "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "metadata": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["description", "language"],
+          "properties": {
+            "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "language": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "supportLevel": { "enum": ["verified", "experimental", "reference"] },
     "requiredTools": {
       "type": "array",
@@ -54,6 +68,7 @@
         "oneOf": [
           { "$ref": "#/$defs/runExecutableStep" },
           { "$ref": "#/$defs/copyTemplateStep" },
+          { "$ref": "#/$defs/createFileStep" },
           { "$ref": "#/$defs/setStructuredValueStep" },
           { "$ref": "#/$defs/addPackageReferenceStep" },
           { "$ref": "#/$defs/initializeGitStep" }
@@ -63,6 +78,16 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "createFileStep": {
+      "type": "object",
+      "required": ["kind", "filePath", "content"],
+      "properties": {
+        "kind": { "const": "create-file" },
+        "filePath": { "$ref": "#/$defs/projectNameRelativePath" },
+        "content": { "type": "string", "maxLength": 64000, "not": { "pattern": "\\u0000" } }
+      },
+      "additionalProperties": false
+    },
     "id": {
       "type": "string",
       "maxLength": 80,
@@ -108,7 +133,14 @@
       "minLength": 1,
       "maxLength": 260,
       "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\\\)[^:]+$",
-      "not": { "pattern": "[\\u0000-\\u001F\\u007F]" }
+      "not": {
+        "anyOf": [
+          { "pattern": "[\\u0000-\\u001F\\u007F*?\"<>|]" },
+          { "pattern": "[.\\s](?:/|$)" },
+          { "pattern": "(?:^|/)[.]([gG][iI][tT])(?:/|$)" },
+          { "pattern": "(?:^|/)(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:[.]|/|$)" }
+        ]
+      }
     },
     "relativePath": {
       "allOf": [
@@ -126,7 +158,7 @@
       "type": "object",
       "required": ["id", "description", "required", "secret"],
       "properties": {
-        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$", "maxLength": 64 },
+        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "maxLength": 64 },
         "description": { "type": "string", "minLength": 1, "maxLength": 500 },
         "required": { "type": "boolean" },
         "secret": { "type": "boolean" }

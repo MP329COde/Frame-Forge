@@ -180,7 +180,7 @@ public sealed class LocalProjectGenerator
                     standardError);
             }
 
-            if (string.Equals(plan.TemplateId, "react", StringComparison.Ordinal))
+            if (plan.Recipe.Generator is CreateViteGenerator)
             {
                 await SetReactPackageNameAsync(plan, cancellationToken);
             }
@@ -965,9 +965,11 @@ public sealed class LocalProjectGenerator
 
         var expectedTarget = Path.GetFullPath(Path.Combine(parentDirectory, plan.ProjectName));
         var expectedPlan = ProjectGenerationPlanner.CreatePlan(
-            plan.TemplateId,
+            plan.Recipe,
             plan.ProjectName,
-            parentDirectory);
+            parentDirectory,
+            variableValues: plan.Variables.Where(variable => variable.IsProvided && variable.Value is not null)
+                .ToDictionary(variable => variable.Definition.Id, variable => variable.Value!, StringComparer.Ordinal));
         var pathComparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
