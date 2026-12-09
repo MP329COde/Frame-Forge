@@ -563,7 +563,7 @@ public sealed class MainWindowViewModelTests
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = outputDirectory;
 
-            viewModel.PreviewProjectPlanCommand.Execute(null);
+            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
 
             Assert.True(viewModel.HasPlanPreview);
             Assert.False(viewModel.CanGenerateProject);
@@ -616,7 +616,7 @@ public sealed class MainWindowViewModelTests
             var viewModel = CreateViewModel(service);
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = outputDirectory;
-            viewModel.PreviewProjectPlanCommand.Execute(null);
+            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
             viewModel.IsPlanReviewed = true;
 
             var logUpdated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -862,7 +862,7 @@ public sealed class MainWindowViewModelTests
             await viewModel.LoadProjectHistoryAsync();
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = directory;
-            viewModel.PreviewProjectPlanCommand.Execute(null);
+            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
             viewModel.IsPlanReviewed = true;
             using (var blocker = new SqliteConnection(new SqliteConnectionStringBuilder
             {
@@ -891,7 +891,7 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void NetworkTemplateRequiresSeparateExplicitPermission()
+    public async Task NetworkTemplateRequiresSeparateExplicitPermission()
     {
         var outputDirectory = CreateTemporaryDirectory();
         try
@@ -902,7 +902,7 @@ public sealed class MainWindowViewModelTests
             viewModel.SelectedTemplate = viewModel.AvailableTemplates
                 .Single(template => template.Framework.Id == "react");
 
-            viewModel.PreviewProjectPlanCommand.Execute(null);
+            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
             viewModel.IsPlanReviewed = true;
 
             Assert.True(viewModel.IsNetworkTemplate);
@@ -919,7 +919,7 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void ChangingProjectInputsInvalidatesTheReviewedPlan()
+    public async Task ChangingProjectInputsInvalidatesTheReviewedPlan()
     {
         var outputDirectory = CreateTemporaryDirectory();
         try
@@ -927,7 +927,7 @@ public sealed class MainWindowViewModelTests
             var viewModel = CreateViewModel();
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = outputDirectory;
-            viewModel.PreviewProjectPlanCommand.Execute(null);
+            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
             viewModel.IsPlanReviewed = true;
 
             Assert.True(viewModel.CanGenerateProject);

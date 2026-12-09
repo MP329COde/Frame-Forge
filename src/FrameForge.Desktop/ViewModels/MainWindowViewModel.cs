@@ -378,6 +378,7 @@ public partial class MainWindowViewModel : ObservableObject
         && pendingPlan is not null
         && pendingPlan.ModuleResolutionSucceeded
         && pendingPlan.Modules.Count == 0
+        && !pendingPlan.HasUnimplementedRecipeSteps
         && IsPlanReviewed
         && (!pendingPlan.RequiresNetwork || AllowNetworkAccess);
 
@@ -782,13 +783,25 @@ public partial class MainWindowViewModel : ObservableObject
     public int FavoriteCount => favoriteFrameworkIds.Count;
 
     [RelayCommand(CanExecute = nameof(CanPreviewProjectPlan))]
-    private void PreviewProjectPlan()
+    private async Task PreviewProjectPlanAsync(CancellationToken cancellationToken)
     {
+        pendingPlan = null;
+        IsPlanReviewed = false;
+        PlanPreviewText = string.Empty;
+        GenerationMessage = "Vérification des prérequis de la recette…";
+        StatusText = "Vérification des outils requis.";
+        OnPropertyChanged(nameof(HasPlanPreview));
+        OnPropertyChanged(nameof(HasGenerationMessage));
+        OnPropertyChanged(nameof(CanGenerateProject));
+        GenerateProjectCommand.NotifyCanExecuteChanged();
+
         try
         {
             var templateId = SelectedTemplate?.Framework.Id
                 ?? throw new InvalidOperationException("Sélectionnez un framework avant de préparer le plan.");
             var plan = ProjectGenerationPlanner.CreatePlan(templateId, NewProjectName, OutputDirectory);
+            var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
+            plan = plan.WithToolChecks(toolChecks);
             if (!Directory.Exists(OutputDirectory))
             {
                 throw new DirectoryNotFoundException($"Le dossier de sortie n'existe pas : {OutputDirectory}");
@@ -808,11 +821,19 @@ public partial class MainWindowViewModel : ObservableObject
             GenerationMessage = "Vérifiez la destination et les opérations ci-dessous avant de confirmer.";
             StatusText = "Plan prêt à vérifier.";
         }
+        catch (OperationCanceledException)
+        {
+            pendingPlan = null;
+            PlanPreviewText = string.Empty;
+            GenerationMessage = "La vérification des prérequis a été annulée.";
+            StatusText = "Le plan n'a pas été préparé.";
+        }
         catch (Exception exception) when (
             exception is ArgumentException
                 or NotSupportedException
                 or IOException
-                or UnauthorizedAccessException)
+                or UnauthorizedAccessException
+                or InvalidOperationException)
         {
             pendingPlan = null;
             PlanPreviewText = string.Empty;
@@ -1368,12 +1389,45 @@ public partial class MainWindowViewModel : ObservableObject
         {
             $"Modèle : {plan.TemplateId}",
             $"Destination : {plan.TargetPath}",
-            $"Exécutable autorisé : {plan.Executable}",
-            "Arguments transmis séparément :"
+            "Commandes prévues :"
         };
-        lines.AddRange(plan.Arguments.Select((argument, index) => $"  {index + 1}. {argument}"));
-        lines.Add("Fichiers attendus :");
-        lines.AddRange(plan.ExpectedFiles.Select(file => $"  • {file}"));
+        foreach (var command in plan.Commands)
+        {
+            lines.Add($"  {command.Executable} — {command.Purpose}");
+            lines.AddRange(command.Arguments.Select((argument, index) => $"    {index + 1}. {argument}"));
+            if (command.RequiresNetwork)
+            {
+                lines.Add("    Accès réseau requis.");
+            }
+        }
+
+        lines.Add("Fichiers créés ou modifiés :");
+        lines.AddRange(plan.Files.Select(file =>
+            $"  {ProjectPlanLabels.FileAction(file.Action)} : {file.Path} — {file.Purpose}"));
+        lines.Add("Outils requis :");
+        lines.AddRange(plan.Tools.Select(tool =>
+            $"  {ProjectPlanLabels.Tool(tool.Tool)} — {ProjectPlanLabels.ToolStatus(tool.Status)} : {tool.Details}"));
+        lines.Add("Paquets :");
+        lines.AddRange(plan.Packages.Select(package =>
+        {
+            var manager = package.Manager is { } packageManager
+                ? ProjectPlanLabels.PackageManager(packageManager)
+                : "gestionnaire non déclaré";
+            return $"  {package.PackageId}@{package.Version} ({manager}) — {package.Source}";
+        }));
+        lines.Add("Variables déclarées :");
+        lines.AddRange(plan.Variables.Select(variable =>
+        {
+            var definition = variable.Definition;
+            var value = definition.Secret
+                ? "valeur secrète masquée"
+                : variable.IsProvided
+                    ? $"valeur : {variable.Value}"
+                    : "valeur non fournie";
+            return $"  {definition.Id} — {definition.Description}; {(definition.Required ? "obligatoire" : "facultative")}, {(definition.Secret ? "secrète" : "non secrète")}; {value}";
+        }));
+        lines.Add("Accès réseau :");
+        lines.AddRange(plan.NetworkAccesses.Select(access => $"  {access}"));
         foreach (var module in plan.Modules)
         {
             lines.Add($"Module : {module.Definition.Name} — {module.Explanation}");
@@ -1384,16 +1438,9 @@ public partial class MainWindowViewModel : ObservableObject
             lines.Add($"Problème de module : {issue.Message}");
         }
 
-        if (plan.Modules.Count > 0)
-        {
-            lines.Add("Les opérations déclaratives des modules ne sont pas encore exécutées.");
-        }
-
-        lines.Add("Le téléchargement de dépendances du projet n'est pas automatique.");
-        if (plan.RequiresNetwork)
-        {
-            lines.Add("Ce modèle télécharge create-vite@9.4.0 depuis npm.");
-        }
+        lines.Add("Risques et limites :");
+        lines.AddRange(plan.Risks.Select(risk => $"  {risk.Message}"));
+        lines.Add("Le téléchargement des dépendances du projet n'est pas automatique.");
 
         return string.Join(Environment.NewLine, lines);
     }

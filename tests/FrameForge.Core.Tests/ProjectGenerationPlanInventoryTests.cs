@@ -1,0 +1,63 @@
+using FrameForge.Core;
+using Xunit;
+
+namespace FrameForge.Core.Tests;
+
+public sealed class ProjectGenerationPlanInventoryTests
+{
+    [Theory]
+    [InlineData("asp-net-core", "DemoApi")]
+    [InlineData("avalonia", "DemoDesktop")]
+    [InlineData("react", "DemoWeb")]
+    public void PlanInventoriesCommandsFilesToolsAndRisks(string templateId, string projectName)
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            templateId,
+            projectName,
+            Path.Combine(Path.GetTempPath(), "frameforge-plan-inventory"));
+
+        Assert.NotEmpty(plan.Commands);
+        Assert.Equal(plan.Executable, plan.Commands[0].Executable);
+        Assert.Equal(plan.Arguments, plan.Commands[0].Arguments);
+        Assert.NotEmpty(plan.Files);
+        Assert.All(plan.ExpectedFiles, expected =>
+            Assert.Contains(plan.Files, file => file.Path == expected));
+        Assert.NotEmpty(plan.Tools);
+        Assert.All(plan.Tools, tool => Assert.Equal(PlannedToolStatus.NotChecked, tool.Status));
+        var plannedProjectName = Assert.Single(
+            plan.Variables,
+            variable => variable.Definition.Id == "projectName");
+        Assert.True(plannedProjectName.IsProvided);
+        Assert.Equal(projectName, plannedProjectName.Value);
+        Assert.NotNull(plan.Packages);
+        Assert.NotNull(plan.Variables);
+        Assert.NotNull(plan.NetworkAccesses);
+        Assert.NotNull(plan.Risks);
+    }
+
+    [Fact]
+    public void ToolChecksDistinguishMissingToolsFromFailedChecks()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "DemoApi",
+            Path.Combine(Path.GetTempPath(), "frameforge-plan-tool-checks"));
+        var tool = Assert.IsType<PlannedTool>(plan.Tools.First());
+
+        var missingPlan = plan.WithToolChecks(new Dictionary<RecipeTool, RecipeToolCheckResult>
+        {
+            [tool.Tool] = new(Array.Empty<string>(), "Outil absent.", IsMissing: true)
+        });
+
+        Assert.Equal(PlannedToolStatus.Missing, Assert.Single(missingPlan.MissingTools).Status);
+        Assert.Equal("Outil absent.", missingPlan.MissingTools[0].Details);
+
+        var failedPlan = plan.WithToolChecks(new Dictionary<RecipeTool, RecipeToolCheckResult>
+        {
+            [tool.Tool] = new(Array.Empty<string>(), "Le processus a expiré.")
+        });
+
+        Assert.Equal(PlannedToolStatus.CheckFailed, Assert.Single(failedPlan.MissingTools).Status);
+        Assert.Contains(failedPlan.Risks, risk => risk.Message.Contains("a expiré", StringComparison.Ordinal));
+    }
+}

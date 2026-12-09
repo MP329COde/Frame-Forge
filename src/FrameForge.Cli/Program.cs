@@ -662,6 +662,8 @@ internal static class Program
         try
         {
             plan = ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory);
+            var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools);
+            plan = plan.WithToolChecks(toolChecks);
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
         {
@@ -682,6 +684,72 @@ internal static class Program
         }
 
         DisplayPlan(plan, framework.SupportLevel);
+        AnsiConsole.MarkupLine("[bold]Commandes prévues :[/]");
+        foreach (var command in plan.Commands)
+        {
+            AnsiConsole.MarkupLine($"  {Markup.Escape(command.Executable)} — {Markup.Escape(command.Purpose)}");
+            foreach (var argument in command.Arguments)
+            {
+                AnsiConsole.MarkupLine($"    {Markup.Escape(argument)}");
+            }
+
+            if (command.RequiresNetwork)
+            {
+                AnsiConsole.MarkupLine("    Accès réseau requis.");
+            }
+        }
+
+        AnsiConsole.MarkupLine("[bold]Fichiers créés ou modifiés :[/]");
+        foreach (var file in plan.Files)
+        {
+            AnsiConsole.MarkupLine(
+                $"  {ProjectPlanLabels.FileAction(file.Action)} : {Markup.Escape(file.Path)} — {Markup.Escape(file.Purpose)}");
+        }
+
+        AnsiConsole.MarkupLine("[bold]Outils requis :[/]");
+        foreach (var tool in plan.Tools)
+        {
+            AnsiConsole.MarkupLine(
+                $"  {ProjectPlanLabels.Tool(tool.Tool)} : {ProjectPlanLabels.ToolStatus(tool.Status)} — {Markup.Escape(tool.Details ?? "Disponibilité non vérifiée.")}");
+        }
+
+        AnsiConsole.MarkupLine("[bold]Paquets :[/]");
+        foreach (var package in plan.Packages)
+        {
+            var manager = package.Manager is { } packageManager
+                ? ProjectPlanLabels.PackageManager(packageManager)
+                : "gestionnaire non déclaré";
+            AnsiConsole.MarkupLine(
+                $"  {Markup.Escape(package.PackageId)}@{Markup.Escape(package.Version)} ({Markup.Escape(manager)}) — {Markup.Escape(package.Source)}");
+        }
+
+        AnsiConsole.MarkupLine("[bold]Variables déclarées :[/]");
+        foreach (var variable in plan.Variables)
+        {
+            var definition = variable.Definition;
+            var requirement = definition.Required ? "obligatoire" : "facultative";
+            var visibility = definition.Secret ? "secrète" : "non secrète";
+            var value = definition.Secret
+                ? "valeur secrète masquée"
+                : variable.IsProvided
+                    ? $"valeur : {variable.Value}"
+                    : "valeur non fournie";
+            AnsiConsole.MarkupLine(
+                $"  {Markup.Escape(definition.Id)} — {Markup.Escape(definition.Description)}; {requirement}, {visibility}; {Markup.Escape(value)}");
+        }
+
+        AnsiConsole.MarkupLine("[bold]Accès réseau :[/]");
+        foreach (var access in plan.NetworkAccesses)
+        {
+            AnsiConsole.MarkupLine($"  {Markup.Escape(access)}");
+        }
+
+        AnsiConsole.MarkupLine("[bold]Risques et limites :[/]");
+        foreach (var risk in plan.Risks)
+        {
+            AnsiConsole.MarkupLine($"  {Markup.Escape(risk.Message)}");
+        }
+
         if (dryRun)
         {
             AnsiConsole.MarkupLine("Simulation terminée ; aucun fichier n'a été créé.");
@@ -776,7 +844,7 @@ internal static class Program
         AnsiConsole.MarkupLine($"Destination : {Markup.Escape(plan.TargetPath)}");
         AnsiConsole.MarkupLine(
             plan.RequiresNetwork
-                ? "Ce plan télécharge create-vite@9.4.0 depuis npm ; les dépendances du projet ne seront pas téléchargées."
+                ? "Ce plan demande un accès réseau déclaré ; consultez l'inventaire ci-dessous."
                 : "Ce plan n'accède pas au réseau ; les dépendances du projet ne seront pas restaurées.");
         AnsiConsole.MarkupLine("Aucune commande shell n'est utilisée.");
 

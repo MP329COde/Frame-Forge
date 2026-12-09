@@ -6,6 +6,99 @@ public sealed record PlannedModule(
     IReadOnlyList<string> RequiredBy,
     string Explanation);
 
+public enum PlannedToolStatus
+{
+    NotChecked,
+    Available,
+    Missing,
+    Incompatible,
+    CheckFailed
+}
+
+public sealed record RecipeToolCheckResult(
+    IReadOnlyList<string> DetectedVersions,
+    string? Error = null,
+    bool IsMissing = false);
+
+public sealed record PlannedTool(
+    RecipeTool Tool,
+    IReadOnlyList<RecipeVersionRange> RequiredVersionRanges,
+    IReadOnlyList<string> DetectedVersions,
+    PlannedToolStatus Status,
+    string? Details);
+
+public sealed record PlannedCommand(
+    string Executable,
+    IReadOnlyList<string> Arguments,
+    bool RequiresNetwork,
+    string Purpose);
+
+public enum PlannedFileAction
+{
+    Create,
+    Modify,
+    CreateAndModify
+}
+
+public sealed record PlannedFile(
+    string Path,
+    PlannedFileAction Action,
+    string Purpose);
+
+public sealed record PlannedPackage(
+    string PackageId,
+    string Version,
+    RecipePackageManager? Manager,
+    string Source);
+
+public sealed record PlannedVariable(
+    RecipeVariable Definition,
+    string? Value,
+    bool IsProvided);
+
+public sealed record PlannedRisk(string Message);
+
+public static class ProjectPlanLabels
+{
+    public static string Tool(RecipeTool tool) =>
+        tool switch
+        {
+            RecipeTool.Dotnet => ".NET",
+            RecipeTool.Npm => "npm",
+            RecipeTool.Git => "Git",
+            RecipeTool.Node => "Node.js",
+            _ => throw new ArgumentOutOfRangeException(nameof(tool))
+        };
+
+    public static string PackageManager(RecipePackageManager manager) =>
+        manager switch
+        {
+            RecipePackageManager.Dotnet => ".NET",
+            RecipePackageManager.Npm => "npm",
+            _ => throw new ArgumentOutOfRangeException(nameof(manager))
+        };
+
+    public static string ToolStatus(PlannedToolStatus status) =>
+        status switch
+        {
+            PlannedToolStatus.NotChecked => "non vérifié",
+            PlannedToolStatus.Available => "disponible",
+            PlannedToolStatus.Missing => "absent",
+            PlannedToolStatus.Incompatible => "version incompatible",
+            PlannedToolStatus.CheckFailed => "échec de vérification",
+            _ => throw new ArgumentOutOfRangeException(nameof(status))
+        };
+
+    public static string FileAction(PlannedFileAction action) =>
+        action switch
+        {
+            PlannedFileAction.Create => "création",
+            PlannedFileAction.Modify => "modification",
+            PlannedFileAction.CreateAndModify => "création puis modification",
+            _ => throw new ArgumentOutOfRangeException(nameof(action))
+        };
+}
+
 public sealed class ProjectGenerationPlan
 {
     internal ProjectGenerationPlan(
@@ -18,7 +111,15 @@ public sealed class ProjectGenerationPlan
         IReadOnlyList<string> expectedFiles,
         bool requiresNetwork,
         IReadOnlyList<PlannedModule> modules,
-        IReadOnlyList<ModuleResolutionIssue> moduleIssues)
+        IReadOnlyList<ModuleResolutionIssue> moduleIssues,
+        IReadOnlyList<PlannedCommand> commands,
+        IReadOnlyList<PlannedFile> files,
+        IReadOnlyList<PlannedPackage> packages,
+        IReadOnlyList<PlannedTool> tools,
+        IReadOnlyList<PlannedVariable> variables,
+        IReadOnlyList<string> networkAccesses,
+        IReadOnlyList<PlannedRisk> risks,
+        IReadOnlyList<RecipeStep> recipeSteps)
     {
         TemplateId = templateId;
         ProjectName = projectName;
@@ -30,6 +131,14 @@ public sealed class ProjectGenerationPlan
         RequiresNetwork = requiresNetwork;
         Modules = modules;
         ModuleIssues = moduleIssues;
+        Commands = commands;
+        Files = files;
+        Packages = packages;
+        Tools = tools;
+        Variables = variables;
+        NetworkAccesses = networkAccesses;
+        Risks = risks;
+        RecipeSteps = recipeSteps;
     }
 
     public string TemplateId { get; }
@@ -53,6 +162,141 @@ public sealed class ProjectGenerationPlan
     public IReadOnlyList<ModuleResolutionIssue> ModuleIssues { get; }
 
     public bool ModuleResolutionSucceeded => ModuleIssues.Count == 0;
+
+    public IReadOnlyList<PlannedCommand> Commands { get; }
+
+    public IReadOnlyList<PlannedFile> Files { get; }
+
+    public IReadOnlyList<PlannedPackage> Packages { get; }
+
+    public IReadOnlyList<PlannedTool> Tools { get; }
+
+    public IReadOnlyList<PlannedTool> MissingTools =>
+        Tools.Where(tool => tool.Status is PlannedToolStatus.Missing
+            or PlannedToolStatus.Incompatible
+            or PlannedToolStatus.CheckFailed).ToArray();
+
+    public IReadOnlyList<PlannedVariable> Variables { get; }
+
+    public IReadOnlyList<string> NetworkAccesses { get; }
+
+    public IReadOnlyList<PlannedRisk> Risks { get; }
+
+    public IReadOnlyList<RecipeStep> RecipeSteps { get; }
+
+    public bool HasUnimplementedRecipeSteps => RecipeSteps.Count > 0;
+
+    public ProjectGenerationPlan WithToolChecks(
+        IReadOnlyDictionary<RecipeTool, RecipeToolCheckResult> toolChecks)
+    {
+        ArgumentNullException.ThrowIfNull(toolChecks);
+
+        var checkedTools = Tools.Select(tool =>
+        {
+            if (!toolChecks.TryGetValue(tool.Tool, out var check))
+            {
+                return tool;
+            }
+
+            if (!string.IsNullOrWhiteSpace(check.Error))
+            {
+                return tool with
+                {
+                    DetectedVersions = check.DetectedVersions,
+                    Status = check.IsMissing ? PlannedToolStatus.Missing : PlannedToolStatus.CheckFailed,
+                    Details = check.Error
+                };
+            }
+
+            if (check.DetectedVersions.Count == 0)
+            {
+                return tool with
+                {
+                    DetectedVersions = check.DetectedVersions,
+                    Status = PlannedToolStatus.Missing,
+                    Details = "Aucune version détectée."
+                };
+            }
+
+            if (tool.RequiredVersionRanges.Count == 0
+                || check.DetectedVersions.Any(version =>
+                    tool.RequiredVersionRanges.Any(range => IsVersionInRange(version, range))))
+            {
+                return tool with
+                {
+                    DetectedVersions = check.DetectedVersions,
+                    Status = PlannedToolStatus.Available,
+                    Details = $"Disponible : {string.Join(", ", check.DetectedVersions)}"
+                };
+            }
+
+            return tool with
+            {
+                DetectedVersions = check.DetectedVersions,
+                Status = PlannedToolStatus.Incompatible,
+                Details = $"Version détectée incompatible : {string.Join(", ", check.DetectedVersions)}."
+            };
+        }).ToArray();
+
+        var risks = Risks.Concat(checkedTools
+            .Where(tool => tool.Status is PlannedToolStatus.Missing
+                or PlannedToolStatus.Incompatible
+                or PlannedToolStatus.CheckFailed)
+            .Select(tool => new PlannedRisk(
+                $"Outil {tool.Tool} : {tool.Details ?? "prérequis non satisfait"}")))
+            .Distinct()
+            .ToArray();
+
+        return new ProjectGenerationPlan(
+            TemplateId,
+            ProjectName,
+            TargetPath,
+            StagingPath,
+            Executable,
+            Arguments,
+            ExpectedFiles,
+            RequiresNetwork,
+            Modules,
+            ModuleIssues,
+            Commands,
+            Files,
+            Packages,
+            Array.AsReadOnly(checkedTools),
+            Variables,
+            NetworkAccesses,
+            Array.AsReadOnly(risks),
+            RecipeSteps);
+    }
+
+    private static bool IsVersionInRange(string value, RecipeVersionRange range)
+    {
+        if (!Version.TryParse(value, out var version))
+        {
+            return false;
+        }
+
+        if (range.MinimumVersion is not null
+            && Version.TryParse(range.MinimumVersion, out var minimum))
+        {
+            var comparison = version.CompareTo(minimum);
+            if (comparison < 0 || (comparison == 0 && !range.IncludeMinimum))
+            {
+                return false;
+            }
+        }
+
+        if (range.MaximumVersion is not null
+            && Version.TryParse(range.MaximumVersion, out var maximum))
+        {
+            var comparison = version.CompareTo(maximum);
+            if (comparison > 0 || (comparison == 0 && !range.IncludeMaximum))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
 
 public static class ProjectGenerationPlanner
@@ -138,7 +382,7 @@ public static class ProjectGenerationPlanner
             .ToArray();
 
         var stagingPath = Path.Combine(fullOutputDirectory, $".{projectName}.frameforge-{Guid.NewGuid():N}.tmp");
-        var (executable, arguments, expectedFiles, requiresNetwork) = recipe.Generator switch
+        var (executable, arguments, expectedFiles, generatorRequiresNetwork) = recipe.Generator switch
         {
             DotnetTemplateGenerator generator =>
                 ("dotnet", new[]
@@ -168,6 +412,136 @@ public static class ProjectGenerationPlanner
             _ => throw new NotSupportedException($"Le générateur de « {recipe.Id} » n'est pas pris en charge.")
         };
 
+        var plannedCommands = new List<PlannedCommand>
+        {
+            new(executable, Array.AsReadOnly(arguments), generatorRequiresNetwork, "Générateur de la recette")
+        };
+        plannedCommands.AddRange(recipe.Steps.OfType<RunExecutableRecipeStep>().Select(step =>
+            new PlannedCommand(
+                GetExecutable(step.Tool),
+                step.Arguments,
+                step.RequiresNetwork,
+                $"Étape déclarative « {step.Tool} »")));
+
+        var toolRequirements = new Dictionary<RecipeTool, List<RecipeVersionRange>>();
+        foreach (var requirement in recipe.RequiredTools)
+        {
+            AddToolRequirement(toolRequirements, requirement.Tool, requirement.VersionRanges);
+        }
+
+        AddToolRequirement(
+            toolRequirements,
+            recipe.Generator is DotnetTemplateGenerator ? RecipeTool.Dotnet : RecipeTool.Npm,
+            []);
+        if (recipe.Generator is CreateViteGenerator)
+        {
+            AddToolRequirement(toolRequirements, RecipeTool.Node, []);
+        }
+
+        foreach (var step in recipe.Steps)
+        {
+            if (step is RunExecutableRecipeStep executableStep)
+            {
+                AddToolRequirement(toolRequirements, executableStep.Tool, []);
+            }
+            else if (step is AddPackageReferenceRecipeStep packageStep)
+            {
+                AddToolRequirement(toolRequirements, GetTool(packageStep.Manager), []);
+            }
+        }
+
+        var plannedTools = toolRequirements
+            .OrderBy(item => item.Key)
+            .Select(item => new PlannedTool(
+                item.Key,
+                Array.AsReadOnly(item.Value.Distinct().ToArray()),
+                Array.Empty<string>(),
+                PlannedToolStatus.NotChecked,
+                "Disponibilité non vérifiée."))
+            .ToArray();
+        var plannedPackages = recipe.Steps
+            .OfType<AddPackageReferenceRecipeStep>()
+            .Select(step => new PlannedPackage(
+                step.PackageId,
+                step.Version,
+                step.Manager,
+                "Étape de recette"))
+            .Concat(plannedModules.SelectMany(module => module.Definition.Operations
+                .Where(operation => operation.Kind == ModuleOperationKind.AddPackageReference)
+                .Select(operation => new PlannedPackage(
+                    operation.Target,
+                    operation.Value,
+                    null,
+                    $"Module {module.Definition.Name}"))))
+            .ToArray();
+        var plannedFiles = BuildPlannedFiles(recipe, expectedFiles, projectName, plannedModules);
+        var plannedVariables = recipe.Variables
+            .Select(variable =>
+            {
+                var isProjectName = string.Equals(variable.Id, "projectName", StringComparison.Ordinal);
+                var hasValue = isProjectName && !variable.Secret;
+                return new PlannedVariable(
+                    variable,
+                    hasValue ? projectName : null,
+                    hasValue);
+            })
+            .ToArray();
+        var networkAccesses = new List<string>();
+        if (generatorRequiresNetwork)
+        {
+            networkAccesses.Add(recipe.Generator is CreateViteGenerator vite
+                ? $"npm : téléchargement de create-vite@{vite.PackageVersion}"
+                : "Le générateur de la recette nécessite un accès réseau.");
+        }
+
+        networkAccesses.AddRange(recipe.Steps
+            .OfType<RunExecutableRecipeStep>()
+            .Where(step => step.RequiresNetwork)
+            .Select(step => $"Étape {step.Tool} : accès réseau déclaré."));
+        networkAccesses.AddRange(plannedPackages.Select(package =>
+        {
+            var manager = package.Manager
+                ?? (recipe.Generator is DotnetTemplateGenerator
+                    ? RecipePackageManager.Dotnet
+                    : RecipePackageManager.Npm);
+            return manager == RecipePackageManager.Dotnet
+                ? $"NuGet : téléchargement du paquet {package.PackageId}@{package.Version}"
+                : $"npm : téléchargement du paquet {package.PackageId}@{package.Version}";
+        }));
+        var requiresNetwork = generatorRequiresNetwork
+            || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)
+            || plannedPackages.Length > 0;
+        var plannedRisks = new List<PlannedRisk>();
+        if (requiresNetwork)
+        {
+            plannedRisks.Add(new PlannedRisk("La génération nécessite un accès réseau déclaré dans le plan."));
+        }
+
+        if (recipe.SupportLevel != FrameworkSupportLevel.Verified)
+        {
+            plannedRisks.Add(new PlannedRisk("Cette recette n'est pas vérifiée sur toutes les plateformes."));
+        }
+
+        if (plannedVariables.Any(variable => variable.Definition.Required && !variable.IsProvided))
+        {
+            plannedRisks.Add(new PlannedRisk("Des variables obligatoires doivent être renseignées avant l'exécution des étapes."));
+        }
+
+        if (plannedVariables.Any(variable => variable.Definition.Secret))
+        {
+            plannedRisks.Add(new PlannedRisk("Les variables secrètes ne sont pas incluses dans le plan ni dans les fichiers de manifeste."));
+        }
+
+        if (plannedModules.Length > 0)
+        {
+            plannedRisks.Add(new PlannedRisk("Les opérations déclaratives des modules ne sont pas encore exécutées."));
+        }
+
+        if (recipe.Steps.Count > 0)
+        {
+            plannedRisks.Add(new PlannedRisk("Les étapes déclaratives de la recette sont inventoriées, mais le moteur ne les exécute pas encore."));
+        }
+
         return new ProjectGenerationPlan(
             recipe.Id,
             projectName,
@@ -178,13 +552,168 @@ public static class ProjectGenerationPlanner
             expectedFiles,
             requiresNetwork,
             Array.AsReadOnly(plannedModules),
-            resolution.Issues);
+            resolution.Issues,
+            Array.AsReadOnly(plannedCommands.ToArray()),
+            plannedFiles,
+            Array.AsReadOnly(plannedPackages),
+            Array.AsReadOnly(plannedTools),
+            Array.AsReadOnly(plannedVariables),
+            Array.AsReadOnly(networkAccesses.ToArray()),
+            Array.AsReadOnly(plannedRisks.ToArray()),
+            recipe.Steps);
+    }
+
+    private static IReadOnlyList<PlannedFile> BuildPlannedFiles(
+        RecipeDefinition recipe,
+        IReadOnlyList<string> expectedFiles,
+        string projectName,
+        IReadOnlyList<PlannedModule> modules)
+    {
+        var files = new List<PlannedFile>();
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
+        var positions = new Dictionary<string, int>(comparison);
+
+        void Add(string path, PlannedFileAction action, string purpose)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return;
+            }
+
+            if (positions.TryGetValue(path, out var index))
+            {
+                var existing = files[index];
+                var combinedAction = existing.Action == action
+                    ? action
+                    : PlannedFileAction.CreateAndModify;
+                var combinedPurpose = existing.Purpose.Contains(purpose, StringComparison.Ordinal)
+                    ? existing.Purpose
+                    : $"{existing.Purpose}; {purpose}";
+                files[index] = existing with { Action = combinedAction, Purpose = combinedPurpose };
+            }
+            else
+            {
+                positions.Add(path, files.Count);
+                files.Add(new PlannedFile(path, action, purpose));
+            }
+        }
+
+        foreach (var path in expectedFiles)
+        {
+            Add(path, PlannedFileAction.Create, "Fichier attendu du générateur");
+        }
+
+        foreach (var step in recipe.Steps)
+        {
+            switch (step)
+            {
+                case CopyTemplateRecipeStep copyStep:
+                    var template = recipe.Templates.FirstOrDefault(item =>
+                        string.Equals(item.Id, copyStep.TemplateId, StringComparison.Ordinal));
+                    if (template is not null)
+                    {
+                        foreach (var file in template.Files)
+                        {
+                            Add(
+                                ReplaceProjectNameInPath(
+                                    Path.Combine(copyStep.DestinationPath, file.DestinationPath),
+                                    projectName),
+                                PlannedFileAction.Create,
+                                $"Copie du gabarit {copyStep.TemplateId}");
+                        }
+                    }
+
+                    break;
+                case SetStructuredValueRecipeStep valueStep:
+                    Add(
+                        ReplaceProjectNameInPath(valueStep.FilePath, projectName),
+                        PlannedFileAction.Modify,
+                        "Modification structurée déclarée");
+                    break;
+                case AddPackageReferenceRecipeStep packageStep:
+                    Add(
+                        GetPackageManifestPath(packageStep.Manager, projectName),
+                        PlannedFileAction.Modify,
+                        $"Référence au paquet {packageStep.PackageId}");
+                    break;
+            }
+        }
+
+        foreach (var module in modules)
+        {
+            foreach (var operation in module.Definition.Operations)
+            {
+                if (operation.Kind == ModuleOperationKind.SetConfigurationValue)
+                {
+                    Add(
+                        ReplaceProjectNameInPath(operation.Target, projectName),
+                        PlannedFileAction.Modify,
+                        $"Configuration du module {module.Definition.Name}");
+                }
+                else if (operation.Kind == ModuleOperationKind.AddPackageReference)
+                {
+                    var manager = recipe.Generator is DotnetTemplateGenerator
+                        ? RecipePackageManager.Dotnet
+                        : RecipePackageManager.Npm;
+                    Add(
+                        GetPackageManifestPath(manager, projectName),
+                        PlannedFileAction.Modify,
+                        $"Référence au paquet {operation.Target} du module {module.Definition.Name}");
+                }
+            }
+        }
+
+        return Array.AsReadOnly(files.ToArray());
+    }
+
+    private static string GetPackageManifestPath(RecipePackageManager manager, string projectName) =>
+        manager switch
+        {
+            RecipePackageManager.Dotnet => $"{projectName}.csproj",
+            RecipePackageManager.Npm => "package.json",
+            _ => throw new ArgumentOutOfRangeException(nameof(manager))
+        };
+
+    private static RecipeTool GetTool(RecipePackageManager manager) =>
+        manager switch
+        {
+            RecipePackageManager.Dotnet => RecipeTool.Dotnet,
+            RecipePackageManager.Npm => RecipeTool.Npm,
+            _ => throw new ArgumentOutOfRangeException(nameof(manager))
+        };
+
+    private static string GetExecutable(RecipeTool tool) =>
+        tool switch
+        {
+            RecipeTool.Dotnet => "dotnet",
+            RecipeTool.Npm => "npm",
+            RecipeTool.Git => "git",
+            RecipeTool.Node => "node",
+            _ => throw new ArgumentOutOfRangeException(nameof(tool))
+        };
+
+    private static void AddToolRequirement(
+        IDictionary<RecipeTool, List<RecipeVersionRange>> requirements,
+        RecipeTool tool,
+        IReadOnlyList<RecipeVersionRange> ranges)
+    {
+        if (!requirements.TryGetValue(tool, out var existingRanges))
+        {
+            existingRanges = [];
+            requirements.Add(tool, existingRanges);
+        }
+
+        existingRanges.AddRange(ranges);
     }
 
     private static IReadOnlyList<string> ReplaceProjectName(IReadOnlyList<string> expectedFiles, string projectName) =>
         Array.AsReadOnly(expectedFiles
-            .Select(file => file
-                .Replace("{projectName}", projectName, StringComparison.Ordinal)
-                .Replace('/', Path.DirectorySeparatorChar))
+            .Select(file => ReplaceProjectNameInPath(file, projectName))
             .ToArray());
+
+    private static string ReplaceProjectNameInPath(string path, string projectName) =>
+        path.Replace("{projectName}", projectName, StringComparison.Ordinal)
+            .Replace('/', Path.DirectorySeparatorChar);
 }

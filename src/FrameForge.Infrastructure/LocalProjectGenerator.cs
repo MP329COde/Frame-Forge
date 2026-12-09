@@ -33,7 +33,6 @@ public sealed class LocalProjectGenerator
         IProgress<ProjectGenerationOutput>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        ValidatePlan(plan);
         if (!plan.ModuleResolutionSucceeded)
         {
             throw new InvalidOperationException(
@@ -46,6 +45,13 @@ public sealed class LocalProjectGenerator
                 "Les modules sont inclus dans le plan, mais leurs opérations déclaratives ne sont pas encore exécutées.");
         }
 
+        if (plan.HasUnimplementedRecipeSteps)
+        {
+            throw new InvalidOperationException(
+                "La recette contient des étapes déclaratives qui ne sont pas encore prises en charge par le moteur.");
+        }
+
+        ValidatePlan(plan);
         if (plan.RequiresNetwork && !allowNetwork)
         {
             throw new InvalidOperationException(
