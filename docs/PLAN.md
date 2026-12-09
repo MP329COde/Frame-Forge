@@ -223,8 +223,8 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SVC-07** Vérifier les candidats et décider : PostgreSQL (licence permissive) et Mailpit (MIT) ont des tags/digests précis épinglés dans le catalogue et leurs architectures sont relevées depuis le registre ; Redis reste bloqué par sa licence variable, MinIO Community est archivé/non maintenu. MongoDB (SSPL) et RabbitMQ (MPL-2.0) ne sont pas ajoutés, car absents du cahier des charges. Aucune image n’a été tirée ou lancée.
 
 ### Diagnostic
-- [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités. **BLOQUÉ :** un service Infrastructure local relève les outils absents, les plages de versions incompatibles et les lacunes d’inventaire ; il n’est pas encore relié à l’interface, et l’état « en retard »/les alertes exigent des sources et une politique réseau non configurées.
-- [ ] **DIAG-02** Commandes visibles et copiables avant action.
+- [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités. **Partiellement implémenté, bloqué :** le service Infrastructure et l’écran Desktop affichent les outils absents, les plages de versions incompatibles et les lacunes d’inventaire ; l’état « en retard » et les alertes exigent des sources et une politique réseau non configurées.
+- [x] **DIAG-02** Commandes visibles et copiables avant action : l’écran présente l’exécutable et chaque argument séparément, avec une commande de copie par valeur ; aucune correction n’est lancée.
 - [ ] **DIAG-03** Correction unitaire et « Tout corriger », sans installer un outil absent sans accord.
 
 ### Modèles
@@ -294,9 +294,9 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SITE-01** Compositeur : choix des modules réellement compatibles issus du catalogue, résolution des dépendances/conflits et ajout de `--with` à la commande affichée.
 - [ ] **SITE-02** Prérequis par framework et par système ; commandes vérifiées pour chacun. **BLOQUÉ :** le site expose les prérequis déclarés dans le catalogue et les recettes, mais le contrat Core ne les décrit pas par système ; les commandes PowerShell/POSIX sont testées comme chaînes, pas exécutées sur Windows, macOS et Linux.
 - [x] **SITE-03** Retirer les identifiants `react` codés en dur dans le script : lire les données de recette. Le générateur était déjà piloté par les métadonnées des recettes ; des tests empêchent le retour de l’identifiant dans le script ou les tests JavaScript.
-- [ ] **SITE-04** Fiches : cas d'usage, points forts, limites.
-- [ ] **SITE-05** Filtre par langage.
-- [ ] **SITE-06** Bascule clair / sombre manuelle.
+- [x] **SITE-04** Fiches : cas d'usage, points forts, limites ; le générateur encode les contenus issus du catalogue et les tests incluent des valeurs HTML hostiles.
+- [x] **SITE-05** Filtre par langage, combinable avec la recherche et la catégorie.
+- [x] **SITE-06** Bascule clair / sombre manuelle, initialisée selon la préférence système ; le contraste élevé reste prioritaire.
 - [ ] **SITE-07** Lien GitHub depuis une valeur centrale.
 - [ ] **SITE-08** Logos et favicon.
 - [ ] **SITE-09** Tests en navigateur : responsive, clavier, liens, état vide, aucune ressource externe.

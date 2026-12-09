@@ -120,6 +120,7 @@ public static class StaticSiteGenerator
                   <a href="{prefix}/composer/">Composer</a>
                   <a href="{prefix}/documentation/">Documentation</a>
                 </nav>
+                <button type="button" class="button theme-toggle" data-theme-toggle aria-label="Basculer entre le thème clair et sombre">Thème clair / sombre</button>
               </header>
               <main>
             {content}
@@ -177,9 +178,17 @@ public static class StaticSiteGenerator
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(item => item, StringComparer.CurrentCulture)
             .ToArray();
+        var languages = catalog.Frameworks
+            .Select(item => item.Language)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(item => item, StringComparer.CurrentCulture)
+            .ToArray();
         var filters = string.Join(
             Environment.NewLine,
             categories.Select(category => $"<option value=\"{Encode(category)}\">{Encode(category)}</option>"));
+        var languageFilters = string.Join(
+            Environment.NewLine,
+            languages.Select(language => $"<option value=\"{Encode(language)}\">{Encode(language)}</option>"));
         var cards = string.Join(
             Environment.NewLine,
             catalog.Frameworks
@@ -198,6 +207,12 @@ public static class StaticSiteGenerator
                 <select data-catalog-category>
                   <option value="">Toutes les catégories</option>
                   {filters}
+                </select>
+              </label>
+              <label>Langage
+                <select data-catalog-language>
+                  <option value="">Tous les langages</option>
+                  {languageFilters}
                 </select>
               </label>
               <label>Trier par
@@ -224,7 +239,8 @@ public static class StaticSiteGenerator
                      data-framework-card
                      data-search="{Encode(search)}"
                      data-name="{Encode(framework.Name)}"
-                     data-category="{Encode(framework.Category)}">
+                     data-category="{Encode(framework.Category)}"
+                     data-language="{Encode(framework.Language)}">
               <div class="card-heading">
                 <h2><a href="{Encode(frameworkPath)}">{Encode(framework.Name)}</a></h2>
                 <span class="badge">{Encode(FormatSupport(framework.SupportLevel))}</span>
@@ -266,6 +282,12 @@ public static class StaticSiteGenerator
             <section class="content-panel">
               <h2>À propos</h2>
               <p>{Encode(framework.Description)}</p>
+              <h2>Cas d’utilisation</h2>
+              {RenderFrameworkValues(framework.UseCases)}
+              <h2>Points forts</h2>
+              {RenderFrameworkValues(framework.Strengths)}
+              <h2>Limites</h2>
+              {RenderFrameworkValues(framework.Limitations)}
               <h2>Prérequis déclarés</h2>
               <ul>{prerequisiteList}</ul>
               <p class="notice compact">Vérification et compatibilité par système : Non vérifié. Le contrat Core ne déclare pas les prérequis par système.</p>
@@ -275,6 +297,11 @@ public static class StaticSiteGenerator
             </section>
             """;
     }
+
+    private static string RenderFrameworkValues(IReadOnlyList<string> values) =>
+        values.Count == 0
+            ? "<p>Non renseigné dans le catalogue.</p>"
+            : $"<ul>{string.Join(Environment.NewLine, values.Select(value => $"<li>{Encode(value)}</li>"))}</ul>";
 
     private static string ComposerPage(FrameworkCatalog catalog)
     {
@@ -517,6 +544,7 @@ public static class StaticSiteGenerator
         .site-header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem max(1.25rem, calc((100% - 72rem) / 2)); background: var(--surface); border-bottom: 1px solid var(--border); }
         .site-header nav, footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
         .brand { color: var(--brand-text); font-weight: 750; font-size: 1.25rem; text-decoration: none; }
+        .theme-toggle { flex: 0 0 auto; }
         main { width: min(72rem, calc(100% - 2.5rem)); margin: 0 auto; min-height: 70vh; }
         .hero { padding: clamp(4rem, 10vw, 8rem) 0 4rem; max-width: 52rem; }
         h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -.04em; margin: .25rem 0 1rem; }
@@ -565,11 +593,26 @@ public static class StaticSiteGenerator
 
     private const string SiteScript = """
         "use strict";
+        const themeToggle = document.querySelector("[data-theme-toggle]");
+        if (themeToggle) {
+          let theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          const applyTheme = () => {
+            document.documentElement.dataset.theme = theme;
+            themeToggle.textContent = theme === "light" ? "Passer au thème sombre" : "Passer au thème clair";
+            themeToggle.setAttribute("aria-pressed", String(theme === "light"));
+          };
+          themeToggle.addEventListener("click", () => {
+            theme = theme === "light" ? "dark" : "light";
+            applyTheme();
+          });
+          applyTheme();
+        }
         const search = document.querySelector("[data-catalog-search]");
         const category = document.querySelector("[data-catalog-category]");
+        const language = document.querySelector("[data-catalog-language]");
         const sort = document.querySelector("[data-catalog-sort]");
         const list = document.querySelector("[data-catalog-list]");
-        if (search && category && sort && list) {
+        if (search && category && language && sort && list) {
           const cards = [...list.querySelectorAll("[data-framework-card]")];
           const count = document.querySelector("[data-catalog-count]");
           const empty = document.querySelector("[data-catalog-empty]");
@@ -587,7 +630,8 @@ public static class StaticSiteGenerator
             for (const card of cards) {
               const matchesQuery = card.dataset.search.toLocaleLowerCase().includes(query);
               const matchesCategory = !category.value || card.dataset.category === category.value;
-              card.hidden = !matchesQuery || !matchesCategory;
+              const matchesLanguage = !language.value || card.dataset.language === language.value;
+              card.hidden = !matchesQuery || !matchesCategory || !matchesLanguage;
               if (!card.hidden) visible++;
             }
             count.textContent = `${visible} résultat${visible === 1 ? "" : "s"}`;
@@ -595,6 +639,7 @@ public static class StaticSiteGenerator
           };
           search.addEventListener("input", update);
           category.addEventListener("change", update);
+          language.addEventListener("change", update);
           sort.addEventListener("change", sortCards);
           sortCards();
           update();

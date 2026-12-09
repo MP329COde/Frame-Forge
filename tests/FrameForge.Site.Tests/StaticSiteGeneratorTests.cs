@@ -15,7 +15,13 @@ public sealed class StaticSiteGeneratorTests
         var outputDirectory = Path.Combine(root, "site");
         try
         {
-            StaticSiteGenerator.Generate(CreateCatalog("<script>alert(1)</script>"), outputDirectory);
+            StaticSiteGenerator.Generate(
+                CreateCatalog(
+                    "<script>alert(1)</script>",
+                    useCases: ["Cas <script>injection</script>"],
+                    strengths: ["Rapide & modulaire"],
+                    limitations: ["Ne couvre pas <tous les usages>"]),
+                outputDirectory);
 
             Assert.True(File.Exists(Path.Combine(outputDirectory, "index.html")));
             Assert.True(File.Exists(Path.Combine(outputDirectory, "catalogue", "index.html")));
@@ -27,7 +33,12 @@ public sealed class StaticSiteGeneratorTests
 
             var frameworkPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "frameworks", "react", "index.html"));
             Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("<h2>Cas d’utilisation</h2>", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("<li>Cas &lt;script&gt;injection&lt;/script&gt;</li>", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("<li>Rapide &amp; modulaire</li>", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("<li>Ne couvre pas &lt;tous les usages&gt;</li>", frameworkPage, StringComparison.Ordinal);
             Assert.DoesNotContain("<script>alert(1)</script>", frameworkPage, StringComparison.Ordinal);
+            Assert.DoesNotContain("<script>injection</script>", frameworkPage, StringComparison.Ordinal);
         }
         finally
         {
@@ -46,7 +57,11 @@ public sealed class StaticSiteGeneratorTests
 
             var catalogPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "catalogue", "index.html"));
             Assert.Contains("<label>Trier par", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<label>Langage", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<select data-catalog-language>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("<option value=\"TypeScript\">TypeScript</option>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<select data-catalog-sort>", catalogPage, StringComparison.Ordinal);
+            Assert.Contains("data-theme-toggle aria-label=\"Basculer entre le thème clair et sombre\"", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<option value=\"name-asc\">Nom (A à Z)</option>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("<option value=\"name-desc\">Nom (Z à A)</option>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("data-name=\"React &amp; Friends\"", catalogPage, StringComparison.Ordinal);
@@ -258,6 +273,7 @@ public sealed class StaticSiteGeneratorTests
             Assert.Equal(4, blocks.Length);
             var themes = new[] { "dark", "light", "contrast" };
             var expected = themes.Select(_ => new Dictionary<string, string>(StringComparer.Ordinal)).ToArray();
+            var commonTokenCount = 0;
             foreach (var category in source.RootElement.EnumerateObject()
                 .Where(property => property.Name is not ("name" or "version" or "type")))
             {
@@ -274,6 +290,7 @@ public sealed class StaticSiteGeneratorTests
                         else if (index == 0)
                         {
                             expected[index].Add(name, ToCss(value));
+                            commonTokenCount++;
                         }
                     }
                 }
@@ -283,6 +300,7 @@ public sealed class StaticSiteGeneratorTests
             foreach (var family in type.GetProperty("families").EnumerateObject())
             {
                 expected[0].Add($"font-family-{family.Name}", ToCss(family.Value));
+                commonTokenCount++;
             }
 
             foreach (var group in type.GetProperty("groups").EnumerateArray())
@@ -291,10 +309,12 @@ public sealed class StaticSiteGeneratorTests
                 {
                     var prefix = $"type-{style.GetProperty("name").GetString()}";
                     expected[0].Add($"{prefix}-family", $"var(--font-family-{group.GetProperty("family").GetString()})");
+                    commonTokenCount++;
                     foreach (var property in style.EnumerateObject().Where(property => property.Name is not ("name" or "usage" or "sample")))
                     {
                         var suffix = Regex.Replace(property.Name, "[A-Z]", match => "-" + match.Value.ToLowerInvariant());
                         expected[0].Add($"{prefix}-{suffix}", ToCss(property.Value));
+                        commonTokenCount++;
                     }
                 }
             }
@@ -305,7 +325,9 @@ public sealed class StaticSiteGeneratorTests
             }
 
             Assert.Empty(blocks[3]);
-            Assert.Equal(expected.Sum(block => block.Count), Regex.Matches(css, @"--[a-z0-9-]+:\s*[^;]+;").Count);
+            Assert.Contains(":root[data-theme=\"dark\"]", css, StringComparison.Ordinal);
+            Assert.Contains(":root[data-theme=\"light\"]", css, StringComparison.Ordinal);
+            Assert.Equal(expected.Sum(block => block.Count) * 2 + commonTokenCount * 2, Regex.Matches(css, @"--[a-z0-9-]+:\s*[^;]+;").Count);
             Assert.Matches(@"(?s)@media \(prefers-color-scheme: light\)\s*\{\s*:root\s*\{\s*color-scheme: light;", css);
             Assert.Matches(@"(?s)@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{\s*color-scheme: dark;", css);
             Assert.True(css.IndexOf("@media (prefers-color-scheme: light)", StringComparison.Ordinal)
@@ -345,11 +367,20 @@ public sealed class StaticSiteGeneratorTests
         return text.StartsWith('{') && text.EndsWith('}') ? $"var(--{text[1..^1]})" : text;
     }
 
-    private static FrameworkCatalog CreateCatalog(string description, string name = "React", string supportLevel = "experimental")
+    private static FrameworkCatalog CreateCatalog(
+        string description,
+        string name = "React",
+        string supportLevel = "experimental",
+        string[]? useCases = null,
+        string[]? strengths = null,
+        string[]? limitations = null)
     {
         var escapedDescription = System.Text.Json.JsonSerializer.Serialize(description);
         var escapedName = System.Text.Json.JsonSerializer.Serialize(name);
         var escapedSupportLevel = System.Text.Json.JsonSerializer.Serialize(supportLevel);
+        var escapedUseCases = System.Text.Json.JsonSerializer.Serialize(useCases ?? Array.Empty<string>());
+        var escapedStrengths = System.Text.Json.JsonSerializer.Serialize(strengths ?? Array.Empty<string>());
+        var escapedLimitations = System.Text.Json.JsonSerializer.Serialize(limitations ?? Array.Empty<string>());
         var json = $$"""
             [{
               "id": "react",
@@ -357,6 +388,9 @@ public sealed class StaticSiteGeneratorTests
               "language": "TypeScript",
               "category": "Web",
               "description": {{escapedDescription}},
+              "useCases": {{escapedUseCases}},
+              "strengths": {{escapedStrengths}},
+              "limitations": {{escapedLimitations}},
               "documentationUrl": "https://react.dev/",
               "creationCommand": "Commande déclarative non affichée",
               "supportLevel": {{escapedSupportLevel}}

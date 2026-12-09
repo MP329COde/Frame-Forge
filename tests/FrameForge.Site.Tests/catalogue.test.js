@@ -11,18 +11,23 @@ const script = fs.readFileSync(process.argv[2], "utf8");
 function catalogue() {
   const control = value => ({
     value,
+    textContent: "",
+    attributes: {},
     listeners: {},
     addEventListener(event, callback) { this.listeners[event] = callback; },
+    setAttribute(name, attributeValue) { this.attributes[name] = attributeValue; },
     dispatch(event) { this.listeners[event](); }
   });
+  const themeToggle = control("");
   const search = control("");
   const category = control("");
+  const language = control("");
   const sort = control("name-asc");
   const cards = [
-    { dataset: { name: "Zulu", search: "Zulu JS Web", category: "Web" } },
-    { dataset: { name: "Éclair", search: "Éclair JS Web", category: "Web" } },
-    { dataset: { name: "Eclair", search: "Eclair Rust Desktop", category: "Desktop" } },
-    { dataset: { name: "Alpha", search: "Alpha JS Web", category: "Web" } }
+    { dataset: { name: "Zulu", search: "Zulu JS Web", category: "Web", language: "JavaScript" } },
+    { dataset: { name: "Éclair", search: "Éclair JS Web", category: "Web", language: "JavaScript" } },
+    { dataset: { name: "Eclair", search: "Eclair Rust Desktop", category: "Desktop", language: "Rust" } },
+    { dataset: { name: "Alpha", search: "Alpha JS Web", category: "Web", language: "JavaScript" } }
   ];
   const list = {
     children: [...cards],
@@ -35,19 +40,36 @@ function catalogue() {
   const count = {};
   const empty = {};
   const elements = {
+    "[data-theme-toggle]": themeToggle,
     "[data-catalog-search]": search,
     "[data-catalog-category]": category,
+    "[data-catalog-language]": language,
     "[data-catalog-sort]": sort,
     "[data-catalog-list]": list,
     "[data-catalog-count]": count,
     "[data-catalog-empty]": empty
   };
+  const documentElement = { dataset: {} };
   vm.runInNewContext(script, {
-    document: { querySelector: selector => elements[selector] || null },
+    document: { documentElement, querySelector: selector => elements[selector] || null },
+    window: { matchMedia: () => ({ matches: false }) },
     fetch: () => { throw new Error("Unexpected network request"); }
   });
-  return { search, category, sort, cards, list, count, empty };
+  return { themeToggle, documentElement, search, category, language, sort, cards, list, count, empty };
 }
+
+test("supports a manual light and dark theme toggle", () => {
+  const { themeToggle, documentElement } = catalogue();
+  assert.equal(documentElement.dataset.theme, "dark");
+  assert.equal(themeToggle.textContent, "Passer au thème clair");
+  assert.equal(themeToggle.attributes["aria-pressed"], "false");
+  themeToggle.dispatch("click");
+  assert.equal(documentElement.dataset.theme, "light");
+  assert.equal(themeToggle.textContent, "Passer au thème sombre");
+  assert.equal(themeToggle.attributes["aria-pressed"], "true");
+  themeToggle.dispatch("click");
+  assert.equal(documentElement.dataset.theme, "dark");
+});
 
 test("sorts in both directions with stable ties without replacing cards", () => {
   const { sort, cards, list, count } = catalogue();
@@ -62,7 +84,7 @@ test("sorts in both directions with stable ties without replacing cards", () => 
 });
 
 test("keeps search and category filters, count and empty state while sorting", () => {
-  const { search, category, sort, cards, list, count, empty } = catalogue();
+  const { search, category, language, sort, cards, list, count, empty } = catalogue();
   category.value = "Web";
   category.dispatch("change");
   search.value = " js ";
@@ -86,6 +108,13 @@ test("keeps search and category filters, count and empty state while sorting", (
   assert.deepEqual(list.children, [cards[0], cards[1], cards[2], cards[3]]);
   assert.equal(count.textContent, "4 résultats");
   assert.equal(empty.hidden, true);
+  language.value = "Rust";
+  language.dispatch("change");
+  assert.deepEqual(list.children.filter(card => !card.hidden), [cards[2]]);
+  assert.equal(count.textContent, "1 résultat");
+  language.value = "";
+  language.dispatch("change");
+  assert.equal(count.textContent, "4 résultats");
 });
 
 test("does nothing on pages without catalogue controls", () => {

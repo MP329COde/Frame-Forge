@@ -105,6 +105,7 @@ public sealed class MainWindowViewModelTests
             viewModel.HomeScreen,
             viewModel.ProjectsScreen,
             viewModel.DependenciesScreen,
+            viewModel.DiagnosticsScreen,
             viewModel.DescriptionScreen,
             viewModel.CatalogScreen,
             viewModel.FrameworkDetailScreen,
@@ -117,7 +118,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.HomeScreen.IsActive);
         Assert.Equal(3, viewModel.CreateNavigationCount);
         Assert.Equal(4, viewModel.ManageNavigationCount);
-        Assert.Equal(2, viewModel.SystemNavigationCount);
+        Assert.Equal(3, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 

@@ -19,6 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="../FrameForge.Infrastructure.Tests/Fixtures/DependencyInventory/npm-missing-lock/package.json"
+             Link="fixtures/npm-missing-lock/package.json"
+             CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../design/FrameForgeLogoDark.svg"
              Link="brand-assets/FrameForgeLogoDark.svg"
              CopyToOutputDirectory="PreserveNewest" />

@@ -124,6 +124,7 @@ public partial class MainWindowViewModel : ObservableObject
     private const string ProjectsPage = "Projets";
     private const string DependenciesPage = "Dépendances";
     private const string ToolsPage = "Outils";
+    private const string DiagnosticsPage = "Diagnostic";
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
     private const string DetailPage = "Détail";
@@ -228,6 +229,7 @@ public partial class MainWindowViewModel : ObservableObject
         DependenciesScreen = new DependenciesScreenViewModel(this);
         HomeScreen = new HomeScreenViewModel(this, localEnvironmentDoctor);
         ToolsScreen = new ToolsScreenViewModel(this, localEnvironmentDoctor, runtimeManager);
+        DiagnosticsScreen = new DiagnosticsScreenViewModel(this, localEnvironmentDoctor);
         DescriptionScreen = new DescriptionScreenViewModel(this, catalog);
         CatalogScreen = new CatalogScreenViewModel(this, catalog);
         FrameworkPreviewPanel = new FrameworkPreviewPanelViewModel(this);
@@ -258,6 +260,8 @@ public partial class MainWindowViewModel : ObservableObject
     public DependenciesScreenViewModel DependenciesScreen { get; }
 
     public ToolsScreenViewModel ToolsScreen { get; }
+
+    public DiagnosticsScreenViewModel DiagnosticsScreen { get; }
 
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
@@ -357,6 +361,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsToolsPage => CurrentPage == ToolsPage;
 
+    public bool IsDiagnosticsPage => CurrentPage == DiagnosticsPage;
+
     public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
@@ -403,14 +409,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0);
 
-    public int SystemNavigationCount => 1 + (ThemeOptions.Count > 0 ? 1 : 0);
+    public int SystemNavigationCount => 2 + (ThemeOptions.Count > 0 ? 1 : 0);
 
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage or DependenciesPage => "GÉRER",
-        ToolsPage => "SYSTÈME",
+        ToolsPage or DiagnosticsPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
 
@@ -431,7 +437,8 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Accueil", "Page", "home", NavigateHomeCommand),
             new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand),
             new("Ouvrir : Dépendances", "Page", "dependencies packages", NavigateToDependenciesCommand),
-            new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand)
+            new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand),
+            new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand)
         ]);
         if (HasCatalog)
         {
@@ -541,6 +548,12 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToTools()
     {
         NavigateToPage(ToolsPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToDiagnostics()
+    {
+        NavigateToPage(DiagnosticsPage);
     }
 
     [RelayCommand]
@@ -902,6 +915,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsProjectsPage));
         OnPropertyChanged(nameof(IsDependenciesPage));
         OnPropertyChanged(nameof(IsToolsPage));
+        OnPropertyChanged(nameof(IsDiagnosticsPage));
         OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));

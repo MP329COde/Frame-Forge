@@ -171,6 +171,13 @@
                   <TextBlock Text="Outils" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsDiagnosticsPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Diagnostic" Command="{Binding NavigateToDiagnosticsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <TextBlock Text="Diagnostic" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
               <StackPanel Spacing="{StaticResource Gap6}" Margin="{StaticResource InsetSidebarTheme}" IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="Apparence" Classes="caption muted"/>
                 <ComboBox ItemsSource="{Binding ThemeOptions}"
@@ -211,6 +218,8 @@
           <views:DependenciesView DataContext="{Binding DependenciesScreen}"/>
 
           <views:ToolsView DataContext="{Binding ToolsScreen}"/>
+
+          <views:DiagnosticsView DataContext="{Binding DiagnosticsScreen}"/>
 
           <views:HomeView DataContext="{Binding HomeScreen}"/>
 

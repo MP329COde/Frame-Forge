@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.DiagnosticsView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Diagnostic local en lecture seule. Les corrections ci-dessous ne sont pas exécutées ; la copie ne lance aucune commande."
+               Classes="muted" TextWrapping="Wrap"/>
+    <TextBlock Text="Fraîcheur des dépendances et alertes de sécurité : non vérifiées. Aucune source ni politique réseau n’est configurée."
+               TextWrapping="Wrap"/>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanSelectProject}">
+      <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
+                PlaceholderText="Projet facultatif de l’historique" HorizontalAlignment="Stretch"
+                AutomationProperties.Name="Projet à diagnostiquer">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="infrastructure:RecentProject">
+            <StackPanel>
+              <TextBlock Text="{Binding ProjectName}"/>
+              <TextBlock Text="{Binding ProjectPath}" Classes="caption muted" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button Grid.Column="1" Command="{Binding ClearProjectCommand}">Sans projet</Button>
+    </Grid>
+    <Button Classes="nav" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">Lancer le diagnostic local</Button>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+    <TextBlock Text="Constats" Classes="section-title" IsVisible="{Binding HasReport}"/>
+    <TextBlock Text="Aucun constat pour la portée analysée." IsVisible="{Binding HasNoFindings}" TextWrapping="Wrap"/>
+    <ItemsControl ItemsSource="{Binding Findings}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:DiagnosticFindingItem">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
+              <TextBlock Text="{Binding Finding.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Status}" Classes="caption muted"/>
+              <TextBlock Text="{Binding Finding.Details}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="Corrections déclarées pour l’environnement" Classes="section-title" IsVisible="{Binding HasReport}"/>
+    <TextBlock Text="Aucune commande de correction déclarée pour cet état." IsVisible="{Binding HasNoFixes}" TextWrapping="Wrap"/>
+    <ItemsControl ItemsSource="{Binding Fixes}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="infrastructure:LocalEnvironmentFix">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>
+              <TextBlock Text="Nécessite un accès réseau" IsVisible="{Binding RequiresNetwork}" TextWrapping="Wrap"/>
+              <TextBlock Text="Exécutable" FontWeight="SemiBold"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+                <TextBlock Text="{Binding Executable}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyTextCommand}"
+                        CommandParameter="{Binding Executable}" AutomationProperties.Name="Copier l’exécutable">Copier</Button>
+              </Grid>
+              <TextBlock Text="Arguments dans l’ordre (copie individuelle)" FontWeight="SemiBold"/>
+              <ItemsControl ItemsSource="{Binding Arguments}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                      <Button Grid.Column="1" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyTextCommand}"
+                              CommandParameter="{Binding}" AutomationProperties.Name="Copier cet argument">Copier</Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="Actions manuelles" Classes="section-title" IsVisible="{Binding HasReport}"/>
+    <ItemsControl ItemsSource="{Binding ManualActions}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="{StaticResource SpaceBelow8}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -101,11 +101,18 @@ internal static partial class DesignTokens
 
         var css = new StringBuilder();
         AppendBlock(css, ":root", "dark", common.Concat(themed["dark"]));
+        AppendBlock(css, ":root[data-theme=\"dark\"]", "dark", common.Concat(themed["dark"]));
+        AppendBlock(css, ":root[data-theme=\"light\"]", "light", common.Concat(themed["light"]));
         css.AppendLine("@media (prefers-color-scheme: light) {");
         AppendBlock(css, "  :root", "light", themed["light"]);
         css.AppendLine("}");
         css.AppendLine("@media (prefers-contrast: more) {");
         AppendBlock(css, "  :root", "dark", themed["contrast"]);
+        AppendBlock(
+            css,
+            "  :root[data-theme=\"dark\"], :root[data-theme=\"light\"]",
+            "dark",
+            common.Concat(themed["contrast"]));
         css.AppendLine("}");
         return css.ToString();
     }
