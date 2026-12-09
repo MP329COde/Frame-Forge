@@ -723,7 +723,7 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
+    public async Task FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
     {
         var viewModel = CreateViewModel();
         var react = viewModel.CatalogScreen.FilteredFrameworks.Single(framework =>
@@ -742,7 +742,7 @@ public sealed class MainWindowViewModelTests
 
         Assert.False(viewModel.FrameworkPreviewPanel.IsOpen);
         viewModel.DescriptionScreen.ProjectDescription = "Créer une interface React pour le web";
-        viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
+        await viewModel.DescriptionScreen.AnalyzeDescriptionCommand.ExecuteAsync(null);
         var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
         Assert.False(string.IsNullOrWhiteSpace(recommendation.Reason));
         viewModel.ShowFrameworkPreviewCommand.Execute(recommendation.FrameworkCard);
@@ -904,12 +904,12 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void DescriptionRecommendationsCanStartProjectWithSelectedFramework()
+    public async Task DescriptionRecommendationsCanStartProjectWithSelectedFramework()
     {
         var viewModel = CreateViewModel();
         viewModel.DescriptionScreen.ProjectDescription = "Une API ASP.NET avec une interface React";
 
-        viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
+        await viewModel.DescriptionScreen.AnalyzeDescriptionCommand.ExecuteAsync(null);
 
         Assert.Equal(
             ["asp-net-core", "react"],
@@ -924,7 +924,7 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
-    public void DescriptionRecommendationShowsItsReasonAndCatalogAlternatives()
+    public async Task DescriptionRecommendationShowsItsReasonAndCatalogAlternatives()
     {
         const string catalogJson = """
             [{
@@ -950,15 +950,21 @@ public sealed class MainWindowViewModelTests
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(catalogJson));
         var viewModel = new MainWindowViewModel(
             FrameworkCatalog.Load(stream), null, new FakeProjectGenerationService());
-        viewModel.DescriptionScreen.ProjectDescription = "Une API en C#";
+        viewModel.DescriptionScreen.ProjectDescription = "Une API en C# avec Redis";
 
-        viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
+        await viewModel.DescriptionScreen.AnalyzeDescriptionCommand.ExecuteAsync(null);
 
         var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
         Assert.Contains("type de projet", recommendation.Reason, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(["Minimal API"], recommendation.Alternatives);
         Assert.Equal("dotnet new webapi", recommendation.CreationCommand);
         Assert.True(recommendation.HasCreationCommand);
+        Assert.Contains("API", viewModel.DescriptionScreen.RecognizedTerms, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("Redis", viewModel.DescriptionScreen.ServicesToStart.Select(service => service.Name));
+        Assert.True(
+            viewModel.DescriptionScreen.MachinePrerequisites.Count > 0,
+            viewModel.DescriptionScreen.MachinePrerequisiteError
+                ?? viewModel.DescriptionScreen.MachinePrerequisiteMessage);
         Assert.True(recommendation.CanCreateProject);
 
         recommendation.ToggleSelectionCommand.Execute(null);

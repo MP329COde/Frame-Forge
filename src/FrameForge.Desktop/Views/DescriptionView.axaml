@@ -95,6 +95,79 @@
           </ItemsControl>
         </StackPanel>
       </Border>
+      <Grid IsVisible="{Binding HasAnalysisMessage}" ColumnDefinitions="*,*,*" ColumnSpacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Mots compris" Classes="section-title"/>
+            <TextBlock IsVisible="{Binding !HasRecognizedTerms}"
+                       Text="Aucun terme reconnu." Classes="caption muted"/>
+            <ItemsControl ItemsSource="{Binding RecognizedTerms}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="6" LineSpacing="6"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="card" Padding="6,3">
+                    <TextBlock Text="{Binding}" Classes="caption"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Services à démarrer" Classes="section-title"/>
+            <TextBlock IsVisible="{Binding !HasServicesToStart}"
+                       Text="Aucun service explicitement reconnu." Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding ServicesToStart}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DescriptionServiceViewModel">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="1" Text="{Binding IntentLabel}" Classes="caption muted"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Prérequis sur la machine" Classes="section-title"/>
+            <TextBlock Text="{Binding MachinePrerequisiteMessage}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <TextBlock IsVisible="{Binding HasMachinePrerequisiteError}"
+                       Text="{Binding MachinePrerequisiteError}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <TextBlock IsVisible="{Binding HasNoMachinePrerequisites}"
+                       Text="Aucun outil requis déclaré par les recettes." Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding MachinePrerequisites}"
+                          IsVisible="{Binding HasMachinePrerequisites}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MachinePrerequisiteViewModel">
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                          Padding="0,6">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="caption muted"/>
+                      </Grid>
+                      <TextBlock Text="{Binding FrameworkName}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Details}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
       <Border IsVisible="{Binding !HasAnalysisMessage}" Classes="card">
         <TextBlock Text="La proposition s'affiche ici après l'analyse."
                    Classes="muted"/>

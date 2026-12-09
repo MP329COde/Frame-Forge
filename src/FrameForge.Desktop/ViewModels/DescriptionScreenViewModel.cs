@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FrameForge.Core;
+using FrameForge.Infrastructure;
 
 namespace FrameForge.Desktop.ViewModels;
 
@@ -15,6 +16,15 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string? analysisMessage;
 
+    [ObservableProperty]
+    private bool isCheckingMachinePrerequisites;
+
+    [ObservableProperty]
+    private string machinePrerequisiteMessage = "Le diagnostic apparaît après l'analyse.";
+
+    [ObservableProperty]
+    private string? machinePrerequisiteError;
+
     public DescriptionScreenViewModel(MainWindowViewModel shell, FrameworkCatalog? catalog)
         : base(shell)
     {
@@ -25,9 +35,26 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
 
     public ObservableCollection<DescriptionRecommendationViewModel> DescriptionRecommendations { get; } = new();
 
+    public ObservableCollection<string> RecognizedTerms { get; } = new();
+
+    public ObservableCollection<DescriptionServiceViewModel> ServicesToStart { get; } = new();
+
+    public ObservableCollection<MachinePrerequisiteViewModel> MachinePrerequisites { get; } = new();
+
     public bool HasAnalysisMessage => !string.IsNullOrWhiteSpace(AnalysisMessage);
 
     public bool HasDescriptionRecommendations => DescriptionRecommendations.Count > 0;
+
+    public bool HasRecognizedTerms => RecognizedTerms.Count > 0;
+
+    public bool HasServicesToStart => ServicesToStart.Count > 0;
+
+    public bool HasMachinePrerequisites => MachinePrerequisites.Count > 0;
+
+    public bool HasNoMachinePrerequisites =>
+        !IsCheckingMachinePrerequisites && !HasMachinePrerequisites && !HasMachinePrerequisiteError;
+
+    public bool HasMachinePrerequisiteError => !string.IsNullOrWhiteSpace(MachinePrerequisiteError);
 
     public bool CanAnalyze => catalog is not null && !string.IsNullOrWhiteSpace(ProjectDescription);
 
@@ -42,17 +69,35 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanAnalyze))]
-    private void AnalyzeDescription()
+    private async Task AnalyzeDescriptionAsync(CancellationToken cancellationToken)
     {
         if (catalog is null || string.IsNullOrWhiteSpace(ProjectDescription))
         {
             DescriptionRecommendations.Clear();
+            RecognizedTerms.Clear();
+            ServicesToStart.Clear();
+            MachinePrerequisites.Clear();
             OnPropertyChanged(nameof(HasDescriptionRecommendations));
+            OnPropertyChanged(nameof(HasRecognizedTerms));
+            OnPropertyChanged(nameof(HasServicesToStart));
+            OnPropertyChanged(nameof(HasMachinePrerequisites));
             AnalysisMessage = "Le catalogue est indisponible ou la description est vide.";
             return;
         }
 
         var analysis = ProjectDescriptionAnalyzer.Analyze(ProjectDescription, catalog);
+        RecognizedTerms.Clear();
+        foreach (var term in analysis.RecognizedTerms)
+        {
+            RecognizedTerms.Add(term);
+        }
+
+        ServicesToStart.Clear();
+        foreach (var service in analysis.ServiceIntents)
+        {
+            ServicesToStart.Add(new DescriptionServiceViewModel(service));
+        }
+
         var recommendations = new List<DescriptionRecommendationViewModel>();
         DescriptionRecommendations.Clear();
         foreach (var recommendation in analysis.Recommendations)
@@ -68,6 +113,8 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         }
 
         OnPropertyChanged(nameof(HasDescriptionRecommendations));
+        OnPropertyChanged(nameof(HasRecognizedTerms));
+        OnPropertyChanged(nameof(HasServicesToStart));
 
         var projectTypeSummary = analysis.ProjectTypes.Count == 0
             ? "Type de projet non reconnu."
@@ -100,7 +147,117 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} " +
             $"{moduleSummary} {serviceSummary} {recognizedTermsSummary} " +
             "Analyse locale par mots-clés.";
+        await CheckMachinePrerequisitesAsync(recommendations, cancellationToken);
         Shell.StatusText = "Analyse locale terminée.";
+    }
+
+    private async Task CheckMachinePrerequisitesAsync(
+        IReadOnlyList<DescriptionRecommendationViewModel> recommendations,
+        CancellationToken cancellationToken)
+    {
+        IsCheckingMachinePrerequisites = true;
+        MachinePrerequisiteError = null;
+        MachinePrerequisiteMessage = "Vérification des prérequis locaux.";
+        MachinePrerequisites.Clear();
+        OnPropertyChanged(nameof(HasMachinePrerequisites));
+        OnPropertyChanged(nameof(HasNoMachinePrerequisites));
+
+        try
+        {
+            var plans = new List<(string FrameworkName, ProjectGenerationPlan Plan)>();
+            foreach (var recommendation in recommendations)
+            {
+                if (!recommendation.CanCreate)
+                {
+                    AddUnverifiedPrerequisites(
+                        recommendation,
+                        "Aucune recette générable ne permet de vérifier ce prérequis.");
+                    continue;
+                }
+
+                try
+                {
+                    var plan = ProjectGenerationPlanner.CreatePlan(
+                            recommendation.Framework.Id,
+                            "FrameForgeDiagnostic",
+                            Path.Combine(Path.GetTempPath(), "FrameForgeDiagnostic"));
+                    plans.Add((recommendation.Framework.Name, plan));
+                    var checkedToolNames = plan.Tools
+                        .Select(tool => ProjectPlanLabels.Tool(tool.Tool))
+                        .ToArray();
+                    AddUnverifiedPrerequisites(
+                        recommendation,
+                        "Ce prérequis n'est pas décrit par les outils de la recette.",
+                        prerequisite => !checkedToolNames.Any(toolName =>
+                            prerequisite.Contains(toolName, StringComparison.OrdinalIgnoreCase)
+                            || toolName.Contains(prerequisite, StringComparison.OrdinalIgnoreCase)));
+                }
+                catch (NotSupportedException)
+                {
+                    AddUnverifiedPrerequisites(
+                        recommendation,
+                        "Aucune recette compatible n'est disponible pour vérifier ce prérequis.");
+                }
+            }
+
+            var plannedTools = plans.SelectMany(item => item.Plan.Tools).ToArray();
+            var checks = await RecipeToolAvailabilityProbe.CheckAsync(plannedTools, cancellationToken);
+            foreach (var (frameworkName, plan) in plans)
+            {
+                foreach (var tool in plan.WithToolChecks(checks).Tools)
+                {
+                    MachinePrerequisites.Add(new MachinePrerequisiteViewModel(
+                        frameworkName,
+                        ProjectPlanLabels.Tool(tool.Tool),
+                        ProjectPlanLabels.ToolStatus(tool.Status),
+                        tool.Details ?? ProjectPlanLabels.ToolStatus(tool.Status),
+                        tool.Status == PlannedToolStatus.Available));
+                }
+            }
+
+            var unverifiedCount = MachinePrerequisites.Count(item => item.Status == "Non vérifié");
+            MachinePrerequisiteMessage = MachinePrerequisites.Count == 0
+                ? "Aucun prérequis technique déclaré par les recettes recommandées."
+                : $"{MachinePrerequisites.Count} prérequis recensé(s), {unverifiedCount} non vérifié(s).";
+        }
+        catch (OperationCanceledException)
+        {
+            MachinePrerequisiteMessage = "La vérification des prérequis a été annulée.";
+        }
+        catch (Exception exception) when (
+            exception is ArgumentException
+                or IOException
+                or UnauthorizedAccessException
+                or InvalidOperationException
+                or NotSupportedException)
+        {
+            MachinePrerequisiteError = exception.Message;
+            MachinePrerequisiteMessage = "Impossible de vérifier les prérequis locaux.";
+        }
+        finally
+        {
+            IsCheckingMachinePrerequisites = false;
+            OnPropertyChanged(nameof(HasMachinePrerequisites));
+            OnPropertyChanged(nameof(HasNoMachinePrerequisites));
+        }
+    }
+
+    private void AddUnverifiedPrerequisites(
+        DescriptionRecommendationViewModel recommendation,
+        string details,
+        Func<string, bool>? shouldAdd = null)
+    {
+        foreach (var prerequisite in recommendation.Framework.Prerequisites)
+        {
+            if (shouldAdd is null || shouldAdd(prerequisite))
+            {
+                MachinePrerequisites.Add(new MachinePrerequisiteViewModel(
+                    recommendation.Framework.Name,
+                    prerequisite,
+                    "Non vérifié",
+                    details));
+            }
+        }
     }
 
     partial void OnProjectDescriptionChanged(string value)
@@ -114,6 +271,17 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasAnalysisMessage));
     }
 
+    partial void OnIsCheckingMachinePrerequisitesChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasNoMachinePrerequisites));
+    }
+
+    partial void OnMachinePrerequisiteErrorChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasMachinePrerequisiteError));
+        OnPropertyChanged(nameof(HasNoMachinePrerequisites));
+    }
+
     private static string FormatResourceIntent(ResourceIntent intent) => intent switch
     {
         ResourceIntent.Requested => "demandé",
@@ -121,6 +289,25 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
         _ => throw new ArgumentOutOfRangeException(nameof(intent), intent, null)
     };
 }
+
+public sealed class DescriptionServiceViewModel(DetectedResource service)
+{
+    public string Name { get; } = service.Name;
+
+    public string IntentLabel => service.Intent switch
+    {
+        ResourceIntent.Requested => "À démarrer",
+        ResourceIntent.Excluded => "Exclu",
+        _ => throw new ArgumentOutOfRangeException(nameof(service), service.Intent, null)
+    };
+}
+
+public sealed record MachinePrerequisiteViewModel(
+    string FrameworkName,
+    string Name,
+    string Status,
+    string Details,
+    bool Available = false);
 
 public sealed partial class DescriptionRecommendationViewModel(
     FrameworkCardViewModel frameworkCard,
