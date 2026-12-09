@@ -59,6 +59,50 @@ public sealed record PlannedVariable(
     string? Value,
     bool IsProvided);
 
+public static class RecipeVariableSubstitutor
+{
+    public static string Substitute(string content, IReadOnlyList<PlannedVariable> variables)
+    {
+        var substituted = Regex.Replace(
+            content,
+            @"\{\{([A-Za-z][A-Za-z0-9_]*)\}\}",
+            match =>
+            {
+                var variableId = match.Groups[1].Value;
+                var variable = variables.FirstOrDefault(item =>
+                    string.Equals(item.Definition.Id, variableId, StringComparison.Ordinal));
+                if (variable is null)
+                {
+                    throw new InvalidOperationException(
+                        $"La recette référence la variable inconnue « {variableId} ».");
+                }
+
+                if (variable.Definition.Secret)
+                {
+                    throw new InvalidOperationException(
+                        $"La recette ne peut pas substituer la variable secrète « {variableId} ».");
+                }
+
+                if (!variable.IsProvided || variable.Value is null)
+                {
+                    throw new InvalidOperationException(
+                        $"Aucune valeur n'est fournie pour la variable « {variableId} » de la recette.");
+                }
+
+                return variable.Value;
+            },
+            RegexOptions.CultureInvariant);
+        if (substituted.Contains("{{", StringComparison.Ordinal)
+            || substituted.Contains("}}", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "La recette contient une variable qui ne respecte pas le format autorisé.");
+        }
+
+        return substituted;
+    }
+}
+
 public sealed record PlannedRisk(string Message);
 
 public sealed record ProjectPlanBlocker(string Code, string Message);
@@ -190,7 +234,8 @@ public sealed class ProjectGenerationPlan
     public IReadOnlyList<RecipeStep> RecipeSteps { get; }
 
     public bool HasUnimplementedRecipeSteps =>
-        RecipeSteps.Any(step => step is not CopyTemplateRecipeStep);
+        RecipeSteps.Any(step => step is not CopyTemplateRecipeStep
+            and not SetStructuredValueRecipeStep { Format: RecipeFileFormat.Json });
 
     public IReadOnlyList<ProjectPlanBlocker> BlockingIssues
     {
@@ -514,7 +559,6 @@ public static class ProjectGenerationPlanner
                     null,
                     $"Module {module.Definition.Name}"))))
             .ToArray();
-        var plannedFiles = BuildPlannedFiles(recipe, expectedFiles, projectName, plannedModules);
         var plannedVariables = recipe.Variables
             .Select(variable =>
             {
@@ -526,6 +570,12 @@ public static class ProjectGenerationPlanner
                     hasValue);
             })
             .ToArray();
+        var plannedFiles = BuildPlannedFiles(
+            recipe,
+            expectedFiles,
+            projectName,
+            plannedModules,
+            plannedVariables);
         var networkAccesses = new List<string>();
         if (generatorRequiresNetwork)
         {
@@ -577,7 +627,8 @@ public static class ProjectGenerationPlanner
             plannedRisks.Add(new PlannedRisk("Les opérations déclaratives des modules ne sont pas encore exécutées."));
         }
 
-        if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep))
+        if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep
+            and not SetStructuredValueRecipeStep { Format: RecipeFileFormat.Json }))
         {
             plannedRisks.Add(new PlannedRisk("Les étapes déclaratives de la recette sont inventoriées, mais le moteur ne les exécute pas encore."));
         }
@@ -607,7 +658,8 @@ public static class ProjectGenerationPlanner
         RecipeDefinition recipe,
         IReadOnlyList<string> expectedFiles,
         string projectName,
-        IReadOnlyList<PlannedModule> modules)
+        IReadOnlyList<PlannedModule> modules,
+        IReadOnlyList<PlannedVariable> variables)
     {
         var files = new List<PlannedFile>();
         var comparison = OperatingSystem.IsWindows()
@@ -677,7 +729,7 @@ public static class ProjectGenerationPlanner
                                     projectName),
                                 PlannedFileAction.Create,
                                 $"Copie du gabarit {copyStep.TemplateId}",
-                                SubstituteTemplateVariables(content, recipe.Variables, projectName));
+                                RecipeVariableSubstitutor.Substitute(content, variables));
                         }
                     }
 
@@ -773,45 +825,4 @@ public static class ProjectGenerationPlanner
         path.Replace("{projectName}", projectName, StringComparison.Ordinal)
             .Replace('/', Path.DirectorySeparatorChar);
 
-    private static string SubstituteTemplateVariables(
-        string content,
-        IReadOnlyList<RecipeVariable> variables,
-        string projectName)
-    {
-        var substituted = Regex.Replace(
-            content,
-            @"\{\{([A-Za-z][A-Za-z0-9_]*)\}\}",
-            match =>
-            {
-                var variableId = match.Groups[1].Value;
-                var variable = variables.FirstOrDefault(item =>
-                    string.Equals(item.Id, variableId, StringComparison.Ordinal));
-                if (variable is null)
-                {
-                    throw new InvalidOperationException(
-                        $"Le gabarit référence la variable inconnue « {variableId} ».");
-                }
-
-                if (variable.Secret)
-                {
-                    throw new InvalidOperationException(
-                        $"Le gabarit ne peut pas substituer la variable secrète « {variableId} ».");
-                }
-
-                if (string.Equals(variableId, "projectName", StringComparison.Ordinal))
-                {
-                    return projectName;
-                }
-
-                throw new InvalidOperationException(
-                    $"Aucune valeur n'est fournie pour la variable « {variableId} » du gabarit.");
-            },
-            RegexOptions.CultureInvariant);
-        if (Regex.IsMatch(substituted, @"\{\{.*?\}\}", RegexOptions.CultureInvariant))
-        {
-            throw new InvalidOperationException("Le gabarit contient une variable qui ne respecte pas le format autorisé.");
-        }
-
-        return substituted;
-    }
 }

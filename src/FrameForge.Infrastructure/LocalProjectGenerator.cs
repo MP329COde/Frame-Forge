@@ -128,6 +128,7 @@ public sealed class LocalProjectGenerator
             }
 
             await CopyTemplateFilesAsync(plan, cancellationToken);
+            await ApplyStructuredJsonStepsAsync(plan, cancellationToken);
             await WriteManifestAsync(plan, cancellationToken);
             ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
@@ -310,6 +311,59 @@ public sealed class LocalProjectGenerator
                 bufferSize: 1024,
                 leaveOpen: true);
             await writer.WriteAsync(file.Content.AsMemory(), cancellationToken);
+        }
+    }
+
+    private static async Task ApplyStructuredJsonStepsAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        foreach (var step in plan.RecipeSteps
+            .OfType<SetStructuredValueRecipeStep>()
+            .Where(step => step.Format == RecipeFileFormat.Json))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var filePath = ResolveStagingPath(plan.StagingPath, step.FilePath);
+            EnsureSafeParentDirectories(plan.StagingPath, filePath);
+            if (!File.Exists(filePath))
+            {
+                throw new IOException(
+                    $"Le fichier JSON à modifier n'existe pas dans le dossier généré : {step.FilePath}");
+            }
+
+            var attributes = File.GetAttributes(filePath);
+            if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+            {
+                throw new IOException(
+                    $"Le fichier JSON à modifier n'est pas un fichier ordinaire : {step.FilePath}");
+            }
+
+            var jsonContent = await File.ReadAllTextAsync(
+                filePath,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true),
+                cancellationToken);
+            if (JsonNode.Parse(jsonContent) is not JsonObject jsonObject)
+            {
+                throw new JsonException(
+                    $"Le fichier JSON à modifier doit contenir un objet à sa racine : {step.FilePath}");
+            }
+
+            var value = RecipeVariableSubstitutor.Substitute(step.Value, plan.Variables);
+            jsonObject[step.Key] = JsonValue.Create(value);
+            var updatedJson = jsonObject.ToJsonString(new JsonSerializerOptions
+            {
+                WriteIndented = true
+            }) + Environment.NewLine;
+
+            await using var stream = new FileStream(
+                filePath,
+                FileMode.Open,
+                FileAccess.Write,
+                FileShare.None);
+            stream.SetLength(0);
+            await stream.WriteAsync(
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(updatedJson),
+                cancellationToken);
         }
     }
 

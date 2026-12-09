@@ -60,6 +60,13 @@
       "kind": "copy-template",
       "templateId": "readme",
       "destinationPath": "docs"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "appsettings.json",
+      "format": "json",
+      "key": "FrameForgeProjectName",
+      "value": "{{projectName}}"
     }
   ]
 }

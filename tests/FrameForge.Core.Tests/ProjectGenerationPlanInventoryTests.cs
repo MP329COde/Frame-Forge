@@ -89,5 +89,12 @@ public sealed class ProjectGenerationPlanInventoryTests
         Assert.Equal(PlannedFileAction.Create, templateFile.Action);
         Assert.Equal("# DemoApi\n\nProjet généré avec FrameForge.\n", templateFile.Content);
         Assert.False(plan.HasUnimplementedRecipeSteps);
+        Assert.Contains(plan.Files, file =>
+            file.Path == "appsettings.json" && file.Action == PlannedFileAction.CreateAndModify);
+        Assert.Equal("DemoApi", RecipeVariableSubstitutor.Substitute("{{projectName}}", plan.Variables));
+        Assert.Throws<InvalidOperationException>(() =>
+            RecipeVariableSubstitutor.Substitute("{{missingVariable}}", plan.Variables));
+        Assert.Throws<InvalidOperationException>(() =>
+            RecipeVariableSubstitutor.Substitute("{{projectName", plan.Variables));
     }
 }
