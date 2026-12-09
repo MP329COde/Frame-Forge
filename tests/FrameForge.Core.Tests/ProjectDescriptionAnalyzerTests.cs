@@ -191,6 +191,30 @@ public sealed class ProjectDescriptionAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_ProvidesJustifiedRecommendationsAlternativesAndPrerequisites()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var analysis = ProjectDescriptionAnalyzer.Analyze("Un site web accessible.", catalog);
+        var recommendation = Assert.Single(analysis.Recommendations);
+        var framework = catalog.FindById(recommendation.FrameworkId);
+        Assert.NotNull(framework);
+
+        Assert.False(string.IsNullOrWhiteSpace(recommendation.Reason));
+        Assert.NotEmpty(recommendation.Alternatives);
+        Assert.Equal(framework.Prerequisites, recommendation.Prerequisites);
+        Assert.Contains("site web", analysis.RecognizedTerms);
+        Assert.DoesNotContain("React", analysis.RecognizedTerms);
+    }
+
+    [Fact]
+    public void Analyze_FormatsRecognizedFrenchKeywordsWithAccents()
+    {
+        var analysis = ProjectDescriptionAnalyzer.Analyze("Un tableau de données.");
+
+        Assert.Contains("données", analysis.RecognizedTerms);
+    }
+
+    [Fact]
     public void Analyze_DoesNotMatchFrameworkNamesInsideLargerWords()
     {
         var analysis = ProjectDescriptionAnalyzer.Analyze("Une interface réactive pour le suivi des tâches.");

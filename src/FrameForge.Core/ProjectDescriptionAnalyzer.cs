@@ -31,7 +31,12 @@ public enum ProjectType
     FullStack
 }
 
-public sealed record FrameworkRecommendation(string FrameworkId, string Reason);
+public sealed record FrameworkRecommendation(string FrameworkId, string Reason)
+{
+    public IReadOnlyList<string> Alternatives { get; init; } = [];
+
+    public IReadOnlyList<string> Prerequisites { get; init; } = [];
+}
 
 public sealed record DetectedResource(string Id, string Name, ResourceIntent Intent);
 
@@ -41,7 +46,8 @@ public sealed record ProjectDescriptionAnalysis(
     IReadOnlyList<ProjectType> ProjectTypes,
     IReadOnlyList<string> Languages,
     IReadOnlyList<DetectedResource> ModuleIntents,
-    IReadOnlyList<DetectedResource> ServiceIntents);
+    IReadOnlyList<DetectedResource> ServiceIntents,
+    IReadOnlyList<string> RecognizedTerms);
 
 public static partial class ProjectDescriptionAnalyzer
 {
@@ -72,6 +78,46 @@ public static partial class ProjectDescriptionAnalyzer
         new("redis", "Redis", []),
         new("sqlite", "SQLite", [])
     ];
+    private static readonly IReadOnlyDictionary<ProjectType, string[]> ProjectTypeKeywords =
+        new Dictionary<ProjectType, string[]>
+        {
+            [ProjectType.Game] = ["jeu", "jeux", "game", "gaming"],
+            [ProjectType.Mobile] = ["mobile", "android", "ios", "iphone"],
+            [ProjectType.Desktop] = ["application de bureau", "application desktop", "desktop"],
+            [ProjectType.CommandLine] = ["cli", "ligne de commande", "command line", "outil terminal"],
+            [ProjectType.Data] =
+            [
+                "donnees",
+                "data",
+                "analytique",
+                "machine learning",
+                "apprentissage automatique",
+                "intelligence artificielle",
+                "ia"
+            ],
+            [ProjectType.DevOps] =
+            [
+                "devops",
+                "infrastructure",
+                "ci/cd",
+                "deploiement",
+                "pipeline",
+                "kubernetes",
+                "terraform",
+                "ansible"
+            ],
+            [ProjectType.Api] = ["api", "backend", "back-end", "serveur web", "service http"],
+            [ProjectType.Website] =
+            [
+                "site web",
+                "website",
+                "application web",
+                "interface web",
+                "frontend",
+                "front-end"
+            ],
+            [ProjectType.FullStack] = ["full stack", "full-stack", "fullstack"]
+        };
     private static readonly IReadOnlyDictionary<string, string[]> FrameworkAliasMap =
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -117,79 +163,10 @@ public static partial class ProjectDescriptionAnalyzer
         var normalizedDescription = Normalize(description);
         var projectTypes = new List<ProjectType>();
 
-        AddProjectType(
-            projectTypes,
-            ProjectType.Game,
-            normalizedDescription,
-            "jeu",
-            "jeux",
-            "game",
-            "gaming");
-        AddProjectType(
-            projectTypes,
-            ProjectType.Mobile,
-            normalizedDescription,
-            "mobile",
-            "android",
-            "ios",
-            "iphone");
-        AddProjectType(
-            projectTypes,
-            ProjectType.Desktop,
-            normalizedDescription,
-            "application de bureau",
-            "application desktop",
-            "desktop");
-        AddProjectType(
-            projectTypes,
-            ProjectType.CommandLine,
-            normalizedDescription,
-            "cli",
-            "ligne de commande",
-            "command line",
-            "outil terminal");
-        AddProjectType(
-            projectTypes,
-            ProjectType.Data,
-            normalizedDescription,
-            "donnees",
-            "data",
-            "analytique",
-            "machine learning",
-            "apprentissage automatique",
-            "intelligence artificielle",
-            "ia");
-        AddProjectType(
-            projectTypes,
-            ProjectType.DevOps,
-            normalizedDescription,
-            "devops",
-            "infrastructure",
-            "ci/cd",
-            "deploiement",
-            "pipeline",
-            "kubernetes",
-            "terraform",
-            "ansible");
-        AddProjectType(
-            projectTypes,
-            ProjectType.Api,
-            normalizedDescription,
-            "api",
-            "backend",
-            "back-end",
-            "serveur web",
-            "service http");
-        AddProjectType(
-            projectTypes,
-            ProjectType.Website,
-            normalizedDescription,
-            "site web",
-            "website",
-            "application web",
-            "interface web",
-            "frontend",
-            "front-end");
+        foreach (var (projectType, phrases) in ProjectTypeKeywords)
+        {
+            AddProjectType(projectTypes, projectType, normalizedDescription, phrases);
+        }
 
         var frameworkMentions = FindFrameworkMentions(normalizedDescription, catalog);
         var languages = FindLanguages(normalizedDescription, catalog);
@@ -204,8 +181,8 @@ public static partial class ProjectDescriptionAnalyzer
             }
         }
 
-        if (ContainsAny(normalizedDescription, "full stack", "full-stack", "fullstack")
-            || projectTypes.Contains(ProjectType.Api) && projectTypes.Contains(ProjectType.Website))
+        if ((projectTypes.Contains(ProjectType.Api) && projectTypes.Contains(ProjectType.Website))
+            && !projectTypes.Contains(ProjectType.FullStack))
         {
             projectTypes.Add(ProjectType.FullStack);
         }
@@ -254,6 +231,47 @@ public static partial class ProjectDescriptionAnalyzer
                 mention.Framework.Id,
                 $"Le framework « {mention.Framework.Name} » est mentionné dans la description.")));
 
+        var detailedRecommendations = recommendations.Select(recommendation =>
+        {
+            var framework = catalog.FindById(recommendation.FrameworkId);
+            if (framework is null)
+            {
+                return recommendation;
+            }
+
+            var includedIds = recommendations
+                .Select(item => item.FrameworkId)
+                .ToHashSet(StringComparer.Ordinal);
+            var alternatives = catalog.Frameworks
+                .Where(candidate =>
+                    string.Equals(candidate.Category, framework.Category, StringComparison.OrdinalIgnoreCase)
+                    && !includedIds.Contains(candidate.Id)
+                    && (languages.Count == 0
+                        || candidate.Language.Split(',', StringSplitOptions.TrimEntries)
+                            .Any(language => languages.Contains(language, StringComparer.OrdinalIgnoreCase))))
+                .Take(3)
+                .Select(candidate => candidate.Name)
+                .ToArray();
+
+            return recommendation with
+            {
+                Alternatives = alternatives,
+                Prerequisites = framework.Prerequisites
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray()
+            };
+        }).ToArray();
+        var recognizedTerms = projectTypes
+            .SelectMany(projectType => ProjectTypeKeywords[projectType]
+                .Where(phrase => ContainsTerm(normalizedDescription, phrase)))
+            .Select(FormatRecognizedTerm)
+            .Concat(frameworkMentions.Select(mention => mention.Framework.Name))
+            .Concat(languages)
+            .Concat(moduleIntents.Select(module => module.Name))
+            .Concat(serviceIntents.Select(service => service.Name))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
         var dockerIntent = moduleIntents.FirstOrDefault(module =>
             string.Equals(module.Id, "docker", StringComparison.Ordinal))?.Intent switch
         {
@@ -263,12 +281,13 @@ public static partial class ProjectDescriptionAnalyzer
         };
 
         return new ProjectDescriptionAnalysis(
-            recommendations,
+            detailedRecommendations,
             dockerIntent,
             projectTypes,
             languages,
             moduleIntents,
-            serviceIntents);
+            serviceIntents,
+            recognizedTerms);
     }
 
     public static string FormatProjectType(ProjectType projectType) =>
@@ -284,6 +303,14 @@ public static partial class ProjectDescriptionAnalyzer
             ProjectType.Website => "site ou interface web",
             ProjectType.FullStack => "application full-stack",
             _ => throw new ArgumentOutOfRangeException(nameof(projectType), projectType, null)
+        };
+
+    private static string FormatRecognizedTerm(string term) =>
+        term switch
+        {
+            "deploiement" => "déploiement",
+            "donnees" => "données",
+            _ => term
         };
 
     private static IReadOnlyList<FrameworkMention> FindFrameworkMentions(

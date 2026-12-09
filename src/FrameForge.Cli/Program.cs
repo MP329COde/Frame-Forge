@@ -247,13 +247,21 @@ internal static class Program
             }
 
             var analysis = ProjectDescriptionAnalyzer.Analyze(description, catalog);
-            var recommendations = new List<(FrameworkDefinition Framework, string Reason)>();
+            var recommendations = new List<(
+                FrameworkDefinition Framework,
+                string Reason,
+                IReadOnlyList<string> Alternatives,
+                IReadOnlyList<string> Prerequisites)>();
             foreach (var recommendation in analysis.Recommendations)
             {
                 var framework = catalog.FindById(recommendation.FrameworkId);
                 if (framework is not null)
                 {
-                    recommendations.Add((framework, recommendation.Reason));
+                    recommendations.Add((
+                        framework,
+                        recommendation.Reason,
+                        recommendation.Alternatives,
+                        recommendation.Prerequisites));
                 }
             }
 
@@ -264,12 +272,15 @@ internal static class Program
                     Recommendations = recommendations.Select(recommendation => new
                     {
                         recommendation.Framework,
-                        recommendation.Reason
+                        recommendation.Reason,
+                        recommendation.Alternatives,
+                        recommendation.Prerequisites
                     }),
                     analysis.ProjectTypes,
                     analysis.Languages,
                     analysis.ModuleIntents,
                     analysis.ServiceIntents,
+                    analysis.RecognizedTerms,
                     analysis.DockerIntent
                 }, JsonOptions));
                 return 0;
@@ -284,6 +295,12 @@ internal static class Program
             if (analysis.Languages.Count > 0)
             {
                 AnsiConsole.MarkupLine($"Langages détectés : {Markup.Escape(string.Join(", ", analysis.Languages))}");
+            }
+
+            if (analysis.RecognizedTerms.Count > 0)
+            {
+                AnsiConsole.MarkupLine(
+                    $"Mots compris : {Markup.Escape(string.Join(", ", analysis.RecognizedTerms))}");
             }
 
             foreach (var module in analysis.ModuleIntents)
@@ -306,9 +323,16 @@ internal static class Program
             {
                 foreach (var recommendation in recommendations)
                 {
+                    var alternatives = recommendation.Alternatives.Count == 0
+                        ? string.Empty
+                        : $" Alternatives : {Markup.Escape(string.Join(", ", recommendation.Alternatives))}.";
+                    var prerequisites = recommendation.Prerequisites.Count == 0
+                        ? string.Empty
+                        : $" Prérequis : {Markup.Escape(string.Join(", ", recommendation.Prerequisites))}.";
                     AnsiConsole.MarkupLine(
                         $"[bold]{Markup.Escape(recommendation.Framework.Name)}[/] — {Markup.Escape(recommendation.Reason)} " +
-                        $"[grey]({Markup.Escape(FormatSupport(recommendation.Framework.SupportLevel))})[/]");
+                        $"[grey]({Markup.Escape(FormatSupport(recommendation.Framework.SupportLevel))})[/]" +
+                        $"{alternatives}{prerequisites}");
                 }
             }
 

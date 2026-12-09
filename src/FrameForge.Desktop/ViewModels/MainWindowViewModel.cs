@@ -1014,9 +1014,25 @@ public partial class MainWindowViewModel : ObservableObject
             ? string.Empty
             : $"Services : {string.Join(", ", analysis.ServiceIntents.Select(service =>
                 $"{service.Name} ({FormatResourceIntent(service.Intent)})"))}.";
+        var recognizedTermsSummary = analysis.RecognizedTerms.Count == 0
+            ? string.Empty
+            : $"Mots compris : {string.Join(", ", analysis.RecognizedTerms)}.";
+        var recommendationDetails = string.Join(
+            " ",
+            analysis.Recommendations.Select(recommendation =>
+            {
+                var alternatives = recommendation.Alternatives.Count == 0
+                    ? string.Empty
+                    : $"Alternatives : {string.Join(", ", recommendation.Alternatives)}.";
+                var prerequisites = recommendation.Prerequisites.Count == 0
+                    ? string.Empty
+                    : $"Prérequis : {string.Join(", ", recommendation.Prerequisites)}.";
+                return $"{alternatives} {prerequisites}".Trim();
+            }).Where(detail => detail.Length > 0));
 
         AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} " +
-            $"{moduleSummary} {serviceSummary} Analyse locale par mots-clés.";
+            $"{moduleSummary} {serviceSummary} {recognizedTermsSummary} {recommendationDetails} " +
+            "Analyse locale par mots-clés.";
         StatusText = "Analyse locale terminée.";
     }
 
