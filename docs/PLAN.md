@@ -135,7 +135,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P1 — Desktop : coquille et composants communs
 
 - [x] **SHELL-01** Découper `MainWindow.axaml` et `MainWindowViewModel.cs` en une vue et un ViewModel par écran, avant d'ajouter des écrans. Les sept vues ont un ViewModel dédié ; l'accueil expose ses données par son propre ViewModel, tandis que le catalogue, les projets, la description, la comparaison, le détail et la génération possèdent leurs états et comportements d'écran.
-- [ ] **SHELL-02** Groupes de navigation Créer / Gérer / Système avec compteurs ; retirer la carte « Profil ». Chaque entrée apparaît quand son écran fonctionne.
+- [x] **SHELL-02** Groupes de navigation Créer / Gérer / Système avec compteurs ; retirer la carte « Profil ». Les compteurs reflètent les destinations disponibles, et la navigation masque les écrans qui dépendent d'un catalogue ou de modèles indisponibles.
 - [ ] **SHELL-03** Icônes Lucide (trait 1,5 px) à la place des caractères Unicode.
 - [ ] **SHELL-04** Logos réels dans l'en-tête (variantes claire et sombre) et icône d'application (logos d'en-tête intégrés ; icône d'application restante).
 - [ ] **SHELL-05** Recherche d'en-tête ouvrant la palette, comme la maquette.

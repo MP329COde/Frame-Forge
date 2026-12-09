@@ -27,7 +27,7 @@
     </Border>
 
     <Border Grid.Row="1" Classes="header">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="8" Margin="12,4">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="8" Margin="12,4">
         <Button Grid.Column="0" Classes="nav" Width="32" Padding="6"
                 Command="{Binding ToggleSidebarCommand}"
                 ToolTip.Tip="Afficher ou réduire la navigation">
@@ -59,29 +59,6 @@
           <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}"
                   ToolTip.Tip="Palette de commandes (⌘K / Ctrl+K)" Content="⌘K / Ctrl+K"/>
         </Grid>
-
-        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-          <Button Classes="theme-option"
-                  Classes.theme-current="{Binding IsDarkThemeSelected}"
-                  Command="{Binding SelectThemeCommand}" CommandParameter="Sombre">
-            <TextBlock Text="Sombre" FontSize="12"/>
-          </Button>
-          <Button Classes="theme-option"
-                  Classes.theme-current="{Binding IsLightThemeSelected}"
-                  Command="{Binding SelectThemeCommand}" CommandParameter="Clair">
-            <TextBlock Text="Clair" FontSize="12"/>
-          </Button>
-          <Button Classes="theme-option"
-                  Classes.theme-current="{Binding IsHighContrastThemeSelected}"
-                  Command="{Binding SelectThemeCommand}" CommandParameter="Contraste élevé">
-            <TextBlock Text="Contraste" FontSize="12"/>
-          </Button>
-          <Button Classes="theme-option"
-                  Classes.theme-current="{Binding IsSystemThemeSelected}"
-                  Command="{Binding SelectThemeCommand}" CommandParameter="Système">
-            <TextBlock Text="Système" FontSize="12"/>
-          </Button>
-        </StackPanel>
       </Grid>
     </Border>
 
@@ -90,7 +67,11 @@
         <ScrollViewer>
           <StackPanel Margin="8,12" Spacing="14">
             <StackPanel Spacing="2">
-              <TextBlock Text="CRÉER" Classes="caption muted" Margin="8,0,8,4"/>
+              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,4">
+                <TextBlock Text="CRÉER" Classes="caption muted"/>
+                <TextBlock Grid.Column="1" Text="{Binding CreateNavigationCount}" Classes="caption muted"
+                           IsVisible="{Binding IsSidebarExpanded}"/>
+              </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsHomePage}" HorizontalAlignment="Stretch"
                       Command="{Binding NavigateHomeCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
@@ -99,6 +80,7 @@
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsDescriptionPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding HasCatalog}"
                       Command="{Binding NavigateToDescriptionCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="✎" Width="20"/>
@@ -106,6 +88,7 @@
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsNewProjectPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding HasProjectTemplates}"
                       Command="{Binding NavigateToNewProjectCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="+" Width="20"/>
@@ -115,8 +98,13 @@
             </StackPanel>
 
             <StackPanel Spacing="2">
-              <TextBlock Text="EXPLORER" Classes="caption muted" Margin="8,0,8,4"/>
+              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,4">
+                <TextBlock Text="GÉRER" Classes="caption muted"/>
+                <TextBlock Grid.Column="1" Text="{Binding ManageNavigationCount}" Classes="caption muted"
+                           IsVisible="{Binding IsSidebarExpanded}"/>
+              </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsCatalogNavigationActive}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding HasCatalog}"
                       Command="{Binding NavigateToCatalogCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="▦" Width="20"/>
@@ -126,6 +114,7 @@
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsComparePage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding HasCatalog}"
                       Command="{Binding NavigateToCompareCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="⇄" Width="20"/>
@@ -143,20 +132,24 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="▣" Width="20"/>
                   <TextBlock Text="Projets" IsVisible="{Binding IsSidebarExpanded}"/>
+                  <TextBlock Text="{Binding ProjectsScreen.RecentProjects.Count}" Classes="caption muted"
+                             IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
             </StackPanel>
 
             <StackPanel Spacing="2">
-              <TextBlock Text="PROFIL" Classes="caption muted" Margin="8,0,8,4"/>
-              <Border CornerRadius="6" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                      Padding="8">
-                <StackPanel Spacing="4">
-                  <TextBlock Text="Mode local" FontWeight="SemiBold"/>
-                  <TextBlock Text="Aucun compte" Classes="caption muted"
-                             IsVisible="{Binding IsSidebarExpanded}"/>
-                </StackPanel>
-              </Border>
+              <Grid ColumnDefinitions="*,Auto" Margin="8,0,8,4">
+                <TextBlock Text="SYSTÈME" Classes="caption muted"/>
+                <TextBlock Grid.Column="1" Text="{Binding SystemNavigationCount}" Classes="caption muted"
+                           IsVisible="{Binding IsSidebarExpanded}"/>
+              </Grid>
+              <StackPanel Spacing="6" Margin="8,0" IsVisible="{Binding IsSidebarExpanded}">
+                <TextBlock Text="Apparence" Classes="caption muted"/>
+                <ComboBox ItemsSource="{Binding ThemeOptions}"
+                          SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch"/>
+              </StackPanel>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>

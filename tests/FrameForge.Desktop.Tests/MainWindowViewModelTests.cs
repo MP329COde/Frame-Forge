@@ -72,6 +72,9 @@ public sealed class MainWindowViewModelTests
         Assert.All(screens, screen => Assert.Same(viewModel, screen.Shell));
         Assert.Equal(screens.Length, screens.Distinct().Count());
         Assert.True(viewModel.HomeScreen.IsActive);
+        Assert.Equal(3, viewModel.CreateNavigationCount);
+        Assert.Equal(3, viewModel.ManageNavigationCount);
+        Assert.Equal(1, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 
@@ -113,6 +116,7 @@ public sealed class MainWindowViewModelTests
             viewModel.FilteredPaletteEntries.Single(item => item.Label == "Détail : React"));
         Assert.True(viewModel.IsDetailPage);
         Assert.Equal("react", viewModel.SelectedFramework?.Framework.Id);
+        Assert.Equal("GÉRER", viewModel.CurrentPageSection);
         Assert.False(viewModel.IsPaletteOpen);
 
         viewModel.OpenPaletteCommand.Execute(null);
@@ -120,6 +124,7 @@ public sealed class MainWindowViewModelTests
             viewModel.FilteredPaletteEntries.Single(item => item.Label == "Créer : React"));
         Assert.True(viewModel.IsNewProjectPage);
         Assert.Equal("react", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
+        Assert.Equal("CRÉER", viewModel.CurrentPageSection);
         Assert.False(viewModel.IsPaletteOpen);
         viewModel.NavigateBackCommand.Execute(null);
         Assert.True(viewModel.IsDetailPage);
@@ -566,6 +571,9 @@ public sealed class MainWindowViewModelTests
         var viewModel = new MainWindowViewModel(null, "Catalogue indisponible.", new FakeProjectGenerationService());
 
         Assert.True(viewModel.HasCatalogError);
+        Assert.False(viewModel.HasProjectTemplates);
+        Assert.Equal(1, viewModel.CreateNavigationCount);
+        Assert.Equal(1, viewModel.ManageNavigationCount);
         Assert.False(viewModel.DescriptionScreen.CanAnalyze);
         Assert.False(viewModel.CatalogScreen.HasNoSearchResults);
     }

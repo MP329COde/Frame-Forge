@@ -171,11 +171,13 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool HasCatalogCount => catalog is not null;
 
+    public bool HasProjectTemplates => AvailableTemplates.Count > 0;
+
     public bool IsHomePage => CurrentPage == HomePage;
 
     public bool IsProjectsPage => CurrentPage == ProjectsPage;
 
-    public bool CanStartProjectFromHeader => IsHomePage || IsProjectsPage;
+    public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
 
@@ -217,10 +219,16 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
+    public int CreateNavigationCount => 1 + (HasCatalog ? 1 : 0) + (HasProjectTemplates ? 1 : 0);
+
+    public int ManageNavigationCount => 1 + (HasCatalog ? 2 : 0);
+
+    public int SystemNavigationCount => ThemeOptions.Count > 0 ? 1 : 0;
+
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
-        CatalogPage or DetailPage or ComparePage => "EXPLORER",
+        CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage => "GÉRER",
         _ => "FRAMEFORGE"
     };
