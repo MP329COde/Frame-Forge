@@ -12,6 +12,33 @@ namespace FrameForge.Desktop.Tests;
 public sealed class MainWindowViewModelTests
 {
     [Fact]
+    public void ProjectSelectionUpdatesEnvironmentWithoutKeepingPreviousKeys()
+    {
+        var directory = Path.Combine(Environment.CurrentDirectory, $"env-selection-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var first = Path.Combine(directory, "first");
+            var second = Path.Combine(directory, "second");
+            Directory.CreateDirectory(first);
+            Directory.CreateDirectory(second);
+            File.WriteAllText(Path.Combine(first, ".env"), "FIRST=secret");
+            File.WriteAllText(Path.Combine(second, ".env"), "SECOND=secret");
+            var projects = CreateViewModel().ProjectsScreen;
+            projects.SelectedProject = new RecentProject("first", "test", first, DateTimeOffset.UtcNow);
+            Assert.Equal(["FIRST"], projects.Environment.Keys);
+            projects.SelectedProject = new RecentProject("second", "test", second, DateTimeOffset.UtcNow);
+            Assert.Equal(["SECOND"], projects.Environment.Keys);
+            projects.SelectedProject = null;
+            Assert.Empty(projects.Environment.Keys);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void PaletteSearchFiltersIndependentlyAndResetsWhenReopened()
     {
         var viewModel = CreateViewModel();

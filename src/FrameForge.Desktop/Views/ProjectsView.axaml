@@ -68,6 +68,27 @@
                            Classes="caption muted" TextWrapping="Wrap"/>
               </StackPanel>
             </TabItem>
+            <TabItem Header="Environnement">
+              <StackPanel DataContext="{Binding Environment}" Spacing="12" Margin="4,12,4,4">
+                <TextBlock Text="Fichier .env local · lecture seule" FontWeight="SemiBold"/>
+                <TextBlock Text="Toutes les valeurs restent masquées ; elles ne sont ni appliquées ni modifiées."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+                <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <ScrollViewer MaxHeight="350">
+                  <ItemsControl ItemsSource="{Binding Keys}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4">
+                          <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                          <TextBlock Grid.Column="1" Text="••••••••" AutomationProperties.Name="Valeur masquée"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </TabItem>
             <TabItem Header="Scripts">
               <StackPanel DataContext="{Binding Scripts}" Spacing="12" Margin="4,12,4,4">
                 <TextBlock Text="Commandes prédéfinies" FontWeight="SemiBold"/>
