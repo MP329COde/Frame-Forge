@@ -391,9 +391,19 @@ public sealed class LocalProjectGenerator
         var manifest = new FrameForgeProjectManifest(
             SchemaVersion: 1,
             TemplateId: plan.TemplateId,
-            RecipeVersion: "1.0.0",
-            Modules: Array.Empty<string>(),
-            Variables: new Dictionary<string, string>());
+            RecipeVersion: plan.RecipeVersion,
+            Modules: plan.Modules.Select(module => module.Definition.Id).ToArray(),
+            Variables: plan.Variables
+                .Where(variable =>
+                    !variable.Definition.Secret
+                    && variable.IsProvided
+                    && variable.Value is not null)
+                .ToDictionary(
+                    variable => variable.Definition.Id,
+                    variable => variable.Value
+                        ?? throw new InvalidOperationException(
+                            $"La variable « {variable.Definition.Id} » n'a pas de valeur fournie."),
+                    StringComparer.Ordinal));
         var manifestPath = Path.Combine(plan.StagingPath, "frameforge.json");
 
         await using var stream = new FileStream(

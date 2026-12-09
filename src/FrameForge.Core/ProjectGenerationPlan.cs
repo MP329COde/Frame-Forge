@@ -152,6 +152,7 @@ public sealed class ProjectGenerationPlan
 {
     internal ProjectGenerationPlan(
         string templateId,
+        string recipeVersion,
         string projectName,
         string targetPath,
         string stagingPath,
@@ -171,6 +172,7 @@ public sealed class ProjectGenerationPlan
         IReadOnlyList<RecipeStep> recipeSteps)
     {
         TemplateId = templateId;
+        RecipeVersion = recipeVersion;
         ProjectName = projectName;
         TargetPath = targetPath;
         StagingPath = stagingPath;
@@ -191,6 +193,8 @@ public sealed class ProjectGenerationPlan
     }
 
     public string TemplateId { get; }
+
+    public string RecipeVersion { get; }
 
     public string ProjectName { get; }
 
@@ -340,6 +344,7 @@ public sealed class ProjectGenerationPlan
 
         return new ProjectGenerationPlan(
             TemplateId,
+            RecipeVersion,
             ProjectName,
             TargetPath,
             StagingPath,
@@ -667,6 +672,7 @@ public static class ProjectGenerationPlanner
 
         return new ProjectGenerationPlan(
             recipe.Id,
+            recipe.Version,
             projectName,
             targetPath,
             stagingPath,

@@ -95,7 +95,7 @@ public sealed class LocalProjectGeneratorTests
             Assert.Equal(1, manifest.SchemaVersion);
             Assert.Equal("asp-net-core", manifest.TemplateId);
             Assert.Empty(manifest.Modules);
-            Assert.Empty(manifest.Variables);
+            Assert.Equal("DemoApi", manifest.Variables["projectName"]);
             Assert.NotEmpty(progress.Entries);
             Assert.Contains(progress.Entries, entry =>
                 entry.Stream == ProjectGenerationOutputStream.StandardOutput);
