@@ -22,5 +22,11 @@ public abstract class ScreenViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(IsActive));
         }
+
+        OnShellPropertyChanged(eventArgs);
+    }
+
+    protected virtual void OnShellPropertyChanged(PropertyChangedEventArgs eventArgs)
+    {
     }
 }

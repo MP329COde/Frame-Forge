@@ -5,14 +5,14 @@
              x:Class="FrameForge.Desktop.Views.FrameworkDetailView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+    <StackPanel Spacing="16">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-        <Button Classes="nav" Command="{Binding NavigateBackToCatalogCommand}">
+        <Button Classes="nav" Command="{Binding Shell.NavigateBackToCatalogCommand}">
           ‹ Retour
         </Button>
         <Button Grid.Column="1" Classes="nav" HorizontalAlignment="Right"
-                Command="{Binding ToggleFavoriteCommand}"
-                CommandParameter="{Binding SelectedFramework}">
+                Command="{Binding Shell.ToggleFavoriteCommand}"
+                CommandParameter="{Binding Shell.SelectedFramework}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Text="★ Ajouter aux favoris"
                        IsVisible="{Binding !IsSelectedFrameworkFavorite}"/>
@@ -61,17 +61,17 @@
           <StackPanel Spacing="12">
             <TextBlock Text="Actions" Classes="section-title"/>
             <Button Classes="primary" HorizontalAlignment="Stretch"
-                    Command="{Binding UseFrameworkForProjectCommand}"
-                    CommandParameter="{Binding SelectedFramework.Framework.Id}">
+                    Command="{Binding Shell.UseFrameworkForProjectCommand}"
+                    CommandParameter="{Binding Shell.SelectedFramework.Framework.Id}">
               Créer un projet
             </Button>
             <Button Classes="primary" HorizontalAlignment="Stretch"
-                    Command="{Binding OpenDocumentationCommand}">
+                    Command="{Binding Shell.OpenDocumentationCommand}">
               Documentation officielle
             </Button>
             <Button Classes="nav" HorizontalAlignment="Stretch"
-                    Command="{Binding CompareScreen.ToggleComparisonCommand}"
-                    CommandParameter="{Binding SelectedFramework}">
+                    Command="{Binding Shell.CompareScreen.ToggleComparisonCommand}"
+                    CommandParameter="{Binding Shell.SelectedFramework}">
               Ajouter à la comparaison
             </Button>
           </StackPanel>

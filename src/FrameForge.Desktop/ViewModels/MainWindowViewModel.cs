@@ -343,8 +343,6 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
-    public bool IsSelectedFrameworkFavorite => SelectedFramework?.IsFavorite ?? false;
-
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
@@ -352,23 +350,6 @@ public partial class MainWindowViewModel : ObservableObject
         ProjectsPage => "GÉRER",
         _ => "FRAMEFORGE"
     };
-
-    public string SelectedFrameworkName => SelectedFramework?.Framework.Name ?? string.Empty;
-
-    public string SelectedFrameworkCategory =>
-        SelectedFramework is null
-            ? string.Empty
-            : $"{SelectedFramework.Framework.Language} · {SelectedFramework.Framework.Category}";
-
-    public string SelectedFrameworkDescription => SelectedFramework?.Framework.Description ?? string.Empty;
-
-    public string SelectedFrameworkSupportLabel => SelectedFramework?.SupportLabel ?? string.Empty;
-
-    public string SelectedFrameworkSupportDescription => SelectedFramework?.SupportDescription ?? string.Empty;
-
-    public string SelectedFrameworkDocumentationUrl => SelectedFramework?.Framework.DocumentationUrl ?? string.Empty;
-
-    public string SelectedFrameworkCreationCommand => SelectedFramework?.Framework.CreationCommand ?? string.Empty;
 
     internal FrameworkCardViewModel CreateFrameworkCard(FrameworkDefinition framework)
     {
@@ -944,14 +925,6 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedFrameworkChanged(FrameworkCardViewModel? value)
     {
         OnPropertyChanged(nameof(IsDetailPage));
-        OnPropertyChanged(nameof(SelectedFrameworkName));
-        OnPropertyChanged(nameof(SelectedFrameworkCategory));
-        OnPropertyChanged(nameof(SelectedFrameworkDescription));
-        OnPropertyChanged(nameof(SelectedFrameworkSupportLabel));
-        OnPropertyChanged(nameof(SelectedFrameworkSupportDescription));
-        OnPropertyChanged(nameof(SelectedFrameworkDocumentationUrl));
-        OnPropertyChanged(nameof(SelectedFrameworkCreationCommand));
-        OnPropertyChanged(nameof(IsSelectedFrameworkFavorite));
         if (value is not null && !isRestoringNavigation)
         {
             NavigateToPage(DetailPage, value, committedPageState);

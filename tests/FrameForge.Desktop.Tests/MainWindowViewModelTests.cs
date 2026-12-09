@@ -458,7 +458,7 @@ public sealed class MainWindowViewModelTests
         viewModel.NavigateToCatalogCommand.Execute(null);
         viewModel.OpenFrameworkDetailsCommand.Execute(react);
         Assert.True(viewModel.IsDetailPage);
-        Assert.Equal("React", viewModel.SelectedFrameworkName);
+        Assert.Equal("React", viewModel.FrameworkDetailScreen.SelectedFrameworkName);
     }
 
     [Fact]
