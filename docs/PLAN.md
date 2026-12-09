@@ -231,7 +231,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **TPL-01** Stockage local des modèles (framework et modules) via `LocalProjectTemplateStore` partagé entre CLI et Desktop ; validation stricte des recettes/modules et écritures sans écrasement.
 - [x] **TPL-02** Écran Modèles : enregistrer les choix actuels de l’assistant, utiliser, dupliquer avec un nouvel identifiant et supprimer après confirmation.
 - [x] **TPL-03** Monter / Descendre : réordonner les modèles avec des commandes explicites ; l’ordre est conservé localement et survit au rechargement de la liste.
-- [ ] **TPL-04** Importer / exporter.
+- [x] **TPL-04** Importer / exporter des modèles JSON validés via les sélecteurs natifs ; refuser les collisions sans écraser un fichier.
 
 ### Nouveau framework
 - [ ] **BLD-01** Identité : nom, description, langage.

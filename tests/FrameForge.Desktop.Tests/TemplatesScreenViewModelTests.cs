@@ -75,6 +75,62 @@ public sealed class TemplatesScreenViewModelTests
         }
     }
 
+    [Fact]
+    public void TemplatesCanBeImportedAndExportedWithoutOverwritingFiles()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"frameforge-template-transfer-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var incoming = Path.Combine(root, "incoming.json");
+            var sourceStore = new LocalProjectTemplateStore(Path.Combine(root, "source"));
+            var preset = new ProjectTemplatePreset(
+                ProjectTemplatePreset.CurrentSchemaVersion,
+                "imported-api",
+                "API importée",
+                "asp-net-core",
+                "1.0.0",
+                ["db"]);
+            sourceStore.Save(preset);
+            sourceStore.Export(preset.Id, incoming);
+
+            var store = new LocalProjectTemplateStore(Path.Combine(root, "managed"));
+            var shell = new MainWindowViewModel(
+                FrameworkCatalog.LoadEmbedded(),
+                null,
+                new NoGeneration(),
+                projectTemplateStore: store);
+            var screen = shell.TemplatesScreen;
+            screen.ImportFromPath(incoming);
+
+            var imported = Assert.Single(screen.Presets);
+            Assert.Equal(preset.Id, imported.Id);
+            Assert.Contains("importé", screen.Status, StringComparison.OrdinalIgnoreCase);
+
+            var exportedPath = Path.Combine(root, "exported.json");
+            screen.ExportToPath(imported, exportedPath);
+            var verificationStore = new LocalProjectTemplateStore(Path.Combine(root, "verification"));
+            var exported = verificationStore.Import(exportedPath);
+            Assert.Equal(preset.Id, exported.Id);
+            Assert.Contains("exporté", screen.Status, StringComparison.OrdinalIgnoreCase);
+
+            var collisionPath = Path.Combine(root, "existing.json");
+            File.WriteAllText(collisionPath, "contenu à préserver");
+            screen.ExportToPath(imported, collisionPath);
+            Assert.Contains("Impossible d’exporter", screen.Status, StringComparison.Ordinal);
+            Assert.Equal("contenu à préserver", File.ReadAllText(collisionPath));
+            Assert.Equal(preset.Id, verificationStore.List().Single().Id);
+
+            screen.ImportFromPath(incoming);
+            Assert.Contains("Impossible d’importer", screen.Status, StringComparison.Ordinal);
+            Assert.Single(screen.Presets);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private sealed class NoGeneration : IProjectGenerationService
     {
         public Task<ProjectGenerationResult> GenerateAsync(

@@ -39,6 +39,56 @@ public sealed partial class TemplatesScreenViewModel : ScreenViewModel
 
     public bool HasNoPresets => Presets.Count == 0;
 
+    public void ImportFromPath(string sourcePath)
+    {
+        if (store is null)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var imported = store.Import(sourcePath);
+            Shell.ReloadSavedProjectTemplates();
+            Status = $"Modèle « {imported.Name} » importé.";
+        }
+        catch (Exception exception) when (IsStoreException(exception))
+        {
+            Status = $"Impossible d’importer le modèle : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public void ExportToPath(ProjectTemplatePreset? preset, string destinationPath)
+    {
+        if (store is null || preset is null)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            store.Export(preset.Id, destinationPath);
+            Status = $"Modèle « {preset.Name} » exporté.";
+        }
+        catch (Exception exception) when (IsStoreException(exception))
+        {
+            Status = $"Impossible d’exporter le modèle : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public void ReportFilePickerError(string message) =>
+        Status = $"Sélecteur de fichiers indisponible : {message}";
+
     [RelayCommand(CanExecute = nameof(CanSaveCurrentSelection))]
     private void SaveCurrentSelection()
     {
