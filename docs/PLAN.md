@@ -50,7 +50,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **PLAN-01** Intégrer `ModuleDependencyResolver` au planificateur et expliquer chaque module ajouté ; la génération bloque explicitement les plans contenant des modules tant que leurs étapes ne sont pas exécutées.
 - [x] **PLAN-02** Plan complet : commandes, fichiers créés ou modifiés, paquets, outils manquants, variables, accès réseau, risques.
 - [x] **PLAN-03** Un plan avec conflit ou prérequis bloquant n'est pas exécutable et indique la cause.
-- [ ] **PLAN-04** Décrire exhaustivement les fichiers réellement produits par chaque générateur externe ; les fichiers listés aujourd'hui correspondent aux entrées déclarées pour validation et peuvent être incomplets.
+- [x] **PLAN-04** Décrire exhaustivement les fichiers réellement produits par chaque générateur externe ; le moteur refuse désormais tout fichier produit mais absent du plan.
 - [ ] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.
 - [ ] **EXEC-02** Étape « modifier un fichier JSON ».
 - [ ] **EXEC-03** Étape « modifier un fichier XML ».

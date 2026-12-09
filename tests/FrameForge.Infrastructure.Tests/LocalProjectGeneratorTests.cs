@@ -70,6 +70,16 @@ public sealed class LocalProjectGeneratorTests
             Assert.True(File.Exists(projectFilePath));
             Assert.True(File.Exists(sourceFilePath));
             Assert.True(File.Exists(manifestPath));
+            var actualFiles = Directory.EnumerateFiles(result.ProjectPath, "*", SearchOption.AllDirectories)
+                .Select(path => Path.GetRelativePath(result.ProjectPath, path)
+                    .Replace(Path.DirectorySeparatorChar, '/'))
+                .Order(StringComparer.Ordinal)
+                .ToArray();
+            var plannedFiles = plan.Files
+                .Select(file => file.Path.Replace(Path.DirectorySeparatorChar, '/'))
+                .Order(StringComparer.Ordinal)
+                .ToArray();
+            Assert.Equal(plannedFiles, actualFiles);
             Assert.Contains("<TargetFramework>net10.0</TargetFramework>", await File.ReadAllTextAsync(projectFilePath));
 
             await using var manifestStream = File.OpenRead(manifestPath);

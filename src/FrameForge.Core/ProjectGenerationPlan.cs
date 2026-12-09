@@ -641,6 +641,12 @@ public static class ProjectGenerationPlanner
             Add(path, PlannedFileAction.Create, "Fichier attendu du générateur");
         }
 
+        Add("frameforge.json", PlannedFileAction.Create, "Manifeste FrameForge");
+        if (recipe.Generator is CreateViteGenerator)
+        {
+            Add("package.json", PlannedFileAction.Modify, "Nom du paquet adapté au nom du projet");
+        }
+
         foreach (var step in recipe.Steps)
         {
             switch (step)

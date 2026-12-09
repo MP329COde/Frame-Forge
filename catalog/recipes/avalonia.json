@@ -35,7 +35,15 @@
     "kind": "dotnet-template",
     "templateName": "avalonia.app",
     "targetFramework": "net10.0",
-    "expectedFiles": ["{projectName}.csproj", "Program.cs"]
+    "expectedFiles": [
+      "{projectName}.csproj",
+      "App.axaml",
+      "App.axaml.cs",
+      "MainWindow.axaml",
+      "MainWindow.axaml.cs",
+      "Program.cs",
+      "app.manifest"
+    ]
   },
   "templates": [],
   "steps": []

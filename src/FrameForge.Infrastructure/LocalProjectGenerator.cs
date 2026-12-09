@@ -104,6 +104,24 @@ public sealed class LocalProjectGenerator
                     standardError);
             }
 
+            var expectedFileSet = plan.ExpectedFiles
+                .Select(file => file.Replace(Path.DirectorySeparatorChar, '/'))
+                .ToHashSet(StringComparer.Ordinal);
+            var unplannedFiles = Directory.EnumerateFiles(plan.StagingPath, "*", SearchOption.AllDirectories)
+                .Select(path => Path.GetRelativePath(plan.StagingPath, path)
+                    .Replace(Path.DirectorySeparatorChar, '/'))
+                .Where(file => !expectedFileSet.Contains(file))
+                .Order(StringComparer.Ordinal)
+                .ToArray();
+            if (unplannedFiles.Length > 0)
+            {
+                throw new ProjectGenerationException(
+                    $"Le générateur a créé des fichiers absents du plan : {string.Join(", ", unplannedFiles)}.",
+                    null,
+                    standardOutput,
+                    standardError);
+            }
+
             if (string.Equals(plan.TemplateId, "react", StringComparison.Ordinal))
             {
                 await SetReactPackageNameAsync(plan, cancellationToken);

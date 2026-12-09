@@ -60,4 +60,18 @@ public sealed class ProjectGenerationPlanInventoryTests
         Assert.Equal(PlannedToolStatus.CheckFailed, Assert.Single(failedPlan.MissingTools).Status);
         Assert.Contains(failedPlan.Risks, risk => risk.Message.Contains("a expiré", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void PlanIncludesFrameForgeManifestAndGeneratedPackageModification()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "react",
+            "DemoWeb",
+            Path.Combine(Path.GetTempPath(), "frameforge-react-inventory"));
+
+        Assert.Contains(plan.Files, file =>
+            file.Path == "frameforge.json" && file.Action == PlannedFileAction.Create);
+        Assert.Contains(plan.Files, file =>
+            file.Path == "package.json" && file.Action == PlannedFileAction.CreateAndModify);
+    }
 }

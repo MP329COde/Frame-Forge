@@ -52,7 +52,26 @@
     "kind": "create-vite",
     "packageVersion": "9.4.0",
     "templateName": "react-ts",
-    "expectedFiles": ["package.json", "index.html", "src/main.tsx"]
+    "expectedFiles": [
+      ".gitignore",
+      ".oxlintrc.json",
+      "README.md",
+      "index.html",
+      "package.json",
+      "public/favicon.svg",
+      "public/icons.svg",
+      "src/App.css",
+      "src/App.tsx",
+      "src/assets/hero.png",
+      "src/assets/react.svg",
+      "src/assets/vite.svg",
+      "src/index.css",
+      "src/main.tsx",
+      "tsconfig.app.json",
+      "tsconfig.json",
+      "tsconfig.node.json",
+      "vite.config.ts"
+    ]
   },
   "templates": [],
   "steps": []

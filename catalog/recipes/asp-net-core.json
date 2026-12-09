@@ -35,7 +35,14 @@
     "kind": "dotnet-template",
     "templateName": "webapi",
     "targetFramework": "net10.0",
-    "expectedFiles": ["{projectName}.csproj", "Program.cs"]
+    "expectedFiles": [
+      "{projectName}.csproj",
+      "{projectName}.http",
+      "Program.cs",
+      "appsettings.Development.json",
+      "appsettings.json",
+      "Properties/launchSettings.json"
+    ]
   },
   "templates": [],
   "steps": []
