@@ -139,6 +139,10 @@ public sealed partial class DescriptionRecommendationViewModel(
 
     public bool CanCreateProject => CanCreate && IsSelected;
 
+    public string CreationCommand => Framework.CreationCommand;
+
+    public bool HasCreationCommand => !string.IsNullOrWhiteSpace(CreationCommand);
+
     public string Reason { get; } = recommendation.Reason;
 
     public IReadOnlyList<string> Alternatives { get; } = recommendation.Alternatives;
