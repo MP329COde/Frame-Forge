@@ -7,16 +7,24 @@
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="16">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-        <Button Classes="nav" Command="{Binding Shell.NavigateBackToCatalogCommand}">
-          ‹ Retour
+        <Button Classes="nav" Command="{Binding Shell.NavigateBackToCatalogCommand}"
+                AutomationProperties.Name="Retour au catalogue">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="lucide-icon" Data="{StaticResource IconChevronLeftGeometry}"/>
+            <TextBlock Text="Retour"/>
+          </StackPanel>
         </Button>
         <Button Grid.Column="1" Classes="nav" HorizontalAlignment="Right"
                 Command="{Binding Shell.ToggleFavoriteCommand}"
                 CommandParameter="{Binding Shell.SelectedFramework}">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Text="★ Ajouter aux favoris"
+            <Path Classes="lucide-icon" Data="{StaticResource IconStarGeometry}"
+                  IsVisible="{Binding !IsSelectedFrameworkFavorite}"/>
+            <Path Classes="lucide-icon favorite" Data="{StaticResource IconStarGeometry}"
+                  IsVisible="{Binding IsSelectedFrameworkFavorite}"/>
+            <TextBlock Text="Ajouter aux favoris"
                        IsVisible="{Binding !IsSelectedFrameworkFavorite}"/>
-            <TextBlock Text="★ Retirer des favoris"
+            <TextBlock Text="Retirer des favoris"
                        IsVisible="{Binding IsSelectedFrameworkFavorite}"/>
           </StackPanel>
         </Button>

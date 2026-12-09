@@ -180,6 +180,17 @@
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
+  <Geometry x:Key="IconPanelLeftGeometry">M3 3h18v18H3z M9 3v18</Geometry>
+  <Geometry x:Key="IconChevronLeftGeometry">M15 18l-6-6 6-6</Geometry>
+  <Geometry x:Key="IconChevronRightGeometry">M9 18l6-6-6-6</Geometry>
+  <Geometry x:Key="IconHouseGeometry">M3 10.5 12 3l9 7.5 M5.5 9.5V20h13V9.5 M9.5 20v-6h5v6</Geometry>
+  <Geometry x:Key="IconPencilGeometry">M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z</Geometry>
+  <Geometry x:Key="IconPlusGeometry">M12 5v14 M5 12h14</Geometry>
+  <Geometry x:Key="IconGridGeometry">M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z</Geometry>
+  <Geometry x:Key="IconCompareGeometry">M8 3 4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4</Geometry>
+  <Geometry x:Key="IconFolderGeometry">M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z</Geometry>
+  <Geometry x:Key="IconStarGeometry">m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z</Geometry>
+
   <Thickness x:Key="Space4">4</Thickness>
   <Thickness x:Key="Space8">8</Thickness>
   <Thickness x:Key="Space12">12</Thickness>

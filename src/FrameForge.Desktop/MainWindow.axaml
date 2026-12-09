@@ -31,19 +31,22 @@
         <Button Grid.Column="0" Classes="nav" Width="32" Padding="6"
                 Command="{Binding ToggleSidebarCommand}"
                 ToolTip.Tip="Afficher ou réduire la navigation">
-          <TextBlock Text="▦" HorizontalAlignment="Center"/>
+          <Path Classes="lucide-icon" Data="{StaticResource IconPanelLeftGeometry}"
+                Width="18" Height="18" HorizontalAlignment="Center"/>
         </Button>
         <Button Grid.Column="1" Classes="nav" Width="32" Padding="6"
                 Command="{Binding NavigateBackCommand}"
                 IsEnabled="{Binding CanNavigateBack}"
                 ToolTip.Tip="Page précédente">
-          <TextBlock Text="‹" FontSize="22" HorizontalAlignment="Center"/>
+          <Path Classes="lucide-icon" Data="{StaticResource IconChevronLeftGeometry}"
+                Width="18" Height="18" HorizontalAlignment="Center"/>
         </Button>
         <Button Grid.Column="2" Classes="nav" Width="32" Padding="6"
                 Command="{Binding NavigateForwardCommand}"
                 IsEnabled="{Binding CanNavigateForward}"
                 ToolTip.Tip="Page suivante">
-          <TextBlock Text="›" FontSize="22" HorizontalAlignment="Center"/>
+          <Path Classes="lucide-icon" Data="{StaticResource IconChevronRightGeometry}"
+                Width="18" Height="18" HorizontalAlignment="Center"/>
         </Button>
         <svg:Svg Grid.Column="3" Path="{DynamicResource FrameForgeLogoPath}"
                  Width="122" Height="24" Stretch="Uniform" VerticalAlignment="Center"/>
@@ -73,25 +76,28 @@
                            IsVisible="{Binding IsSidebarExpanded}"/>
               </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsHomePage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Accueil"
                       Command="{Binding NavigateHomeCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="⌂" Width="20"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconHouseGeometry}" Width="20" Height="20"/>
                   <TextBlock Text="Accueil" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsDescriptionPage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasCatalog}"
+                      AutomationProperties.Name="Décrire"
                       Command="{Binding NavigateToDescriptionCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="✎" Width="20"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconPencilGeometry}" Width="20" Height="20"/>
                   <TextBlock Text="Décrire" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsNewProjectPage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasProjectTemplates}"
+                      AutomationProperties.Name="Nouveau projet"
                       Command="{Binding NavigateToNewProjectCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="+" Width="20"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}" Width="20" Height="20"/>
                   <TextBlock Text="Nouveau projet" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -105,9 +111,10 @@
               </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsCatalogNavigationActive}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasCatalog}"
+                      AutomationProperties.Name="Catalogue"
                       Command="{Binding NavigateToCatalogCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="▦" Width="20"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}" Width="20" Height="20"/>
                   <TextBlock Text="Catalogue" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Text="{Binding FrameworkCount}" Classes="caption muted"
                              HorizontalAlignment="Right" IsVisible="{Binding IsSidebarExpanded}"/>
@@ -115,9 +122,10 @@
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsComparePage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasCatalog}"
+                      AutomationProperties.Name="Comparer"
                       Command="{Binding NavigateToCompareCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="⇄" Width="20"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconCompareGeometry}" Width="20" Height="20"/>
                   <TextBlock Text="Comparer" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Text="{Binding CompareScreen.CompareCount}" Classes="caption muted"
                              IsVisible="{Binding IsSidebarExpanded}"/>
@@ -128,9 +136,10 @@
             <StackPanel Spacing="2">
               <TextBlock Text="GÉRER" Classes="caption muted" Margin="8,0,8,4"/>
               <Button Classes="nav" Classes.nav-current="{Binding IsProjectsPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Projets"
                       Command="{Binding NavigateToProjectsCommand}" ToolTip.Tip="Projets">
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="▣" Width="20"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconFolderGeometry}" Width="20" Height="20"/>
                   <TextBlock Text="Projets" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Text="{Binding ProjectsScreen.RecentProjects.Count}" Classes="caption muted"
                              IsVisible="{Binding IsSidebarExpanded}"/>

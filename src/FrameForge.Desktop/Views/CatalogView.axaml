@@ -73,9 +73,10 @@
                           CommandParameter="{Binding}"
                           ToolTip.Tip="Ajouter ou retirer des favoris">
                     <StackPanel>
-                      <TextBlock Text="☆" IsVisible="{Binding !IsFavorite}"/>
-                      <TextBlock Text="★" IsVisible="{Binding IsFavorite}"
-                                 Foreground="{DynamicResource AccentBrush}"/>
+                      <Path Classes="lucide-icon" Data="{StaticResource IconStarGeometry}"
+                            IsVisible="{Binding !IsFavorite}"/>
+                      <Path Classes="lucide-icon favorite" Data="{StaticResource IconStarGeometry}"
+                            IsVisible="{Binding IsFavorite}"/>
                     </StackPanel>
                   </Button>
                 </Grid>
