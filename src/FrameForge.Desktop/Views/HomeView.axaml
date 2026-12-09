@@ -49,6 +49,49 @@
         </Border>
       </Border>
 
+      <UniformGrid Columns="4">
+        <Border Classes="card" Margin="0,0,8,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Projets" Classes="muted"/>
+            <TextBlock Text="{Binding ProjectCountValue}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding ProjectCountDescription}" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="4,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Dépendances en retard" Classes="muted"/>
+            <TextBlock Text="{Binding OutdatedDependencyCount}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding DependencyDiagnosticMessage}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="4,0">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBlock Text="Outils prêts" Classes="muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" Classes="nav" Padding="6,2"
+                      IsEnabled="{Binding CanRefreshToolReadiness}"
+                      Command="{Binding RefreshToolReadinessCommand}">
+                Vérifier
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding ToolsReadyValue}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding ToolReadinessMessage}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <TextBlock IsVisible="{Binding HasToolReadinessError}" Text="{Binding ToolReadinessError}"
+                       Classes="caption muted" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="8,0,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Services actifs" Classes="muted"/>
+            <TextBlock Text="{Binding ActiveServiceCount}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding ActiveServicesSummary}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
       <UniformGrid Columns="3">
         <Border Classes="card" Margin="0,0,8,0">
           <StackPanel Spacing="4">

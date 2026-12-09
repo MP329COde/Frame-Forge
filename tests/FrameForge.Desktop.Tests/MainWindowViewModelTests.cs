@@ -89,13 +89,48 @@ public sealed class MainWindowViewModelTests
         Assert.Contains(viewModel.PlatformLabel, viewModel.StatusSummary, StringComparison.Ordinal);
         Assert.Contains("Mode local", viewModel.StatusSummary, StringComparison.Ordinal);
         Assert.Contains("Catalogue local", viewModel.StatusSummary, StringComparison.Ordinal);
-        Assert.Contains("Génération disponible", viewModel.StatusSummary, StringComparison.Ordinal);
+        Assert.Contains("Génération locale", viewModel.StatusSummary, StringComparison.Ordinal);
         Assert.DoesNotContain("Historique local", viewModel.StatusSummary, StringComparison.Ordinal);
 
         var unavailable = new MainWindowViewModel(
             null, "Catalogue absent", new FakeProjectGenerationService());
-        Assert.Contains("Catalogue indisponible", unavailable.StatusSummary, StringComparison.Ordinal);
-        Assert.Contains("Génération indisponible", unavailable.StatusSummary, StringComparison.Ordinal);
+        Assert.Empty(unavailable.ActiveServices);
+        Assert.Equal(0, unavailable.ActiveServiceCount);
+    }
+
+    [Fact]
+    public async Task HomeCountersUseLocalHistoryAndDoNotInventDependencyDiagnostics()
+    {
+        var viewModel = CreateViewModel();
+        Assert.Equal("—", viewModel.HomeScreen.ProjectCountValue);
+        Assert.Equal("—", viewModel.HomeScreen.OutdatedDependencyCount);
+        Assert.Equal("Diagnostic des dépendances indisponible", viewModel.HomeScreen.DependencyDiagnosticMessage);
+        Assert.Equal("—", viewModel.HomeScreen.ToolsReadyValue);
+        Assert.Equal(2, viewModel.HomeScreen.ActiveServiceCount);
+
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var historyPath = Path.Combine(directory, "history.db");
+            var project = new RecentProject(
+                "DemoApi", "asp-net-core", Path.Combine(directory, "DemoApi"), DateTimeOffset.UtcNow);
+            var history = new LocalProjectHistoryStore(historyPath);
+            await history.LoadAsync([]);
+            await history.RecordAsync(project);
+            var withHistory = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+
+            await withHistory.ProjectsScreen.LoadProjectHistoryAsync();
+
+            Assert.Equal("1", withHistory.HomeScreen.ProjectCountValue);
+            Assert.Equal(3, withHistory.HomeScreen.ActiveServiceCount);
+            Assert.Contains("Historique local", withHistory.HomeScreen.ActiveServicesSummary, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Theory]

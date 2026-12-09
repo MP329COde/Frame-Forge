@@ -30,6 +30,7 @@ public partial class MainWindow : Window
         Icon = new WindowIcon(iconStream);
         AddHandler(KeyDownEvent, HandleWindowKeyDown, RoutingStrategies.Tunnel);
         AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Tunnel);
+        Opened += HandleWindowOpened;
     }
 
     public MainWindow(MainWindowViewModel viewModel) : this()
@@ -53,6 +54,15 @@ public partial class MainWindow : Window
 
     private Task<bool> ConfirmActionAsync(ConfirmationRequest request) =>
         new ConfirmationDialog(request).ShowDialog<bool>(this);
+
+    private async void HandleWindowOpened(object? sender, EventArgs eventArgs)
+    {
+        if (DataContext is MainWindowViewModel viewModel
+            && viewModel.HomeScreen.CanRefreshToolReadiness)
+        {
+            await viewModel.HomeScreen.RefreshToolReadinessCommand.ExecuteAsync(null);
+        }
+    }
 
     private async Task<ClipboardCopyResult> CopyTextToClipboardAsync(string text)
     {

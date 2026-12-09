@@ -217,23 +217,37 @@ public partial class MainWindowViewModel : ObservableObject
                 ? "Linux"
                 : "Plateforme inconnue";
 
-    public string StatusSummary
+    public IReadOnlyList<string> ActiveServices
     {
         get
         {
-            var services = new List<string>
+            var services = new List<string>();
+            if (HasCatalog)
             {
-                HasCatalog ? "Catalogue local" : "Catalogue indisponible",
-                HasProjectTemplates ? "Génération disponible" : "Génération indisponible"
-            };
+                services.Add("Catalogue local");
+            }
+
+            if (HasProjectTemplates)
+            {
+                services.Add("Génération locale");
+            }
+
             if (ProjectsScreen.HasHistoryStore)
             {
                 services.Add("Historique local");
             }
 
-            return $"Mode local · {PlatformLabel} · {string.Join(" · ", services)}";
+            return Array.AsReadOnly(services.ToArray());
         }
     }
+
+    public int ActiveServiceCount => ActiveServices.Count;
+
+    public string ActiveServicesSummary => ActiveServices.Count == 0
+        ? "Aucun service local"
+        : string.Join(" · ", ActiveServices);
+
+    public string StatusSummary => $"Mode local · {PlatformLabel} · {ActiveServicesSummary}";
 
     public bool IsHomePage => CurrentPage == HomePage;
 

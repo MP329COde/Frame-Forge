@@ -151,10 +151,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P1 — Desktop : écrans existants à compléter
 
 ### Accueil
-- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles).
+- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** les projets, outils et services utilisent leurs données réelles ; le retard des dépendances reste « — » tant que le diagnostic réel HOME-04 n'existe pas, plutôt que d'afficher un faux zéro.
 - [ ] **HOME-02** Projets récents avec pile, branche, date, état et « Ouvrir ».
 - [ ] **HOME-03** Démarrage rapide depuis les modèles enregistrés.
-- [ ] **HOME-04** Aperçu du diagnostic réel.
+- [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard.
 - [ ] **HOME-05** Tuiles des favoris.
 - [ ] **HOME-06** Liste « Prise en main » avec état fait / à faire.
 
