@@ -206,6 +206,112 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task AddingExistingFolderCanBeCancelledWithoutChangingHistory()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var history = new LocalProjectHistoryStore(Path.Combine(directory, "history.db"));
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                new FakeProjectGenerationService(),
+                projectHistoryStore: history);
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+            viewModel.ExistingProjectFolderSelectionRequested += () => Task.FromResult<string?>(null);
+
+            await viewModel.ProjectsScreen.AddExistingFolderCommand.ExecuteAsync(null);
+
+            Assert.Empty(await history.LoadAsync(null));
+            Assert.Empty(viewModel.ProjectsScreen.RecentProjects);
+            Assert.Null(viewModel.ProjectsScreen.ProjectHistoryError);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task AddingExistingFolderRecordsKnownTemplateAndDeduplicatesWithoutChangingFiles()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var projectPath = Path.Combine(directory, "Existing Work");
+            Directory.CreateDirectory(projectPath);
+            var existingFile = Path.Combine(projectPath, "keep.txt");
+            await File.WriteAllTextAsync(existingFile, "keep");
+            await File.WriteAllTextAsync(Path.Combine(projectPath, "frameforge.json"), """
+                {
+                  "schemaVersion": 1,
+                  "templateId": "react",
+                  "recipeVersion": "1.0.0",
+                  "modules": [],
+                  "variables": {}
+                }
+                """);
+
+            var history = new LocalProjectHistoryStore(Path.Combine(directory, "history.db"));
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                new FakeProjectGenerationService(),
+                projectHistoryStore: history);
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+            viewModel.ExistingProjectFolderSelectionRequested += () => Task.FromResult<string?>(projectPath);
+
+            await viewModel.ProjectsScreen.AddExistingFolderCommand.ExecuteAsync(null);
+            await viewModel.ProjectsScreen.AddExistingFolderCommand.ExecuteAsync(null);
+
+            var imported = Assert.Single(await history.LoadAsync(null));
+            Assert.Equal("Existing Work", imported.ProjectName);
+            Assert.Equal("react", imported.TemplateId);
+            Assert.Equal(Path.GetFullPath(projectPath), imported.ProjectPath);
+            Assert.Single(viewModel.ProjectsScreen.RecentProjects);
+            Assert.Equal("keep", await File.ReadAllTextAsync(existingFile));
+            Assert.Equal(
+                new[] { "frameforge.json", "keep.txt" },
+                Directory.GetFiles(projectPath).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task AddingFolderWithoutRecognizedManifestUsesTruthfulUnknownType()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var projectPath = Path.Combine(directory, "Unidentified");
+            Directory.CreateDirectory(projectPath);
+            var history = new LocalProjectHistoryStore(Path.Combine(directory, "history.db"));
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(),
+                null,
+                new FakeProjectGenerationService(),
+                projectHistoryStore: history);
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+            viewModel.ExistingProjectFolderSelectionRequested += () => Task.FromResult<string?>(projectPath);
+
+            await viewModel.ProjectsScreen.AddExistingFolderCommand.ExecuteAsync(null);
+
+            var imported = Assert.Single(await history.LoadAsync(null));
+            Assert.Equal(ProjectsScreenViewModel.ExistingFolderUnknownTemplateId, imported.TemplateId);
+            Assert.False(viewModel.ProjectsScreen.CanReuseSelectedProject);
+            Assert.Contains("aucun modèle FrameForge", viewModel.ProjectsScreen.SelectedProjectUnavailableMessage,
+                StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task HomeRecentProjectsShowStackBranchDateAndLiveRepositoryState()
     {
         var directory = CreateTemporaryDirectory();

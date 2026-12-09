@@ -6,13 +6,16 @@
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="16">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
         <StackPanel Spacing="4">
-          <TextBlock Text="Les dix derniers projets générés sur cet appareil." Classes="muted"
+          <TextBlock Text="Projets générés et dossiers ajoutés à la bibliothèque sur cet appareil." Classes="muted"
                      TextWrapping="Wrap"/>
           <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"/>
         </StackPanel>
-        <Button Grid.Column="1" Classes="nav" VerticalAlignment="Top"
+        <Button Grid.Column="1" Classes="primary" VerticalAlignment="Top"
+                Command="{Binding AddExistingFolderCommand}"
+                IsEnabled="{Binding CanAddExistingFolder}">Ajouter un dossier</Button>
+        <Button Grid.Column="2" Classes="nav" VerticalAlignment="Top"
                 Command="{Binding RefreshProjectHistoryCommand}">Actualiser</Button>
       </Grid>
       <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
@@ -21,8 +24,8 @@
                    AutomationProperties.Name="Filtrer les projets par nom, chemin ou modèle"/>
           <ComboBox ItemsSource="{Binding ProjectTemplateFilters}"
                     SelectedItem="{Binding SelectedProjectTemplateFilter}"
-                    HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrer par modèle"/>
-          <TextBlock Text="Aucun projet ne correspond. Générez un projet ou modifiez les filtres."
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrer par modèle ou type"/>
+          <TextBlock Text="Aucun projet ne correspond. Ajoutez un dossier, générez un projet ou modifiez les filtres."
                      IsVisible="{Binding HasNoProjectResults}" Classes="muted" TextWrapping="Wrap"/>
           <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
                    MaxHeight="520" AutomationProperties.Name="Projets locaux">
@@ -43,9 +46,9 @@
             <TextBlock Text="{Binding SelectedProject.ProjectName}" Classes="section-title"
                        TextWrapping="Wrap"/>
             <TextBlock Text="{Binding SelectedProject.ProjectPath}" Classes="muted" TextWrapping="Wrap"/>
-            <TextBlock Text="Modèle enregistré" Classes="caption muted"/>
+            <TextBlock Text="Modèle ou type" Classes="caption muted"/>
             <TextBlock Text="{Binding SelectedProject.TemplateId}" TextWrapping="Wrap"/>
-            <TextBlock Text="Généré le" Classes="caption muted"/>
+            <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
             <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
             <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
             <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
@@ -57,7 +60,7 @@
               Retirer de l’historique
             </Button>
             <TextBlock IsVisible="{Binding !CanReuseSelectedProject}"
-                       Text="Ce modèle n’est plus disponible dans le catalogue local."
+                       Text="{Binding SelectedProjectUnavailableMessage}"
                        Classes="muted" TextWrapping="Wrap"/>
             <TextBlock Text="La réutilisation prépare un nouveau projet ; elle ne modifie pas les fichiers existants."
                        Classes="caption muted" TextWrapping="Wrap"/>

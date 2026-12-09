@@ -282,6 +282,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public event Func<Task<string?>>? OutputDirectorySelectionRequested;
 
+    public event Func<Task<string?>>? ExistingProjectFolderSelectionRequested;
+
     public bool HasCatalog => catalog is not null;
 
     public bool HasSavedProjectTemplates => SavedProjectTemplates.Count > 0;
@@ -824,6 +826,17 @@ public partial class MainWindowViewModel : ObservableObject
     internal async Task<string?> RequestOutputDirectorySelectionAsync()
     {
         var handler = OutputDirectorySelectionRequested;
+        if (handler is null)
+        {
+            throw new InvalidOperationException("Le sélecteur de dossier natif n’est pas disponible.");
+        }
+
+        return await handler();
+    }
+
+    internal async Task<string?> RequestExistingProjectFolderSelectionAsync()
+    {
+        var handler = ExistingProjectFolderSelectionRequested;
         if (handler is null)
         {
             throw new InvalidOperationException("Le sélecteur de dossier natif n’est pas disponible.");

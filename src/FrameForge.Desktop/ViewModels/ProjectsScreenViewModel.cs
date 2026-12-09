@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FrameForge.Core;
 using FrameForge.Infrastructure;
 
 namespace FrameForge.Desktop.ViewModels;
@@ -9,6 +12,8 @@ namespace FrameForge.Desktop.ViewModels;
 public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 {
     private const string AllProjectTemplates = "Tous les modèles";
+    public const string ExistingFolderUnknownTemplateId = "Projet existant (type non identifié)";
+    private const long MaximumManifestSize = 65_536;
 
     private readonly IProjectHistoryStore? projectHistoryStore;
     private IReadOnlyList<RecentProject>? legacyProjects;
@@ -53,12 +58,21 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     public string ProjectHistorySummary => $"{FilteredProjects.Count} / {RecentProjects.Count} projet(s) dans l’historique local";
 
+    public string SelectedProjectDateLabel => "Date d’activité";
+
+    public string SelectedProjectUnavailableMessage => IsExistingFolder(SelectedProject)
+        ? "Aucun modèle FrameForge disponible n’a pu être identifié dans ce dossier."
+        : "Ce modèle n’est plus disponible dans le catalogue local.";
+
     public string SelectedProjectGeneratedAt =>
         SelectedProject?.GeneratedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty;
 
     public bool CanReuseSelectedProject => SelectedProject is not null
+        && !IsExistingFolder(SelectedProject)
         && Shell.AvailableTemplates.Any(template => template.Framework.Id == SelectedProject.TemplateId)
         && !string.IsNullOrWhiteSpace(Path.GetDirectoryName(SelectedProject.ProjectPath));
+
+    public bool CanAddExistingFolder => projectHistoryStore is not null && !HasProjectHistoryError;
 
     public bool CanRemoveSelectedProject => SelectedProject is not null
         && !HasProjectHistoryError
@@ -90,6 +104,79 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     [RelayCommand]
     private Task RefreshProjectHistoryAsync() => LoadProjectHistoryAsync();
+
+    [RelayCommand(CanExecute = nameof(CanAddExistingFolder))]
+    private async Task AddExistingFolderAsync()
+    {
+        if (projectHistoryStore is null)
+        {
+            return;
+        }
+
+        string? selectedPath;
+        try
+        {
+            selectedPath = await Shell.RequestExistingProjectFolderSelectionAsync();
+        }
+        catch (Exception exception) when (IsFolderSelectionException(exception))
+        {
+            Shell.ShowToast($"Impossible de choisir un dossier local : {exception.Message}", ToastSeverity.Warning);
+            return;
+        }
+
+        if (selectedPath is null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!Path.IsPathFullyQualified(selectedPath))
+            {
+                Shell.ShowToast("Le dossier choisi ne fournit pas un chemin absolu valide.", ToastSeverity.Warning);
+                return;
+            }
+
+            var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(selectedPath));
+            if (!Directory.Exists(fullPath))
+            {
+                Shell.ShowToast("Le dossier choisi n’existe plus ou n’est pas accessible.", ToastSeverity.Warning);
+                return;
+            }
+
+            if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+            {
+                Shell.ShowToast("Les dossiers symboliques ne peuvent pas être ajoutés à la bibliothèque.", ToastSeverity.Warning);
+                return;
+            }
+
+            var projectName = new DirectoryInfo(fullPath).Name;
+            if (string.IsNullOrWhiteSpace(projectName))
+            {
+                projectName = Path.GetPathRoot(fullPath) ?? fullPath;
+            }
+
+            var project = new RecentProject(
+                projectName,
+                ReadExistingProjectTemplateId(fullPath),
+                fullPath,
+                DateTimeOffset.UtcNow);
+            ReplaceRecentProjects(await projectHistoryStore.RecordAsync(project));
+            ProjectHistoryError = null;
+            Shell.ShowToast("Dossier ajouté à la bibliothèque des projets.", ToastSeverity.Success);
+        }
+        catch (Exception exception) when (
+            exception is ProjectHistoryException
+                or IOException
+                or UnauthorizedAccessException
+                or ArgumentException
+                or NotSupportedException
+                or InvalidOperationException
+                or System.Security.SecurityException)
+        {
+            ProjectHistoryError = $"Impossible d’ajouter ce dossier à l’historique local : {exception.Message}";
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanReuseSelectedProject))]
     private void ReuseSelectedProject() => Shell.PrepareProjectFromHistory(SelectedProject);
@@ -154,6 +241,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     {
         OnPropertyChanged(nameof(HasProjectHistoryError));
         OnPropertyChanged(nameof(HasNoProjectResults));
+        OnPropertyChanged(nameof(CanAddExistingFolder));
+        AddExistingFolderCommand.NotifyCanExecuteChanged();
         RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
     }
 
@@ -161,6 +250,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     {
         OnPropertyChanged(nameof(HasSelectedProject));
         OnPropertyChanged(nameof(SelectedProjectGeneratedAt));
+        OnPropertyChanged(nameof(SelectedProjectDateLabel));
+        OnPropertyChanged(nameof(SelectedProjectUnavailableMessage));
         OnPropertyChanged(nameof(CanReuseSelectedProject));
         ReuseSelectedProjectCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanRemoveSelectedProject));
@@ -211,4 +302,66 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasNoProjectResults));
         OnPropertyChanged(nameof(ProjectHistorySummary));
     }
+
+    private string ReadExistingProjectTemplateId(string projectPath)
+    {
+        var manifestPath = Path.Combine(projectPath, "frameforge.json");
+        try
+        {
+            if (!File.Exists(manifestPath)
+                || (File.GetAttributes(manifestPath) & FileAttributes.ReparsePoint) != 0)
+            {
+                return ExistingFolderUnknownTemplateId;
+            }
+
+            using var stream = File.OpenRead(manifestPath);
+            if (stream.Length is <= 0 or > MaximumManifestSize)
+            {
+                return ExistingFolderUnknownTemplateId;
+            }
+
+            var manifest = JsonSerializer.Deserialize<FrameForgeProjectManifest>(
+                stream,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                {
+                    MaxDepth = 16,
+                    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+                });
+            if (manifest is null
+                || manifest.SchemaVersion != 1
+                || string.IsNullOrWhiteSpace(manifest.TemplateId)
+                || string.IsNullOrWhiteSpace(manifest.RecipeVersion)
+                || manifest.Modules is null
+                || manifest.Variables is null
+                || !Shell.AvailableTemplates.Any(template =>
+                    string.Equals(template.Framework.Id, manifest.TemplateId, StringComparison.Ordinal)))
+            {
+                return ExistingFolderUnknownTemplateId;
+            }
+
+            return manifest.TemplateId;
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or ArgumentException
+                or NotSupportedException
+                or JsonException
+                or InvalidOperationException
+                or System.Security.SecurityException)
+        {
+            return ExistingFolderUnknownTemplateId;
+        }
+    }
+
+    private static bool IsExistingFolder(RecentProject? project) =>
+        string.Equals(project?.TemplateId, ExistingFolderUnknownTemplateId, StringComparison.Ordinal);
+
+    private static bool IsFolderSelectionException(Exception exception) =>
+        exception is IOException
+            or UnauthorizedAccessException
+            or ArgumentException
+            or NotSupportedException
+            or InvalidOperationException
+            or System.Security.SecurityException;
 }

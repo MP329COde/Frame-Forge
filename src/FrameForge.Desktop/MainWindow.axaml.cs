@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         viewModel.ToastShown += HandleToastShown;
         viewModel.ClipboardCopyRequested += CopyTextToClipboardAsync;
         viewModel.OutputDirectorySelectionRequested += SelectOutputDirectoryAsync;
+        viewModel.ExistingProjectFolderSelectionRequested += SelectExistingProjectFolderAsync;
         ApplyTheme(viewModel.SelectedTheme);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -58,12 +59,18 @@ public partial class MainWindow : Window
         new ConfirmationDialog(request).ShowDialog<bool>(this);
 
     private async Task<string?> SelectOutputDirectoryAsync()
+        => await SelectLocalFolderAsync("Choisir le dossier de sortie");
+
+    private async Task<string?> SelectExistingProjectFolderAsync()
+        => await SelectLocalFolderAsync("Ajouter un dossier de projet existant");
+
+    private async Task<string?> SelectLocalFolderAsync(string title)
     {
         var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider
             ?? throw new InvalidOperationException("Le sélecteur de stockage n’est pas disponible.");
         var selectedFolders = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Choisir le dossier de sortie",
+            Title = title,
             AllowMultiple = false
         });
         var selectedFolder = selectedFolders.FirstOrDefault();

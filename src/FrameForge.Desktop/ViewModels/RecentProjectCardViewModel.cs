@@ -17,9 +17,11 @@ public sealed partial class RecentProjectCardViewModel : ObservableObject
     public RecentProjectCardViewModel(RecentProject project, FrameworkDefinition? framework)
     {
         Project = project;
-        StackLabel = framework is null
-            ? $"{project.TemplateId} · Modèle indisponible"
-            : $"{framework.Name} · {framework.Language}";
+        StackLabel = project.TemplateId == ProjectsScreenViewModel.ExistingFolderUnknownTemplateId
+            ? "Dossier existant · type non identifié"
+            : framework is null
+                ? $"{project.TemplateId} · Modèle indisponible"
+                : $"{framework.Name} · {framework.Language}";
         var folderExists = Directory.Exists(project.ProjectPath);
         branchLabel = folderExists ? "Vérification…" : "—";
         stateLabel = folderExists ? "Vérification…" : "Dossier manquant";

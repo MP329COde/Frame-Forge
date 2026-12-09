@@ -190,7 +190,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Projets
 - [x] **PRJ-01** Bibliothèque sans la limite actuelle de dix entrées.
-- [ ] **PRJ-02** Ajouter un dossier existant.
+- [x] **PRJ-02** Ajouter un dossier existant.
 - [ ] **PRJ-03** Onglet Scripts : lancer, arrêter, sortie en direct.
 - [ ] **PRJ-04** Onglet Environnement : fichier `.env`, secrets masqués.
 - [ ] **PRJ-05** Onglet Git : branche, état, derniers commits.
