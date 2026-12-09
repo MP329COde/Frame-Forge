@@ -128,7 +128,8 @@ public partial class MainWindowViewModel : ObservableObject
         LocalPreferences? preferences = null,
         string? preferencesError = null,
         IProjectHistoryStore? projectHistoryStore = null,
-        LocalProjectTemplateStore? projectTemplateStore = null)
+        LocalProjectTemplateStore? projectTemplateStore = null,
+        LocalEnvironmentDoctor? localEnvironmentDoctor = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -166,7 +167,7 @@ public partial class MainWindowViewModel : ObservableObject
             this,
             projectHistoryStore,
             preferencesError is null ? preferences?.RecentProjects ?? [] : null);
-        HomeScreen = new HomeScreenViewModel(this);
+        HomeScreen = new HomeScreenViewModel(this, localEnvironmentDoctor);
         DescriptionScreen = new DescriptionScreenViewModel(this, catalog);
         CatalogScreen = new CatalogScreenViewModel(this, catalog);
         FrameworkPreviewPanel = new FrameworkPreviewPanelViewModel(this);

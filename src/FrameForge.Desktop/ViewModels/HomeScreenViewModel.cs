@@ -32,11 +32,24 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string? toolReadinessError;
 
+    [ObservableProperty]
+    private bool isCheckingLocalDiagnostic;
+
+    [ObservableProperty]
+    private string localDiagnosticMessage = "Diagnostic local non exécuté.";
+
+    [ObservableProperty]
+    private string? localDiagnosticError;
+
+    private readonly LocalEnvironmentDoctor environmentDoctor;
     private CancellationTokenSource? repositoryStatusCancellation;
 
-    public HomeScreenViewModel(MainWindowViewModel shell)
+    public HomeScreenViewModel(
+        MainWindowViewModel shell,
+        LocalEnvironmentDoctor? environmentDoctor = null)
         : base(shell)
     {
+        this.environmentDoctor = environmentDoctor ?? new LocalEnvironmentDoctor();
         ProjectsScreen.RecentProjects.CollectionChanged += HandleRecentProjectsChanged;
         ProjectsScreen.PropertyChanged += HandleProjectsScreenPropertyChanged;
     }
@@ -68,6 +81,8 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public ObservableCollection<RecentProjectCardViewModel> RecentProjectCards { get; } = new();
 
+    public ObservableCollection<LocalEnvironmentCheck> LocalDiagnosticChecks { get; } = new();
+
     public Task RecentProjectStatusRefresh { get; private set; } = Task.CompletedTask;
 
     public string ProjectCountValue => ProjectsScreen.HasHistoryStore
@@ -83,7 +98,14 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public string OutdatedDependencyCount => "—";
 
-    public string DependencyDiagnosticMessage => "Diagnostic des dépendances indisponible";
+    public string DependencyDiagnosticMessage =>
+        "Comparaison aux registres de paquets non effectuée.";
+
+    public bool CanRefreshLocalDiagnostic => !IsCheckingLocalDiagnostic;
+
+    public bool HasLocalDiagnosticChecks => LocalDiagnosticChecks.Count > 0;
+
+    public bool HasLocalDiagnosticError => !string.IsNullOrWhiteSpace(LocalDiagnosticError);
 
     public int ActiveServiceCount => Shell.ActiveServiceCount;
 
@@ -116,6 +138,47 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public ICommand OpenProjectFolderCommand => Shell.OpenProjectFolderCommand;
 
     public ICommand UseSavedProjectTemplateCommand => Shell.UseSavedProjectTemplateCommand;
+
+    [RelayCommand(CanExecute = nameof(CanRefreshLocalDiagnostic))]
+    private async Task RefreshLocalDiagnosticAsync(CancellationToken cancellationToken)
+    {
+        IsCheckingLocalDiagnostic = true;
+        LocalDiagnosticError = null;
+        LocalDiagnosticMessage = "Vérification des outils locaux.";
+        try
+        {
+            var diagnostic = await environmentDoctor.CheckAsync(cancellationToken);
+            LocalDiagnosticChecks.Clear();
+            foreach (var check in diagnostic.Checks)
+            {
+                LocalDiagnosticChecks.Add(check);
+            }
+
+            var unavailableRequiredCount = diagnostic.Checks.Count(check =>
+                check.Required && !check.Available);
+            LocalDiagnosticMessage = unavailableRequiredCount == 0
+                ? "Les prérequis locaux déclarés ont été vérifiés."
+                : $"{unavailableRequiredCount} prérequis requis indisponible(s).";
+            OnPropertyChanged(nameof(HasLocalDiagnosticChecks));
+        }
+        catch (OperationCanceledException)
+        {
+            LocalDiagnosticMessage = "Le diagnostic local a été annulé.";
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or InvalidOperationException
+                or System.ComponentModel.Win32Exception)
+        {
+            LocalDiagnosticError = exception.Message;
+            LocalDiagnosticMessage = "Impossible d’effectuer le diagnostic local.";
+        }
+        finally
+        {
+            IsCheckingLocalDiagnostic = false;
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanStartToolReadinessCheck))]
     private async Task RefreshToolReadinessAsync(CancellationToken cancellationToken)
@@ -176,6 +239,17 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(CanRefreshToolReadiness));
         OnPropertyChanged(nameof(ToolsReadyValue));
         RefreshToolReadinessCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsCheckingLocalDiagnosticChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanRefreshLocalDiagnostic));
+        RefreshLocalDiagnosticCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnLocalDiagnosticErrorChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasLocalDiagnosticError));
     }
 
     partial void OnHasToolReadinessReportChanged(bool value)

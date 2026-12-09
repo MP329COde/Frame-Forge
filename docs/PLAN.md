@@ -151,10 +151,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P1 — Desktop : écrans existants à compléter
 
 ### Accueil
-- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** les projets, outils et services utilisent leurs données réelles ; le retard des dépendances reste « — » tant que le diagnostic réel HOME-04 n'existe pas, plutôt que d'afficher un faux zéro.
+- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** les projets, outils et services utilisent leurs données réelles ; le retard des dépendances reste « — » tant qu'une source fiable de versions de paquets n'est pas configurée, plutôt que d'afficher un faux zéro. HOME-04 fournit le diagnostic local des outils mais n'interroge aucun registre externe.
 - [x] **HOME-02** Projets récents avec pile du catalogue, branche Git lue en lecture seule, date, présence réelle du dossier/dépôt et action « Ouvrir » qui révèle le dossier dans le gestionnaire de fichiers.
 - [x] **HOME-03** Démarrage rapide depuis les modèles enregistrés ; les recettes et modules sont appliqués à l'assistant et reflétés dans le plan avant génération.
-- [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard.
+- [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard. **BLOQUÉ :** le diagnostic des outils locaux est livré, mais la fraîcheur des paquets exige une source de versions et une politique d'accès réseau non configurées ; aucune requête externe n'est lancée.
 - [ ] **HOME-05** Tuiles des favoris.
 - [ ] **HOME-06** Liste « Prise en main » avec état fait / à faire.
 

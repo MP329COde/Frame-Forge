@@ -36,6 +36,7 @@ public partial class App : Application
                 new LocalProjectTemplateStore());
             Task.Run(viewModel.ProjectsScreen.LoadProjectHistoryAsync).GetAwaiter().GetResult();
             desktop.MainWindow = new MainWindow(viewModel);
+            _ = viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
         }
 
         base.OnFrameworkInitializationCompleted();

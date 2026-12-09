@@ -105,7 +105,7 @@ public sealed class MainWindowViewModelTests
         var viewModel = CreateViewModel();
         Assert.Equal("—", viewModel.HomeScreen.ProjectCountValue);
         Assert.Equal("—", viewModel.HomeScreen.OutdatedDependencyCount);
-        Assert.Equal("Diagnostic des dépendances indisponible", viewModel.HomeScreen.DependencyDiagnosticMessage);
+        Assert.Contains("registres", viewModel.HomeScreen.DependencyDiagnosticMessage, StringComparison.Ordinal);
         Assert.Equal("—", viewModel.HomeScreen.ToolsReadyValue);
         Assert.Equal(2, viewModel.HomeScreen.ActiveServiceCount);
 
@@ -132,6 +132,33 @@ public sealed class MainWindowViewModelTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task HomeLocalDiagnosticShowsRealChecksWithoutQueryingPackageRegistries()
+    {
+        var runner = new FakeDiagnosticCommandRunner(
+            ("dotnet --list-sdks", new DiagnosticCommandResult(true, 0, "10.0.100 [/sdk]", "", "")),
+            ("dotnet new list avalonia", new DiagnosticCommandResult(true, 0, "avalonia.app", "", "")),
+            ("node --version", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
+            ("npm --version", new DiagnosticCommandResult(true, 0, "10.8.0", "", "")));
+        var viewModel = new MainWindowViewModel(
+            CreateCatalog(),
+            null,
+            new FakeProjectGenerationService(),
+            localEnvironmentDoctor: new LocalEnvironmentDoctor(runner));
+
+        await viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
+
+        Assert.Equal(4, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
+        Assert.All(viewModel.HomeScreen.LocalDiagnosticChecks, check => Assert.True(check.Available));
+        Assert.Contains("10.0.100", viewModel.HomeScreen.LocalDiagnosticChecks[0].Details, StringComparison.Ordinal);
+        Assert.Equal(
+            "Comparaison aux registres de paquets non effectuée.",
+            viewModel.HomeScreen.DependencyDiagnosticMessage);
+        Assert.Equal(
+            ["dotnet --list-sdks", "dotnet new list avalonia", "node --version", "npm --version"],
+            runner.Commands);
     }
 
     [Fact]
@@ -1377,6 +1404,26 @@ public sealed class MainWindowViewModelTests
         var path = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-desktop-tests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
+    }
+
+    private sealed class FakeDiagnosticCommandRunner(
+        params (string Command, DiagnosticCommandResult Result)[] results) : ILocalDiagnosticCommandRunner
+    {
+        private readonly Dictionary<string, DiagnosticCommandResult> responses =
+            results.ToDictionary(result => result.Command, result => result.Result, StringComparer.Ordinal);
+
+        public List<string> Commands { get; } = [];
+
+        public Task<DiagnosticCommandResult> RunAsync(
+            string executable,
+            IReadOnlyList<string> arguments,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var command = $"{executable} {string.Join(" ", arguments)}";
+            Commands.Add(command);
+            return Task.FromResult(responses[command]);
+        }
     }
 
     private sealed class FakeProjectGenerationService : IProjectGenerationService

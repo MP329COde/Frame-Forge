@@ -95,6 +95,53 @@
 
       <Border Classes="card">
         <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Diagnostic local" Classes="section-title"/>
+              <TextBlock Text="{Binding LocalDiagnosticMessage}" Classes="caption muted"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
+                    IsEnabled="{Binding CanRefreshLocalDiagnostic}"
+                    Command="{Binding RefreshLocalDiagnosticCommand}">
+              Vérifier
+            </Button>
+          </Grid>
+          <TextBlock IsVisible="{Binding HasLocalDiagnosticError}"
+                     Text="{Binding LocalDiagnosticError}" Classes="caption muted"
+                     TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding LocalDiagnosticChecks}"
+                        IsVisible="{Binding HasLocalDiagnosticChecks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="infrastructure:LocalEnvironmentCheck">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                        Padding="0,8">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Scope}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Details}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                VerticalAlignment="Center">
+                      <TextBlock Text="Disponible" IsVisible="{Binding Available}"
+                                 Classes="caption"/>
+                      <TextBlock Text="Indisponible" IsVisible="{Binding !Available}"
+                                 Classes="caption muted"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding DependencyDiagnosticMessage}" Classes="caption muted"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
           <TextBlock Text="Démarrage rapide · modèles enregistrés" Classes="section-title"/>
           <Border IsVisible="{Binding HasSavedProjectTemplateError}" Classes="error-card">
             <TextBlock Text="{Binding SavedProjectTemplateError}" TextWrapping="Wrap"/>
