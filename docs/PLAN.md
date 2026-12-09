@@ -65,7 +65,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **SEC-01** Liste centrale des exécutables autorisés et validation des arguments.
 - [x] **SEC-02** Bloquer les liens symboliques dangereux et les sorties du dossier cible pour toutes les étapes.
 - [x] **SEC-03** Masquer les secrets dans les journaux, exceptions, interface et sorties de processus.
-- [ ] **SEC-04** Stockage des secrets : Windows Credential Manager.
+- [ ] **SEC-04** Stockage des secrets : Windows Credential Manager. **BLOQUÉ :** valider l’interop native sur Windows ; le poste courant est macOS.
 - [ ] **SEC-05** Stockage des secrets : macOS Keychain.
 - [ ] **SEC-06** Stockage des secrets : Linux Secret Service, avec avertissement s'il est indisponible.
 - [ ] **SEC-07** Recettes distantes : plan complet, confirmation, nouvelle confirmation si l'empreinte change.
