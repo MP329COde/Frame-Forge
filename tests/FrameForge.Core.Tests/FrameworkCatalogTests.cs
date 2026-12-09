@@ -77,6 +77,27 @@ public sealed class FrameworkCatalogTests
     }
 
     [Fact]
+    public void CatalogEntries_ProvideTheExpandedMetadata()
+    {
+        using var stream = File.OpenRead(Path.Combine(
+            AppContext.BaseDirectory,
+            "catalog",
+            "frameworks.json"));
+        var catalog = FrameworkCatalog.Load(stream);
+
+        foreach (var frameworkId in new[] { "asp-net-core", "avalonia", "react" })
+        {
+            var framework = Assert.IsType<FrameworkDefinition>(catalog.FindById(frameworkId));
+
+            Assert.NotEmpty(framework.UseCases);
+            Assert.NotEmpty(framework.Strengths);
+            Assert.NotEmpty(framework.Limitations);
+            Assert.NotEmpty(framework.Prerequisites);
+            Assert.Contains(framework.Id, framework.RecipeIds);
+        }
+    }
+
+    [Fact]
     public void Load_ValidatesAssociatedFrameworkReferences()
     {
         using var unknownReference = CreateCatalog(

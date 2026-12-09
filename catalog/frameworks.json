@@ -7,7 +7,29 @@
     "description": "Framework multiplateforme .NET pour créer des applications web et des API.",
     "documentationUrl": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore-10.0",
     "creationCommand": "dotnet new webapi",
-    "supportLevel": "experimental"
+    "supportLevel": "experimental",
+    "useCases": [
+      "Créer des API HTTP et des applications web",
+      "Développer des applications temps réel avec SignalR"
+    ],
+    "strengths": [
+      "Pipeline HTTP modulaire et multiplateforme",
+      "Injection de dépendances et configuration par environnement intégrées",
+      "Prise en charge des API, de MVC, de Razor, de SignalR et de gRPC"
+    ],
+    "limitations": [
+      "Le déploiement nécessite le runtime .NET ou une publication autonome",
+      "La persistance et l’authentification doivent être choisies et configurées pour le projet"
+    ],
+    "prerequisites": [
+      "SDK .NET 10"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": [
+      "asp-net-core"
+    ]
   },
   {
     "id": "avalonia",
@@ -17,7 +39,25 @@
     "description": "Framework d'interface utilisateur .NET multiplateforme pour les applications de bureau.",
     "documentationUrl": "https://docs.avaloniaui.net/docs/get-started/install-avalonia",
     "creationCommand": "dotnet new avalonia.app -o TestApp",
-    "supportLevel": "experimental"
+    "supportLevel": "experimental",
+    "useCases": [
+      "Créer des applications de bureau pour Windows, macOS et Linux"
+    ],
+    "strengths": [
+      "Développer des interfaces .NET à partir d’une base de code multiplateforme",
+      "Aucun workload supplémentaire n’est requis pour les cibles de bureau"
+    ],
+    "limitations": [
+      "Les intégrations et capacités disponibles varient selon la plateforme ciblée"
+    ],
+    "prerequisites": [
+      "SDK .NET 10",
+      "Modèles Avalonia.Templates installés pour générer le projet"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": [
+      "avalonia"
+    ]
   },
   {
     "id": "react",
@@ -27,6 +67,27 @@
     "description": "Bibliothèque JavaScript pour construire des interfaces utilisateur web.",
     "documentationUrl": "https://react.dev/learn/build-a-react-app-from-scratch",
     "creationCommand": "npm create vite@latest my-app -- --template react-ts",
-    "supportLevel": "experimental"
+    "supportLevel": "experimental",
+    "useCases": [
+      "Créer des interfaces web interactives",
+      "Composer des interfaces à partir de composants réutilisables"
+    ],
+    "strengths": [
+      "Modèle déclaratif centré sur les composants",
+      "Peut s’intégrer progressivement à une application existante"
+    ],
+    "limitations": [
+      "React seul ne fournit pas de solution intégrée au routage, au chargement des données ou au rendu serveur"
+    ],
+    "prerequisites": [
+      "Node.js 20.19+ ou 22.12+",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "asp-net-core"
+    ],
+    "recipeIds": [
+      "react"
+    ]
   }
 ]
