@@ -155,8 +155,8 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **HOME-02** Projets récents avec pile du catalogue, branche Git lue en lecture seule, date, présence réelle du dossier/dépôt et action « Ouvrir » qui révèle le dossier dans le gestionnaire de fichiers.
 - [x] **HOME-03** Démarrage rapide depuis les modèles enregistrés ; les recettes et modules sont appliqués à l'assistant et reflétés dans le plan avant génération.
 - [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard. **BLOQUÉ :** le diagnostic des outils locaux est livré, mais la fraîcheur des paquets exige une source de versions et une politique d'accès réseau non configurées ; aucune requête externe n'est lancée.
-- [ ] **HOME-05** Tuiles des favoris.
-- [ ] **HOME-06** Liste « Prise en main » avec état fait / à faire.
+- [x] **HOME-05** Tuiles des favoris réelles, avec accès à la fiche et création lorsque le framework est générable.
+- [x] **HOME-06** Liste « Prise en main » dont l'état fait / à faire est calculé depuis le diagnostic local, les favoris et l'historique réel.
 
 ### Décrire un projet
 - [ ] **DSC-01** Carte de proposition avec justification, alternatives et aperçu.

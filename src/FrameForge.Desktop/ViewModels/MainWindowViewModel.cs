@@ -705,6 +705,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int FavoriteCount => favoriteFrameworkIds.Count;
 
+    public IReadOnlyList<FrameworkCardViewModel> FavoriteFrameworks =>
+        catalog?.Frameworks
+            .Where(framework => favoriteFrameworkIds.Contains(framework.Id))
+            .OrderBy(framework => framework.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(CreateFrameworkCard)
+            .ToArray()
+        ?? Array.Empty<FrameworkCardViewModel>();
+
     public bool HasToast => !string.IsNullOrWhiteSpace(ToastMessage);
 
     public bool IsSuccessToast => ToastSeverity == ToastSeverity.Success;

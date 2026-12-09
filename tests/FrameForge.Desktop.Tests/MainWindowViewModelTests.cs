@@ -135,6 +135,27 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task HomeFavoriteTilesFollowPersistedAndChangedFavorites()
+    {
+        var viewModel = new MainWindowViewModel(
+            CreateCatalog(),
+            null,
+            new FakeProjectGenerationService(),
+            preferences: new LocalPreferences("Sombre", ["react"]));
+
+        Assert.Equal("React", Assert.Single(viewModel.HomeScreen.FavoriteFrameworks).Framework.Name);
+
+        var aspNet = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "asp-net-core");
+        await viewModel.ToggleFavoriteCommand.ExecuteAsync(aspNet);
+
+        Assert.Equal(
+            ["ASP.NET Core", "React"],
+            viewModel.HomeScreen.FavoriteFrameworks.Select(framework => framework.Framework.Name));
+        Assert.True(viewModel.HomeScreen.HasFavoriteFrameworks);
+    }
+
+    [Fact]
     public async Task HomeLocalDiagnosticShowsRealChecksWithoutQueryingPackageRegistries()
     {
         var runner = new FakeDiagnosticCommandRunner(
@@ -159,6 +180,29 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(
             ["dotnet --list-sdks", "dotnet new list avalonia", "node --version", "npm --version"],
             runner.Commands);
+    }
+
+    [Fact]
+    public async Task HomeGettingStartedProgressUsesActualDiagnosticFavoritesAndHistory()
+    {
+        var runner = new FakeDiagnosticCommandRunner(
+            ("dotnet --list-sdks", new DiagnosticCommandResult(true, 0, "10.0.100 [/sdk]", "", "")),
+            ("dotnet new list avalonia", new DiagnosticCommandResult(true, 0, "avalonia.app", "", "")),
+            ("node --version", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
+            ("npm --version", new DiagnosticCommandResult(true, 0, "10.8.0", "", "")));
+        var viewModel = new MainWindowViewModel(
+            CreateCatalog(),
+            null,
+            new FakeProjectGenerationService(),
+            preferences: new LocalPreferences("Sombre", ["react"]),
+            localEnvironmentDoctor: new LocalEnvironmentDoctor(runner));
+
+        Assert.Equal("1 / 3 étapes terminées", viewModel.HomeScreen.GettingStartedSummary);
+
+        await viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
+
+        Assert.Equal("2 / 3 étapes terminées", viewModel.HomeScreen.GettingStartedSummary);
+        Assert.False(viewModel.HomeScreen.HasProjectInHistory);
     }
 
     [Fact]

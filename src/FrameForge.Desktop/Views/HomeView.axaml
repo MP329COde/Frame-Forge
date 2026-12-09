@@ -142,6 +142,69 @@
 
       <Border Classes="card">
         <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Prise en main" Classes="section-title"/>
+            <TextBlock Grid.Column="1" Text="{Binding GettingStartedSummary}" Classes="caption muted"
+                       VerticalAlignment="Center"/>
+          </Grid>
+          <Border Classes="card" Padding="12">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Vérifier les outils locaux" FontWeight="SemiBold"/>
+                <TextBlock Text="Consulter le résultat du diagnostic sur cet appareil."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasCompletedLocalDiagnostic}"
+                         Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="À faire"
+                         IsVisible="{Binding !HasCompletedLocalDiagnostic}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="nav"
+                      IsEnabled="{Binding CanRefreshLocalDiagnostic}"
+                      Command="{Binding RefreshLocalDiagnosticCommand}">
+                Vérifier
+              </Button>
+            </Grid>
+          </Border>
+          <Border Classes="card" Padding="12">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Choisir un framework favori" FontWeight="SemiBold"/>
+                <TextBlock Text="Enregistrer un favori depuis le catalogue."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasChosenFavorite}"
+                         Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding !HasChosenFavorite}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="nav" IsEnabled="{Binding CanBrowseCatalog}"
+                      Command="{Binding NavigateToCatalogCommand}">
+                Catalogue
+              </Button>
+            </Grid>
+          </Border>
+          <Border Classes="card" Padding="12">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Créer un projet" FontWeight="SemiBold"/>
+                <TextBlock Text="L’historique local confirme les projets déjà générés."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasProjectInHistory}"
+                         Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding !HasProjectInHistory}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="nav" IsEnabled="{Binding CanStartProject}"
+                      Command="{Binding NavigateToNewProjectCommand}">
+                Créer
+              </Button>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
           <TextBlock Text="Démarrage rapide · modèles enregistrés" Classes="section-title"/>
           <Border IsVisible="{Binding HasSavedProjectTemplateError}" Classes="error-card">
             <TextBlock Text="{Binding SavedProjectTemplateError}" TextWrapping="Wrap"/>
@@ -171,6 +234,48 @@
                       Utiliser
                     </Button>
                   </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Favoris" Classes="section-title"/>
+          <TextBlock IsVisible="{Binding !HasFavoriteFrameworks}"
+                     Text="Aucun framework favori. Ajoutez-en depuis le catalogue."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding FavoriteFrameworks}"
+                        IsVisible="{Binding HasFavoriteFrameworks}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="3"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                <Border Classes="card" Margin="4">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
+                    <TextBlock Text="{Binding Framework.Description}" Classes="caption"
+                               TextWrapping="Wrap" MaxLines="3"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="nav"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFrameworkDetailsCommand}"
+                              CommandParameter="{Binding}">
+                        Fiche
+                      </Button>
+                      <Button Classes="primary" IsVisible="{Binding CanCreate}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                              CommandParameter="{Binding Framework.Id}">
+                        Créer
+                      </Button>
+                    </StackPanel>
+                  </StackPanel>
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

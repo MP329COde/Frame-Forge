@@ -77,6 +77,10 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public int FavoriteCount => Shell.FavoriteCount;
 
+    public IReadOnlyList<FrameworkCardViewModel> FavoriteFrameworks => Shell.FavoriteFrameworks;
+
+    public bool HasFavoriteFrameworks => FavoriteFrameworks.Count > 0;
+
     public int GenerationTemplateCount => Shell.GenerationTemplateCount;
 
     public ObservableCollection<RecentProjectCardViewModel> RecentProjectCards { get; } = new();
@@ -106,6 +110,23 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public bool HasLocalDiagnosticChecks => LocalDiagnosticChecks.Count > 0;
 
     public bool HasLocalDiagnosticError => !string.IsNullOrWhiteSpace(LocalDiagnosticError);
+
+    public bool HasCompletedLocalDiagnostic => HasLocalDiagnosticChecks && !HasLocalDiagnosticError;
+
+    public bool HasChosenFavorite => FavoriteCount > 0;
+
+    public bool HasProjectInHistory => ProjectsScreen.RecentProjects.Count > 0;
+
+    public int CompletedGettingStartedCount =>
+        (HasCompletedLocalDiagnostic ? 1 : 0)
+        + (HasChosenFavorite ? 1 : 0)
+        + (HasProjectInHistory ? 1 : 0);
+
+    public string GettingStartedSummary => $"{CompletedGettingStartedCount} / 3 étapes terminées";
+
+    public bool CanBrowseCatalog => Shell.HasCatalog;
+
+    public bool CanStartProject => Shell.HasProjectTemplates;
 
     public int ActiveServiceCount => Shell.ActiveServiceCount;
 
@@ -139,6 +160,8 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public ICommand UseSavedProjectTemplateCommand => Shell.UseSavedProjectTemplateCommand;
 
+    public ICommand OpenFrameworkDetailsCommand => Shell.OpenFrameworkDetailsCommand;
+
     [RelayCommand(CanExecute = nameof(CanRefreshLocalDiagnostic))]
     private async Task RefreshLocalDiagnosticAsync(CancellationToken cancellationToken)
     {
@@ -160,6 +183,9 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
                 ? "Les prérequis locaux déclarés ont été vérifiés."
                 : $"{unavailableRequiredCount} prérequis requis indisponible(s).";
             OnPropertyChanged(nameof(HasLocalDiagnosticChecks));
+            OnPropertyChanged(nameof(HasCompletedLocalDiagnostic));
+            OnPropertyChanged(nameof(CompletedGettingStartedCount));
+            OnPropertyChanged(nameof(GettingStartedSummary));
         }
         catch (OperationCanceledException)
         {
@@ -277,6 +303,11 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.FavoriteCount))
         {
             OnPropertyChanged(nameof(FavoriteCount));
+            OnPropertyChanged(nameof(FavoriteFrameworks));
+            OnPropertyChanged(nameof(HasFavoriteFrameworks));
+            OnPropertyChanged(nameof(HasChosenFavorite));
+            OnPropertyChanged(nameof(CompletedGettingStartedCount));
+            OnPropertyChanged(nameof(GettingStartedSummary));
         }
         else if (eventArgs.PropertyName == nameof(MainWindowViewModel.ActiveServiceCount))
         {
@@ -288,6 +319,9 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     private void HandleRecentProjectsChanged(object? sender, NotifyCollectionChangedEventArgs eventArgs)
     {
         OnPropertyChanged(nameof(ProjectCountValue));
+        OnPropertyChanged(nameof(HasProjectInHistory));
+        OnPropertyChanged(nameof(CompletedGettingStartedCount));
+        OnPropertyChanged(nameof(GettingStartedSummary));
     }
 
     private void HandleProjectsScreenPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
