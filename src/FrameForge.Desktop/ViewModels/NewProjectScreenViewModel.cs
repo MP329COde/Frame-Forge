@@ -13,7 +13,7 @@ namespace FrameForge.Desktop.ViewModels;
 public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 {
     private readonly IProjectGenerationService projectGenerationService;
-    private readonly IReadOnlyList<FrameworkCardViewModel> availableTemplates;
+    private IReadOnlyList<FrameworkCardViewModel> availableTemplates;
     private readonly ModuleCatalog moduleCatalog;
     private readonly object generationLogLock = new();
     private ProjectGenerationPlan? pendingPlan;
@@ -87,6 +87,18 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates => availableTemplates;
 
+    public ObservableCollection<ProjectVariableViewModel> RecipeVariables { get; } = [];
+
+    public bool HasRecipeVariables => RecipeVariables.Count > 0;
+
+    public void ReplaceTemplates(IReadOnlyList<FrameworkCardViewModel> templates)
+    {
+        availableTemplates = templates;
+        OnPropertyChanged(nameof(AvailableTemplates));
+        OnPropertyChanged(nameof(FrameworkSearchResults));
+        OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
+    }
+
     public IReadOnlyList<ProjectWizardFrameworkOptionViewModel> FrameworkSearchResults =>
         availableTemplates
             .Where(template => MatchesFrameworkSearch(template.Framework, FrameworkSearchQuery))
@@ -130,7 +142,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public bool HasPlanPreview => pendingPlan is not null;
 
-    public string EquivalentCliCommand => pendingPlan is null
+    public string EquivalentCliCommand => pendingPlan is null || HasRecipeVariables
         ? string.Empty
         : FormatEquivalentCliCommand(pendingPlan, SelectedModuleIds, AllowNetworkAccess);
 
@@ -232,7 +244,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                 return "Aucune recette sélectionnée.";
             }
 
-            var plan = ProjectGenerationPlanner.CreatePlan(
+            var plan = Shell.CreateProjectPlan(
                 SelectedTemplate.Framework.Id,
                 "FrameForgeWizard",
                 Path.Combine(Path.GetTempPath(), "FrameForgeWizard"));
@@ -279,11 +291,12 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         {
             var templateId = SelectedTemplate?.Framework.Id
                 ?? throw new InvalidOperationException("Sélectionnez un framework avant de préparer le plan.");
-            var plan = ProjectGenerationPlanner.CreatePlan(
+            var plan = Shell.CreateProjectPlan(
                 templateId,
                 NewProjectName,
                 OutputDirectory,
-                requestedModuleIds: SelectedModuleIds);
+                requestedModuleIds: SelectedModuleIds,
+                variableValues: RecipeVariables.ToDictionary(variable => variable.Name, variable => variable.Value));
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
             plan = plan.WithToolChecks(toolChecks);
             if (!Directory.Exists(OutputDirectory))
@@ -541,6 +554,22 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
     {
+        foreach (var variable in RecipeVariables)
+        {
+            variable.PropertyChanged -= HandleVariableChanged;
+        }
+        RecipeVariables.Clear();
+        if (value is not null)
+        {
+            foreach (var definition in Shell.ResolveRecipe(value.Framework.Id).Variables
+                .Where(variable => variable.Id != "projectName" && !variable.Secret))
+            {
+                var variable = new ProjectVariableViewModel(definition.Id, definition.Description);
+                variable.PropertyChanged += HandleVariableChanged;
+                RecipeVariables.Add(variable);
+            }
+        }
+        OnPropertyChanged(nameof(HasRecipeVariables));
         if (!string.Equals(value?.Framework.Id, appliedPresetRecipeId, StringComparison.Ordinal))
         {
             appliedPresetRecipeId = null;
@@ -561,6 +590,14 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasModuleResolutionIssues));
         OnPropertyChanged(nameof(HasResolvedModules));
         OnPropertyChanged(nameof(ResolvedModuleOptions));
+    }
+
+    private void HandleVariableChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(ProjectVariableViewModel.Value))
+        {
+            InvalidatePendingPlan();
+        }
     }
 
     partial void OnFrameworkSearchQueryChanged(string value)

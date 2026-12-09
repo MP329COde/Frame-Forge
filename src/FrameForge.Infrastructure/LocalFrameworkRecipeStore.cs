@@ -41,6 +41,25 @@ public sealed class LocalFrameworkRecipeStore
         return FindById(id) is not null;
     }
 
+    public IReadOnlyList<RecipeDefinition> List()
+    {
+        EnsurePathIsNotReparsePoint(directoryPath, "Le dossier des recettes locales ne peut pas traverser un lien symbolique.");
+        if (!Directory.Exists(directoryPath))
+        {
+            return [];
+        }
+
+        EnsureDirectoryIsSafe();
+        var recipes = EnumerateRecipes().Take(1001).ToArray();
+        if (recipes.Length > 1000
+            || recipes.Select(recipe => recipe.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != recipes.Length)
+        {
+            throw new InvalidDataException("Le catalogue de recettes locales dépasse 1 000 entrées ou contient des identifiants dupliqués.");
+        }
+
+        return recipes.OrderBy(recipe => recipe.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+
     public RecipeDefinition? FindById(string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
@@ -50,7 +69,7 @@ public sealed class LocalFrameworkRecipeStore
         }
 
         EnsureDirectoryIsSafe();
-        var matches = EnumerateRecipes()
+        var matches = List()
             .Where(recipe => string.Equals(recipe.Id, id, StringComparison.OrdinalIgnoreCase))
             .Take(2)
             .ToArray();
@@ -101,6 +120,7 @@ public sealed class LocalFrameworkRecipeStore
 
     private IEnumerable<RecipeDefinition> EnumerateRecipes()
     {
+        long totalBytes = 0;
         foreach (var path in Directory.EnumerateFiles(directoryPath, "*", SearchOption.TopDirectoryOnly)
             .Where(path => string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase)))
         {
@@ -109,6 +129,11 @@ public sealed class LocalFrameworkRecipeStore
             if (fileInfo.Length is <= 0 or > 1_048_576)
             {
                 throw new InvalidDataException($"La recette locale « {Path.GetFileName(path)} » est vide ou trop volumineuse.");
+            }
+            totalBytes += fileInfo.Length;
+            if (totalBytes > 16 * 1024 * 1024)
+            {
+                throw new InvalidDataException("Le catalogue de recettes locales dépasse 16 Mio.");
             }
 
             using var stream = File.OpenRead(path);

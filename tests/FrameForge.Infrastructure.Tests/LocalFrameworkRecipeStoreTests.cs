@@ -50,6 +50,28 @@ public sealed class LocalFrameworkRecipeStoreTests
     }
 
     [Fact]
+    public void ListLoadsPersistedRecipesAndRejectsDuplicateIdsWithoutChangingFiles()
+    {
+        var root = CreateDirectory();
+        try
+        {
+            var store = new LocalFrameworkRecipeStore(Path.Combine(root, "recipes"));
+            Assert.Empty(store.List());
+            var recipe = Recipe();
+            var path = store.Save(recipe);
+            Assert.Equal(recipe.Id, Assert.Single(store.List()).Id);
+            File.Copy(path, Path.Combine(root, "recipes", "duplicate.json"));
+
+            Assert.Throws<InvalidDataException>(() => store.List());
+            Assert.Equal(2, Directory.EnumerateFiles(Path.Combine(root, "recipes")).Count());
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SaveAndExportRefuseExistingFilesAndCaseInsensitiveIds()
     {
         var root = CreateDirectory();

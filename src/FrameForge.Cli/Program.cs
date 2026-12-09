@@ -548,9 +548,20 @@ internal static class Program
         try
         {
             using var stream = File.OpenRead(catalogPath);
-            return FrameworkCatalog.Load(stream);
+            var catalog = FrameworkCatalog.Load(stream);
+            try
+            {
+                catalog.AddPersonalRecipes(new LocalFrameworkRecipeStore().List());
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+                or JsonException or ArgumentException)
+            {
+                Console.Error.WriteLine($"Impossible de lire les recettes personnelles : {exception.Message}");
+            }
+            return catalog;
         }
-        catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException)
+        catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException
+            or UnauthorizedAccessException or ArgumentException)
         {
             AnsiConsole.MarkupLine($"[red]Impossible de charger le catalogue local : {Markup.Escape(exception.Message)}[/]");
             return null;
@@ -1518,9 +1529,21 @@ internal static class Program
                 .ToArray();
         }
 
+        RecipeDefinition? recipe;
+        try
+        {
+            recipe = RecipeCatalog.LoadEmbedded().FindById(templateId)
+                ?? new LocalFrameworkRecipeStore().FindById(templateId);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or JsonException or ArgumentException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de lire la recette locale : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+
         if (requestedVersion is not null)
         {
-            var recipe = RecipeCatalog.LoadEmbedded().FindById(templateId);
             if (recipe is null)
             {
                 AnsiConsole.MarkupLine(
@@ -1546,7 +1569,9 @@ internal static class Program
         ProjectGenerationPlan plan;
         try
         {
-            plan = ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory, moduleIds);
+            plan = recipe is null
+                ? ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory, moduleIds)
+                : ProjectGenerationPlanner.CreatePlan(recipe, projectName, outputDirectory, requestedModuleIds: moduleIds);
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools);
             plan = plan.WithToolChecks(toolChecks);
         }

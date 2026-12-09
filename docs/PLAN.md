@@ -32,6 +32,7 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 - [x] **BUG-05** Serveur : derrière un reverse proxy, gérer les en-têtes transmis depuis des proxys de confiance (HTTPS et limitation de débit par client réel).
 - [x] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
 - [x] **BUG-07** Corriger la liaison XAML de l'accueil qui faisait échouer le démarrage Avalonia ; lancement local resté actif après correction.
+- [ ] **BUG-08** Isoler les versions NuGet des projets générés : `dotnet add package` ne doit jamais modifier un `Directory.Packages.props` situé au-dessus de la destination. Ajouter un test dans un dépôt à gestion centralisée.
 
 ## P0 — Dépôt et références
 
@@ -238,7 +239,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **BLD-02** Liste de chemins relatifs dans le brouillon en mémoire uniquement : ajout, retrait, réordonnancement et validation portable (chemins absolus, traversée, segments vides/invalides, caractères non sûrs et doublons insensibles à la casse refusés).
 - [x] **BLD-03** Éditeur de contenu par fichier, variables déclaratives `{{nom_variable}}` et aperçu en mémoire du contenu sélectionné ; identifiants invalides, marqueurs mal formés, variables non définies et aperçus hors limites signalés explicitement. Aucun script n’est exécuté et aucun fichier n’est écrit.
 - [x] **BLD-04** Valider strictement et enregistrer/exporter un JSON de recette sans écrasement : choix explicite d’une base Web API, Avalonia ou React, métadonnées et fichiers texte déclaratifs avec variables. Les collisions avec les fichiers du générateur sont refusées ; l’intégration au catalogue reste BLD-05.
-- [ ] **BLD-05** Afficher les créations dans le catalogue, catégorie « Personnel ».
+- [x] **BLD-05** Afficher les créations dans le catalogue, catégorie « Personnel » : actualisation après enregistrement, rechargement au démarrage, filtres, fiche et génération réelle avec variables non secrètes. La CLI résout également les recettes locales ; les préréglages restent limités aux recettes intégrées.
 
 ### Terminal, activité, documentation
 - [x] **TERM-01** Terminal limité aux commandes de lecture FrameForge réelles, avec suggestions ; aucune commande de mutation ni shell.

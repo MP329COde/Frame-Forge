@@ -38,6 +38,13 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         this.catalog = catalog;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         PagedFrameworks = new ObservableCollection<FrameworkCardViewModel>();
+        CategoryFilters = new ObservableCollection<CatalogFilterOptionViewModel>();
+        LanguageFilters = new ObservableCollection<CatalogFilterOptionViewModel>();
+        RefreshCatalogOptions();
+    }
+
+    public void RefreshCatalogOptions()
+    {
         CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
             .Select(framework => framework.Category)
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
@@ -48,12 +55,20 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(language => language, StringComparer.CurrentCultureIgnoreCase)
             .ToArray() ?? Array.Empty<string>()).ToArray());
-        CategoryFilters = new ObservableCollection<CatalogFilterOptionViewModel>(
-            CategoryOptions.Select(category =>
-                new CatalogFilterOptionViewModel(category, () => SelectedCategory = category, category == SelectedCategory)));
-        LanguageFilters = new ObservableCollection<CatalogFilterOptionViewModel>(
-            LanguageOptions.Select(language =>
-                new CatalogFilterOptionViewModel(language, () => SelectedLanguage = language, language == SelectedLanguage)));
+        CategoryFilters.Clear();
+        foreach (var category in CategoryOptions)
+        {
+            CategoryFilters.Add(new CatalogFilterOptionViewModel(
+                category, () => SelectedCategory = category, category == SelectedCategory));
+        }
+        LanguageFilters.Clear();
+        foreach (var language in LanguageOptions)
+        {
+            LanguageFilters.Add(new CatalogFilterOptionViewModel(
+                language, () => SelectedLanguage = language, language == SelectedLanguage));
+        }
+        OnPropertyChanged(nameof(CategoryOptions));
+        OnPropertyChanged(nameof(LanguageOptions));
     }
 
     public override bool IsActive => Shell.IsCatalogPage;
@@ -62,9 +77,9 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
     public ObservableCollection<FrameworkCardViewModel> PagedFrameworks { get; }
 
-    public IReadOnlyList<string> CategoryOptions { get; }
+    public IReadOnlyList<string> CategoryOptions { get; private set; } = [];
 
-    public IReadOnlyList<string> LanguageOptions { get; }
+    public IReadOnlyList<string> LanguageOptions { get; private set; } = [];
 
     public ObservableCollection<CatalogFilterOptionViewModel> CategoryFilters { get; }
 

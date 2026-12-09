@@ -319,6 +319,7 @@ public sealed partial class FrameworkDraftScreenViewModel : ScreenViewModel
         {
             var recipe = CreateValidatedRecipe();
             recipeStore.Save(recipe);
+            Shell.AddSavedPersonalRecipe(recipe);
             hasSuccessfulTransfer = true;
             RecipeStatus = $"Recette « {recipe.Id} » enregistrée localement avec ses fichiers et métadonnées. Les valeurs des variables restent en mémoire.";
         }

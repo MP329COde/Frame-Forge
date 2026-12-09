@@ -218,7 +218,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         {
             var outputDirectory = Path.Combine(Path.GetTempPath(), "FrameForgeToolReadiness");
             var plans = AvailableTemplates.Select(template =>
-                ProjectGenerationPlanner.CreatePlan(
+                Shell.CreateProjectPlan(
                     template.Framework.Id,
                     ToolCheckProjectName,
                     outputDirectory)).ToArray();

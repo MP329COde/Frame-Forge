@@ -6,6 +6,7 @@
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="{StaticResource Gap12}">
+      <TextBlock Text="{Binding Shell.PersonalRecipeError}" Classes="muted" TextWrapping="Wrap"/>
       <Border Classes="card" Padding="{StaticResource Space12}">
         <Grid ColumnSpacing="{StaticResource Gap8}">
           <Grid.ColumnDefinitions>

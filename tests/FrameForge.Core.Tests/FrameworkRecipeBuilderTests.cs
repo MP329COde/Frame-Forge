@@ -7,6 +7,44 @@ namespace FrameForge.Core.Tests;
 public sealed class FrameworkRecipeBuilderTests
 {
     [Theory]
+    [InlineData(FrameworkRecipeBase.DotnetWebApi, "asp-net-core")]
+    [InlineData(FrameworkRecipeBase.Avalonia, "avalonia")]
+    [InlineData(FrameworkRecipeBase.React, "react")]
+    public void PersonalRecipesExtendTheCatalogWithoutClaimingVerifiedSupport(FrameworkRecipeBase selection, string baseId)
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var count = catalog.Frameworks.Count;
+        var recipe = Build(selection, []) with { SupportLevel = FrameworkSupportLevel.Verified };
+
+        catalog.AddPersonalRecipes([recipe]);
+
+        var personal = catalog.FindById(recipe.Id)!;
+        Assert.Equal(count + 1, catalog.Frameworks.Count);
+        Assert.Equal("Personnel", personal.Category);
+        Assert.Equal(recipe.Metadata!.Language, personal.Language);
+        Assert.Equal(recipe.Metadata.Description, personal.Description);
+        Assert.Equal(FrameworkSupportLevel.Experimental, personal.SupportLevel);
+        Assert.Equal([baseId], personal.AssociatedFrameworkIds);
+        Assert.Equal([recipe.Id], personal.RecipeIds);
+        Assert.Contains(personal, catalog.Search("multiligne"));
+    }
+
+    [Fact]
+    public void PersonalCatalogAdditionIsAtomicAndNeverOverridesAnExistingFramework()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var original = catalog.FindById("asp-net-core");
+        var count = catalog.Frameworks.Count;
+        var personal = Build(FrameworkRecipeBase.DotnetWebApi, []);
+
+        Assert.Throws<InvalidDataException>(() => catalog.AddPersonalRecipes(
+            [personal, personal with { Id = "asp-net-core", FrameworkId = "asp-net-core" }]));
+
+        Assert.Same(original, catalog.FindById("asp-net-core"));
+        Assert.Null(catalog.FindById(personal.Id));
+        Assert.Equal(count, catalog.Frameworks.Count);
+    }
+    [Theory]
     [InlineData(FrameworkRecipeBase.DotnetWebApi, "webapi")]
     [InlineData(FrameworkRecipeBase.Avalonia, "avalonia.app")]
     [InlineData(FrameworkRecipeBase.React, "react-ts")]

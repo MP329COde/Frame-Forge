@@ -11,14 +11,52 @@ public sealed class FrameworkCatalog
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
-    private readonly IReadOnlyList<FrameworkDefinition> frameworks;
+    private readonly List<FrameworkDefinition> frameworks;
 
     private FrameworkCatalog(IReadOnlyList<FrameworkDefinition> frameworks)
     {
-        this.frameworks = frameworks;
+        this.frameworks = frameworks.ToList();
     }
 
-    public IReadOnlyList<FrameworkDefinition> Frameworks => frameworks;
+    public IReadOnlyList<FrameworkDefinition> Frameworks => frameworks.AsReadOnly();
+
+    public void AddPersonalRecipes(IReadOnlyList<RecipeDefinition> recipes)
+    {
+        ArgumentNullException.ThrowIfNull(recipes);
+        var additions = new List<FrameworkDefinition>(recipes.Count);
+        foreach (var recipe in recipes)
+        {
+            using var stream = new MemoryStream(RecipeLoader.Serialize(recipe), writable: false);
+            var validated = RecipeLoader.Load(stream);
+            if (validated.Id != validated.FrameworkId || validated.Metadata is null)
+            {
+                throw new InvalidDataException("Une recette personnelle doit posséder ses propres métadonnées et identifiants de framework.");
+            }
+
+            var baseId = validated.Generator switch
+            {
+                DotnetTemplateGenerator { TemplateName: "webapi" } => "asp-net-core",
+                DotnetTemplateGenerator { TemplateName: "avalonia.app" } => "avalonia",
+                CreateViteGenerator => "react",
+                _ => throw new InvalidDataException("Le générateur de la recette personnelle n’est pas pris en charge.")
+            };
+            var baseFramework = FindById(baseId)
+                ?? throw new InvalidDataException("Le framework de base de la recette personnelle est absent du catalogue.");
+            additions.Add(new FrameworkDefinition(
+                validated.Id, validated.Name, validated.Metadata.Language, "Personnel",
+                validated.Metadata.Description, baseFramework.DocumentationUrl,
+                $"frameforge new MonProjet --template {validated.Id} --dir .",
+                FrameworkSupportLevel.Experimental)
+            {
+                RecipeIds = [validated.Id],
+                AssociatedFrameworkIds = [baseId],
+                Limitations = ["Recette locale personnelle, non vérifiée sur les trois systèmes."]
+            });
+        }
+
+        Validate(frameworks.Concat(additions).ToArray());
+        frameworks.AddRange(additions);
+    }
 
     public static FrameworkCatalog LoadEmbedded()
     {

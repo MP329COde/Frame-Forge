@@ -140,7 +140,7 @@ public sealed partial class FrameworkDetailScreenViewModel(MainWindowViewModel s
         {
             try
             {
-                selectedFrameworkPlan = ProjectGenerationPlanner.CreatePlan(
+                selectedFrameworkPlan = Shell.CreateProjectPlan(
                     framework.Framework.Id,
                     "MonProjet",
                     Path.Combine(Path.GetTempPath(), "FrameForgeDetail"));
@@ -152,7 +152,9 @@ public sealed partial class FrameworkDetailScreenViewModel(MainWindowViewModel s
                     .ToArray();
                 selectedFrameworkStructureMessage = selectedFrameworkStructure.Count == 0
                     ? "La recette ne déclare aucun fichier de structure."
-                    : "Structure déclarée par la recette intégrée, hors modules optionnels.";
+                    : framework.Framework.Category == "Personnel"
+                        ? "Structure déclarée par la recette personnelle, hors modules optionnels."
+                        : "Structure déclarée par la recette intégrée, hors modules optionnels.";
                 selectedFrameworkPrerequisites = selectedFrameworkPlan.Tools
                     .Select(tool => new FrameworkPrerequisiteItemViewModel(
                         ProjectPlanLabels.Tool(tool.Tool),

@@ -140,6 +140,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly FrameworkCatalog? catalog;
     private readonly LocalPreferencesStore? preferencesStore;
     private readonly LocalProjectTemplateStore? projectTemplateStore;
+    private readonly Dictionary<string, RecipeDefinition> personalRecipes = new(StringComparer.OrdinalIgnoreCase);
     private readonly Stack<PageState> backHistory = new();
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
@@ -183,6 +184,9 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string? preferencesError;
 
+    [ObservableProperty]
+    private string? personalRecipeError;
+
     public MainWindowViewModel(
         FrameworkCatalog? catalog,
         string? catalogError,
@@ -203,6 +207,23 @@ public partial class MainWindowViewModel : ObservableObject
         this.projectTemplateStore = projectTemplateStore;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
+        if (catalog is not null && frameworkRecipeStore is not null)
+        {
+            try
+            {
+                var recipes = frameworkRecipeStore.List();
+                catalog.AddPersonalRecipes(recipes);
+                foreach (var recipe in recipes)
+                {
+                    personalRecipes.Add(recipe.Id, recipe);
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+                or ArgumentException or JsonException)
+            {
+                PersonalRecipeError = $"Impossible de lire les recettes personnelles : {exception.Message}";
+            }
+        }
         if (projectTemplateStore is not null)
         {
             try
@@ -304,7 +325,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
 
-    public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
+    public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; private set; }
 
     public FrameworkCatalog? LoadedFrameworkCatalog => catalog;
 
@@ -466,6 +487,38 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     internal bool IsFrameworkFavorite(string frameworkId) => favoriteFrameworkIds.Contains(frameworkId);
+
+    internal RecipeDefinition ResolveRecipe(string id) =>
+        personalRecipes.GetValueOrDefault(id) ?? RecipeCatalog.LoadEmbedded().FindById(id)
+        ?? throw new NotSupportedException($"La recette « {id} » est introuvable.");
+
+    internal ProjectGenerationPlan CreateProjectPlan(
+        string id, string projectName, string outputDirectory,
+        IEnumerable<string>? requestedModuleIds = null,
+        IReadOnlyDictionary<string, string>? variableValues = null) =>
+        ProjectGenerationPlanner.CreatePlan(ResolveRecipe(id), projectName, outputDirectory,
+            requestedModuleIds: requestedModuleIds, variableValues: variableValues);
+
+    internal void AddSavedPersonalRecipe(RecipeDefinition recipe)
+    {
+        if (catalog is null)
+        {
+            return;
+        }
+
+        catalog.AddPersonalRecipes([recipe]);
+        personalRecipes.Add(recipe.Id, recipe);
+        AvailableTemplates = Array.AsReadOnly(catalog.Frameworks
+            .Where(framework => framework.SupportLevel != FrameworkSupportLevel.Reference)
+            .Select(CreateFrameworkCard).ToArray());
+        CatalogScreen.RefreshCatalogOptions();
+        CatalogScreen.RefreshFrameworks();
+        NewProjectScreen.ReplaceTemplates(AvailableTemplates);
+        OnPropertyChanged(nameof(AvailableTemplates));
+        OnPropertyChanged(nameof(FrameworkCount));
+        OnPropertyChanged(nameof(GenerationTemplateCount));
+        OnPropertyChanged(nameof(HasProjectTemplates));
+    }
 
     [RelayCommand]
     private void OpenPalette()

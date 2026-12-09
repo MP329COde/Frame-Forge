@@ -36,6 +36,23 @@
             <TextBlock Text="Nom du projet" Classes="muted"/>
             <TextBox Text="{Binding NewProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      PlaceholderText="MonProjet"/>
+            <StackPanel IsVisible="{Binding HasRecipeVariables}" Spacing="{StaticResource Gap8}">
+              <TextBlock Text="Variables de la recette locale" Classes="section-title"/>
+              <TextBlock Text="Valeurs non secrètes, enregistrées dans le manifeste du projet généré, pas dans la recette. La commande CLI équivalente n’est pas proposée pour ces variables."
+                         Classes="caption muted" TextWrapping="Wrap"/>
+              <ItemsControl ItemsSource="{Binding RecipeVariables}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ProjectVariableViewModel">
+                    <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource Space4}">
+                      <TextBlock Text="{Binding Name}"/>
+                      <TextBlock Text="{Binding Description}" Classes="caption muted" TextWrapping="Wrap"/>
+                      <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                               AutomationProperties.Name="{Binding Name}" MaxLength="16000"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </StackPanel>
         </Border>
         <Border Grid.Column="1" Classes="card">
