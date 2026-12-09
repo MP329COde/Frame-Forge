@@ -111,6 +111,13 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
             || SelectedCategory != "Toutes" || SelectedLanguage != "Tous")
         && FilteredFrameworks.Count == 0;
 
+    public FrameworkCardViewModel? FindFrameworkCard(string frameworkId)
+    {
+        var framework = catalog?.Frameworks.FirstOrDefault(item =>
+            string.Equals(item.Id, frameworkId, StringComparison.Ordinal));
+        return framework is null ? null : Shell.CreateFrameworkCard(framework);
+    }
+
     [RelayCommand]
     private void ToggleFavoritesOnly() => ShowFavoritesOnly = !ShowFavoritesOnly;
 

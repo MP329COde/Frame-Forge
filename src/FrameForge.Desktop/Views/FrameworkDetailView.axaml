@@ -86,6 +86,38 @@
         </Border>
       </UniformGrid>
 
+      <Border Classes="card" IsVisible="{Binding HasSelectedFrameworkAssociatedFrameworks}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Souvent associés" Classes="section-title"/>
+          <ItemsControl ItemsSource="{Binding SelectedFrameworkAssociatedFrameworks}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                <Button Classes="nav"
+                        Command="{Binding $parent[UserControl].DataContext.OpenAssociatedFrameworkCommand}"
+                        CommandParameter="{Binding}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Width="28" Height="28" CornerRadius="7"
+                            Background="{Binding AccentBrush}">
+                      <TextBlock Text="{Binding VisualMark}" HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" FontWeight="Bold"/>
+                    </Border>
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Framework.Name}"/>
+                      <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <Border Classes="card">
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

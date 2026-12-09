@@ -835,6 +835,29 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void FrameworkDetailsShowCatalogAssociationsEvenWhenCatalogIsFiltered()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        viewModel.CatalogScreen.SearchQuery = "react";
+        var react = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "react");
+        var reactWithAssociation = react with
+        {
+            Framework = react.Framework with { AssociatedFrameworkIds = ["asp-net-core"] }
+        };
+        viewModel.OpenFrameworkDetailsCommand.Execute(reactWithAssociation);
+
+        var associatedFramework = Assert.Single(
+            viewModel.FrameworkDetailScreen.SelectedFrameworkAssociatedFrameworks);
+        Assert.Equal("asp-net-core", associatedFramework.Framework.Id);
+
+        viewModel.FrameworkDetailScreen.OpenAssociatedFrameworkCommand.Execute(associatedFramework);
+
+        Assert.Equal("asp-net-core", viewModel.SelectedFramework?.Framework.Id);
+    }
+
+    [Fact]
     public async Task FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
     {
         var viewModel = CreateViewModel();

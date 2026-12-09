@@ -45,6 +45,16 @@ public sealed partial class FrameworkDetailScreenViewModel(MainWindowViewModel s
 
     public bool HasSelectedFrameworkLimitations => SelectedFrameworkLimitations.Count > 0;
 
+    public IReadOnlyList<FrameworkCardViewModel> SelectedFrameworkAssociatedFrameworks =>
+        Shell.SelectedFramework?.Framework.AssociatedFrameworkIds
+            .Select(Shell.CatalogScreen.FindFrameworkCard)
+            .OfType<FrameworkCardViewModel>()
+            .ToArray()
+        ?? Array.Empty<FrameworkCardViewModel>();
+
+    public bool HasSelectedFrameworkAssociatedFrameworks =>
+        SelectedFrameworkAssociatedFrameworks.Count > 0;
+
     public string SelectedFrameworkSupportLabel => Shell.SelectedFramework?.SupportLabel ?? string.Empty;
 
     public string SelectedFrameworkSupportDescription => Shell.SelectedFramework?.SupportDescription ?? string.Empty;
@@ -91,12 +101,23 @@ public sealed partial class FrameworkDetailScreenViewModel(MainWindowViewModel s
             OnPropertyChanged(nameof(HasSelectedFrameworkUseCases));
             OnPropertyChanged(nameof(HasSelectedFrameworkStrengths));
             OnPropertyChanged(nameof(HasSelectedFrameworkLimitations));
+            OnPropertyChanged(nameof(SelectedFrameworkAssociatedFrameworks));
+            OnPropertyChanged(nameof(HasSelectedFrameworkAssociatedFrameworks));
             OnPropertyChanged(nameof(SelectedFrameworkSupportLabel));
             OnPropertyChanged(nameof(SelectedFrameworkSupportDescription));
             OnPropertyChanged(nameof(SelectedFrameworkCreationCommand));
             OnPropertyChanged(nameof(HasSelectedFrameworkFrameForgeCommand));
             OnPropertyChanged(nameof(SelectedFrameworkFrameForgeCommand));
             RefreshFrameworkStructure();
+        }
+    }
+
+    [RelayCommand]
+    private void OpenAssociatedFramework(FrameworkCardViewModel? framework)
+    {
+        if (framework is not null)
+        {
+            Shell.OpenFrameworkDetailsCommand.Execute(framework);
         }
     }
 
