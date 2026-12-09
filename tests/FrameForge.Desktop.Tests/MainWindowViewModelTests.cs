@@ -104,6 +104,7 @@ public sealed class MainWindowViewModelTests
         {
             viewModel.HomeScreen,
             viewModel.ProjectsScreen,
+            viewModel.DependenciesScreen,
             viewModel.DescriptionScreen,
             viewModel.CatalogScreen,
             viewModel.FrameworkDetailScreen,
@@ -115,12 +116,16 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(screens.Length, screens.Distinct().Count());
         Assert.True(viewModel.HomeScreen.IsActive);
         Assert.Equal(3, viewModel.CreateNavigationCount);
-        Assert.Equal(3, viewModel.ManageNavigationCount);
+        Assert.Equal(4, viewModel.ManageNavigationCount);
         Assert.Equal(1, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 
         Assert.False(viewModel.HomeScreen.IsActive);
+        Assert.True(viewModel.ProjectsScreen.IsActive);
+        viewModel.NavigateToDependenciesCommand.Execute(null);
+        Assert.True(viewModel.DependenciesScreen.IsActive);
+        viewModel.NavigateBackCommand.Execute(null);
         Assert.True(viewModel.ProjectsScreen.IsActive);
     }
 
@@ -1410,7 +1415,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.HasCatalogError);
         Assert.False(viewModel.HasProjectTemplates);
         Assert.Equal(1, viewModel.CreateNavigationCount);
-        Assert.Equal(1, viewModel.ManageNavigationCount);
+        Assert.Equal(2, viewModel.ManageNavigationCount);
         Assert.False(viewModel.DescriptionScreen.CanAnalyze);
         Assert.False(viewModel.CatalogScreen.HasNoSearchResults);
     }

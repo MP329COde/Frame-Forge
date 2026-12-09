@@ -147,6 +147,13 @@
                              IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsDependenciesPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Dépendances" Command="{Binding NavigateToDependenciesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}" Width="20" Height="20"/>
+                  <TextBlock Text="Dépendances" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
 
             <StackPanel Spacing="2">
@@ -191,6 +198,8 @@
           </Border>
 
           <views:ProjectsView DataContext="{Binding ProjectsScreen}"/>
+
+          <views:DependenciesView DataContext="{Binding DependenciesScreen}"/>
 
           <views:HomeView DataContext="{Binding HomeScreen}"/>
 
