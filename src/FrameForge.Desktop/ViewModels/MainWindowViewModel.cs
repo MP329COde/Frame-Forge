@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using System.Windows.Input;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FrameForge.Core;
@@ -18,6 +19,12 @@ public sealed record FrameworkCardViewModel(
     bool IsFavorite = false)
 {
     public bool CanCreate => Framework.SupportLevel != FrameworkSupportLevel.Reference;
+
+    public string VisualMark => FrameworkVisualIdentity.Mark(Framework.Name);
+
+    public Color AccentColor => FrameworkVisualIdentity.Accent(Framework.Id);
+
+    public IBrush AccentBrush => new SolidColorBrush(AccentColor);
 
     public static FrameworkCardViewModel From(FrameworkDefinition framework) => framework.SupportLevel switch
     {
@@ -35,6 +42,46 @@ public sealed record FrameworkCardViewModel(
             "Cette fiche est informative ; FrameForge ne génère pas ce projet."),
         _ => throw new ArgumentOutOfRangeException(nameof(framework), framework.SupportLevel, null)
     };
+}
+
+internal static class FrameworkVisualIdentity
+{
+    private static readonly Color[] Palette =
+    [
+        Color.FromRgb(103, 80, 164),
+        Color.FromRgb(0, 108, 132),
+        Color.FromRgb(140, 74, 96),
+        Color.FromRgb(56, 106, 32),
+        Color.FromRgb(79, 95, 144),
+        Color.FromRgb(0, 107, 95),
+        Color.FromRgb(124, 81, 24),
+        Color.FromRgb(101, 82, 45),
+        Color.FromRgb(93, 79, 130),
+        Color.FromRgb(0, 99, 150),
+        Color.FromRgb(132, 62, 70),
+        Color.FromRgb(44, 104, 87)
+    ];
+
+    public static string Mark(string frameworkName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(frameworkName);
+        return string.Concat(frameworkName
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(word => char.ToUpperInvariant(word[0])));
+    }
+
+    public static Color Accent(string frameworkId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(frameworkId);
+        var hash = 2166136261u;
+        foreach (var character in frameworkId)
+        {
+            hash = unchecked((hash ^ character) * 16777619u);
+        }
+
+        return Palette[hash % (uint)Palette.Length];
+    }
 }
 
 public sealed record PaletteEntryViewModel(

@@ -448,6 +448,21 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void CatalogFrameworkCardsHaveStableDistinctVisualIdentities()
+    {
+        var viewModel = CreateViewModel();
+        var aspNet = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "asp-net-core");
+        var react = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "react");
+
+        Assert.Equal("AC", aspNet.VisualMark);
+        Assert.Equal("R", react.VisualMark);
+        Assert.NotEqual(aspNet.AccentColor, react.AccentColor);
+        Assert.Equal(aspNet.AccentColor, FrameworkCardViewModel.From(aspNet.Framework).AccentColor);
+    }
+
+    [Fact]
     public void CategoryLanguageAndSearchFiltersCanBeCombined()
     {
         var viewModel = CreateViewModel();

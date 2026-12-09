@@ -89,14 +89,21 @@
           <DataTemplate x:DataType="vm:FrameworkCardViewModel">
             <Border Classes="card framework-card" Margin="4"
                     MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogScreen.CatalogCardMinHeight}">
-              <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
-                <Grid ColumnDefinitions="*,Auto">
-                  <StackPanel>
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Border Width="40" Height="40" CornerRadius="20"
+                        Background="{Binding AccentBrush}"
+                        AutomationProperties.Name="{Binding Framework.Name}">
+                  <TextBlock Text="{Binding VisualMark}" Foreground="White"
+                             FontWeight="Bold" HorizontalAlignment="Center"
+                             VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1">
                     <TextBlock Text="{Binding Framework.Name}" Classes="section-title"
                                TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                   </StackPanel>
-                  <Button Grid.Column="1" Classes="nav" Width="32" Padding="4"
+                <Button Grid.Column="2" Classes="nav" Width="32" Padding="4"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
                           CommandParameter="{Binding}"
                           ToolTip.Tip="Ajouter ou retirer des favoris">
