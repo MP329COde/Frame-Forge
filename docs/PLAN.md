@@ -49,7 +49,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **RCP-04** Sortir les trois recettes codées en dur de `ProjectGenerationPlan.cs` vers des fichiers JSON intégrés et consommés par le planificateur.
 - [x] **PLAN-01** Intégrer `ModuleDependencyResolver` au planificateur et expliquer chaque module ajouté ; la génération bloque explicitement les plans contenant des modules tant que leurs étapes ne sont pas exécutées.
 - [x] **PLAN-02** Plan complet : commandes, fichiers créés ou modifiés, paquets, outils manquants, variables, accès réseau, risques.
-- [ ] **PLAN-03** Un plan avec conflit ou prérequis bloquant n'est pas exécutable et indique la cause.
+- [x] **PLAN-03** Un plan avec conflit ou prérequis bloquant n'est pas exécutable et indique la cause.
 - [ ] **PLAN-04** Décrire exhaustivement les fichiers réellement produits par chaque générateur externe ; les fichiers listés aujourd'hui correspondent aux entrées déclarées pour validation et peuvent être incomplets.
 - [ ] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.
 - [ ] **EXEC-02** Étape « modifier un fichier JSON ».

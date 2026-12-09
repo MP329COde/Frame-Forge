@@ -58,6 +58,8 @@ public sealed record PlannedVariable(
 
 public sealed record PlannedRisk(string Message);
 
+public sealed record ProjectPlanBlocker(string Code, string Message);
+
 public static class ProjectPlanLabels
 {
     public static string Tool(RecipeTool tool) =>
@@ -185,6 +187,40 @@ public sealed class ProjectGenerationPlan
     public IReadOnlyList<RecipeStep> RecipeSteps { get; }
 
     public bool HasUnimplementedRecipeSteps => RecipeSteps.Count > 0;
+
+    public IReadOnlyList<ProjectPlanBlocker> BlockingIssues
+    {
+        get
+        {
+            var blockers = new List<ProjectPlanBlocker>();
+            blockers.AddRange(ModuleIssues.Select(issue =>
+                new ProjectPlanBlocker($"module-{issue.Kind}", issue.Message)));
+            if (Modules.Count > 0)
+            {
+                blockers.Add(new ProjectPlanBlocker(
+                    "module-operations-unavailable",
+                    "Les modules sont inclus dans le plan, mais leurs opérations déclaratives ne sont pas encore exécutées."));
+            }
+
+            if (HasUnimplementedRecipeSteps)
+            {
+                blockers.Add(new ProjectPlanBlocker(
+                    "recipe-steps-unavailable",
+                    "La recette contient des étapes déclaratives qui ne sont pas encore prises en charge par le moteur."));
+            }
+
+            blockers.AddRange(Tools
+                .Where(tool => tool.Status != PlannedToolStatus.Available)
+                .Select(tool => new ProjectPlanBlocker(
+                    $"tool-{tool.Tool}-{tool.Status}",
+                    tool.Status == PlannedToolStatus.NotChecked
+                        ? $"La disponibilité de l'outil {ProjectPlanLabels.Tool(tool.Tool)} n'a pas été vérifiée."
+                        : $"Outil {ProjectPlanLabels.Tool(tool.Tool)} : {tool.Details ?? ProjectPlanLabels.ToolStatus(tool.Status)}.")));
+            return Array.AsReadOnly(blockers.ToArray());
+        }
+    }
+
+    public bool IsExecutable => BlockingIssues.Count == 0;
 
     public ProjectGenerationPlan WithToolChecks(
         IReadOnlyDictionary<RecipeTool, RecipeToolCheckResult> toolChecks)

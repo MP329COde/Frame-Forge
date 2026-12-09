@@ -69,6 +69,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly List<PaletteEntryViewModel> paletteEntries = [];
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
+    private readonly object generationLogLock = new();
     private bool isRestoringNavigation;
     private bool isSidebarManuallyConfigured;
     private int catalogPage = 1;
@@ -376,9 +377,7 @@ public partial class MainWindowViewModel : ObservableObject
     public bool CanGenerateProject =>
         !IsGenerating
         && pendingPlan is not null
-        && pendingPlan.ModuleResolutionSucceeded
-        && pendingPlan.Modules.Count == 0
-        && !pendingPlan.HasUnimplementedRecipeSteps
+        && pendingPlan.IsExecutable
         && IsPlanReviewed
         && (!pendingPlan.RequiresNetwork || AllowNetworkAccess);
 
@@ -932,8 +931,11 @@ public partial class MainWindowViewModel : ObservableObject
     private void AppendGenerationOutput(ProjectGenerationOutput output)
     {
         var streamLabel = output.Stream == ProjectGenerationOutputStream.StandardError ? "ERR" : "OUT";
-        GenerationLog.Add($"{streamLabel} · {output.Text}");
-        OnPropertyChanged(nameof(HasGenerationLog));
+        lock (generationLogLock)
+        {
+            GenerationLog.Add($"{streamLabel} · {output.Text}");
+            OnPropertyChanged(nameof(HasGenerationLog));
+        }
     }
 
     [RelayCommand]
@@ -1433,9 +1435,10 @@ public partial class MainWindowViewModel : ObservableObject
             lines.Add($"Module : {module.Definition.Name} — {module.Explanation}");
         }
 
-        foreach (var issue in plan.ModuleIssues)
+        if (plan.BlockingIssues.Count > 0)
         {
-            lines.Add($"Problème de module : {issue.Message}");
+            lines.Add("Plan bloqué :");
+            lines.AddRange(plan.BlockingIssues.Select(blocker => $"  {blocker.Message}"));
         }
 
         lines.Add("Risques et limites :");

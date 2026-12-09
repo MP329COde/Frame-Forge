@@ -750,6 +750,17 @@ internal static class Program
             AnsiConsole.MarkupLine($"  {Markup.Escape(risk.Message)}");
         }
 
+        if (plan.BlockingIssues.Count > 0)
+        {
+            AnsiConsole.MarkupLine("[red]Le plan est bloqué :[/]");
+            foreach (var blocker in plan.BlockingIssues)
+            {
+                AnsiConsole.MarkupLine($"  {Markup.Escape(blocker.Message)}");
+            }
+
+            return 2;
+        }
+
         if (dryRun)
         {
             AnsiConsole.MarkupLine("Simulation terminée ; aucun fichier n'a été créé.");

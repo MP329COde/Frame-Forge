@@ -33,22 +33,18 @@ public sealed class LocalProjectGenerator
         IProgress<ProjectGenerationOutput>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (!plan.ModuleResolutionSucceeded)
+        cancellationToken.ThrowIfCancellationRequested();
+        if (plan.Tools.Any(tool => tool.Status == PlannedToolStatus.NotChecked))
         {
-            throw new InvalidOperationException(
-                $"Les modules du plan sont incompatibles : {string.Join(" ", plan.ModuleIssues.Select(issue => issue.Message))}");
+            var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
+            plan = plan.WithToolChecks(toolChecks);
         }
 
-        if (plan.Modules.Count > 0)
+        var blockers = plan.BlockingIssues;
+        if (blockers.Count > 0)
         {
             throw new InvalidOperationException(
-                "Les modules sont inclus dans le plan, mais leurs opérations déclaratives ne sont pas encore exécutées.");
-        }
-
-        if (plan.HasUnimplementedRecipeSteps)
-        {
-            throw new InvalidOperationException(
-                "La recette contient des étapes déclaratives qui ne sont pas encore prises en charge par le moteur.");
+                $"Le plan ne peut pas être exécuté : {string.Join(" ", blockers.Select(blocker => blocker.Message))}");
         }
 
         ValidatePlan(plan);
@@ -57,8 +53,6 @@ public sealed class LocalProjectGenerator
             throw new InvalidOperationException(
                 "Cette recette télécharge un outil depuis Internet ; passez --allow-network après avoir vérifié le plan.");
         }
-
-        cancellationToken.ThrowIfCancellationRequested();
 
         var parentDirectory = Path.GetDirectoryName(plan.TargetPath);
         if (parentDirectory is null)
