@@ -29,17 +29,25 @@ internal static class Program
         var describeCommand = new Command("describe", "Analyser localement une description de projet.");
         var newCommand = new Command("new", "Générer un projet à partir d'une recette disponible.");
         var doctorCommand = new Command("doctor", "Vérifier les prérequis locaux des recettes disponibles.");
+        var templateCommand = new Command("template", "Gérer les préréglages locaux de projets.");
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
         var showCommand = new Command("show", "Afficher une fiche du catalogue.");
         var modulesCommand = new Command("modules", "Consulter les modules déclaratifs disponibles.");
         var modulesListCommand = new Command("list", "Afficher les modules disponibles.");
         var modulesShowCommand = new Command("show", "Afficher un module et ses opérations déclaratives.");
+        var templateListCommand = new Command("list", "Afficher les recettes et préréglages de projet.");
+        var templateSaveCommand = new Command("save", "Enregistrer un préréglage local à partir d'une recette intégrée.");
+        var templateExportCommand = new Command("export", "Exporter un préréglage local en JSON.");
+        var templateImportCommand = new Command("import", "Importer et valider un préréglage JSON.");
         var queryArgument = new Argument<string>("query");
         var idArgument = new Argument<string>("id");
         var moduleIdArgument = new Argument<string>("id");
         var descriptionArgument = new Argument<string>("description");
         var projectNameArgument = new Argument<string>("name");
+        var templateSaveIdArgument = new Argument<string>("id");
+        var templateExportIdArgument = new Argument<string>("id");
+        var templateImportPathArgument = new Argument<string>("path");
         var templateOption = new Option<string>("--template")
         {
             Description = "Identifiant du modèle, éventuellement suivi de @version."
@@ -104,6 +112,26 @@ internal static class Program
         {
             Description = "Confirmer explicitement les corrections, y compris celles nécessitant le réseau."
         };
+        var templateRecipeOption = new Option<string?>("--template")
+        {
+            Description = "Recette intégrée à enregistrer, sous la forme id[@version]."
+        };
+        var templateNameOption = new Option<string?>("--name")
+        {
+            Description = "Nom lisible du préréglage ; par défaut, son identifiant."
+        };
+        var templateModulesOption = new Option<string?>("--with")
+        {
+            Description = "Identifiants des modules à inclure, séparés par des virgules."
+        };
+        var templateListJsonOption = new Option<bool>("--json")
+        {
+            Description = "Afficher la liste au format JSON."
+        };
+        var templateExportOutputOption = new Option<string?>("--output")
+        {
+            Description = "Chemin du fichier JSON à créer, qui ne doit pas déjà exister."
+        };
 
         listCommand.Options.Add(listJsonOption);
         searchCommand.Arguments.Add(queryArgument);
@@ -126,6 +154,14 @@ internal static class Program
         doctorCommand.Options.Add(doctorFixOption);
         doctorCommand.Options.Add(doctorDryRunOption);
         doctorCommand.Options.Add(doctorYesOption);
+        templateListCommand.Options.Add(templateListJsonOption);
+        templateSaveCommand.Arguments.Add(templateSaveIdArgument);
+        templateSaveCommand.Options.Add(templateRecipeOption);
+        templateSaveCommand.Options.Add(templateNameOption);
+        templateSaveCommand.Options.Add(templateModulesOption);
+        templateExportCommand.Arguments.Add(templateExportIdArgument);
+        templateExportCommand.Options.Add(templateExportOutputOption);
+        templateImportCommand.Arguments.Add(templateImportPathArgument);
 
         listCommand.SetAction(parseResult =>
         {
@@ -385,6 +421,20 @@ internal static class Program
                 parseResult.GetValue(doctorFixOption),
                 parseResult.GetValue(doctorDryRunOption),
                 parseResult.GetValue(doctorYesOption)));
+        templateListCommand.SetAction(parseResult =>
+            DisplayTemplatePresets(parseResult.GetValue(templateListJsonOption)));
+        templateSaveCommand.SetAction(parseResult =>
+            SaveTemplatePreset(
+                parseResult.GetValue(templateSaveIdArgument),
+                parseResult.GetValue(templateNameOption),
+                parseResult.GetValue(templateRecipeOption),
+                parseResult.GetValue(templateModulesOption)));
+        templateExportCommand.SetAction(parseResult =>
+            ExportTemplatePreset(
+                parseResult.GetValue(templateExportIdArgument),
+                parseResult.GetValue(templateExportOutputOption)));
+        templateImportCommand.SetAction(parseResult =>
+            ImportTemplatePreset(parseResult.GetValue(templateImportPathArgument)));
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -392,13 +442,19 @@ internal static class Program
         modulesCommand.Subcommands.Add(modulesListCommand);
         modulesCommand.Subcommands.Add(modulesShowCommand);
         catalogCommand.Subcommands.Add(modulesCommand);
+        templateCommand.Subcommands.Add(templateListCommand);
+        templateCommand.Subcommands.Add(templateSaveCommand);
+        templateCommand.Subcommands.Add(templateExportCommand);
+        templateCommand.Subcommands.Add(templateImportCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
         rootCommand.Subcommands.Add(newCommand);
         rootCommand.Subcommands.Add(doctorCommand);
+        rootCommand.Subcommands.Add(templateCommand);
 
         rootCommand.SetAction(_ =>
-            AnsiConsole.MarkupLine("FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/] et [bold]doctor[/]."));
+            AnsiConsole.MarkupLine(
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/] et [bold]template[/]."));
 
         return rootCommand.Parse(args).InvokeAsync();
     }
@@ -435,6 +491,177 @@ internal static class Program
         {
             AnsiConsole.MarkupLine($"[red]Impossible de charger le catalogue de modules : {Markup.Escape(exception.Message)}[/]");
             return null;
+        }
+    }
+
+    private sealed record TemplateListItem(
+        string Id,
+        string Name,
+        string RecipeId,
+        string RecipeVersion,
+        IReadOnlyList<string> ModuleIds,
+        string Source);
+
+    private static int DisplayTemplatePresets(bool asJson)
+    {
+        try
+        {
+            var builtInRecipes = RecipeCatalog.LoadEmbedded().Recipes
+                .Select(recipe => new TemplateListItem(
+                    $"{recipe.Id}@{recipe.Version}",
+                    recipe.Name,
+                    recipe.Id,
+                    recipe.Version,
+                    recipe.Modules,
+                    "intégré"))
+                .ToArray();
+            var localPresets = new LocalProjectTemplateStore().List()
+                .Select(preset => new TemplateListItem(
+                    preset.Id,
+                    preset.Name,
+                    preset.RecipeId,
+                    preset.RecipeVersion,
+                    preset.ModuleIds,
+                    "local"))
+                .ToArray();
+
+            if (asJson)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    BuiltInRecipes = builtInRecipes,
+                    LocalPresets = localPresets
+                }, JsonOptions));
+                return 0;
+            }
+
+            var table = new Table()
+                .AddColumn("Identifiant")
+                .AddColumn("Nom")
+                .AddColumn("Recette")
+                .AddColumn("Version")
+                .AddColumn("Modules")
+                .AddColumn("Source");
+            foreach (var template in builtInRecipes.Concat(localPresets))
+            {
+                table.AddRow(
+                    Markup.Escape(template.Id),
+                    Markup.Escape(template.Name),
+                    Markup.Escape(template.RecipeId),
+                    Markup.Escape(template.RecipeVersion),
+                    Markup.Escape(template.ModuleIds.Count == 0 ? "—" : string.Join(", ", template.ModuleIds)),
+                    Markup.Escape(template.Source));
+            }
+
+            AnsiConsole.Write(table);
+            return 0;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de lire les modèles : {Markup.Escape(exception.Message)}[/]");
+            return 1;
+        }
+    }
+
+    private static int SaveTemplatePreset(
+        string? id,
+        string? name,
+        string? recipeReference,
+        string? requestedModules)
+    {
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(recipeReference))
+        {
+            AnsiConsole.MarkupLine("[red]L’identifiant et l’option --template sont obligatoires.[/]");
+            return 2;
+        }
+
+        try
+        {
+            var (recipeId, requestedVersion) = ParseTemplateReference(recipeReference);
+            var recipe = RecipeCatalog.LoadEmbedded().FindById(recipeId);
+            if (recipe is null)
+            {
+                AnsiConsole.MarkupLine($"[red]Recette intégrée inconnue : {Markup.Escape(recipeId)}[/]");
+                return 2;
+            }
+
+            if (requestedVersion is not null
+                && !string.Equals(requestedVersion, recipe.Version, StringComparison.Ordinal))
+            {
+                AnsiConsole.MarkupLine(
+                    $"[red]Version indisponible pour « {Markup.Escape(recipeId)} » : {Markup.Escape(requestedVersion)}.[/]");
+                return 2;
+            }
+
+            var moduleIds = (requestedModules ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var preset = new ProjectTemplatePreset(
+                ProjectTemplatePreset.CurrentSchemaVersion,
+                id,
+                string.IsNullOrWhiteSpace(name) ? id : name,
+                recipe.Id,
+                recipe.Version,
+                moduleIds);
+            new LocalProjectTemplateStore().Save(preset);
+            AnsiConsole.MarkupLine(
+                $"Préréglage local enregistré : [bold]{Markup.Escape(preset.Id)}[/] ({Markup.Escape(recipe.Id)}@{Markup.Escape(recipe.Version)}).");
+            return 0;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or JsonException
+                or ArgumentException or NotSupportedException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible d’enregistrer le préréglage : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
+
+    private static int ExportTemplatePreset(string? id, string? outputPath)
+    {
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(outputPath))
+        {
+            AnsiConsole.MarkupLine("[red]L’identifiant et l’option --output sont obligatoires.[/]");
+            return 2;
+        }
+
+        try
+        {
+            new LocalProjectTemplateStore().Export(id, outputPath);
+            AnsiConsole.MarkupLine($"Préréglage exporté vers {Markup.Escape(Path.GetFullPath(outputPath))}.");
+            return 0;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible d’exporter le préréglage : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
+
+    private static int ImportTemplatePreset(string? sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath))
+        {
+            AnsiConsole.MarkupLine("[red]Le chemin JSON à importer est obligatoire.[/]");
+            return 2;
+        }
+
+        try
+        {
+            var preset = new LocalProjectTemplateStore().Import(sourcePath);
+            AnsiConsole.MarkupLine(
+                $"Préréglage importé et validé : [bold]{Markup.Escape(preset.Id)}[/].");
+            return 0;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or JsonException
+                or ArgumentException or NotSupportedException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible d’importer le préréglage : {Markup.Escape(exception.Message)}[/]");
+            return 2;
         }
     }
 
@@ -673,6 +900,25 @@ internal static class Program
         _ => throw new ArgumentOutOfRangeException(nameof(intent), intent, null)
     };
 
+    private static (string Id, string? Version) ParseTemplateReference(string reference)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reference);
+        var separator = reference.LastIndexOf('@');
+        if (separator < 0)
+        {
+            return (reference, null);
+        }
+
+        var id = reference[..separator];
+        var version = reference[(separator + 1)..];
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(version))
+        {
+            throw new ArgumentException("Le modèle doit être indiqué sous la forme id ou id@version.", nameof(reference));
+        }
+
+        return (id, version);
+    }
+
     private static async Task<int> RunGenerationAsync(
         string projectName,
         string templateReference,
@@ -688,18 +934,46 @@ internal static class Program
             return 1;
         }
 
-        var versionSeparator = templateReference.LastIndexOf('@');
-        var templateId = versionSeparator < 0
-            ? templateReference
-            : templateReference[..versionSeparator];
-        var requestedVersion = versionSeparator < 0
-            ? null
-            : templateReference[(versionSeparator + 1)..];
-        if (string.IsNullOrWhiteSpace(templateId)
-            || requestedVersion is not null && string.IsNullOrWhiteSpace(requestedVersion))
+        string templateId;
+        string? requestedVersion;
+        try
         {
-            AnsiConsole.MarkupLine("[red]Le modèle doit être indiqué sous la forme id ou id@version.[/]");
+            (templateId, requestedVersion) = ParseTemplateReference(templateReference);
+        }
+        catch (ArgumentException exception)
+        {
+            AnsiConsole.MarkupLine($"[red]{Markup.Escape(exception.Message)}[/]");
             return 2;
+        }
+
+        ProjectTemplatePreset? localPreset;
+        try
+        {
+            localPreset = new LocalProjectTemplateStore().FindById(templateId);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            AnsiConsole.MarkupLine(
+                $"[red]Impossible de lire les préréglages locaux : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+
+        if (localPreset is not null)
+        {
+            if (requestedVersion is not null
+                && !string.Equals(requestedVersion, localPreset.RecipeVersion, StringComparison.Ordinal))
+            {
+                AnsiConsole.MarkupLine(
+                    $"[red]Version indisponible pour le préréglage « {Markup.Escape(localPreset.Id)} ».[/]");
+                return 2;
+            }
+
+            templateId = localPreset.RecipeId;
+            requestedVersion = localPreset.RecipeVersion;
+            moduleIds = localPreset.ModuleIds
+                .Concat(moduleIds)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
         }
 
         if (requestedVersion is not null)
