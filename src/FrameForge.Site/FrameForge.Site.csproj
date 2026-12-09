@@ -7,6 +7,9 @@
   <ItemGroup>
     <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
     <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../design/FrameForgeLogoDark.svg" LogicalName="FrameForge.Site.FrameForgeLogoDark.svg" />
+    <EmbeddedResource Include="../../design/FrameForgeLogoLight.svg" LogicalName="FrameForge.Site.FrameForgeLogoLight.svg" />
+    <EmbeddedResource Include="../../design/FrameForgeMark.svg" LogicalName="FrameForge.Site.FrameForgeMark.svg" />
     <EmbeddedResource Include="../../design/tokens.json" LogicalName="FrameForge.Site.tokens.json" />
   </ItemGroup>
 </Project>

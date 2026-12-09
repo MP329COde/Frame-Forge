@@ -30,9 +30,18 @@ public sealed class StaticSiteGeneratorTests
             Assert.True(File.Exists(Path.Combine(outputDirectory, "downloads", "index.html")));
             Assert.True(File.Exists(Path.Combine(outputDirectory, "confidentialite", "index.html")));
             Assert.True(File.Exists(Path.Combine(outputDirectory, "frameworks", "react", "index.html")));
+            var darkLogo = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "assets", "frameforge-logo-dark.svg"));
+            var lightLogo = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "assets", "frameforge-logo-light.svg"));
+            var mark = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "assets", "frameforge-mark.svg"));
+            Assert.Contains("<svg", darkLogo, StringComparison.Ordinal);
+            Assert.Contains("<svg", lightLogo, StringComparison.Ordinal);
+            Assert.Contains("<svg", mark, StringComparison.Ordinal);
 
             var frameworkPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "frameworks", "react", "index.html"));
             Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("../../assets/frameforge-mark.svg", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("../../assets/frameforge-logo-dark.svg", frameworkPage, StringComparison.Ordinal);
+            Assert.Contains("../../assets/frameforge-logo-light.svg", frameworkPage, StringComparison.Ordinal);
             Assert.Contains("<h2>Cas d’utilisation</h2>", frameworkPage, StringComparison.Ordinal);
             Assert.Contains("<li>Cas &lt;script&gt;injection&lt;/script&gt;</li>", frameworkPage, StringComparison.Ordinal);
             Assert.Contains("<li>Rapide &amp; modulaire</li>", frameworkPage, StringComparison.Ordinal);

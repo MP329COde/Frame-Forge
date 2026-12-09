@@ -70,6 +70,9 @@ public static class StaticSiteGenerator
         WriteFile(root, "assets/site.css", styles);
         WriteFile(root, "assets/site.js", SiteScript);
         WriteFile(root, "assets/composer.js", ComposerScript);
+        WriteEmbeddedAsset(root, "FrameForge.Site.FrameForgeLogoDark.svg", "assets/frameforge-logo-dark.svg");
+        WriteEmbeddedAsset(root, "FrameForge.Site.FrameForgeLogoLight.svg", "assets/frameforge-logo-light.svg");
+        WriteEmbeddedAsset(root, "FrameForge.Site.FrameForgeMark.svg", "assets/frameforge-mark.svg");
         WritePage(root, "index.html", "Des projets de développement, en toute maîtrise", HomePage(catalog), 0);
         WritePage(root, "catalogue/index.html", "Catalogue", CatalogPage(catalog), 1);
         WritePage(root, "composer/index.html", "Composer un projet", ComposerPage(catalog), 1, "composer.js");
@@ -110,12 +113,16 @@ public static class StaticSiteGenerator
               <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
               <title>{Encode(title)} — FrameForge</title>
               <link rel="stylesheet" href="{prefix}/assets/site.css">
+              <link rel="icon" href="{prefix}/assets/frameforge-mark.svg" type="image/svg+xml">
               <script src="{prefix}/assets/site.js" defer></script>
               {script}
             </head>
             <body>
               <header class="site-header">
-                <a class="brand" href="{prefix}/">FrameForge</a>
+                <a class="brand" href="{prefix}/" aria-label="FrameForge — Accueil">
+                  <img class="brand-logo brand-logo-dark" src="{prefix}/assets/frameforge-logo-dark.svg" alt="FrameForge">
+                  <img class="brand-logo brand-logo-light" src="{prefix}/assets/frameforge-logo-light.svg" alt="FrameForge">
+                </a>
                 <nav aria-label="Navigation principale">
                   <a href="{prefix}/catalogue/">Catalogue</a>
                   <a href="{prefix}/composer/">Composer</a>
@@ -546,6 +553,8 @@ public static class StaticSiteGenerator
         .site-header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem max(1.25rem, calc((100% - 72rem) / 2)); background: var(--surface); border-bottom: 1px solid var(--border); }
         .site-header nav, footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
         .brand { color: var(--brand-text); font-weight: 750; font-size: 1.25rem; text-decoration: none; }
+        .brand-logo { display: block; width: 10rem; height: 2rem; }
+        .brand-logo-light { display: none; }
         .theme-toggle { flex: 0 0 auto; }
         main { width: min(72rem, calc(100% - 2.5rem)); margin: 0 auto; min-height: 70vh; }
         .hero { padding: clamp(4rem, 10vw, 8rem) 0 4rem; max-width: 52rem; }
@@ -588,6 +597,14 @@ public static class StaticSiteGenerator
           .site-header nav { gap: .7rem; }
           .filters p { width: 100%; margin-left: 0; }
         }
+        @media (prefers-color-scheme: light) {
+          .brand-logo-dark { display: none; }
+          .brand-logo-light { display: block; }
+        }
+        :root[data-theme="dark"] .brand-logo-dark { display: block; }
+        :root[data-theme="dark"] .brand-logo-light { display: none; }
+        :root[data-theme="light"] .brand-logo-dark { display: none; }
+        :root[data-theme="light"] .brand-logo-light { display: block; }
         @media (prefers-contrast: more) {
           a, button, input, select { outline-offset: 3px; }
         }
@@ -843,5 +860,20 @@ public static class StaticSiteGenerator
         }
 
         File.WriteAllText(filePath, content, Utf8WithoutBom);
+    }
+
+    private static void WriteEmbeddedAsset(string root, string resourceName, string relativePath)
+    {
+        using var source = typeof(StaticSiteGenerator).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidDataException($"Ressource intégrée introuvable : {resourceName}");
+        var filePath = Path.Combine(root, relativePath);
+        var directory = Path.GetDirectoryName(filePath);
+        if (directory is not null)
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        using var destination = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write);
+        source.CopyTo(destination);
     }
 }
