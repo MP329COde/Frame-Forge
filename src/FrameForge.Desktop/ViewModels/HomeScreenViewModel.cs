@@ -13,6 +13,7 @@ namespace FrameForge.Desktop.ViewModels;
 public sealed partial class HomeScreenViewModel : ScreenViewModel
 {
     private const string ToolCheckProjectName = "FrameForgeToolCheck";
+    private const int HomeRecentProjectLimit = 5;
 
     [ObservableProperty]
     private bool isCheckingTools;
@@ -342,7 +343,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         repositoryStatusCancellation?.Cancel();
         var cancellation = new CancellationTokenSource();
         repositoryStatusCancellation = cancellation;
-        var cards = ProjectsScreen.RecentProjects.Select(project =>
+        var cards = ProjectsScreen.RecentProjects.Take(HomeRecentProjectLimit).Select(project =>
         {
             var framework = Shell.AvailableTemplates.FirstOrDefault(template =>
                 string.Equals(template.Framework.Id, project.TemplateId, StringComparison.Ordinal));

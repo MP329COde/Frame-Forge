@@ -30,7 +30,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task DuplicatePathsUpdateMetadataAndOrderAndHistoryIsLimitedToTen()
+    public async Task DuplicatePathsUpdateMetadataAndOrderAndHistoryHasNoArtificialLimit()
     {
         var store = new LocalProjectHistoryStore(Path.Combine(directory, "history.db"));
         await store.LoadAsync([]);
@@ -40,7 +40,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
         }
 
         var projects = await store.LoadAsync([]);
-        Assert.Equal(Enumerable.Range(2, 10).Reverse().Select(index => $"Project{index}"),
+        Assert.Equal(Enumerable.Range(0, 12).Reverse().Select(index => $"Project{index}"),
             projects.Select(project => project.ProjectName));
 
         var updated = Project(5) with
@@ -52,7 +52,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
         };
         projects = await store.RecordAsync(updated);
 
-        Assert.Equal(10, projects.Count);
+        Assert.Equal(12, projects.Count);
         Assert.Equal(updated, projects[0]);
         Assert.Single(projects, project => project.ProjectName == "Updated");
         Assert.DoesNotContain(projects, project => project.ProjectName == "Project5");
@@ -61,7 +61,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
         var regenerated = updated with { GeneratedAt = Project(0).GeneratedAt };
         projects = await store.RecordAsync(regenerated);
         Assert.Equal(regenerated, projects[0]);
-        Assert.Equal(10, projects.Count);
+        Assert.Equal(12, projects.Count);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task LegacyJsonMigratesOnceWithDeduplicationOrderingAndLimit()
+    public async Task LegacyJsonMigratesOnceWithDeduplicationAndOrderingWithoutLimit()
     {
         var preferencesPath = Path.Combine(directory, "preferences.json");
         var legacy = Enumerable.Range(0, 12).Reverse().Select(Project).ToList();
@@ -112,7 +112,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
 
         var migrated = await new LocalProjectHistoryStore(historyPath).LoadAsync(preferences.RecentProjects);
 
-        Assert.Equal(Enumerable.Range(2, 10).Reverse().Select(Project), migrated);
+        Assert.Equal(Enumerable.Range(0, 12).Reverse().Select(Project), migrated);
         Assert.Equal(json, await File.ReadAllTextAsync(preferencesPath));
 
         var store = new LocalProjectHistoryStore(historyPath);
@@ -121,7 +121,7 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
         await store.RecordAsync(Project(20));
         reloaded = await new LocalProjectHistoryStore(historyPath).LoadAsync(preferences.RecentProjects);
         Assert.Equal(Project(20), reloaded[0]);
-        Assert.DoesNotContain(reloaded, project => project.ProjectPath == Project(2).ProjectPath);
+        Assert.Contains(reloaded, project => project.ProjectPath == Project(2).ProjectPath);
     }
 
     [Fact]

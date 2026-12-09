@@ -23,7 +23,6 @@ public sealed class ProjectHistoryException(string message, Exception innerExcep
 
 public sealed class LocalProjectHistoryStore : IProjectHistoryStore
 {
-    private const int ProjectLimit = 10;
     private readonly string filePath;
 
     public LocalProjectHistoryStore(string? filePath = null)
@@ -69,7 +68,6 @@ public sealed class LocalProjectHistoryStore : IProjectHistoryStore
                     Insert(connection, transaction, project);
                 }
 
-                Trim(connection, transaction);
                 Execute(connection, transaction,
                     "INSERT INTO history_metadata (key, value) VALUES ('legacy_migrated', 1);");
             }
@@ -87,7 +85,6 @@ public sealed class LocalProjectHistoryStore : IProjectHistoryStore
             }
 
             Insert(connection, transaction, project);
-            Trim(connection, transaction);
         }, cancellationToken);
 
     public Task<IReadOnlyList<RecentProject>> RemoveAsync(
@@ -193,13 +190,6 @@ public sealed class LocalProjectHistoryStore : IProjectHistoryStore
         var pathKey = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath));
         return OperatingSystem.IsWindows() ? pathKey.ToUpperInvariant() : pathKey;
     }
-
-    private static void Trim(SqliteConnection connection, SqliteTransaction transaction) =>
-        Execute(connection, transaction, $"""
-            DELETE FROM recent_projects WHERE id NOT IN (
-                SELECT id FROM recent_projects ORDER BY id DESC LIMIT {ProjectLimit}
-            );
-            """);
 
     private static IReadOnlyList<RecentProject> Read(
         SqliteConnection connection,
