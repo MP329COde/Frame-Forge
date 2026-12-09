@@ -228,7 +228,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **DIAG-03** Correction unitaire et « Tout corriger », sans installer un outil absent sans accord.
 
 ### Modèles
-- [ ] **TPL-01** Stockage local des modèles (framework et modules).
+- [x] **TPL-01** Stockage local des modèles (framework et modules) via `LocalProjectTemplateStore` partagé entre CLI et Desktop ; validation stricte des recettes/modules et écritures sans écrasement.
 - [ ] **TPL-02** Écran : enregistrer, utiliser, dupliquer, supprimer.
 - [ ] **TPL-03** Monter / Descendre.
 - [ ] **TPL-04** Importer / exporter.
