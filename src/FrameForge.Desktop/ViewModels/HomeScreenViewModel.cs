@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
@@ -31,6 +32,8 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string? toolReadinessError;
 
+    private CancellationTokenSource? repositoryStatusCancellation;
+
     public HomeScreenViewModel(MainWindowViewModel shell)
         : base(shell)
     {
@@ -51,6 +54,10 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public int FavoriteCount => Shell.FavoriteCount;
 
     public int GenerationTemplateCount => Shell.GenerationTemplateCount;
+
+    public ObservableCollection<RecentProjectCardViewModel> RecentProjectCards { get; } = new();
+
+    public Task RecentProjectStatusRefresh { get; private set; } = Task.CompletedTask;
 
     public string ProjectCountValue => ProjectsScreen.HasHistoryStore
         && !ProjectsScreen.HasProjectHistoryError
@@ -94,6 +101,8 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public ICommand NavigateToNewProjectCommand => Shell.NavigateToNewProjectCommand;
 
     public ICommand NavigateToProjectsCommand => Shell.NavigateToProjectsCommand;
+
+    public ICommand OpenProjectFolderCommand => Shell.OpenProjectFolderCommand;
 
     [RelayCommand(CanExecute = nameof(CanStartToolReadinessCheck))]
     private async Task RefreshToolReadinessAsync(CancellationToken cancellationToken)
@@ -200,6 +209,54 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         {
             OnPropertyChanged(nameof(ProjectCountValue));
             OnPropertyChanged(nameof(ProjectCountDescription));
+        }
+        else if (eventArgs.PropertyName == nameof(ProjectsScreenViewModel.HasRecentProjects))
+        {
+            RefreshRecentProjectCards();
+        }
+    }
+
+    private void RefreshRecentProjectCards()
+    {
+        repositoryStatusCancellation?.Cancel();
+        var cancellation = new CancellationTokenSource();
+        repositoryStatusCancellation = cancellation;
+        var cards = ProjectsScreen.RecentProjects.Select(project =>
+        {
+            var framework = Shell.AvailableTemplates.FirstOrDefault(template =>
+                string.Equals(template.Framework.Id, project.TemplateId, StringComparison.Ordinal));
+            return new RecentProjectCardViewModel(project, framework?.Framework);
+        }).ToArray();
+
+        RecentProjectCards.Clear();
+        foreach (var card in cards)
+        {
+            RecentProjectCards.Add(card);
+        }
+
+        RecentProjectStatusRefresh = RefreshRepositoryStatusesAsync(cards, cancellation);
+    }
+
+    private async Task RefreshRepositoryStatusesAsync(
+        IReadOnlyList<RecentProjectCardViewModel> cards,
+        CancellationTokenSource cancellation)
+    {
+        try
+        {
+            await Task.WhenAll(cards.Select(card =>
+                card.RefreshRepositoryStatusAsync(cancellation.Token)));
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (ReferenceEquals(repositoryStatusCancellation, cancellation))
+            {
+                repositoryStatusCancellation = null;
+            }
+
+            cancellation.Dispose();
         }
     }
 }

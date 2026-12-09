@@ -464,6 +464,58 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenProjectFolder(string? projectPath)
+    {
+        if (string.IsNullOrWhiteSpace(projectPath) || !Path.IsPathFullyQualified(projectPath))
+        {
+            StatusText = "Le chemin du projet est invalide.";
+            ShowToast(StatusText, ToastSeverity.Error);
+            return;
+        }
+
+        if (!Directory.Exists(projectPath))
+        {
+            StatusText = "Le dossier du projet n’existe plus.";
+            ShowToast(StatusText, ToastSeverity.Error);
+            return;
+        }
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = OperatingSystem.IsWindows()
+                ? "explorer.exe"
+                : OperatingSystem.IsMacOS()
+                    ? "open"
+                    : "xdg-open",
+            UseShellExecute = false
+        };
+        startInfo.ArgumentList.Add(projectPath);
+
+        try
+        {
+            using var process = Process.Start(startInfo);
+            if (process is null)
+            {
+                StatusText = "Impossible d’ouvrir le dossier du projet.";
+                ShowToast(StatusText, ToastSeverity.Error);
+                return;
+            }
+
+            StatusText = "Dossier du projet ouvert.";
+            ShowToast(StatusText);
+        }
+        catch (Exception exception) when (
+            exception is System.ComponentModel.Win32Exception
+                or IOException
+                or UnauthorizedAccessException
+                or InvalidOperationException)
+        {
+            StatusText = $"Impossible d’ouvrir le dossier du projet : {exception.Message}";
+            ShowToast(StatusText, ToastSeverity.Error);
+        }
+    }
+
+    [RelayCommand]
     private void ShowFrameworkPreview(FrameworkCardViewModel? framework)
     {
         FrameworkPreviewPanel.Show(framework);

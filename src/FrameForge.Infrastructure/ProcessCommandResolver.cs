@@ -119,7 +119,8 @@ public static class ProcessCommandResolver
             "dotnet" => IsAllowedDotnetCommand(arguments),
             "npm" => IsAllowedNpmCommand(arguments),
             "git" => arguments.SequenceEqual(["--version"])
-                || arguments.SequenceEqual(["init"]),
+                || arguments.SequenceEqual(["init"])
+                || IsReadOnlyProjectBranchCommand(arguments),
             "node" => arguments.SequenceEqual(["--version"]),
             "secret-tool" => IsAllowedSecretToolCommand(arguments),
             _ => false
@@ -131,6 +132,12 @@ public static class ProcessCommandResolver
                 nameof(executable));
         }
     }
+
+    private static bool IsReadOnlyProjectBranchCommand(IReadOnlyList<string> arguments) =>
+        arguments.Count == 4
+        && arguments[0] == "-C"
+        && Path.IsPathFullyQualified(arguments[1])
+        && arguments.Skip(2).SequenceEqual(["branch", "--show-current"]);
 
     private static bool IsAllowedDotnetCommand(IReadOnlyList<string> arguments)
     {

@@ -84,6 +84,25 @@ public sealed class ProcessCommandResolverTests
             ProcessCommandResolver.Resolve("secret-tool", ["lookup", "--all"]));
     }
 
+    [Fact]
+    public void AllowsOnlyReadOnlyGitBranchLookupForAProjectPath()
+    {
+        var projectPath = Path.Combine(Path.GetTempPath(), "Frame Forge");
+
+        var command = ProcessCommandResolver.Resolve(
+            "git",
+            ["-C", projectPath, "branch", "--show-current"]);
+
+        Assert.Equal("git", command.Executable);
+        Assert.Equal(
+            ["-C", projectPath, "branch", "--show-current"],
+            command.Arguments);
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("git", ["-C", projectPath, "reset", "--hard", "HEAD"]));
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("git", ["-C", "relative/path", "branch", "--show-current"]));
+    }
+
     [Theory]
     [InlineData("bash", "-c")]
     [InlineData("node", "-e")]

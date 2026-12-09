@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Diagnostics;
 using FrameForge.Core;
 using FrameForge.Desktop.Services;
 using FrameForge.Desktop.ViewModels;
@@ -126,6 +127,66 @@ public sealed class MainWindowViewModelTests
             Assert.Equal("1", withHistory.HomeScreen.ProjectCountValue);
             Assert.Equal(3, withHistory.HomeScreen.ActiveServiceCount);
             Assert.Contains("Historique local", withHistory.HomeScreen.ActiveServicesSummary, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task HomeRecentProjectsShowStackBranchDateAndLiveRepositoryState()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var projectPath = Path.Combine(directory, "Demo project");
+            Directory.CreateDirectory(projectPath);
+            var gitStartInfo = new ProcessStartInfo
+            {
+                FileName = "git",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            gitStartInfo.ArgumentList.Add("init");
+            gitStartInfo.ArgumentList.Add(projectPath);
+            using (var git = Process.Start(gitStartInfo))
+            {
+                Assert.NotNull(git);
+                await git.WaitForExitAsync();
+                Assert.Equal(0, git.ExitCode);
+            }
+
+            var project = new RecentProject(
+                "DemoApi", "asp-net-core", projectPath, DateTimeOffset.UtcNow);
+            var historyPath = Path.Combine(directory, "history.db");
+            var history = new LocalProjectHistoryStore(historyPath);
+            await history.LoadAsync([]);
+            await history.RecordAsync(project);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+            await viewModel.HomeScreen.RecentProjectStatusRefresh;
+
+            var card = Assert.Single(viewModel.HomeScreen.RecentProjectCards);
+            Assert.Equal("ASP.NET Core · C#", card.StackLabel);
+            Assert.False(string.IsNullOrWhiteSpace(card.BranchLabel));
+            Assert.NotEqual("Sans dépôt Git", card.BranchLabel);
+            Assert.Equal("Dépôt Git présent", card.StateLabel);
+            Assert.True(card.CanOpen);
+            Assert.Equal(project.GeneratedAt.ToLocalTime().ToString("g"), card.GeneratedAtLabel);
+
+            await File.WriteAllTextAsync(Path.Combine(projectPath, "modified.txt"), "state");
+            await card.RefreshRepositoryStatusAsync();
+            Assert.Equal("Dépôt Git présent", card.StateLabel);
+
+            Directory.Delete(projectPath, recursive: true);
+            await card.RefreshRepositoryStatusAsync();
+            Assert.Equal("Dossier manquant", card.StateLabel);
+            Assert.False(card.CanOpen);
         }
         finally
         {

@@ -174,21 +174,31 @@
           <TextBlock IsVisible="{Binding !ProjectsScreen.HasRecentProjects}"
                      Text="Les projets générés apparaîtront ici sur cet appareil."
                      Classes="muted"/>
-          <ItemsControl ItemsSource="{Binding ProjectsScreen.RecentProjects}"
+          <ItemsControl ItemsSource="{Binding RecentProjectCards}"
                         IsVisible="{Binding ProjectsScreen.HasRecentProjects}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="infrastructure:RecentProject">
+              <DataTemplate x:DataType="vm:RecentProjectCardViewModel">
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
                         Padding="0,8">
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                     <StackPanel Spacing="3">
-                      <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold"/>
-                      <TextBlock Text="{Binding ProjectPath}" Classes="caption muted"
+                      <TextBlock Text="{Binding Project.ProjectName}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding StackLabel}" Classes="caption"/>
+                      <TextBlock Text="{Binding BranchLabel}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding GeneratedAtLabel}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding StateLabel}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Project.ProjectPath}" Classes="caption muted"
                                  TextWrapping="Wrap"/>
                     </StackPanel>
                     <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
+                            IsEnabled="{Binding CanOpen}"
+                            Command="{Binding OpenProjectFolderCommand}"
+                            CommandParameter="{Binding Project.ProjectPath}">
+                      Ouvrir
+                    </Button>
+                    <Button Grid.Column="2" Classes="nav" VerticalAlignment="Center"
                             Command="{Binding ProjectsScreen.UseRecentProjectSetupCommand}"
-                            CommandParameter="{Binding}">
+                            CommandParameter="{Binding Project}">
                       Réutiliser la configuration
                     </Button>
                   </Grid>
