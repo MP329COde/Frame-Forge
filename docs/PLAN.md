@@ -214,7 +214,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **TOOL-04** Exclure Go, JDK, kubectl, pnpm, Flutter et Terraform : ils apparaissent dans la maquette mais pas dans la liste des outils du cahier des charges (`instruction.txt`, outils §12).
 
 ### Services
-- [ ] **SVC-01** Détection de Docker / Podman et message clair si absent.
+- [x] **SVC-01** Diagnostic local réel de Docker et Podman avec version ou message clair d’indisponibilité, affiché dans l’accueil et la CLI `doctor`.
 - [ ] **SVC-02** PostgreSQL.
 - [ ] **SVC-03** Redis.
 - [ ] **SVC-04** Serveur mail de test.
