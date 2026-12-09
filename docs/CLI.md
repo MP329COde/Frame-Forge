@@ -1,23 +1,75 @@
-# Codes de sortie de la CLI
+# Guide CLI
 
-Les commandes `frameforge` utilisent les codes suivants :
+La CLI `frameforge` expose les commandes réellement implémentées dans `src/FrameForge.Cli/Program.cs`. Depuis la racine du dépôt, le lancement de développement est `dotnet run --project src/FrameForge.Cli -- <commande>`. `frameforge --help` et `frameforge <commande> --help` affichent les formes et options reconnues.
+
+## Commandes
+
+| Commande | Usage et comportement |
+| --- | --- |
+| `catalog list [--json]` | Liste les frameworks et recettes personnelles du catalogue local, ainsi que les fiches intégrées. |
+| `catalog search <query> [--json]` | Recherche localement dans le catalogue intégré et personnel ; la requête vide est invalide. |
+| `catalog show <id> [--json]` | Affiche une fiche intégrée ou personnelle du catalogue. |
+| `catalog modules list [--json]` | Liste les modules déclaratifs du catalogue local. |
+| `catalog modules show <id> [--json]` | Affiche la déclaration d’un module et ses opérations. |
+| `describe <description> [--json]` | Analyse localement une description par mots-clés et présente recommandations, types, langages, intentions et termes reconnus. Ce n’est ni une génération ni un service distant. |
+| `new <name> --template <id[@version]> [options]` | Prépare un plan et génère une recette intégrée, une recette personnelle du catalogue local ou un préréglage local validé. Options : `--dir <parent>` (par défaut, dossier courant), `--with <id,id>`, `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. |
+| `doctor [--json] [--fix [--dry-run] [--yes]]` | Vérifie les outils locaux des recettes. Sans `--fix`, lecture seule ; `--fix` affiche les corrections, `--fix --dry-run` simule, et `--fix --yes` les applique avec consentement explicite, y compris pour le réseau. |
+| `template list [--json]` | Liste les trois recettes intégrées et les préréglages locaux enregistrés. |
+| `template save <id> --template <recipe[@version]> [--name <nom>] [--with <id,id>]` | Enregistre localement un préréglage à partir d’une recette intégrée et de modules validés. |
+| `template export <id> --output <fichier.json>` | Exporte un préréglage. Le fichier cible doit être nouveau. |
+| `template import <fichier.json>` | Valide et importe un préréglage, sans remplacer un fichier existant. Celui-ci doit référencer une recette intégrée et une version disponibles. |
+| `project list [--json]` | Liste l’historique SQLite partagé avec le bureau. |
+| `project add <dossier>` | Ajoute un dossier existant à l’historique ; ne crée ni ne modifie les fichiers du projet. |
+| `project remove <dossier>` | Retire uniquement l’entrée de l’historique ; le dossier reste sur le disque. |
+| `project run <script> [--project <dossier>] [--dry-run]` | Résout puis lance seulement un script prédéfini. `.NET` : `build`, `test`, `run` pour un unique `.csproj`. Vite : `build`, `run` si `package.json` déclare Vite. Le dossier par défaut est le dossier courant. |
+| `config get [key] [--json]` | Lit `theme`, `favorite-frameworks`, ou les deux sans exposer l’historique privé. |
+| `config set <key> <value>` | Modifie `theme` ou `favorite-frameworks`. Les thèmes acceptés sont `Sombre`, `Clair`, `Contraste élevé`, `Système`. Les favoris sont des identifiants de frameworks séparés par des virgules ; une valeur vide les efface. |
+| `completion <bash\|zsh\|fish>` | Écrit le script de complétion sur stdout ; ne l’installe pas. |
+
+Exemples locaux non destructifs :
+
+```sh
+frameforge --help
+frameforge --version
+frameforge catalog list --json
+frameforge catalog modules list --json
+frameforge template list --json
+frameforge describe "API ASP.NET Core" --json
+frameforge new DocumentationCheck --template asp-net-core --dry-run
+```
+
+Le dernier exemple affiche le plan, vérifie les outils et n’exécute pas de générateur ni ne crée de projet. Le nom de destination ne doit pas déjà exister. `new --template` accepte les recettes intégrées `asp-net-core`, `avalonia` et `react`, les identifiants de recettes personnelles du catalogue local ou ceux de préréglages locaux validés ; une version peut être précisée sous la forme `id@version`. Les recettes personnelles sont créées dans l’assistant Desktop puis chargées depuis `LocalFrameworkRecipeStore` ; la CLI ne lit pas un fichier recette arbitraire.
+
+L’assistant Desktop peut saisir les valeurs personnalisées non secrètes déclarées par une recette. La CLI ne possède pas d’option pour ces valeurs : si le plan d’une recette personnelle comporte une variable obligatoire non renseignée, il est bloqué et aucune génération ne démarre. `projectName` reste fourni à partir de `<name>`. Pour une recette à variables personnalisées, la commande équivalente est masquée dans le Desktop. Les variables secrètes ne sont pas des paramètres de CLI et ne peuvent pas être inscrites dans le contenu généré.
+
+## Génération et consentement
+
+La CLI affiche avant exécution l’outil et ses arguments, les fichiers, modules, paquets, outils requis, variables, accès réseau et risques. Elle n’utilise pas de shell assemblé. `--dry-run` n’écrit pas de projet, mais un plan peut être bloqué par un outil indisponible, une recette non prise en charge, une variable obligatoire absente ou un conflit.
+
+La recette React utilise `npm` et télécharge `create-vite` ; les paquets npm déclarés peuvent aussi nécessiter le réseau. Le plan l’indique et la génération requiert `--allow-network`. Le générateur .NET n’effectue pas de restauration automatique ; après création, la CLI rappelle d’exécuter `dotnet restore` ou `npm install`. `--non-interactive` interdit toute invite et exige `--yes` pour une vraie génération. Une annulation par Ctrl+C tente d’arrêter les processus et de nettoyer le dossier temporaire.
+
+`doctor --fix` n’installe rien sans confirmation explicite : utilisez `--fix --dry-run` pour afficher le plan sans action, ou `--fix --yes` pour l’appliquer. Certaines corrections peuvent nécessiter le réseau. Le diagnostic indique que Node.js et npm ne sont requis que pour React.
+
+`project run` n’exécute pas les scripts arbitraires de `package.json` ou de shell. Toutefois, les commandes de build/test/run .NET exécutent le code et les cibles du projet ; n’utilisez que des projets de confiance. Pour Vite, FrameForge appelle directement Node et le script local Vite, pas `npm run`.
+
+Les commandes de lecture qui acceptent `--json` sont : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `template list`, `project list` et `config get`. `new --dry-run` et `project run --dry-run` affichent un plan lisible, pas du JSON.
+
+## Codes de sortie
 
 | Code | Signification |
 | ---: | --- |
-| `0` | La commande s'est terminée avec succès. |
-| `1` | Erreur d'exécution ou de lecture (catalogue, diagnostic ou stockage), ou syntaxe/commande CLI invalide. |
-| `2` | Entrée invalide, option incompatible, modèle indisponible ou plan bloqué. |
-| `3` | L'utilisateur a refusé la confirmation interactive de génération. |
-| `130` | L'exécution a été interrompue par Ctrl+C ; le processus actif est annulé lorsque la commande le permet. |
+| `0` | Commande terminée avec succès. |
+| `1` | Erreur d’exécution ou de lecture (catalogue, diagnostic, stockage), ou erreur de syntaxe/commande. |
+| `2` | Entrée invalide, option incompatible, modèle indisponible, plan bloqué ou génération non interactive sans `--yes`. |
+| `3` | L’utilisateur a refusé la confirmation interactive de génération. |
+| `130` | Interruption par Ctrl+C lorsque l’opération prend en charge l’annulation. |
 
-`project run <script>` renvoie le code de sortie du processus lancé. Il peut donc retourner un autre code que ceux de FrameForge.
+`project run <script>` renvoie le code du processus lancé : il peut donc être différent des codes FrameForge ci-dessus.
 
-## Sorties JSON
+## Complétion, couleur et données
 
-Les commandes de lecture acceptent `--json` : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `template list`, `project list` et `config get`. Les aperçus de commandes de création ou d'exécution (`new --dry-run` et `project run --dry-run`) restent des plans lisibles par un humain et ne lancent aucun processus.
+`completion bash|zsh|fish` écrit le script correspondant sur la sortie standard ; son installation dans le shell reste à faire par l’utilisateur. `NO_COLOR` désactive les couleurs. L’option `--help` est aussi disponible sur les commandes.
 
-## Complétion et interactions
+Les préférences (thème et favoris) sont enregistrées dans `FrameForge/preferences.json` sous le répertoire de données locales de l’utilisateur. Les projets sont conservés dans le stockage SQLite local partagé avec le bureau. Les préréglages sont enregistrés dans `FrameForge/templates`. `config get` ne révèle pas les chemins privés de l’historique.
 
-`completion bash|zsh|fish` écrit le script de complétion correspondant sur la sortie standard ; la commande ne l'installe pas. La CLI respecte `NO_COLOR` pour désactiver les couleurs.
-
-`new --non-interactive` interdit toute demande de confirmation. Après l'affichage du plan, la génération exige aussi `--yes` ; sans cette option, la commande s'arrête avec le code `2`.
+Les commandes `deps`, `tools`, `services` et `instance` ne sont pas implémentées ; les commandes d’administration et de synchronisation futures ne doivent pas être présentées comme disponibles. Pour le périmètre produit complet, voir [l’avancement](AVANCEMENT.md) ; pour l’architecture et les flux, voir [Architecture](ARCHITECTURE.md) ; pour le contrat des recettes, voir [Recettes](RECIPES.md).

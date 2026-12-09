@@ -26,7 +26,7 @@ public sealed class ServerPersistenceTests
         {
             var factory = app.Services.GetRequiredService<IDbContextFactory<ServerDbContext>>();
             await using var context = await factory.CreateDbContextAsync();
-            Assert.Single(await context.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(2, (await context.Database.GetAppliedMigrationsAsync()).Count());
             Assert.Empty(await context.Database.GetPendingMigrationsAsync());
             Assert.False(context.Database.HasPendingModelChanges());
             Assert.Single(await context.CatalogImports.ToListAsync());
@@ -129,7 +129,7 @@ public sealed class ServerPersistenceTests
             var factory = second.Services.GetRequiredService<IDbContextFactory<ServerDbContext>>();
             await using var context = await factory.CreateDbContextAsync();
             Assert.Single(await context.CatalogImports.ToListAsync());
-            Assert.Single(await context.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(2, (await context.Database.GetAppliedMigrationsAsync()).Count());
             Assert.Equal(FrameworkCatalog.LoadEmbedded().Frameworks.Count, await context.Frameworks.CountAsync());
             Assert.Equal(RecipeCatalog.LoadEmbedded().Recipes.Count, await context.Recipes.CountAsync());
         }

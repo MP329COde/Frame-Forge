@@ -33,6 +33,7 @@ Recettes v1 strictes, trois fichiers JSON consommés par le planificateur ; cata
 - [x] **BUG-06** README : l'historique des projets y est encore décrit en JSON alors qu'il est en SQLite.
 - [x] **BUG-07** Corriger la liaison XAML de l'accueil qui faisait échouer le démarrage Avalonia ; lancement local resté actif après correction.
 - [ ] **BUG-08** Isoler les versions NuGet des projets générés : `dotnet add package` ne doit jamais modifier un `Directory.Packages.props` situé au-dessus de la destination. Ajouter un test dans un dépôt à gestion centralisée.
+- [ ] **BUG-09** Confiner les ajouts npm au projet généré : empêcher la création/modification du verrou du workspace parent ; préfixe local explicite et workspaces désactivés, avec test npm hors ligne.
 
 ## P0 — Dépôt et références
 
@@ -277,9 +278,9 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 - [x] **SRV-01** EF Core et SQLite, avec migrations et import transactionnel initial du catalogue et des recettes réels.
 - [ ] **SRV-02** Option PostgreSQL.
-- [ ] **SRV-03** Commande d'administration : clé affichée une fois, stockée hachée.
-- [ ] **SRV-04** Portées `read` / `write`, expiration et révocation.
-- [ ] **SRV-05** Audit sans secret.
+- [x] **SRV-03** Commande locale `admin keys create|list|revoke` : secret aléatoire affiché une fois, seule son empreinte SHA-256 est stockée.
+- [x] **SRV-04** Portées `read` / `write`, expiration et révocation contrôlées. `FrameForge__RequireApiKey=true` protège données et OpenAPI ; lecture publique conservée par défaut, santé publique. Aucun endpoint d’écriture métier à ce stade.
+- [x] **SRV-05** Audit SQLite des commandes d’administration et des décisions d’authentification/autorisation, sans secret, en-tête ou corps de requête.
 - [ ] **SRV-06** Routes recettes.
 - [ ] **SRV-07** Modèles partagés : lecture, publication, versions.
 - [ ] **SRV-08** Synchronisation incrémentale.
@@ -324,10 +325,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **REL-03** Sommes SHA-256.
 - [ ] **REL-04** Documenter signature et notarisation.
 - [ ] **REL-05** Vérifier que l'application empaquetée trouve `dotnet` et `npm` quand elle est lancée hors terminal.
-- [ ] **DOC-01** Architecture, flux et responsabilités.
+- [x] **DOC-01** Architecture, flux et responsabilités, avec limites réelles de génération, stockage et accès serveur.
 - [x] **DOC-02** Guide de développement avec commandes, architecture, données locales, sécurité et limites de vérification.
-- [ ] **DOC-03** Guide d'écriture et de validation des recettes.
-- [ ] **DOC-04** Guide CLI.
+- [x] **DOC-03** Guide d'écriture et de validation des recettes v1, fichiers déclaratifs, variables et blocages explicites.
+- [x] **DOC-04** Guide CLI confronté aux commandes réelles, avec résolution personnelle et limites de saisie.
 - [ ] **DOC-05** Guide d'hébergement, sauvegarde et restauration.
 - [ ] **DOC-06** README : installation, démarrage en cinq minutes, captures réelles.
 - [ ] **DOC-07** Tenir `CHANGELOG.md` à jour.
