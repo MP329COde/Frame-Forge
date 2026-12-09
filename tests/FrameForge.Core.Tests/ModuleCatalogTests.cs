@@ -16,13 +16,15 @@ public sealed class ModuleCatalogTests
         var moduleDirectory = Path.Combine(AppContext.BaseDirectory, "catalog", "modules");
         var catalog = ModuleCatalog.LoadDirectory(moduleDirectory, frameworks);
 
-        var module = Assert.Single(catalog.Modules);
-        var result = ModuleDependencyResolver.Resolve(catalog.Modules, "asp-net-core", [module.Id]);
+        var module = catalog.FindById("db");
+        Assert.NotNull(module);
+        var result = ModuleDependencyResolver.Resolve(catalog.Modules, "asp-net-core", ["db"]);
 
         Assert.Equal(ModuleLoader.CurrentSchemaVersion, module.SchemaVersion);
         Assert.Equal("console-logging", catalog.FindById("CONSOLE-LOGGING")?.Id);
         Assert.True(result.Succeeded);
         Assert.Equal(ModuleOperationKind.AddPackageReference, Assert.Single(module.Operations).Kind);
+        Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", module.Operations[0].Target);
     }
 
     [Fact]
@@ -32,6 +34,7 @@ public sealed class ModuleCatalogTests
 
         Assert.NotEmpty(catalog.Modules);
         Assert.NotNull(catalog.FindById("console-logging"));
+        Assert.NotNull(catalog.FindById("db"));
     }
 
     [Fact]

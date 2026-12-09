@@ -75,7 +75,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 
 Chaque module n'est proposé dans l'interface qu'une fois généré et compilé pour au moins un framework.
 
-- [ ] **MOD-01** PostgreSQL (`db`).
+- [ ] **MOD-01** PostgreSQL (`db`). **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet avec Npgsql requiert la restauration NuGet, non autorisée dans cet environnement.
 - [ ] **MOD-02** SQLite.
 - [ ] **MOD-03** Redis.
 - [ ] **MOD-04** Authentification (requiert `db`).

@@ -59,6 +59,10 @@ internal static class Program
         {
             Description = "Confirmer la génération après affichage du plan."
         };
+        var modulesOption = new Option<string?>("--with")
+        {
+            Description = "Identifiants des modules à inclure, séparés par des virgules."
+        };
         var listJsonOption = new Option<bool>("--json")
         {
             Description = "Afficher les résultats au format JSON."
@@ -104,6 +108,7 @@ internal static class Program
         newCommand.Options.Add(dryRunOption);
         newCommand.Options.Add(allowNetworkOption);
         newCommand.Options.Add(yesOption);
+        newCommand.Options.Add(modulesOption);
         doctorCommand.Options.Add(doctorJsonOption);
 
         listCommand.SetAction(parseResult =>
@@ -288,6 +293,8 @@ internal static class Program
             var projectName = parseResult.GetValue(projectNameArgument);
             var templateId = parseResult.GetValue(templateOption);
             var outputDirectory = parseResult.GetValue(directoryOption) ?? Environment.CurrentDirectory;
+            var moduleIds = (parseResult.GetValue(modulesOption) ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             if (string.IsNullOrWhiteSpace(projectName) || string.IsNullOrWhiteSpace(templateId))
             {
@@ -301,7 +308,8 @@ internal static class Program
                 outputDirectory,
                 parseResult.GetValue(dryRunOption),
                 parseResult.GetValue(allowNetworkOption),
-                parseResult.GetValue(yesOption));
+                parseResult.GetValue(yesOption),
+                moduleIds);
         });
 
         doctorCommand.SetAction(parseResult =>
@@ -643,7 +651,8 @@ internal static class Program
         string outputDirectory,
         bool dryRun,
         bool allowNetwork,
-        bool yes)
+        bool yes,
+        IReadOnlyList<string> moduleIds)
     {
         var catalog = LoadCatalog();
         if (catalog is null)
@@ -661,7 +670,7 @@ internal static class Program
         ProjectGenerationPlan plan;
         try
         {
-            plan = ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory);
+            plan = ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory, moduleIds);
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools);
             plan = plan.WithToolChecks(toolChecks);
         }
@@ -882,10 +891,6 @@ internal static class Program
             AnsiConsole.MarkupLine($"[red]Problème de module : {Markup.Escape(issue.Message)}[/]");
         }
 
-        if (plan.Modules.Count > 0)
-        {
-            AnsiConsole.MarkupLine("[yellow]Les opérations déclaratives des modules ne sont pas encore exécutées.[/]");
-        }
     }
 
     private sealed record DoctorCheck(

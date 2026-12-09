@@ -254,12 +254,6 @@ public sealed class ProjectGenerationPlan
             var blockers = new List<ProjectPlanBlocker>();
             blockers.AddRange(ModuleIssues.Select(issue =>
                 new ProjectPlanBlocker($"module-{issue.Kind}", issue.Message)));
-            if (Modules.Count > 0)
-            {
-                blockers.Add(new ProjectPlanBlocker(
-                    "module-operations-unavailable",
-                    "Les modules sont inclus dans le plan, mais leurs opérations déclaratives ne sont pas encore exécutées."));
-            }
 
             if (HasUnimplementedRecipeSteps)
             {
@@ -508,6 +502,9 @@ public static class ProjectGenerationPlanner
             _ => throw new NotSupportedException($"Le générateur de « {recipe.Id} » n'est pas pris en charge.")
         };
 
+        var modulePackageManager = recipe.Generator is DotnetTemplateGenerator
+            ? RecipePackageManager.Dotnet
+            : RecipePackageManager.Npm;
         var plannedCommands = new List<PlannedCommand>
         {
             new(executable, Array.AsReadOnly(arguments), generatorRequiresNetwork, "Générateur de la recette")
@@ -527,6 +524,22 @@ public static class ProjectGenerationPlanner
                 step.Manager == RecipePackageManager.Npm,
                 $"Ajout du paquet {step.PackageId}");
         }));
+        plannedCommands.AddRange(plannedModules.SelectMany(module => module.Definition.Operations
+            .Where(operation => operation.Kind == ModuleOperationKind.AddPackageReference)
+            .Select(operation =>
+            {
+                var command = RecipePackageManagerCommandBuilder.Build(
+                    new AddPackageReferenceRecipeStep(
+                        modulePackageManager,
+                        operation.Target,
+                        operation.Value),
+                    projectName);
+                return new PlannedCommand(
+                    command.Executable,
+                    command.Arguments,
+                    modulePackageManager == RecipePackageManager.Npm,
+                    $"Ajout du paquet {operation.Target} du module {module.Definition.Name}");
+            })));
         plannedCommands.AddRange(recipe.Steps.OfType<InitializeGitRecipeStep>().Select(_ =>
             new PlannedCommand(
                 "git",
@@ -565,6 +578,18 @@ public static class ProjectGenerationPlanner
             }
         }
 
+        foreach (var module in plannedModules)
+        {
+            if (module.Definition.Operations.Any(operation =>
+                    operation.Kind == ModuleOperationKind.AddPackageReference))
+            {
+                AddToolRequirement(
+                    toolRequirements,
+                    GetTool(modulePackageManager),
+                    []);
+            }
+        }
+
         var plannedTools = toolRequirements
             .OrderBy(item => item.Key)
             .Select(item => new PlannedTool(
@@ -586,7 +611,7 @@ public static class ProjectGenerationPlanner
                 .Select(operation => new PlannedPackage(
                     operation.Target,
                     operation.Value,
-                    null,
+                    modulePackageManager,
                     $"Module {module.Definition.Name}"))))
             .ToArray();
         var plannedVariables = recipe.Variables
@@ -651,11 +676,6 @@ public static class ProjectGenerationPlanner
         if (plannedVariables.Any(variable => variable.Definition.Secret))
         {
             plannedRisks.Add(new PlannedRisk("Les variables secrètes ne sont pas incluses dans le plan ni dans les fichiers de manifeste."));
-        }
-
-        if (plannedModules.Length > 0)
-        {
-            plannedRisks.Add(new PlannedRisk("Les opérations déclaratives des modules ne sont pas encore exécutées."));
         }
 
         if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep
@@ -802,7 +822,7 @@ public static class ProjectGenerationPlanner
                 if (operation.Kind == ModuleOperationKind.SetConfigurationValue)
                 {
                     Add(
-                        ReplaceProjectNameInPath(operation.Target, projectName),
+                        recipe.Generator is DotnetTemplateGenerator ? "appsettings.json" : "package.json",
                         PlannedFileAction.Modify,
                         $"Configuration du module {module.Definition.Name}");
                 }

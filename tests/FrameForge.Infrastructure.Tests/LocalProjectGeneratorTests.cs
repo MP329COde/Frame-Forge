@@ -181,7 +181,7 @@ public sealed class LocalProjectGeneratorTests
     }
 
     [Fact]
-    public async Task GenerateAsync_RefusesModulesUntilTheirDeclaredStepsAreImplemented()
+    public async Task GenerateAsync_AddsPostgreSqlModulePackageAndManifestWithoutRestoringPackages()
     {
         var root = CreateTemporaryDirectory();
         try
@@ -190,13 +190,21 @@ public sealed class LocalProjectGeneratorTests
                 "asp-net-core",
                 "DemoApi",
                 root,
-                ["console-logging"]);
+                ["db"]);
 
-            var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                CreateGenerator().GenerateAsync(plan));
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var projectFilePath = Path.Combine(result.ProjectPath, "DemoApi.csproj");
+            var manifestPath = Path.Combine(result.ProjectPath, "frameforge.json");
+            var projectFile = await File.ReadAllTextAsync(projectFilePath);
+            using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(manifestPath));
 
-            Assert.Contains("opérations déclaratives", error.Message, StringComparison.Ordinal);
-            Assert.Empty(Directory.GetDirectories(root));
+            Assert.Contains("Npgsql.EntityFrameworkCore.PostgreSQL", projectFile, StringComparison.Ordinal);
+            Assert.Contains(
+                manifest.RootElement.GetProperty("modules").EnumerateArray(),
+                module => module.GetString() == "db");
+            Assert.DoesNotContain(
+                Directory.GetDirectories(root),
+                path => Path.GetFileName(path).StartsWith(".DemoApi.frameforge-", StringComparison.Ordinal));
         }
         finally
         {

@@ -120,6 +120,31 @@ public sealed class LocalProjectGenerator
                 GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             }
 
+            foreach (var module in plan.Modules)
+            {
+                foreach (var operation in module.Definition.Operations
+                    .Where(operation => operation.Kind == ModuleOperationKind.AddPackageReference))
+                {
+                    var manager = string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal)
+                        ? RecipePackageManager.Dotnet
+                        : RecipePackageManager.Npm;
+                    var command = RecipePackageManagerCommandBuilder.Build(
+                        new AddPackageReferenceRecipeStep(manager, operation.Target, operation.Value),
+                        plan.ProjectName);
+                    var packageOutput = await RunDeclaredCommandAsync(
+                        command.Executable,
+                        command.Arguments,
+                        plan.StagingPath,
+                        manager == RecipePackageManager.Npm,
+                        sensitiveValues,
+                        progress,
+                        cancellationToken);
+                    standardOutput += packageOutput.StandardOutput;
+                    standardError += packageOutput.StandardError;
+                    GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
+                }
+            }
+
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
             {
                 File.Delete(Path.Combine(plan.StagingPath, "global.json"));
@@ -137,8 +162,8 @@ public sealed class LocalProjectGenerator
                     standardError);
             }
 
-            var expectedFileSet = plan.ExpectedFiles
-                .Select(file => file.Replace(Path.DirectorySeparatorChar, '/'))
+            var expectedFileSet = plan.Files
+                .Select(file => file.Path.Replace(Path.DirectorySeparatorChar, '/'))
                 .ToHashSet(StringComparer.Ordinal);
             var unplannedFiles = Directory.EnumerateFiles(plan.StagingPath, "*", SearchOption.AllDirectories)
                 .Select(path => Path.GetRelativePath(plan.StagingPath, path)
@@ -482,7 +507,16 @@ public sealed class LocalProjectGenerator
     {
         foreach (var step in plan.RecipeSteps
             .OfType<SetStructuredValueRecipeStep>()
-            .Where(step => step.Format == RecipeFileFormat.Json))
+            .Where(step => step.Format == RecipeFileFormat.Json)
+            .Concat(plan.Modules.SelectMany(module => module.Definition.Operations
+                .Where(operation => operation.Kind == ModuleOperationKind.SetConfigurationValue)
+                .Select(operation => new SetStructuredValueRecipeStep(
+                    string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal)
+                        ? "appsettings.json"
+                        : "package.json",
+                    RecipeFileFormat.Json,
+                    operation.Target,
+                        operation.Value)))))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var filePath = ResolveStagingPath(plan.StagingPath, step.FilePath);

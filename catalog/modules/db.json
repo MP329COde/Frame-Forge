@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "db",
+  "name": "PostgreSQL",
+  "description": "Ajoute le fournisseur Entity Framework Core Npgsql aux projets ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "Npgsql.EntityFrameworkCore.PostgreSQL",
+      "value": "10.0.0"
+    }
+  ]
+}

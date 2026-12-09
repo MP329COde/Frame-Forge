@@ -33,6 +33,7 @@ Mis à jour le 9 décembre 2026.
 - SEC-06 : backend Linux ajouté via `secret-tool`, avec vecteurs d’arguments restreints, secret transmis sur stdin et sortie base64 décodée en mémoire ; toute indisponibilité produit un avertissement explicite sans stockage de repli. Les tests emploient un faux transport ; l’exécution Linux réelle n’a pas été vérifiée et SEC-06 reste bloqué.
 - SEC-07 reste bloqué : le schéma actuel décrit les chemins des gabarits comme ressources intégrées, mais ne spécifie ni leur téléchargement/intégrité ni une origine de confiance pour une recette distante. Sans ce contrat, la confirmation ne pourrait pas présenter un plan complet vérifiable.
 - SEC-08 est couvert par les tests hostiles existants et ajoutés : traversées de chemins et liens symboliques, arguments de processus, secrets dans les sorties, schémas/champs arbitraires et outils shell non autorisés dans les recettes.
+- MOD-01 : les opérations déclaratives des modules sont maintenant exécutées et planifiées ; PostgreSQL ajoute `Npgsql.EntityFrameworkCore.PostgreSQL@10.0.0` au projet ASP.NET Core, et la CLI accepte `--with db`. La génération et l’insertion du paquet sans restauration ont réussi ; la restauration/compilation du projet généré n’a pas été exécutée faute d’autorisation réseau, donc MOD-01 reste bloqué.
 
 ## Environnement et décisions
 
@@ -48,7 +49,7 @@ Mis à jour le 9 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 217 tests (95 Core, 42 infrastructure, 67 desktop, 5 site, 8 serveur).
+- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 218 tests (96 Core, 42 infrastructure, 67 desktop, 5 site, 8 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` et les trois fichiers `catalog/recipes/*.json` : syntaxe JSON valide ; les recettes chargées passent les validations du schéma strict.
 - `python3 -m json.tool catalog/schema/module.schema.json` : schéma de module JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
@@ -80,4 +81,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-01 ; SEC-04 attend une validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-02 ; MOD-01 attend la compilation Npgsql, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.

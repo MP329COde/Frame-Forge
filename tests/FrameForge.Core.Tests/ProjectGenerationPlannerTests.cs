@@ -124,6 +124,29 @@ public sealed class ProjectGenerationPlannerTests
         Assert.Contains(plan.ModuleIssues, issue => issue.Kind == ModuleResolutionIssueKind.UnknownModule);
     }
 
+    [Fact]
+    public void CreatePlan_IncludesPostgreSqlProviderAndTreatsModuleOperationsAsExecutable()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "DatabaseDemo",
+            "/tmp",
+            ["db"]);
+
+        Assert.Contains(plan.Packages, package =>
+            package.PackageId == "Npgsql.EntityFrameworkCore.PostgreSQL"
+            && package.Version == "10.0.0"
+            && package.Manager == RecipePackageManager.Dotnet);
+        Assert.Contains(plan.Files, file =>
+            file.Path == "DatabaseDemo.csproj"
+            && file.Action == PlannedFileAction.CreateAndModify);
+        Assert.Contains(plan.Commands, command =>
+            command.Purpose.Contains("Npgsql.EntityFrameworkCore.PostgreSQL", StringComparison.Ordinal)
+            && command.Arguments.Contains("Npgsql.EntityFrameworkCore.PostgreSQL"));
+        Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");
+        Assert.False(plan.RequiresNetwork);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {
