@@ -70,7 +70,7 @@
               Documentation officielle
             </Button>
             <Button Classes="nav" HorizontalAlignment="Stretch"
-                    Command="{Binding ToggleComparisonCommand}"
+                    Command="{Binding CompareScreen.ToggleComparisonCommand}"
                     CommandParameter="{Binding SelectedFramework}">
               Ajouter à la comparaison
             </Button>

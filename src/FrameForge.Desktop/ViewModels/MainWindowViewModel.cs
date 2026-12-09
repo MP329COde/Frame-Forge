@@ -50,7 +50,6 @@ public partial class MainWindowViewModel : ObservableObject
     private const int CatalogPageSize = 12;
     private const string HomePage = "Accueil";
     private const string ProjectsPage = "Projets";
-    private const string AllProjectTemplates = "Tous les modèles";
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
     private const string DetailPage = "Détail";
@@ -60,12 +59,9 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly FrameworkCatalog? catalog;
     private readonly IProjectGenerationService projectGenerationService;
     private readonly LocalPreferencesStore? preferencesStore;
-    private readonly IProjectHistoryStore? projectHistoryStore;
-    private IReadOnlyList<RecentProject>? legacyProjects;
     private readonly Stack<PageState> backHistory = new();
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
-    private readonly List<string> comparedFrameworkIds = [];
     private readonly List<PaletteEntryViewModel> paletteEntries = [];
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
@@ -108,13 +104,7 @@ public partial class MainWindowViewModel : ObservableObject
     private bool isCatalogGridView = true;
 
     [ObservableProperty]
-    private string projectDescription = string.Empty;
-
-    [ObservableProperty]
     private FrameworkCardViewModel? selectedFramework;
-
-    [ObservableProperty]
-    private string? analysisMessage;
 
     [ObservableProperty]
     private bool isSidebarExpanded = true;
@@ -158,18 +148,6 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string? preferencesError;
 
-    [ObservableProperty]
-    private string? projectHistoryError;
-
-    [ObservableProperty]
-    private string projectSearchQuery = string.Empty;
-
-    [ObservableProperty]
-    private string selectedProjectTemplateFilter = AllProjectTemplates;
-
-    [ObservableProperty]
-    private RecentProject? selectedProject;
-
     public MainWindowViewModel(
         FrameworkCatalog? catalog,
         string? catalogError,
@@ -182,21 +160,20 @@ public partial class MainWindowViewModel : ObservableObject
         this.catalog = catalog;
         this.projectGenerationService = projectGenerationService;
         this.preferencesStore = preferencesStore;
-        this.projectHistoryStore = projectHistoryStore;
-        legacyProjects = preferencesError is null ? preferences?.RecentProjects ?? [] : null;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         PagedFrameworks = new ObservableCollection<FrameworkCardViewModel>();
-        DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
-        RecentProjects = new ObservableCollection<RecentProject>();
+        ProjectsScreen = new ProjectsScreenViewModel(
+            this,
+            projectHistoryStore,
+            preferencesError is null ? preferences?.RecentProjects ?? [] : null);
         HomeScreen = new HomeScreenViewModel(this);
-        ProjectsScreen = new ProjectsScreenViewModel(this);
-        DescriptionScreen = new DescriptionScreenViewModel(this);
+        DescriptionScreen = new DescriptionScreenViewModel(this, catalog);
         CatalogScreen = new CatalogScreenViewModel(this);
         FrameworkDetailScreen = new FrameworkDetailScreenViewModel(this);
-        CompareScreen = new CompareScreenViewModel(this);
+        CompareScreen = new CompareScreenViewModel(this, catalog);
         NewProjectScreen = new NewProjectScreenViewModel(this);
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
         CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
@@ -260,36 +237,9 @@ public partial class MainWindowViewModel : ObservableObject
         ? "0 résultat · Page 0 / 0"
         : $"{CatalogResultCount} résultat(s) · Page {CatalogPageNumber} / {CatalogPageCount}";
 
-    public ObservableCollection<FrameworkCardViewModel> DescriptionRecommendations { get; }
-
     public ObservableCollection<PaletteEntryViewModel> FilteredPaletteEntries { get; }
 
-    public ObservableCollection<RecentProject> RecentProjects { get; }
-
-    public ObservableCollection<RecentProject> FilteredProjects { get; } = new();
-
-    public ObservableCollection<string> ProjectTemplateFilters { get; } = new([AllProjectTemplates]);
-
-    public bool HasSelectedProject => SelectedProject is not null;
-
-    public bool HasNoProjectResults => FilteredProjects.Count == 0 && !HasProjectHistoryError;
-
-    public string ProjectHistorySummary => $"{FilteredProjects.Count} / {RecentProjects.Count} projet(s) dans l’historique local";
-
-    public string SelectedProjectGeneratedAt =>
-        SelectedProject?.GeneratedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty;
-
-    public bool CanReuseSelectedProject => SelectedProject is not null
-        && AvailableTemplates.Any(template => template.Framework.Id == SelectedProject.TemplateId)
-        && !string.IsNullOrWhiteSpace(Path.GetDirectoryName(SelectedProject.ProjectPath));
-
-    public bool CanRemoveSelectedProject => SelectedProject is not null
-        && !HasProjectHistoryError
-        && projectHistoryStore is not null;
-
     public bool HasNoPaletteResults => FilteredPaletteEntries.Count == 0;
-
-    public bool HasRecentProjects => RecentProjects.Count > 0;
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
@@ -315,27 +265,6 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasCatalogError => !string.IsNullOrWhiteSpace(CatalogError);
 
     public bool HasPreferencesError => !string.IsNullOrWhiteSpace(PreferencesError);
-
-    public bool HasProjectHistoryError => !string.IsNullOrWhiteSpace(ProjectHistoryError);
-
-    public async Task LoadProjectHistoryAsync()
-    {
-        if (projectHistoryStore is null)
-        {
-            return;
-        }
-
-        try
-        {
-            ReplaceRecentProjects(await projectHistoryStore.LoadAsync(legacyProjects));
-            legacyProjects = [];
-            ProjectHistoryError = null;
-        }
-        catch (ProjectHistoryException exception)
-        {
-            ProjectHistoryError = $"Impossible de lire ou migrer l’historique local : {exception.Message}";
-        }
-    }
 
     public bool HasCatalogCount => catalog is not null;
 
@@ -375,8 +304,6 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsSystemThemeSelected => SelectedTheme == "Système";
 
-    public bool HasAnalysisMessage => !string.IsNullOrWhiteSpace(AnalysisMessage);
-
     public bool HasPlanPreview => pendingPlan is not null;
 
     public bool IsNetworkTemplate => pendingPlan?.RequiresNetwork ?? SelectedTemplate?.Framework.Id == "react";
@@ -386,8 +313,6 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasGenerationOutput => !string.IsNullOrWhiteSpace(GenerationOutput);
 
     public bool HasGenerationLog => GenerationLog.Count > 0;
-
-    public bool CanAnalyze => catalog is not null && !string.IsNullOrWhiteSpace(ProjectDescription);
 
     public bool CanPreviewProjectPlan =>
         !IsGenerating
@@ -418,25 +343,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
-    public int CompareCount => comparedFrameworkIds.Count;
-
-    public bool HasNoComparisons => comparedFrameworkIds.Count == 0;
-
-    public IReadOnlyList<FrameworkCardViewModel> ComparedFrameworks => catalog is null
-        ? Array.Empty<FrameworkCardViewModel>()
-        : comparedFrameworkIds
-            .Select(catalog.FindById)
-            .OfType<FrameworkDefinition>()
-            .Select(framework =>
-            {
-                var card = FrameworkCardViewModel.From(framework);
-                return card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) };
-            })
-            .ToArray();
-
     public bool IsSelectedFrameworkFavorite => SelectedFramework?.IsFavorite ?? false;
-
-    public bool HasDescriptionRecommendations => DescriptionRecommendations.Count > 0;
 
     public string CurrentPageSection => CurrentPage switch
     {
@@ -462,6 +369,12 @@ public partial class MainWindowViewModel : ObservableObject
     public string SelectedFrameworkDocumentationUrl => SelectedFramework?.Framework.DocumentationUrl ?? string.Empty;
 
     public string SelectedFrameworkCreationCommand => SelectedFramework?.Framework.CreationCommand ?? string.Empty;
+
+    internal FrameworkCardViewModel CreateFrameworkCard(FrameworkDefinition framework)
+    {
+        var card = FrameworkCardViewModel.From(framework);
+        return card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) };
+    }
 
     [RelayCommand]
     private void OpenPalette()
@@ -553,31 +466,6 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task RefreshProjectHistoryAsync() => LoadProjectHistoryAsync();
-
-    [RelayCommand(CanExecute = nameof(CanReuseSelectedProject))]
-    private void ReuseSelectedProject() => UseRecentProjectSetup(SelectedProject);
-
-    [RelayCommand(CanExecute = nameof(CanRemoveSelectedProject))]
-    private async Task RemoveSelectedProjectAsync()
-    {
-        if (SelectedProject is null || projectHistoryStore is null)
-        {
-            return;
-        }
-
-        try
-        {
-            ReplaceRecentProjects(await projectHistoryStore.RemoveAsync(SelectedProject.ProjectPath));
-            ProjectHistoryError = null;
-        }
-        catch (ProjectHistoryException exception)
-        {
-            ProjectHistoryError = $"Impossible de retirer le projet de l’historique local : {exception.Message}";
-        }
-    }
-
-    [RelayCommand]
     private void NavigateToDescription()
     {
         NavigateToPage(DescriptionPage);
@@ -617,32 +505,6 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleComparison(FrameworkCardViewModel? framework)
-    {
-        if (framework is null)
-        {
-            return;
-        }
-
-        var id = framework.Framework.Id;
-        if (!comparedFrameworkIds.Remove(id))
-        {
-            if (comparedFrameworkIds.Count >= 3)
-            {
-                StatusText = "Vous pouvez comparer jusqu’à trois frameworks.";
-                return;
-            }
-
-            comparedFrameworkIds.Add(id);
-        }
-
-        OnPropertyChanged(nameof(ComparedFrameworks));
-        OnPropertyChanged(nameof(CompareCount));
-        OnPropertyChanged(nameof(HasNoComparisons));
-        StatusText = $"{CompareCount} framework(s) sélectionné(s) pour la comparaison.";
-    }
-
-    [RelayCommand]
     private void ToggleSidebar()
     {
         isSidebarManuallyConfigured = true;
@@ -668,16 +530,6 @@ public partial class MainWindowViewModel : ObservableObject
         {
             SelectedTheme = theme;
             await SavePreferencesAsync();
-        }
-    }
-
-    [RelayCommand]
-    private void UseExample(string? example)
-    {
-        if (!string.IsNullOrWhiteSpace(example))
-        {
-            ProjectDescription = example;
-            NavigateToPage(DescriptionPage);
         }
     }
 
@@ -895,7 +747,7 @@ public partial class MainWindowViewModel : ObservableObject
             GenerationMessage = $"Projet créé : {result.ProjectPath}";
             GenerationOutput = FormatProcessOutput(result.StandardOutput, result.StandardError);
             StatusText = "Projet créé.";
-            await RecordRecentProjectAsync(new RecentProject(
+            await ProjectsScreen.RecordRecentProjectAsync(new RecentProject(
                 plan.ProjectName,
                 plan.TemplateId,
                 result.ProjectPath,
@@ -959,8 +811,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void UseRecentProjectSetup(RecentProject? project)
+    internal void PrepareProjectFromHistory(RecentProject? project)
     {
         if (project is null)
         {
@@ -982,87 +833,6 @@ public partial class MainWindowViewModel : ObservableObject
         NavigateToPage(NewProjectPage);
         StatusText = "Configuration du projet restaurée. Vérifiez la destination avant toute génération.";
     }
-
-    [RelayCommand]
-    private void AnalyzeDescription()
-    {
-        if (catalog is null || string.IsNullOrWhiteSpace(ProjectDescription))
-        {
-            DescriptionRecommendations.Clear();
-            OnPropertyChanged(nameof(HasDescriptionRecommendations));
-            AnalysisMessage = "Le catalogue est indisponible ou la description est vide.";
-            return;
-        }
-
-        var analysis = ProjectDescriptionAnalyzer.Analyze(ProjectDescription, catalog);
-        var recommendations = new List<FrameworkCardViewModel>();
-        DescriptionRecommendations.Clear();
-        foreach (var recommendation in analysis.Recommendations)
-        {
-            var framework = catalog.FindById(recommendation.FrameworkId);
-            if (framework is not null)
-            {
-                var card = FrameworkCardViewModel.From(framework);
-                var favoriteCard = card with { IsFavorite = favoriteFrameworkIds.Contains(framework.Id) };
-                recommendations.Add(favoriteCard);
-                DescriptionRecommendations.Add(favoriteCard);
-            }
-        }
-        OnPropertyChanged(nameof(HasDescriptionRecommendations));
-
-        var projectTypeSummary = analysis.ProjectTypes.Count == 0
-            ? "Type de projet non reconnu."
-            : $"Type de projet détecté : {string.Join(", ", analysis.ProjectTypes.Select(ProjectDescriptionAnalyzer.FormatProjectType))}.";
-        var languageSummary = analysis.Languages.Count == 0
-            ? "Aucun langage explicitement reconnu."
-            : $"Langages détectés : {string.Join(", ", analysis.Languages)}.";
-        var frameworkSummary = recommendations.Count == 0
-            ? "Aucun framework du catalogue ne correspond aux mots-clés reconnus."
-            : $"Frameworks recommandés : {string.Join(", ", recommendations.Select(item => $"{item.Framework.Name} ({item.SupportLabel.ToLowerInvariant()})"))}.";
-        var dockerSummary = analysis.DockerIntent switch
-        {
-            DockerIntent.NotMentioned => "Docker n'est pas mentionné.",
-            DockerIntent.Requested => "Docker est demandé.",
-            DockerIntent.Excluded => "Docker est explicitement exclu.",
-            _ => throw new ArgumentOutOfRangeException(nameof(analysis), analysis.DockerIntent, null)
-        };
-
-        var moduleSummary = analysis.ModuleIntents.Count == 0
-            ? string.Empty
-            : $"Modules : {string.Join(", ", analysis.ModuleIntents.Select(module =>
-                $"{module.Name} ({FormatResourceIntent(module.Intent)})"))}.";
-        var serviceSummary = analysis.ServiceIntents.Count == 0
-            ? string.Empty
-            : $"Services : {string.Join(", ", analysis.ServiceIntents.Select(service =>
-                $"{service.Name} ({FormatResourceIntent(service.Intent)})"))}.";
-        var recognizedTermsSummary = analysis.RecognizedTerms.Count == 0
-            ? string.Empty
-            : $"Mots compris : {string.Join(", ", analysis.RecognizedTerms)}.";
-        var recommendationDetails = string.Join(
-            " ",
-            analysis.Recommendations.Select(recommendation =>
-            {
-                var alternatives = recommendation.Alternatives.Count == 0
-                    ? string.Empty
-                    : $"Alternatives : {string.Join(", ", recommendation.Alternatives)}.";
-                var prerequisites = recommendation.Prerequisites.Count == 0
-                    ? string.Empty
-                    : $"Prérequis : {string.Join(", ", recommendation.Prerequisites)}.";
-                return $"{alternatives} {prerequisites}".Trim();
-            }).Where(detail => detail.Length > 0));
-
-        AnalysisMessage = $"{projectTypeSummary} {languageSummary} {frameworkSummary} {dockerSummary} " +
-            $"{moduleSummary} {serviceSummary} {recognizedTermsSummary} {recommendationDetails} " +
-            "Analyse locale par mots-clés.";
-        StatusText = "Analyse locale terminée.";
-    }
-
-    private static string FormatResourceIntent(ResourceIntent intent) => intent switch
-    {
-        ResourceIntent.Requested => "demandé",
-        ResourceIntent.Excluded => "exclu",
-        _ => throw new ArgumentOutOfRangeException(nameof(intent), intent, null)
-    };
 
     partial void OnCurrentPageChanged(string value)
     {
@@ -1123,11 +893,6 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLightThemeSelected));
         OnPropertyChanged(nameof(IsHighContrastThemeSelected));
         OnPropertyChanged(nameof(IsSystemThemeSelected));
-    }
-
-    partial void OnProjectDescriptionChanged(string value)
-    {
-        OnPropertyChanged(nameof(CanAnalyze));
     }
 
     partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
@@ -1193,35 +958,9 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    partial void OnAnalysisMessageChanged(string? value)
-    {
-        OnPropertyChanged(nameof(HasAnalysisMessage));
-    }
-
     partial void OnPreferencesErrorChanged(string? value)
     {
         OnPropertyChanged(nameof(HasPreferencesError));
-    }
-
-    partial void OnProjectHistoryErrorChanged(string? value)
-    {
-        OnPropertyChanged(nameof(HasProjectHistoryError));
-        OnPropertyChanged(nameof(HasNoProjectResults));
-        RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnProjectSearchQueryChanged(string value) => RefreshFilteredProjects();
-
-    partial void OnSelectedProjectTemplateFilterChanged(string value) => RefreshFilteredProjects();
-
-    partial void OnSelectedProjectChanged(RecentProject? value)
-    {
-        OnPropertyChanged(nameof(HasSelectedProject));
-        OnPropertyChanged(nameof(SelectedProjectGeneratedAt));
-        OnPropertyChanged(nameof(CanReuseSelectedProject));
-        ReuseSelectedProjectCommand.NotifyCanExecuteChanged();
-        OnPropertyChanged(nameof(CanRemoveSelectedProject));
-        RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsSidebarExpandedChanged(bool value)
@@ -1353,7 +1092,7 @@ public partial class MainWindowViewModel : ObservableObject
             var preferences = new LocalPreferences(
                 SelectedTheme,
                 favoriteFrameworkIds.Order(StringComparer.Ordinal).ToArray(),
-                legacyProjects);
+                ProjectsScreen.LegacyProjects);
             await preferencesStore.SaveAsync(preferences);
             PreferencesError = null;
         }
@@ -1366,70 +1105,6 @@ public partial class MainWindowViewModel : ObservableObject
             PreferencesError = $"Impossible d’enregistrer les préférences locales : {exception.Message}";
             StatusText = "Préférences non sauvegardées.";
         }
-    }
-
-    private async Task RecordRecentProjectAsync(RecentProject project)
-    {
-        if (projectHistoryStore is null)
-        {
-            return;
-        }
-
-        try
-        {
-            ReplaceRecentProjects(await projectHistoryStore.RecordAsync(project));
-            ProjectHistoryError = null;
-        }
-        catch (ProjectHistoryException exception)
-        {
-            ProjectHistoryError = $"Le projet a été créé, mais impossible d’enregistrer l’historique local : {exception.Message}";
-            StatusText = "Projet créé ; historique non sauvegardé.";
-        }
-    }
-
-    private void ReplaceRecentProjects(IReadOnlyList<RecentProject> projects)
-    {
-        RecentProjects.Clear();
-        foreach (var project in projects)
-        {
-            RecentProjects.Add(project);
-        }
-
-        ProjectTemplateFilters.Clear();
-        ProjectTemplateFilters.Add(AllProjectTemplates);
-        foreach (var templateId in projects.Select(project => project.TemplateId).Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal))
-        {
-            ProjectTemplateFilters.Add(templateId);
-        }
-
-        if (!ProjectTemplateFilters.Contains(SelectedProjectTemplateFilter))
-        {
-            SelectedProjectTemplateFilter = AllProjectTemplates;
-        }
-
-        RefreshFilteredProjects();
-        OnPropertyChanged(nameof(HasRecentProjects));
-    }
-
-    private void RefreshFilteredProjects()
-    {
-        var selectedPath = SelectedProject?.ProjectPath;
-        var query = ProjectSearchQuery.Trim();
-        FilteredProjects.Clear();
-        foreach (var project in RecentProjects.Where(project =>
-            (SelectedProjectTemplateFilter == AllProjectTemplates || project.TemplateId == SelectedProjectTemplateFilter)
-            && (project.ProjectName.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || project.ProjectPath.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || project.TemplateId.Contains(query, StringComparison.CurrentCultureIgnoreCase))))
-        {
-            FilteredProjects.Add(project);
-        }
-
-        SelectedProject = FilteredProjects.FirstOrDefault(project => project.ProjectPath == selectedPath)
-            ?? FilteredProjects.FirstOrDefault();
-        OnPropertyChanged(nameof(HasNoProjectResults));
-        OnPropertyChanged(nameof(ProjectHistorySummary));
     }
 
     private void InvalidatePendingPlan()

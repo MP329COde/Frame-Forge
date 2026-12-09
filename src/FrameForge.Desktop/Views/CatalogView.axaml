@@ -93,7 +93,7 @@
                     Fiche
                   </Button>
                   <Button Classes="nav"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleComparisonCommand}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CompareScreen.ToggleComparisonCommand}"
                           CommandParameter="{Binding}">
                     Comparer
                   </Button>

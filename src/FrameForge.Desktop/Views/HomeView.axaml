@@ -19,28 +19,28 @@
           <StackPanel Spacing="12">
             <TextBlock Text="Que voulez-vous construire ?" Classes="section-title"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+              <TextBox Text="{Binding DescriptionScreen.ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                        PlaceholderText="Une API en C# avec comptes utilisateurs et Docker"
                        Height="40"/>
               <Button Grid.Column="1" Classes="primary" Height="40"
-                      Command="{Binding AnalyzeDescriptionCommand}"
-                      IsEnabled="{Binding CanAnalyze}">
+                      Command="{Binding DescriptionScreen.AnalyzeDescriptionCommand}"
+                      IsEnabled="{Binding DescriptionScreen.CanAnalyze}">
                 Analyser
               </Button>
             </Grid>
             <WrapPanel Orientation="Horizontal" ItemSpacing="8">
               <Button Classes="nav" Padding="8,4"
-                      Command="{Binding UseExampleCommand}"
+                      Command="{Binding DescriptionScreen.UseExampleCommand}"
                       CommandParameter="Une API C# avec comptes utilisateurs et Docker">
                 API C# + Docker
               </Button>
               <Button Classes="nav" Padding="8,4"
-                      Command="{Binding UseExampleCommand}"
+                      Command="{Binding DescriptionScreen.UseExampleCommand}"
                       CommandParameter="Une application Bureau Avalonia hors ligne">
                 Bureau Avalonia hors ligne
               </Button>
               <Button Classes="nav" Padding="8,4"
-                      Command="{Binding UseExampleCommand}"
+                      Command="{Binding DescriptionScreen.UseExampleCommand}"
                       CommandParameter="Une interface web React accessible">
                 Interface React
               </Button>
@@ -128,11 +128,11 @@
               Voir les projets
             </Button>
           </Grid>
-          <TextBlock IsVisible="{Binding !HasRecentProjects}"
+          <TextBlock IsVisible="{Binding !ProjectsScreen.HasRecentProjects}"
                      Text="Les projets générés apparaîtront ici sur cet appareil."
                      Classes="muted"/>
-          <ItemsControl ItemsSource="{Binding RecentProjects}"
-                        IsVisible="{Binding HasRecentProjects}">
+          <ItemsControl ItemsSource="{Binding ProjectsScreen.RecentProjects}"
+                        IsVisible="{Binding ProjectsScreen.HasRecentProjects}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="infrastructure:RecentProject">
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
@@ -144,7 +144,7 @@
                                  TextWrapping="Wrap"/>
                     </StackPanel>
                     <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
-                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseRecentProjectSetupCommand}"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ProjectsScreen.UseRecentProjectSetupCommand}"
                             CommandParameter="{Binding}">
                       Réutiliser la configuration
                     </Button>
@@ -159,11 +159,11 @@
       <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
         <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
       </Border>
-      <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
+      <Border IsVisible="{Binding DescriptionScreen.HasAnalysisMessage}" Classes="card">
         <StackPanel Spacing="8">
-          <TextBlock Text="{Binding AnalysisMessage}" TextWrapping="Wrap"/>
-          <ItemsControl ItemsSource="{Binding DescriptionRecommendations}"
-                        IsVisible="{Binding HasDescriptionRecommendations}">
+          <TextBlock Text="{Binding DescriptionScreen.AnalysisMessage}" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding DescriptionScreen.DescriptionRecommendations}"
+                        IsVisible="{Binding DescriptionScreen.HasDescriptionRecommendations}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FrameworkCardViewModel">
                 <Grid ColumnDefinitions="*,Auto" Margin="0,4">

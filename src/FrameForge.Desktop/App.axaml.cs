@@ -33,7 +33,7 @@ public partial class App : Application
                 preferences,
                 preferencesError,
                 new LocalProjectHistoryStore());
-            Task.Run(viewModel.LoadProjectHistoryAsync).GetAwaiter().GetResult();
+            Task.Run(viewModel.ProjectsScreen.LoadProjectHistoryAsync).GetAwaiter().GetResult();
             desktop.MainWindow = new MainWindow(viewModel);
         }
 

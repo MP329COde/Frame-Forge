@@ -37,7 +37,7 @@
                            Foreground="{DynamicResource InfoBrush}"/>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="6">
                   <Button Classes="nav"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleComparisonCommand}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CompareScreen.ToggleComparisonCommand}"
                           CommandParameter="{Binding}">
                     Retirer
                   </Button>

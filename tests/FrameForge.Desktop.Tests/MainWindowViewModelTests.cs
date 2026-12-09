@@ -444,16 +444,16 @@ public sealed class MainWindowViewModelTests
         viewModel.NavigateToCatalogCommand.Execute(null);
         var react = viewModel.FilteredFrameworks.Single(framework => framework.Framework.Id == "react");
 
-        viewModel.ToggleComparisonCommand.Execute(react);
-        Assert.Equal(1, viewModel.CompareCount);
-        Assert.Equal("react", Assert.Single(viewModel.ComparedFrameworks).Framework.Id);
+        viewModel.CompareScreen.ToggleComparisonCommand.Execute(react);
+        Assert.Equal(1, viewModel.CompareScreen.CompareCount);
+        Assert.Equal("react", Assert.Single(viewModel.CompareScreen.ComparedFrameworks).Framework.Id);
 
         viewModel.NavigateToCompareCommand.Execute(null);
         Assert.True(viewModel.IsComparePage);
 
-        viewModel.ToggleComparisonCommand.Execute(react);
-        Assert.True(viewModel.HasNoComparisons);
-        Assert.Empty(viewModel.ComparedFrameworks);
+        viewModel.CompareScreen.ToggleComparisonCommand.Execute(react);
+        Assert.True(viewModel.CompareScreen.HasNoComparisons);
+        Assert.Empty(viewModel.CompareScreen.ComparedFrameworks);
 
         viewModel.NavigateToCatalogCommand.Execute(null);
         viewModel.OpenFrameworkDetailsCommand.Execute(react);
@@ -543,15 +543,15 @@ public sealed class MainWindowViewModelTests
     public void DescriptionRecommendationsCanStartProjectWithSelectedFramework()
     {
         var viewModel = CreateViewModel();
-        viewModel.ProjectDescription = "Une API ASP.NET avec une interface React";
+        viewModel.DescriptionScreen.ProjectDescription = "Une API ASP.NET avec une interface React";
 
-        viewModel.AnalyzeDescriptionCommand.Execute(null);
+        viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
 
         Assert.Equal(
             ["asp-net-core", "react"],
-            viewModel.DescriptionRecommendations.Select(item => item.Framework.Id));
-        Assert.Contains("Type de projet détecté : API.", viewModel.AnalysisMessage);
-        Assert.True(viewModel.HasDescriptionRecommendations);
+            viewModel.DescriptionScreen.DescriptionRecommendations.Select(item => item.Framework.Id));
+        Assert.Contains("Type de projet détecté : API.", viewModel.DescriptionScreen.AnalysisMessage);
+        Assert.True(viewModel.DescriptionScreen.HasDescriptionRecommendations);
 
         viewModel.UseFrameworkForProjectCommand.Execute("react");
 
@@ -565,7 +565,7 @@ public sealed class MainWindowViewModelTests
         var viewModel = new MainWindowViewModel(null, "Catalogue indisponible.", new FakeProjectGenerationService());
 
         Assert.True(viewModel.HasCatalogError);
-        Assert.False(viewModel.CanAnalyze);
+        Assert.False(viewModel.DescriptionScreen.CanAnalyze);
         Assert.False(viewModel.HasNoSearchResults);
     }
 
@@ -585,7 +585,7 @@ public sealed class MainWindowViewModelTests
                 store,
                 await store.LoadAsync(),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
-            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = outputDirectory;
 
@@ -604,7 +604,7 @@ public sealed class MainWindowViewModelTests
             Assert.False(service.LastAllowNetwork);
             Assert.Contains("Projet créé", viewModel.GenerationMessage, StringComparison.Ordinal);
             Assert.Equal("Génération terminée.", viewModel.GenerationOutput);
-            var recentProject = Assert.Single(viewModel.RecentProjects);
+            var recentProject = Assert.Single(viewModel.ProjectsScreen.RecentProjects);
             Assert.Equal("DemoApi", recentProject.ProjectName);
             Assert.Equal("asp-net-core", recentProject.TemplateId);
             Assert.Equal(Path.Combine(outputDirectory, "DemoApi"), recentProject.ProjectPath);
@@ -615,11 +615,11 @@ public sealed class MainWindowViewModelTests
             var reopened = new MainWindowViewModel(
                 CreateCatalog(), null, service,
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
-            await reopened.LoadProjectHistoryAsync();
-            Assert.Equal(recentProject, Assert.Single(reopened.RecentProjects));
-            Assert.True(reopened.HasRecentProjects);
+            await reopened.ProjectsScreen.LoadProjectHistoryAsync();
+            Assert.Equal(recentProject, Assert.Single(reopened.ProjectsScreen.RecentProjects));
+            Assert.True(reopened.ProjectsScreen.HasRecentProjects);
 
-            viewModel.UseRecentProjectSetupCommand.Execute(recentProject);
+            viewModel.ProjectsScreen.UseRecentProjectSetupCommand.Execute(recentProject);
 
             Assert.True(viewModel.IsNewProjectPage);
             Assert.Equal("DemoApi", viewModel.NewProjectName);
@@ -690,34 +690,34 @@ public sealed class MainWindowViewModelTests
             var viewModel = new MainWindowViewModel(
                 CreateCatalog(), null, new FakeProjectGenerationService(),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
-            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
             viewModel.NavigateToProjectsCommand.Execute(null);
 
             Assert.True(viewModel.IsProjectsPage);
             Assert.Equal("GÉRER", viewModel.CurrentPageSection);
-            Assert.Equal([unknown, web, api], viewModel.FilteredProjects);
-            Assert.Equal(unknown, viewModel.SelectedProject);
-            Assert.False(viewModel.ReuseSelectedProjectCommand.CanExecute(null));
+            Assert.Equal([unknown, web, api], viewModel.ProjectsScreen.FilteredProjects);
+            Assert.Equal(unknown, viewModel.ProjectsScreen.SelectedProject);
+            Assert.False(viewModel.ProjectsScreen.ReuseSelectedProjectCommand.CanExecute(null));
 
-            viewModel.ProjectSearchQuery = "  FRONTEND  ";
-            Assert.Equal(web, Assert.Single(viewModel.FilteredProjects));
-            Assert.Equal(web, viewModel.SelectedProject);
-            Assert.True(viewModel.ReuseSelectedProjectCommand.CanExecute(null));
-            Assert.Equal(3, viewModel.RecentProjects.Count);
+            viewModel.ProjectsScreen.ProjectSearchQuery = "  FRONTEND  ";
+            Assert.Equal(web, Assert.Single(viewModel.ProjectsScreen.FilteredProjects));
+            Assert.Equal(web, viewModel.ProjectsScreen.SelectedProject);
+            Assert.True(viewModel.ProjectsScreen.ReuseSelectedProjectCommand.CanExecute(null));
+            Assert.Equal(3, viewModel.ProjectsScreen.RecentProjects.Count);
 
-            viewModel.ProjectSearchQuery = string.Empty;
-            Assert.Equal(web, viewModel.SelectedProject);
-            viewModel.SelectedProjectTemplateFilter = "asp-net-core";
-            Assert.Equal(api, Assert.Single(viewModel.FilteredProjects));
-            Assert.Equal(api, viewModel.SelectedProject);
+            viewModel.ProjectsScreen.ProjectSearchQuery = string.Empty;
+            Assert.Equal(web, viewModel.ProjectsScreen.SelectedProject);
+            viewModel.ProjectsScreen.SelectedProjectTemplateFilter = "asp-net-core";
+            Assert.Equal(api, Assert.Single(viewModel.ProjectsScreen.FilteredProjects));
+            Assert.Equal(api, viewModel.ProjectsScreen.SelectedProject);
 
-            viewModel.ProjectSearchQuery = "no matching project";
-            Assert.True(viewModel.HasNoProjectResults);
-            Assert.False(viewModel.HasSelectedProject);
-            Assert.False(viewModel.ReuseSelectedProjectCommand.CanExecute(null));
+            viewModel.ProjectsScreen.ProjectSearchQuery = "no matching project";
+            Assert.True(viewModel.ProjectsScreen.HasNoProjectResults);
+            Assert.False(viewModel.ProjectsScreen.HasSelectedProject);
+            Assert.False(viewModel.ProjectsScreen.ReuseSelectedProjectCommand.CanExecute(null));
 
-            viewModel.ProjectSearchQuery = "demoapi";
-            viewModel.ReuseSelectedProjectCommand.Execute(null);
+            viewModel.ProjectsScreen.ProjectSearchQuery = "demoapi";
+            viewModel.ProjectsScreen.ReuseSelectedProjectCommand.Execute(null);
             Assert.True(viewModel.IsNewProjectPage);
             Assert.Equal(api.ProjectName, viewModel.NewProjectName);
             Assert.Equal(Path.GetDirectoryName(api.ProjectPath), viewModel.OutputDirectory);
@@ -743,7 +743,7 @@ public sealed class MainWindowViewModelTests
                 CreateCatalog(), null, new FakeProjectGenerationService(),
                 preferences: new LocalPreferences("Sombre", [], [legacy]),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
-            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
             var added = legacy with
             {
                 ProjectName = "Added",
@@ -752,11 +752,11 @@ public sealed class MainWindowViewModelTests
             };
             await new LocalProjectHistoryStore(historyPath).RecordAsync(added);
 
-            await viewModel.RefreshProjectHistoryCommand.ExecuteAsync(null);
+            await viewModel.ProjectsScreen.RefreshProjectHistoryCommand.ExecuteAsync(null);
 
-            Assert.Equal([added, legacy], viewModel.RecentProjects);
-            Assert.Equal([added, legacy], viewModel.FilteredProjects);
-            Assert.Null(viewModel.ProjectHistoryError);
+            Assert.Equal([added, legacy], viewModel.ProjectsScreen.RecentProjects);
+            Assert.Equal([added, legacy], viewModel.ProjectsScreen.FilteredProjects);
+            Assert.Null(viewModel.ProjectsScreen.ProjectHistoryError);
         }
         finally
         {
@@ -785,14 +785,14 @@ public sealed class MainWindowViewModelTests
                 CreateCatalog(), null, new FakeProjectGenerationService(),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
 
-            await viewModel.LoadProjectHistoryAsync();
-            Assert.Equal(newer, viewModel.SelectedProject);
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+            Assert.Equal(newer, viewModel.ProjectsScreen.SelectedProject);
 
-            await viewModel.RemoveSelectedProjectCommand.ExecuteAsync(null);
+            await viewModel.ProjectsScreen.RemoveSelectedProjectCommand.ExecuteAsync(null);
 
-            Assert.Equal(older, Assert.Single(viewModel.RecentProjects));
-            Assert.Equal(older, Assert.Single(viewModel.FilteredProjects));
-            Assert.Equal(older, viewModel.SelectedProject);
+            Assert.Equal(older, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
+            Assert.Equal(older, Assert.Single(viewModel.ProjectsScreen.FilteredProjects));
+            Assert.Equal(older, viewModel.ProjectsScreen.SelectedProject);
             Assert.True(Directory.Exists(older.ProjectPath));
             Assert.True(Directory.Exists(newer.ProjectPath));
         }
@@ -821,20 +821,20 @@ public sealed class MainWindowViewModelTests
                 preferencesStore, await preferencesStore.LoadAsync(),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
 
-            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
             await viewModel.SelectThemeCommand.ExecuteAsync("Clair");
 
-            Assert.True(viewModel.HasProjectHistoryError);
-            Assert.Contains("Impossible de lire ou migrer", viewModel.ProjectHistoryError, StringComparison.Ordinal);
-            Assert.Empty(viewModel.RecentProjects);
-            Assert.False(viewModel.HasNoProjectResults);
+            Assert.True(viewModel.ProjectsScreen.HasProjectHistoryError);
+            Assert.Contains("Impossible de lire ou migrer", viewModel.ProjectsScreen.ProjectHistoryError, StringComparison.Ordinal);
+            Assert.Empty(viewModel.ProjectsScreen.RecentProjects);
+            Assert.False(viewModel.ProjectsScreen.HasNoProjectResults);
             Assert.Equal(legacy, Assert.Single((await preferencesStore.LoadAsync()).RecentProjects));
             Assert.Equal(corruptData, await File.ReadAllTextAsync(historyPath));
 
             File.Delete(historyPath);
-            await viewModel.RefreshProjectHistoryCommand.ExecuteAsync(null);
-            Assert.False(viewModel.HasProjectHistoryError);
-            Assert.Equal(legacy, Assert.Single(viewModel.RecentProjects));
+            await viewModel.ProjectsScreen.RefreshProjectHistoryCommand.ExecuteAsync(null);
+            Assert.False(viewModel.ProjectsScreen.HasProjectHistoryError);
+            Assert.Equal(legacy, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
             await viewModel.SelectThemeCommand.ExecuteAsync("Sombre");
             Assert.Empty((await preferencesStore.LoadAsync()).RecentProjects);
             Assert.DoesNotContain("recentProjects", await File.ReadAllTextAsync(preferencesPath), StringComparison.Ordinal);
@@ -859,10 +859,10 @@ public sealed class MainWindowViewModelTests
                 preferences: new LocalPreferences("Sombre", [], [legacy]),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
 
-            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
 
-            Assert.True(viewModel.HasProjectHistoryError);
-            Assert.Contains("migrer", viewModel.ProjectHistoryError, StringComparison.Ordinal);
+            Assert.True(viewModel.ProjectsScreen.HasProjectHistoryError);
+            Assert.Contains("migrer", viewModel.ProjectsScreen.ProjectHistoryError, StringComparison.Ordinal);
             await Assert.ThrowsAsync<ProjectHistoryException>(() =>
                 new LocalProjectHistoryStore(historyPath).RecordAsync(legacy with { ProjectPath = directory }));
         }
@@ -885,7 +885,7 @@ public sealed class MainWindowViewModelTests
                 CreateCatalog(), null, new FakeProjectGenerationService(),
                 preferences: new LocalPreferences("Sombre", [], [legacy]),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
-            await viewModel.LoadProjectHistoryAsync();
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
             viewModel.NewProjectName = "DemoApi";
             viewModel.OutputDirectory = directory;
             await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
@@ -901,11 +901,11 @@ public sealed class MainWindowViewModelTests
 
                 await viewModel.GenerateProjectCommand.ExecuteAsync(null);
 
-                Assert.True(viewModel.HasProjectHistoryError);
-                Assert.Contains("impossible d’enregistrer", viewModel.ProjectHistoryError, StringComparison.Ordinal);
+                Assert.True(viewModel.ProjectsScreen.HasProjectHistoryError);
+                Assert.Contains("impossible d’enregistrer", viewModel.ProjectsScreen.ProjectHistoryError, StringComparison.Ordinal);
                 Assert.Contains("Projet créé", viewModel.GenerationMessage, StringComparison.Ordinal);
                 Assert.DoesNotContain("Échec", viewModel.GenerationMessage, StringComparison.Ordinal);
-                Assert.Equal(legacy, Assert.Single(viewModel.RecentProjects));
+                Assert.Equal(legacy, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
             }
 
             Assert.Equal(legacy, Assert.Single(await new LocalProjectHistoryStore(historyPath).LoadAsync([])));

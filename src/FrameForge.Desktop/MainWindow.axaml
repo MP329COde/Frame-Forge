@@ -130,7 +130,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="⇄" Width="20"/>
                   <TextBlock Text="Comparer" IsVisible="{Binding IsSidebarExpanded}"/>
-                  <TextBlock Text="{Binding CompareCount}" Classes="caption muted"
+                  <TextBlock Text="{Binding CompareScreen.CompareCount}" Classes="caption muted"
                              IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -182,8 +182,8 @@
           <Border IsVisible="{Binding HasPreferencesError}" Classes="error-card">
             <TextBlock Text="{Binding PreferencesError}" TextWrapping="Wrap"/>
           </Border>
-          <Border IsVisible="{Binding HasProjectHistoryError}" Classes="error-card">
-            <TextBlock Text="{Binding ProjectHistoryError}" TextWrapping="Wrap"/>
+          <Border IsVisible="{Binding ProjectsScreen.HasProjectHistoryError}" Classes="error-card">
+            <TextBlock Text="{Binding ProjectsScreen.ProjectHistoryError}" TextWrapping="Wrap"/>
           </Border>
 
           <views:ProjectsView DataContext="{Binding ProjectsScreen}"/>
