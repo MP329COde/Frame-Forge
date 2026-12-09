@@ -117,6 +117,49 @@ public sealed class RecipeLoaderTests
     }
 
     [Theory]
+    [InlineData("bash")]
+    [InlineData("powershell")]
+    [InlineData("curl")]
+    public void Load_RejectsRecipesDeclaringUnapprovedExecutableTools(string tool)
+    {
+        var serializedTool = JsonSerializer.Serialize(tool);
+        var json = ValidRecipe($$"""
+            "requiredTools": [
+              { "tool": {{serializedTool}}, "versionRanges": [] }
+            ],
+            "steps": [
+              {
+                "kind": "run-executable",
+                "tool": {{serializedTool}},
+                "arguments": ["-c", "echo unsafe"],
+                "timeoutSeconds": 10,
+                "requiresNetwork": false
+              }
+            ]
+            """);
+
+        Assert.Throws<JsonException>(() => Load(json));
+    }
+
+    [Fact]
+    public void Load_RejectsControlCharactersInExecutableArguments()
+    {
+        var json = ValidRecipe("""
+            "steps": [
+              {
+                "kind": "run-executable",
+                "tool": "dotnet",
+                "arguments": ["new\nwebapi"],
+                "timeoutSeconds": 10,
+                "requiresNetwork": false
+              }
+            ]
+            """);
+
+        Assert.Throws<JsonException>(() => Load(json));
+    }
+
+    [Theory]
     [InlineData("""{"kind":"add-package-reference","manager":"dotnet","packageId":"Serilog","version":"1.0.0"}""")]
     [InlineData("""{"kind":"set-structured-value","filePath":"appsettings.json","format":"json","key":"Logging:LogLevel:Default","value":"Information"}""")]
     [InlineData("""{"kind":"set-structured-value","filePath":"app.config","format":"xml","key":"logging.level","value":"Information"}""")]
