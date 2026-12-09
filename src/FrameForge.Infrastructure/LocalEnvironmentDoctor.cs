@@ -16,6 +16,19 @@ public sealed record LocalEnvironmentDiagnostic(IReadOnlyList<LocalEnvironmentCh
     public bool HasRequiredTools => Checks.All(check => !check.Required || check.Available);
 }
 
+public sealed record LocalEnvironmentFix(
+    string Name,
+    string Executable,
+    IReadOnlyList<string> Arguments,
+    bool RequiresNetwork,
+    string Details);
+
+public sealed record LocalEnvironmentFixPlan(
+    IReadOnlyList<LocalEnvironmentFix> Fixes,
+    IReadOnlyList<string> ManualActions);
+
+public sealed record LocalEnvironmentFixResult(string Name, bool Succeeded, string Details);
+
 public sealed record DiagnosticCommandResult(
     bool Started,
     int? ExitCode,
@@ -130,6 +143,65 @@ public sealed class LocalEnvironmentDoctor
             npm.ExitCode == 0 ? npm.StandardOutput.Trim() : npm.GetFailureDetails("npm est introuvable.")));
 
         return new LocalEnvironmentDiagnostic(Array.AsReadOnly(checks.ToArray()));
+    }
+
+    public LocalEnvironmentFixPlan CreateFixPlan(LocalEnvironmentDiagnostic diagnostic)
+    {
+        ArgumentNullException.ThrowIfNull(diagnostic);
+        var fixes = new List<LocalEnvironmentFix>();
+        var manualActions = new List<string>();
+        var dotnetAvailable = diagnostic.Checks.Any(check =>
+            check.Name == ".NET SDK 10" && check.Available);
+        var avaloniaAvailable = diagnostic.Checks.Any(check =>
+            check.Name == "Modèle Avalonia" && check.Available);
+
+        if (!dotnetAvailable)
+        {
+            manualActions.Add(
+                "Installez manuellement le SDK .NET 10 depuis https://dotnet.microsoft.com/download/dotnet/10.0.");
+        }
+        else if (!avaloniaAvailable)
+        {
+            fixes.Add(new LocalEnvironmentFix(
+                "Modèle Avalonia",
+                "dotnet",
+                ["new", "install", "Avalonia.Templates"],
+                true,
+                "Installer le modèle de projet Avalonia déclaré par la recette."));
+        }
+
+        var nodeAvailable = diagnostic.Checks.Any(check => check.Name == "Node.js" && check.Available);
+        var npmAvailable = diagnostic.Checks.Any(check => check.Name == "npm" && check.Available);
+        if (!nodeAvailable || !npmAvailable)
+        {
+            manualActions.Add(
+                "Installez Node.js depuis https://nodejs.org/ ; aucune installation système automatique n'est proposée.");
+        }
+
+        return new LocalEnvironmentFixPlan(
+            Array.AsReadOnly(fixes.ToArray()),
+            Array.AsReadOnly(manualActions.ToArray()));
+    }
+
+    public async Task<IReadOnlyList<LocalEnvironmentFixResult>> ApplyFixesAsync(
+        LocalEnvironmentDiagnostic diagnostic,
+        CancellationToken cancellationToken = default)
+    {
+        var plan = CreateFixPlan(diagnostic);
+        var results = new List<LocalEnvironmentFixResult>(plan.Fixes.Count);
+        foreach (var fix in plan.Fixes)
+        {
+            var result = await commandRunner.RunAsync(fix.Executable, fix.Arguments, cancellationToken);
+            var succeeded = result.Started && result.ExitCode == 0;
+            results.Add(new LocalEnvironmentFixResult(
+                fix.Name,
+                succeeded,
+                succeeded
+                    ? "La commande de correction s'est terminée correctement."
+                    : result.GetFailureDetails("La commande de correction a échoué.")));
+        }
+
+        return Array.AsReadOnly(results.ToArray());
     }
 }
 

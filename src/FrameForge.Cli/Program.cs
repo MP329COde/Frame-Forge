@@ -92,6 +92,18 @@ internal static class Program
         {
             Description = "Afficher le diagnostic au format JSON."
         };
+        var doctorFixOption = new Option<bool>("--fix")
+        {
+            Description = "Préparer puis appliquer les corrections automatiques prises en charge."
+        };
+        var doctorDryRunOption = new Option<bool>("--dry-run")
+        {
+            Description = "Afficher le plan de correction sans rien exécuter."
+        };
+        var doctorYesOption = new Option<bool>("--yes")
+        {
+            Description = "Confirmer explicitement les corrections, y compris celles nécessitant le réseau."
+        };
 
         listCommand.Options.Add(listJsonOption);
         searchCommand.Arguments.Add(queryArgument);
@@ -111,6 +123,9 @@ internal static class Program
         newCommand.Options.Add(yesOption);
         newCommand.Options.Add(modulesOption);
         doctorCommand.Options.Add(doctorJsonOption);
+        doctorCommand.Options.Add(doctorFixOption);
+        doctorCommand.Options.Add(doctorDryRunOption);
+        doctorCommand.Options.Add(doctorYesOption);
 
         listCommand.SetAction(parseResult =>
         {
@@ -365,7 +380,11 @@ internal static class Program
         });
 
         doctorCommand.SetAction(parseResult =>
-            RunDoctorAsync(parseResult.GetValue(doctorJsonOption)));
+            RunDoctorAsync(
+                parseResult.GetValue(doctorJsonOption),
+                parseResult.GetValue(doctorFixOption),
+                parseResult.GetValue(doctorDryRunOption),
+                parseResult.GetValue(doctorYesOption)));
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -419,19 +438,92 @@ internal static class Program
         }
     }
 
-    private static async Task<int> RunDoctorAsync(bool asJson)
+    private static async Task<int> RunDoctorAsync(bool asJson, bool fix, bool dryRun, bool yes)
     {
-        var diagnostic = await new LocalEnvironmentDoctor().CheckAsync();
+        if ((dryRun || yes) && !fix)
+        {
+            AnsiConsole.MarkupLine("[red]Les options --dry-run et --yes nécessitent --fix.[/]");
+            return 2;
+        }
+
+        var doctor = new LocalEnvironmentDoctor();
+        var diagnostic = await doctor.CheckAsync();
+        LocalEnvironmentFixPlan? fixPlan = null;
+        IReadOnlyList<LocalEnvironmentFixResult> fixResults = [];
+        var confirmationRequired = false;
+        if (fix)
+        {
+            fixPlan = doctor.CreateFixPlan(diagnostic);
+            confirmationRequired = !dryRun && !yes && fixPlan.Fixes.Count > 0;
+            if (!dryRun && yes && fixPlan.Fixes.Count > 0)
+            {
+                if (!asJson)
+                {
+                    AnsiConsole.MarkupLine(
+                        "[yellow]Corrections confirmées par --yes ; les actions réseau seront exécutées.[/]");
+                }
+
+                fixResults = await doctor.ApplyFixesAsync(diagnostic);
+                diagnostic = await doctor.CheckAsync();
+            }
+        }
+
         if (asJson)
         {
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 Checks = diagnostic.Checks,
-                diagnostic.HasRequiredTools
+                diagnostic.HasRequiredTools,
+                FixPlan = fixPlan,
+                FixResults = fixResults,
+                ConfirmationRequired = confirmationRequired,
+                DryRun = dryRun
             }, JsonOptions));
         }
         else
         {
+            if (fixPlan is not null)
+            {
+                AnsiConsole.MarkupLine(
+                    dryRun
+                        ? "[bold]Corrections prévues (simulation, aucun changement appliqué) :[/]"
+                        : "[bold]Plan de correction :[/]");
+                foreach (var correction in fixPlan.Fixes)
+                {
+                    var command = string.Join(" ", new[] { correction.Executable }.Concat(correction.Arguments));
+                    AnsiConsole.MarkupLine(
+                        $"  {Markup.Escape(correction.Name)} — {Markup.Escape(correction.Details)}");
+                    AnsiConsole.MarkupLine($"    Commande : {Markup.Escape(command)}");
+                    if (correction.RequiresNetwork)
+                    {
+                        AnsiConsole.MarkupLine("    Accès réseau requis.");
+                    }
+                }
+
+                foreach (var action in fixPlan.ManualActions)
+                {
+                    AnsiConsole.MarkupLine($"  Action manuelle : {Markup.Escape(action)}");
+                }
+
+                if (fixPlan.Fixes.Count == 0 && fixPlan.ManualActions.Count == 0)
+                {
+                    AnsiConsole.MarkupLine("  Aucune correction n'est nécessaire.");
+                }
+
+                if (confirmationRequired)
+                {
+                    AnsiConsole.MarkupLine(
+                        "[yellow]Aucune correction exécutée. Relancez avec --fix --yes pour confirmer.[/]");
+                }
+
+                foreach (var result in fixResults)
+                {
+                    AnsiConsole.MarkupLine(
+                        $"{(result.Succeeded ? "[green]Correction réussie[/]" : "[red]Échec de correction[/]")} " +
+                        $"{Markup.Escape(result.Name)} : {Markup.Escape(result.Details)}");
+                }
+            }
+
             var table = new Table()
                 .AddColumn("Vérification")
                 .AddColumn("Recette")

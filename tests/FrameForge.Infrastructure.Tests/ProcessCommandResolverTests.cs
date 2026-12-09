@@ -29,6 +29,23 @@ public sealed class ProcessCommandResolverTests
     }
 
     [Fact]
+    public void AllowsOnlyTheDeclaredAvaloniaTemplateInstallation()
+    {
+        var command = ProcessCommandResolver.Resolve(
+            "dotnet",
+            ["new", "install", "Avalonia.Templates"]);
+
+        Assert.Equal(["new", "install", "Avalonia.Templates"], command.Arguments);
+    }
+
+    [Fact]
+    public void RejectsInstallingUndeclaredDotnetTemplates()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("dotnet", ["new", "install", "Unknown.Templates"]));
+    }
+
+    [Fact]
     public void AllowsThePinnedReactGeneratorVector()
     {
         var command = ProcessCommandResolver.Resolve(

@@ -63,6 +63,48 @@ public sealed class LocalEnvironmentDoctorTests
         Assert.False(diagnostic.Checks[3].Required);
     }
 
+    [Fact]
+    public void CreateFixPlan_OffersOnlyTheAvaloniaTemplateInstaller()
+    {
+        var doctor = new LocalEnvironmentDoctor(new FakeCommandRunner());
+        var diagnostic = new LocalEnvironmentDiagnostic(
+        [
+            new LocalEnvironmentCheck(".NET SDK 10", "Recettes .NET", true, true, "Disponible."),
+            new LocalEnvironmentCheck("Modèle Avalonia", "Recette Avalonia", false, true, "Manquant."),
+            new LocalEnvironmentCheck("Node.js", "Recette React", false, false, "Manquant."),
+            new LocalEnvironmentCheck("npm", "Recette React", false, false, "Manquant.")
+        ]);
+
+        var plan = doctor.CreateFixPlan(diagnostic);
+
+        var fix = Assert.Single(plan.Fixes);
+        Assert.Equal("dotnet", fix.Executable);
+        Assert.Equal(["new", "install", "Avalonia.Templates"], fix.Arguments);
+        Assert.True(fix.RequiresNetwork);
+        Assert.Single(plan.ManualActions);
+        Assert.Contains("Node.js", plan.ManualActions[0]);
+    }
+
+    [Fact]
+    public async Task ApplyFixesAsync_UsesTheDeclaredCommandVector()
+    {
+        var runner = new FakeCommandRunner(
+            ("dotnet new install Avalonia.Templates", new DiagnosticCommandResult(true, 0, "Installed.", string.Empty, string.Empty)));
+        var doctor = new LocalEnvironmentDoctor(runner);
+        var diagnostic = new LocalEnvironmentDiagnostic(
+        [
+            new LocalEnvironmentCheck(".NET SDK 10", "Recettes .NET", true, true, "Disponible."),
+            new LocalEnvironmentCheck("Modèle Avalonia", "Recette Avalonia", false, true, "Manquant."),
+            new LocalEnvironmentCheck("Node.js", "Recette React", true, false, "Disponible."),
+            new LocalEnvironmentCheck("npm", "Recette React", true, false, "Disponible.")
+        ]);
+
+        var result = Assert.Single(await doctor.ApplyFixesAsync(diagnostic));
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(["dotnet new install Avalonia.Templates"], runner.Commands);
+    }
+
     private sealed class FakeCommandRunner(params (string Command, DiagnosticCommandResult Result)[] results)
         : ILocalDiagnosticCommandRunner
     {

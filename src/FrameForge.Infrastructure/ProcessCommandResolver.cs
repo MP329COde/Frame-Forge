@@ -100,7 +100,8 @@ public static class ProcessCommandResolver
     private static bool IsAllowedDotnetCommand(IReadOnlyList<string> arguments)
     {
         if (arguments.SequenceEqual(["--list-sdks"])
-            || arguments.SequenceEqual(["new", "list", "avalonia"]))
+            || arguments.SequenceEqual(["new", "list", "avalonia"])
+            || arguments.SequenceEqual(["new", "install", "Avalonia.Templates"]))
         {
             return true;
         }
