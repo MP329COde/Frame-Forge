@@ -129,7 +129,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **CLI-11** `config get|set` pour le thème et les favoris validés du catalogue, sans exposer l'historique privé.
 - [x] **CLI-12** Codes de sortie documentés dans [`docs/CLI.md`](CLI.md).
 - [x] **CLI-13** `--json` sur toutes les commandes de lecture (liste complète dans [`docs/CLI.md`](CLI.md)).
-- [ ] **CLI-14** Complétion shell, `NO_COLOR`, mode non interactif.
+- [x] **CLI-14** Complétion Bash/Zsh/Fish, respect de `NO_COLOR` et option `new --non-interactive` qui exige `--yes` pour générer.
 - [ ] **CLI-15** Créer `FrameForge.Cli.Tests`.
 
 ## P1 — Desktop : coquille et composants communs

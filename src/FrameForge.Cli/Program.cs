@@ -33,6 +33,7 @@ internal static class Program
         var templateCommand = new Command("template", "Gérer les préréglages locaux de projets.");
         var projectCommand = new Command("project", "Gérer les projets locaux et leurs scripts sûrs.");
         var configCommand = new Command("config", "Lire ou modifier les préférences locales.");
+        var completionCommand = new Command("completion", "Générer une complétion de commandes pour un shell.");
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
         var showCommand = new Command("show", "Afficher une fiche du catalogue.");
@@ -60,6 +61,7 @@ internal static class Program
         var projectAddPathArgument = new Argument<string>("path");
         var projectRemovePathArgument = new Argument<string>("path");
         var projectScriptArgument = new Argument<string>("script");
+        var completionShellArgument = new Argument<string>("shell");
         var configGetKeyArgument = new Argument<string?>("key")
         {
             Arity = ArgumentArity.ZeroOrOne
@@ -85,6 +87,10 @@ internal static class Program
         var yesOption = new Option<bool>("--yes")
         {
             Description = "Confirmer la génération après affichage du plan."
+        };
+        var nonInteractiveOption = new Option<bool>("--non-interactive")
+        {
+            Description = "Ne jamais demander de confirmation ; exige --yes pour générer."
         };
         var modulesOption = new Option<string?>("--with")
         {
@@ -183,6 +189,7 @@ internal static class Program
         newCommand.Options.Add(dryRunOption);
         newCommand.Options.Add(allowNetworkOption);
         newCommand.Options.Add(yesOption);
+        newCommand.Options.Add(nonInteractiveOption);
         newCommand.Options.Add(modulesOption);
         doctorCommand.Options.Add(doctorJsonOption);
         doctorCommand.Options.Add(doctorFixOption);
@@ -206,6 +213,7 @@ internal static class Program
         configGetCommand.Options.Add(configJsonOption);
         configSetCommand.Arguments.Add(configSetKeyArgument);
         configSetCommand.Arguments.Add(configSetValueArgument);
+        completionCommand.Arguments.Add(completionShellArgument);
 
         listCommand.SetAction(parseResult =>
         {
@@ -456,6 +464,7 @@ internal static class Program
                 parseResult.GetValue(dryRunOption),
                 parseResult.GetValue(allowNetworkOption),
                 parseResult.GetValue(yesOption),
+                parseResult.GetValue(nonInteractiveOption),
                 moduleIds);
         });
 
@@ -498,6 +507,8 @@ internal static class Program
             await SetConfigurationAsync(
                 parseResult.GetValue(configSetKeyArgument),
                 parseResult.GetValue(configSetValueArgument)));
+        completionCommand.SetAction(parseResult =>
+            WriteShellCompletion(parseResult.GetValue(completionShellArgument)));
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -522,10 +533,11 @@ internal static class Program
         rootCommand.Subcommands.Add(templateCommand);
         rootCommand.Subcommands.Add(projectCommand);
         rootCommand.Subcommands.Add(configCommand);
+        rootCommand.Subcommands.Add(completionCommand);
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/] et [bold]config[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/] et [bold]completion[/]."));
 
         return rootCommand.Parse(args).InvokeAsync();
     }
@@ -972,6 +984,103 @@ internal static class Program
     private static string NormalizeProjectPath(string projectPath) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath));
 
+    private static int WriteShellCompletion(string? shell)
+    {
+        var script = shell switch
+        {
+            "bash" => BashCompletion,
+            "zsh" => ZshCompletion,
+            "fish" => FishCompletion,
+            _ => null
+        };
+        if (script is null)
+        {
+            AnsiConsole.MarkupLine("[red]Shell non pris en charge. Choisissez bash, zsh ou fish.[/]");
+            return 2;
+        }
+
+        Console.Write(script);
+        return 0;
+    }
+
+    private const string BashCompletion = """
+        _frameforge_complete() {
+          local current="${COMP_WORDS[COMP_CWORD]-}"
+          local command="${COMP_WORDS[1]-}"
+          local subcommand="${COMP_WORDS[2]-}"
+          local suggestions=""
+          case "$command" in
+            "") suggestions="catalog describe new doctor template project config completion" ;;
+            catalog)
+              if (( COMP_CWORD <= 2 )); then suggestions="list search show modules"
+              else case "$subcommand" in
+                list|search|show) suggestions="--json" ;;
+                modules)
+                  if (( COMP_CWORD == 3 )); then suggestions="list show"
+                  else suggestions="--json"; fi ;;
+              esac; fi ;;
+            template)
+              if (( COMP_CWORD <= 2 )); then suggestions="list save export import"
+              elif [[ "$subcommand" == "list" ]]; then suggestions="--json"; fi ;;
+            project)
+              if (( COMP_CWORD <= 2 )); then suggestions="list add remove run"
+              elif [[ "$subcommand" == "run" ]]; then suggestions="build test run --project --dry-run"; fi ;;
+            config)
+              if (( COMP_CWORD <= 2 )); then suggestions="get set"
+              elif [[ "$subcommand" == "get" ]]; then suggestions="theme favorite-frameworks --json"
+              elif [[ "$subcommand" == "set" ]]; then suggestions="theme favorite-frameworks"; fi ;;
+            completion) suggestions="bash zsh fish" ;;
+            new) suggestions="--template --dir --with --dry-run --allow-network --yes --non-interactive" ;;
+            doctor) suggestions="--json --fix --dry-run --yes" ;;
+          esac
+          COMPREPLY=( $(compgen -W "$suggestions" -- "$current") )
+        }
+        complete -F _frameforge_complete frameforge
+        """;
+
+    private const string ZshCompletion = """
+        #compdef frameforge
+        _frameforge() {
+          local -a suggestions
+          if (( CURRENT == 2 )); then
+            suggestions=(catalog describe new doctor template project config completion)
+          else
+            case $words[2] in
+              catalog)
+                if (( CURRENT == 3 )); then suggestions=(list search show modules)
+                else suggestions=(--json); fi ;;
+              template)
+                if (( CURRENT == 3 )); then suggestions=(list save export import)
+                else suggestions=(--json); fi ;;
+              project)
+                if (( CURRENT == 3 )); then suggestions=(list add remove run)
+                else suggestions=(build test run --project --dry-run); fi ;;
+              config)
+                if (( CURRENT == 3 )); then suggestions=(get set)
+                else suggestions=(theme favorite-frameworks --json); fi ;;
+              completion) suggestions=(bash zsh fish) ;;
+              new) suggestions=(--template --dir --with --dry-run --allow-network --yes --non-interactive) ;;
+              doctor) suggestions=(--json --fix --dry-run --yes) ;;
+            esac
+          fi
+          compadd -- $suggestions
+        }
+        compdef _frameforge frameforge
+        """;
+
+    private const string FishCompletion = """
+        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config completion"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from catalog" -a "list search show modules"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from template" -a "list save export import"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from project" -a "list add remove run"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from config" -a "get set"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from completion" -a "bash zsh fish"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from run" -a "build test run"
+        complete -c frameforge -l json
+        complete -c frameforge -l dry-run
+        complete -c frameforge -l non-interactive
+        """;
+
     private static async Task<int> DisplayConfigurationAsync(string? key, bool asJson)
     {
         try
@@ -1358,6 +1467,7 @@ internal static class Program
         bool dryRun,
         bool allowNetwork,
         bool yes,
+        bool nonInteractive,
         IReadOnlyList<string> moduleIds)
     {
         var catalog = LoadCatalog();
@@ -1550,7 +1660,7 @@ internal static class Program
 
         if (!yes)
         {
-            if (Console.IsInputRedirected || Console.IsOutputRedirected)
+            if (nonInteractive || Console.IsInputRedirected || Console.IsOutputRedirected)
             {
                 AnsiConsole.MarkupLine("[red]L'exécution non interactive exige --yes après l'affichage du plan.[/]");
                 return 2;
