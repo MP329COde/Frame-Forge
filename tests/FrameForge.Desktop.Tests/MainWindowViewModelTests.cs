@@ -130,6 +130,20 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void ProjectDependencyActionSelectsProjectAndNavigatesToInventory()
+    {
+        var viewModel = CreateViewModel();
+        var project = new RecentProject(
+            "Projet", "asp-net-core", Path.Combine(Environment.CurrentDirectory, "Projet"), DateTimeOffset.UtcNow);
+        viewModel.ProjectsScreen.SelectedProject = project;
+
+        viewModel.ProjectsScreen.OpenDependenciesCommand.Execute(null);
+
+        Assert.True(viewModel.DependenciesScreen.IsActive);
+        Assert.Equal(project, viewModel.DependenciesScreen.SelectedProject);
+    }
+
+    [Fact]
     public void StatusSummaryReflectsPlatformAndAvailableLocalServices()
     {
         var viewModel = CreateViewModel();

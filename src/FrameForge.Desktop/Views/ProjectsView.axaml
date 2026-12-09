@@ -53,6 +53,9 @@
                 <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
                 <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
                 <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
+                <Button Classes="nav" Command="{Binding OpenDependenciesCommand}">
+                  Voir les dépendances
+                </Button>
                 <TextBlock Text="Ouvrir dans un éditeur" FontWeight="SemiBold"/>
                 <ComboBox ItemsSource="{Binding AvailableEditors}" SelectedItem="{Binding SelectedEditor}"
                           PlaceholderText="Choisir un éditeur" HorizontalAlignment="Stretch"

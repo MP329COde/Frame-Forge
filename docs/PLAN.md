@@ -195,7 +195,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **PRJ-04** Onglet Environnement : fichier `.env`, secrets masqués.
 - [x] **PRJ-05** Onglet Git : branche, état, derniers commits.
 - [x] **PRJ-06** Ouvrir dans l'éditeur choisi.
-- [ ] **PRJ-07** Accès aux dépendances du projet.
+- [x] **PRJ-07** Accès aux dépendances du projet.
 
 ### Dépendances
 - [x] **DEP-01** Analyse NuGet.
@@ -203,8 +203,8 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DEP-03** Analyse pip / uv.
 - [x] **DEP-04** Analyse Cargo.
 - [x] **DEP-05** Écran : choix du projet, filtres Tous / En retard / Alertes, sélection. Les filtres de fraîcheur et d'alertes expliquent explicitement qu'ils ne sont pas vérifiés tant qu'aucune source/politique fiable n'est configurée.
-- [ ] **DEP-06** Signaler mises à jour majeures, incompatibilités et alertes de sécurité.
-- [ ] **DEP-07** Mise à jour sélective avec commandes et diff affichés avant action.
+- [ ] **DEP-06** Signaler mises à jour majeures, incompatibilités et alertes de sécurité. **BLOQUÉ :** aucune source fiable de versions ou d'avis de sécurité ni politique réseau n'est configurée ; ne pas inventer l'état des paquets.
+- [ ] **DEP-07** Mise à jour sélective avec commandes et diff affichés avant action. **BLOQUÉ :** requiert une politique de version/préversion et une source d'updates fiable ; aucune modification de manifeste/lockfile ni commande réseau sans consentement explicite.
 
 ### Outils
 - [ ] **TOOL-01** Détection des versions : .NET, Node.js, Python, Git, Docker, Podman.

@@ -148,6 +148,18 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         Shell.ShowToast(result.Message, result.Succeeded ? ToastSeverity.Success : ToastSeverity.Error);
     }
 
+    [RelayCommand]
+    private void OpenDependencies()
+    {
+        if (SelectedProject is null)
+        {
+            return;
+        }
+
+        Shell.DependenciesScreen.SelectedProject = SelectedProject;
+        Shell.NavigateToDependenciesCommand.Execute(null);
+    }
+
     [RelayCommand(CanExecute = nameof(CanAddExistingFolder))]
     private async Task AddExistingFolderAsync()
     {
