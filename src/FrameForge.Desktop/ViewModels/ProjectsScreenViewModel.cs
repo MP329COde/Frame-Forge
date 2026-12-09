@@ -95,14 +95,24 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     [RelayCommand(CanExecute = nameof(CanRemoveSelectedProject))]
     private async Task RemoveSelectedProjectAsync()
     {
-        if (SelectedProject is null || projectHistoryStore is null)
+        var project = SelectedProject;
+        if (project is null || projectHistoryStore is null)
+        {
+            return;
+        }
+
+        var confirmed = await Shell.RequestConfirmationAsync(new ConfirmationRequest(
+            "Retirer ce projet de l’historique ?",
+            $"L’entrée « {project.ProjectName} » sera retirée de l’historique local. Les fichiers du projet ne seront pas supprimés.",
+            "Retirer de l’historique"));
+        if (!confirmed)
         {
             return;
         }
 
         try
         {
-            ReplaceRecentProjects(await projectHistoryStore.RemoveAsync(SelectedProject.ProjectPath));
+            ReplaceRecentProjects(await projectHistoryStore.RemoveAsync(project.ProjectPath));
             ProjectHistoryError = null;
         }
         catch (ProjectHistoryException exception)

@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using FrameForge.Desktop.Design;
 using FrameForge.Desktop.ViewModels;
+using FrameForge.Desktop.Views;
 using System.ComponentModel;
 
 namespace FrameForge.Desktop;
@@ -30,6 +31,7 @@ public partial class MainWindow : Window
     {
         DataContext = viewModel;
         viewModel.PropertyChanged += HandleViewModelPropertyChanged;
+        viewModel.ConfirmationRequested += ConfirmActionAsync;
         ApplyTheme(viewModel.SelectedTheme);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -41,6 +43,9 @@ public partial class MainWindow : Window
             viewModel.ApplyResponsiveSidebarState(eventArgs.NewSize.Width >= SidebarCollapseWidth);
         }
     }
+
+    private Task<bool> ConfirmActionAsync(ConfirmationRequest request) =>
+        new ConfirmationDialog(request).ShowDialog<bool>(this);
 
     private void HandlePaletteOverlayPointerPressed(object? sender, PointerPressedEventArgs eventArgs)
     {

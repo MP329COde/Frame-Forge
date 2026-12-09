@@ -867,17 +867,65 @@ public sealed class MainWindowViewModelTests
             var viewModel = new MainWindowViewModel(
                 CreateCatalog(), null, new FakeProjectGenerationService(),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            ConfirmationRequest? requestedConfirmation = null;
+            viewModel.ConfirmationRequested += request =>
+            {
+                requestedConfirmation = request;
+                return Task.FromResult(true);
+            };
 
             await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
             Assert.Equal(newer, viewModel.ProjectsScreen.SelectedProject);
 
             await viewModel.ProjectsScreen.RemoveSelectedProjectCommand.ExecuteAsync(null);
 
+            Assert.NotNull(requestedConfirmation);
+            Assert.Equal("Retirer ce projet de l’historique ?", requestedConfirmation.Title);
+            Assert.Contains("Newer", requestedConfirmation.Message, StringComparison.Ordinal);
+            Assert.Contains("ne seront pas supprimés", requestedConfirmation.Message, StringComparison.Ordinal);
+            Assert.Equal("Retirer de l’historique", requestedConfirmation.ConfirmLabel);
             Assert.Equal(older, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
             Assert.Equal(older, Assert.Single(viewModel.ProjectsScreen.FilteredProjects));
             Assert.Equal(older, viewModel.ProjectsScreen.SelectedProject);
             Assert.True(Directory.Exists(older.ProjectPath));
             Assert.True(Directory.Exists(newer.ProjectPath));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ProjectHistoryRemovalRequiresConfirmationAndCanBeCancelled()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var historyPath = Path.Combine(directory, "history.db");
+            var project = new RecentProject("DemoApi", "asp-net-core",
+                Path.Combine(directory, "DemoApi"), DateTimeOffset.UtcNow);
+            Directory.CreateDirectory(project.ProjectPath);
+            var history = new LocalProjectHistoryStore(historyPath);
+            await history.LoadAsync([]);
+            await history.RecordAsync(project);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(),
+                projectHistoryStore: new LocalProjectHistoryStore(historyPath));
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+
+            await viewModel.ProjectsScreen.RemoveSelectedProjectCommand.ExecuteAsync(null);
+
+            Assert.Equal(project, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
+            Assert.Equal(project, viewModel.ProjectsScreen.SelectedProject);
+            Assert.True(Directory.Exists(project.ProjectPath));
+            Assert.Contains("aucune action n’a été effectuée", viewModel.StatusText, StringComparison.Ordinal);
+
+            viewModel.ConfirmationRequested += _ => Task.FromResult(false);
+            await viewModel.ProjectsScreen.RemoveSelectedProjectCommand.ExecuteAsync(null);
+
+            Assert.Equal(project, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
+            Assert.True(Directory.Exists(project.ProjectPath));
         }
         finally
         {

@@ -44,6 +44,8 @@ public sealed record PaletteEntryViewModel(
     ICommand Command,
     object? Parameter = null);
 
+public sealed record ConfirmationRequest(string Title, string Message, string ConfirmLabel);
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private const string HomePage = "Accueil";
@@ -165,6 +167,8 @@ public partial class MainWindowViewModel : ObservableObject
     public IReadOnlyList<string> ThemeOptions { get; }
 
     public string? CatalogError { get; }
+
+    public event Func<ConfirmationRequest, Task<bool>>? ConfirmationRequested;
 
     public bool HasCatalog => catalog is not null;
 
@@ -496,6 +500,18 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     public int FavoriteCount => favoriteFrameworkIds.Count;
+
+    internal Task<bool> RequestConfirmationAsync(ConfirmationRequest request)
+    {
+        var handler = ConfirmationRequested;
+        if (handler is null)
+        {
+            StatusText = "Impossible d’afficher la confirmation ; aucune action n’a été effectuée.";
+            return Task.FromResult(false);
+        }
+
+        return handler(request);
+    }
 
     internal void PrepareProjectFromHistory(RecentProject? project)
     {
