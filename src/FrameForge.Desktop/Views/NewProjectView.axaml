@@ -237,6 +237,13 @@
                        AutomationProperties.Name="Progression de la génération"/>
           <TextBlock IsVisible="{Binding HasGenerationMessage}"
                      Text="{Binding GenerationMessage}" TextWrapping="Wrap"/>
+          <Button Classes="primary" HorizontalAlignment="Left"
+                  IsVisible="{Binding HasGeneratedProjectPath}"
+                  Command="{Binding Shell.OpenProjectFolderCommand}"
+                  CommandParameter="{Binding GeneratedProjectPath}"
+                  AutomationProperties.Name="Ouvrir le projet généré">
+            Ouvrir le projet
+          </Button>
           <Border IsVisible="{Binding HasGenerationLog}" Classes="card" Padding="12">
             <StackPanel Spacing="8">
               <TextBlock Text="Journal de génération" Classes="section-title"/>

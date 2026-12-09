@@ -1303,6 +1303,8 @@ public sealed class MainWindowViewModelTests
             Assert.Equal("asp-net-core", service.LastPlan?.TemplateId);
             Assert.False(service.LastAllowNetwork);
             Assert.Contains("Projet créé", projectScreen.GenerationMessage, StringComparison.Ordinal);
+            Assert.True(projectScreen.HasGeneratedProjectPath);
+            Assert.Equal(Path.Combine(outputDirectory, "DemoApi"), projectScreen.GeneratedProjectPath);
             Assert.Equal("Génération terminée.", projectScreen.GenerationOutput);
             var recentProject = Assert.Single(viewModel.ProjectsScreen.RecentProjects);
             Assert.Equal("DemoApi", recentProject.ProjectName);

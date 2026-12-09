@@ -183,7 +183,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **WIZ-03** Étape 2 : sélection des modules compatibles, résolution automatique des dépendances et affichage des conflits.
 - [x] **WIZ-04** Étape 3 : sélecteur natif du dossier et affichage du gestionnaire imposé par la recette ; masquer les choix non déclarés.
 - [x] **WIZ-05** Étape 4 : récapitulatif du plan, commande CLI équivalente copiable, journal horodaté et annulation.
-- [ ] **WIZ-06** « Ouvrir le projet » après succès.
+- [x] **WIZ-06** Proposer « Ouvrir le projet » après succès, en réutilisant l'ouverture native du dossier et son retour d'erreur.
 - [ ] **WIZ-07** Déclarer dans les recettes les choix d'architecture, licence et initialisation Git, puis les appliquer aux générateurs. **BLOQUÉ :** aucune option n'est définie par les recettes actuelles ; la licence implique un choix de politique produit et aucun de ces paramètres n'est consommé par les générateurs déclarés.
 
 ## P2 — Desktop : écrans manquants

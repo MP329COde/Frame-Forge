@@ -50,6 +50,9 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private bool isGenerating;
 
     [ObservableProperty]
+    private string? generatedProjectPath;
+
+    [ObservableProperty]
     private string planPreviewText = string.Empty;
 
     [ObservableProperty]
@@ -73,6 +76,11 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         SelectedTemplate = availableTemplates.FirstOrDefault(template =>
             template.Framework.Id == "asp-net-core")
             ?? availableTemplates.FirstOrDefault();
+    }
+
+    partial void OnGeneratedProjectPathChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasGeneratedProjectPath));
     }
 
     public override bool IsActive => Shell.IsNewProjectPage;
@@ -234,6 +242,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public bool HasGenerationMessage => !string.IsNullOrWhiteSpace(GenerationMessage);
 
+    public bool HasGeneratedProjectPath => !string.IsNullOrWhiteSpace(GeneratedProjectPath);
+
     public bool HasGenerationOutput => !string.IsNullOrWhiteSpace(GenerationOutput);
 
     public bool HasGenerationLog => GenerationLog.Count > 0;
@@ -255,6 +265,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private async Task PreviewProjectPlanAsync(CancellationToken cancellationToken)
     {
         pendingPlan = null;
+        GeneratedProjectPath = null;
         IsPlanReviewed = false;
         PlanPreviewText = string.Empty;
         GenerationMessage = "Vérification des prérequis de la recette…";
@@ -347,6 +358,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                 AllowNetworkAccess,
                 generationCancellation.Token,
                 new Progress<ProjectGenerationOutput>(AppendGenerationOutput));
+            GeneratedProjectPath = result.ProjectPath;
             GenerationMessage = $"Projet créé : {result.ProjectPath}";
             GenerationOutput = FormatProcessOutput(result.StandardOutput, result.StandardError);
             Shell.StatusText = "Projet créé.";
@@ -626,6 +638,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private void InvalidatePendingPlan()
     {
         pendingPlan = null;
+        GeneratedProjectPath = null;
         PlanPreviewText = string.Empty;
         IsPlanReviewed = false;
         OnPropertyChanged(nameof(HasPlanPreview));
