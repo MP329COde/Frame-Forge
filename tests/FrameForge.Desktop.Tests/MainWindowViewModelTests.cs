@@ -117,7 +117,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.HomeScreen.IsActive);
         Assert.Equal(3, viewModel.CreateNavigationCount);
         Assert.Equal(4, viewModel.ManageNavigationCount);
-        Assert.Equal(1, viewModel.SystemNavigationCount);
+        Assert.Equal(2, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 
@@ -266,6 +266,44 @@ public sealed class MainWindowViewModelTests
                 "rustup toolchain list"
             ],
             runner.Commands);
+    }
+
+    [Fact]
+    public async Task ToolsScreenShowsLocalResultsAndNeverStartsManagementCommands()
+    {
+        var missing = new DiagnosticCommandResult(false, null, "", "", "introuvable");
+        var runner = new FakeDiagnosticCommandRunner(
+            ("dotnet --list-sdks", missing),
+            ("node --version", new DiagnosticCommandResult(true, 0, "v22.1.0", "", "")),
+            ("npm --version", missing),
+            ("python3 --version", missing),
+            ("python --version", missing),
+            ("git --version", missing),
+            ("docker --version", missing),
+            ("podman --version", missing),
+            ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm 1.38.1", "", "")),
+            ("fnm list", new DiagnosticCommandResult(true, 0, "* v22.1.0\nv20.1.0", "", "")),
+            ("uv --version", missing),
+            ("rustup --version", missing));
+        var viewModel = new MainWindowViewModel(
+            CreateCatalog(), null, new FakeProjectGenerationService(),
+            localEnvironmentDoctor: new LocalEnvironmentDoctor(runner));
+
+        viewModel.NavigateToToolsCommand.Execute(null);
+        Assert.True(viewModel.ToolsScreen.IsActive);
+        Assert.Empty(runner.Commands);
+        Assert.Equal("Inventaire non exécuté.", viewModel.ToolsScreen.Status);
+
+        await viewModel.ToolsScreen.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal("22.1.0", viewModel.ToolsScreen.Checks.Single(check => check.Name == "Node.js").Details);
+        Assert.Contains("22.1.0, 20.1.0", viewModel.ToolsScreen.Checks.Single(check => check.Name == "fnm").Details);
+        Assert.Contains("introuvable", viewModel.ToolsScreen.Checks.Single(check => check.Name == "uv").Details);
+        Assert.DoesNotContain(viewModel.ToolsScreen.Checks, check => check.Name == "Modèle Avalonia");
+        Assert.Equal(12, runner.Commands.Count);
+        Assert.DoesNotContain(runner.Commands, command => command.Contains("install", StringComparison.Ordinal));
+        viewModel.NavigateBackCommand.Execute(null);
+        Assert.False(viewModel.ToolsScreen.IsActive);
     }
 
     [Fact]

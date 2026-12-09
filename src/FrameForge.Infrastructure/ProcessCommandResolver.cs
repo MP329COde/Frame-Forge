@@ -125,7 +125,8 @@ public static class ProcessCommandResolver
             "python" or "python3" => arguments.SequenceEqual(["--version"]),
             "docker" or "podman" => arguments.SequenceEqual(["--version"]),
             "fnm" => arguments.SequenceEqual(["--version"])
-                || arguments.SequenceEqual(["list"]),
+                || arguments.SequenceEqual(["list"])
+                || arguments.SequenceEqual(["current"]),
             "uv" => arguments.SequenceEqual(["--version"])
                 || arguments.SequenceEqual(["python", "list", "--only-installed", "--no-python-downloads"]),
             "rustup" => arguments.SequenceEqual(["--version"])

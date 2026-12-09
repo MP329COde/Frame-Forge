@@ -80,7 +80,7 @@ public sealed class StaticSiteGeneratorTests
     }
 
     [Fact]
-    public async Task Generate_CatalogSortKeepsReferenceOnlySupport()
+    public async Task Generate_ReferenceFrameworkDoesNotExposeAnUnverifiedCreationCommand()
     {
         var root = CreateTemporaryDirectory();
         var outputDirectory = Path.Combine(root, "site");
@@ -90,9 +90,74 @@ public sealed class StaticSiteGeneratorTests
 
             var catalogPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "catalogue", "index.html"));
             var composerPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
+            var frameworkPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "frameworks", "react", "index.html"));
             Assert.Contains($"<span class=\"badge\">{System.Net.WebUtility.HtmlEncode("Référence")}</span>", catalogPage, StringComparison.Ordinal);
             Assert.Contains("data-support=\"Reference\"", composerPage, StringComparison.Ordinal);
-            Assert.Contains("data-command=\"npm create vite\"", composerPage, StringComparison.Ordinal);
+            Assert.Contains("data-cli-generation=\"false\"", composerPage, StringComparison.Ordinal);
+            Assert.Contains("Non vérifié", composerPage, StringComparison.Ordinal);
+            Assert.DoesNotContain("data-command=", composerPage, StringComparison.Ordinal);
+            Assert.DoesNotContain("Commande déclarative non affichée", composerPage, StringComparison.Ordinal);
+            Assert.DoesNotContain("Commande déclarative non affichée", frameworkPage, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Generate_ComposerShowsRecipeRequirementsAndUnverifiedStatusForEveryOperatingSystem()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var outputDirectory = Path.Combine(root, "site");
+            StaticSiteGenerator.Generate(FrameworkCatalog.LoadEmbedded(), outputDirectory);
+            var composerPage = await File.ReadAllTextAsync(Path.Combine(outputDirectory, "composer", "index.html"));
+            var recipes = RecipeCatalog.LoadEmbedded();
+            foreach (var frameworkId in new[] { "asp-net-core", "avalonia", "react" })
+            {
+                var recipe = recipes.FindById(frameworkId);
+                Assert.NotNull(recipe);
+                var prerequisitePanel = Regex.Match(
+                    composerPage,
+                    $"""<section data-composer-prerequisites="{frameworkId}" hidden>(.*?)</section>""",
+                    RegexOptions.Singleline);
+                Assert.True(prerequisitePanel.Success);
+                Assert.Contains("Windows : Non vérifié.", prerequisitePanel.Groups[1].Value, StringComparison.Ordinal);
+                Assert.Contains("macOS : Non vérifié.", prerequisitePanel.Groups[1].Value, StringComparison.Ordinal);
+                Assert.Contains("Linux : Non vérifié.", prerequisitePanel.Groups[1].Value, StringComparison.Ordinal);
+                var option = Regex.Match(composerPage, $"""<option value="{frameworkId}"[^>]+>""");
+                Assert.True(option.Success);
+                Assert.Contains("data-cli-generation=\"true\"", option.Value, StringComparison.Ordinal);
+                foreach (var requirement in recipe.RequiredTools)
+                {
+                    Assert.Contains(System.Net.WebUtility.HtmlEncode(requirement.Tool switch
+                    {
+                        RecipeTool.Dotnet => "SDK .NET",
+                        RecipeTool.Npm => "npm",
+                        RecipeTool.Git => "Git",
+                        RecipeTool.Node => "Node.js",
+                        _ => throw new ArgumentOutOfRangeException()
+                    }), prerequisitePanel.Groups[1].Value, StringComparison.Ordinal);
+                    foreach (var range in requirement.VersionRanges)
+                    {
+                        if (range.MinimumVersion is not null)
+                        {
+                            Assert.Contains(range.MinimumVersion, prerequisitePanel.Groups[1].Value, StringComparison.Ordinal);
+                        }
+
+                        if (range.MaximumVersion is not null)
+                        {
+                            Assert.Contains(range.MaximumVersion, prerequisitePanel.Groups[1].Value, StringComparison.Ordinal);
+                        }
+                    }
+                }
+            }
+
+            var vue = Regex.Match(composerPage, """<option value="vue"[^>]+>""");
+            Assert.True(vue.Success);
+            Assert.Contains("data-cli-generation=\"false\"", vue.Value, StringComparison.Ordinal);
         }
         finally
         {
@@ -253,7 +318,7 @@ public sealed class StaticSiteGeneratorTests
               "category": "Web",
               "description": {{escapedDescription}},
               "documentationUrl": "https://react.dev/",
-              "creationCommand": "npm create vite",
+              "creationCommand": "Commande déclarative non affichée",
               "supportLevel": {{escapedSupportLevel}}
             }]
             """;

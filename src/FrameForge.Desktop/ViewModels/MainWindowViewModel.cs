@@ -123,6 +123,7 @@ public partial class MainWindowViewModel : ObservableObject
     private const string HomePage = "Accueil";
     private const string ProjectsPage = "Projets";
     private const string DependenciesPage = "Dépendances";
+    private const string ToolsPage = "Outils";
     private const string DescriptionPage = "Décrire un projet";
     private const string CatalogPage = "Catalogue";
     private const string DetailPage = "Détail";
@@ -184,7 +185,8 @@ public partial class MainWindowViewModel : ObservableObject
         IProjectHistoryStore? projectHistoryStore = null,
         LocalProjectTemplateStore? projectTemplateStore = null,
         LocalEnvironmentDoctor? localEnvironmentDoctor = null,
-        LocalProjectEditorLauncher? projectEditorLauncher = null)
+        LocalProjectEditorLauncher? projectEditorLauncher = null,
+        LocalRuntimeManager? runtimeManager = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -225,6 +227,7 @@ public partial class MainWindowViewModel : ObservableObject
             projectEditorLauncher);
         DependenciesScreen = new DependenciesScreenViewModel(this);
         HomeScreen = new HomeScreenViewModel(this, localEnvironmentDoctor);
+        ToolsScreen = new ToolsScreenViewModel(this, localEnvironmentDoctor, runtimeManager);
         DescriptionScreen = new DescriptionScreenViewModel(this, catalog);
         CatalogScreen = new CatalogScreenViewModel(this, catalog);
         FrameworkPreviewPanel = new FrameworkPreviewPanelViewModel(this);
@@ -253,6 +256,8 @@ public partial class MainWindowViewModel : ObservableObject
     public ProjectsScreenViewModel ProjectsScreen { get; }
 
     public DependenciesScreenViewModel DependenciesScreen { get; }
+
+    public ToolsScreenViewModel ToolsScreen { get; }
 
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
@@ -350,6 +355,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsDependenciesPage => CurrentPage == DependenciesPage;
 
+    public bool IsToolsPage => CurrentPage == ToolsPage;
+
     public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
@@ -396,13 +403,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0);
 
-    public int SystemNavigationCount => ThemeOptions.Count > 0 ? 1 : 0;
+    public int SystemNavigationCount => 1 + (ThemeOptions.Count > 0 ? 1 : 0);
 
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage or DependenciesPage => "GÉRER",
+        ToolsPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
 
@@ -422,7 +430,8 @@ public partial class MainWindowViewModel : ObservableObject
         [
             new("Ouvrir : Accueil", "Page", "home", NavigateHomeCommand),
             new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand),
-            new("Ouvrir : Dépendances", "Page", "dependencies packages", NavigateToDependenciesCommand)
+            new("Ouvrir : Dépendances", "Page", "dependencies packages", NavigateToDependenciesCommand),
+            new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand)
         ]);
         if (HasCatalog)
         {
@@ -526,6 +535,12 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToDependencies()
     {
         NavigateToPage(DependenciesPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToTools()
+    {
+        NavigateToPage(ToolsPage);
     }
 
     [RelayCommand]
@@ -886,6 +901,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsHomePage));
         OnPropertyChanged(nameof(IsProjectsPage));
         OnPropertyChanged(nameof(IsDependenciesPage));
+        OnPropertyChanged(nameof(IsToolsPage));
         OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));

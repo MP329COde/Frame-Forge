@@ -132,6 +132,7 @@ public sealed class ProcessCommandResolverTests
     [Theory]
     [InlineData("fnm", "--version")]
     [InlineData("fnm", "list")]
+    [InlineData("fnm", "current")]
     [InlineData("uv", "--version")]
     [InlineData("uv", "python list --only-installed --no-python-downloads")]
     [InlineData("rustup", "--version")]
@@ -153,6 +154,7 @@ public sealed class ProcessCommandResolverTests
     [InlineData("uv", "self", "update")]
     [InlineData("rustup", "update")]
     [InlineData("rustup", "toolchain", "install", "stable")]
+    [InlineData("rustup", "toolchain", "install", "1.85.0-aarch64-apple-darwin", "--no-self-update")]
     public void RejectsVersionManagerMutationCommands(string executable, params string[] arguments)
     {
         Assert.Throws<ArgumentException>(() =>

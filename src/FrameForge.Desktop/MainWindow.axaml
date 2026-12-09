@@ -162,6 +162,13 @@
                 <TextBlock Grid.Column="1" Text="{Binding SystemNavigationCount}" Classes="caption muted"
                            IsVisible="{Binding IsSidebarExpanded}"/>
               </Grid>
+              <Button Classes="nav" Classes.nav-current="{Binding IsToolsPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Outils" Command="{Binding NavigateToToolsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}" Width="20" Height="20"/>
+                  <TextBlock Text="Outils" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
               <StackPanel Spacing="6" Margin="8,0" IsVisible="{Binding IsSidebarExpanded}">
                 <TextBlock Text="Apparence" Classes="caption muted"/>
                 <ComboBox ItemsSource="{Binding ThemeOptions}"
@@ -200,6 +207,8 @@
           <views:ProjectsView DataContext="{Binding ProjectsScreen}"/>
 
           <views:DependenciesView DataContext="{Binding DependenciesScreen}"/>
+
+          <views:ToolsView DataContext="{Binding ToolsScreen}"/>
 
           <views:HomeView DataContext="{Binding HomeScreen}"/>
 

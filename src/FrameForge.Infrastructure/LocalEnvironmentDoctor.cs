@@ -226,7 +226,7 @@ public sealed class LocalEnvironmentDoctor
         var inventoryResult = await commandRunner.RunAsync(manager, inventoryArguments, cancellationToken);
         var inventory = inventoryResult.Started && inventoryResult.ExitCode == 0
             ? formatInventory(inventoryResult.StandardOutput)
-            : "Liste locale indisponible.";
+            : $"Liste locale indisponible : {inventoryResult.GetFailureDetails($"échec de {manager} (code {inventoryResult.ExitCode?.ToString() ?? "inconnu"}).")}";
         return new LocalEnvironmentCheck(
             manager,
             "Gestionnaire local",
@@ -243,14 +243,16 @@ public sealed class LocalEnvironmentDoctor
             {
                 var match = VersionPattern.Match(line);
                 return match.Success
-                    ? $"{match.Groups[1].Value}{(line.Contains('*') ? " (active)" : string.Empty)}"
+                    ? match.Groups[1].Value
                     : null;
             })
             .Where(version => version is not null)
             .Distinct(StringComparer.Ordinal)
             .Take(12)
             .ToArray();
-        return versions.Length == 0 ? "aucune" : string.Join(", ", versions);
+        return versions.Length == 0
+            ? string.IsNullOrWhiteSpace(output) ? "aucune" : "sortie non reconnue"
+            : string.Join(", ", versions);
     }
 
     private static string FormatUvInterpreters(string output)
@@ -263,11 +265,18 @@ public sealed class LocalEnvironmentDoctor
             .Distinct(StringComparer.Ordinal)
             .Take(12)
             .ToArray();
-        return versions.Length == 0 ? "aucun" : string.Join(", ", versions);
+        return versions.Length == 0
+            ? string.IsNullOrWhiteSpace(output) ? "aucun" : "sortie non reconnue"
+            : string.Join(", ", versions);
     }
 
     private static string FormatRustupToolchains(string output)
     {
+        if (string.Equals(output.Trim(), "no installed toolchains", StringComparison.OrdinalIgnoreCase))
+        {
+            return "aucune";
+        }
+
         var toolchains = output
             .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim())
@@ -281,8 +290,15 @@ public sealed class LocalEnvironmentDoctor
                     return null;
                 }
 
+                var suffix = line[name.Length..].Trim();
+                if (suffix.Length > 0
+                    && suffix is not ("(active)" or "(default)" or "(active, default)" or "(default, active)"))
+                {
+                    return null;
+                }
+
                 var markers = new List<string>(2);
-                if (line.Contains("(active", StringComparison.Ordinal))
+                if (suffix.Contains("active", StringComparison.Ordinal))
                 {
                     markers.Add("active");
                 }
@@ -297,7 +313,9 @@ public sealed class LocalEnvironmentDoctor
             .Where(toolchain => toolchain is not null)
             .Distinct(StringComparer.Ordinal)
             .ToArray();
-        return toolchains.Length == 0 ? "aucune" : string.Join(", ", toolchains);
+        return toolchains.Length == 0
+            ? string.IsNullOrWhiteSpace(output) ? "aucune" : "sortie non reconnue"
+            : string.Join(", ", toolchains);
     }
 
     private static LocalEnvironmentCheck CreateVersionCheck(
@@ -409,6 +427,8 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
 
     private readonly TimeSpan commandTimeout;
     private readonly Func<Process, CancellationToken, Task> waitForExitAsync;
+    private readonly Func<string, IReadOnlyList<string>, ProcessCommand> resolveCommand;
+    private readonly bool isRuntimeMutation;
 
     public LocalDiagnosticCommandRunner()
         : this(CommandTimeout)
@@ -424,6 +444,15 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
     internal LocalDiagnosticCommandRunner(
         TimeSpan commandTimeout,
         Func<Process, CancellationToken, Task> waitForExitAsync)
+        : this(commandTimeout, waitForExitAsync, ProcessCommandResolver.Resolve, false)
+    {
+    }
+
+    internal LocalDiagnosticCommandRunner(
+        TimeSpan commandTimeout,
+        Func<Process, CancellationToken, Task> waitForExitAsync,
+        Func<string, IReadOnlyList<string>, ProcessCommand> resolveCommand,
+        bool isRuntimeMutation)
     {
         if (commandTimeout <= TimeSpan.Zero)
         {
@@ -431,8 +460,11 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
         }
 
         ArgumentNullException.ThrowIfNull(waitForExitAsync);
+        ArgumentNullException.ThrowIfNull(resolveCommand);
         this.commandTimeout = commandTimeout;
         this.waitForExitAsync = waitForExitAsync;
+        this.resolveCommand = resolveCommand;
+        this.isRuntimeMutation = isRuntimeMutation;
     }
 
     public async Task<DiagnosticCommandResult> RunAsync(
@@ -444,7 +476,7 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
         ProcessCommand command;
         try
         {
-            command = ProcessCommandResolver.Resolve(executable, arguments);
+            command = resolveCommand(executable, arguments);
         }
         catch (FileNotFoundException exception)
         {
@@ -459,6 +491,16 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
             RedirectStandardError = true,
             CreateNoWindow = true
         };
+        startInfo.Environment["NO_COLOR"] = "1";
+        if (executable == "rustup")
+        {
+            startInfo.Environment["RUSTUP_AUTO_INSTALL"] = "0";
+        }
+
+        if (isRuntimeMutation && executable == "fnm")
+        {
+            startInfo.Environment.Remove("FNM_COREPACK_ENABLED");
+        }
         foreach (var argument in command.Arguments)
         {
             startInfo.ArgumentList.Add(argument);
@@ -484,23 +526,34 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
                 null,
                 string.Empty,
                 string.Empty,
-                $"{executable} est introuvable.");
+                $"Impossible de démarrer {executable} : {exception.Message}");
         }
 
-        var outputTask = ReadBoundedAsync(process.StandardOutput, MaximumOutputCharacters);
-        var errorTask = ReadBoundedAsync(process.StandardError, MaximumOutputCharacters);
         using var timeoutSource = new CancellationTokenSource(commandTimeout);
         using var linkedSource = CancellationTokenSource.CreateLinkedTokenSource(
             cancellationToken,
             timeoutSource.Token);
+        var outputTask = ReadBoundedAsync(process.StandardOutput, MaximumOutputCharacters, linkedSource.Token);
+        var errorTask = ReadBoundedAsync(process.StandardError, MaximumOutputCharacters, linkedSource.Token);
         try
         {
             await waitForExitAsync(process, linkedSource.Token);
+            await Task.WhenAll(outputTask, errorTask).WaitAsync(linkedSource.Token);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             StopProcess(process);
             await Task.WhenAll(outputTask, errorTask);
+            if (isRuntimeMutation)
+            {
+                return new DiagnosticCommandResult(
+                    false,
+                    null,
+                    outputTask.Result,
+                    errorTask.Result,
+                    "Opération interrompue.");
+            }
+
             throw;
         }
         catch (OperationCanceledException) when (timeoutSource.IsCancellationRequested)
@@ -523,24 +576,33 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
             string.Empty);
     }
 
-    private static async Task<string> ReadBoundedAsync(StreamReader reader, int maximumCharacters)
+    private static async Task<string> ReadBoundedAsync(
+        StreamReader reader,
+        int maximumCharacters,
+        CancellationToken cancellationToken)
     {
         var output = new StringBuilder(Math.Min(maximumCharacters, 4096));
         var buffer = new char[4096];
         var truncated = false;
-        int charactersRead;
-        while ((charactersRead = await reader.ReadAsync(buffer.AsMemory())) > 0)
+        try
         {
-            var remaining = maximumCharacters - output.Length;
-            if (remaining > 0)
+            int charactersRead;
+            while ((charactersRead = await reader.ReadAsync(buffer.AsMemory(), cancellationToken)) > 0)
             {
-                output.Append(buffer, 0, Math.Min(remaining, charactersRead));
-            }
+                var remaining = maximumCharacters - output.Length;
+                if (remaining > 0)
+                {
+                    output.Append(buffer, 0, Math.Min(remaining, charactersRead));
+                }
 
-            if (charactersRead > remaining)
-            {
-                truncated = true;
+                if (charactersRead > remaining)
+                {
+                    truncated = true;
+                }
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
         }
 
         if (truncated)

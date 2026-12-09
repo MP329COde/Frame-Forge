@@ -236,22 +236,45 @@ public static class StaticSiteGenerator
             """;
     }
 
-    private static string FrameworkPage(FrameworkDefinition framework) => $"""
-        <section class="page-heading">
-          <a class="text-link" href="../../catalogue/">← Retour au catalogue</a>
-          <p class="eyebrow">{Encode(framework.Language)} · {Encode(framework.Category)}</p>
-          <h1>{Encode(framework.Name)}</h1>
-          <span class="badge">{Encode(FormatSupport(framework.SupportLevel))}</span>
-        </section>
-        <section class="content-panel">
-          <h2>À propos</h2>
-          <p>{Encode(framework.Description)}</p>
-          <h2>Commande officielle</h2>
-          <pre><code>{Encode(framework.CreationCommand)}</code></pre>
-          <p class="notice compact">Une commande officielle est une référence, pas une recette vérifiée par FrameForge.</p>
-          <a class="button" href="{Encode(framework.DocumentationUrl)}" target="_blank" rel="noopener noreferrer">Documentation officielle ↗</a>
-        </section>
-        """;
+    private static string FrameworkPage(FrameworkDefinition framework)
+    {
+        var recipe = RecipeCatalog.LoadEmbedded().FindById(framework.Id);
+        var prerequisites = framework.Prerequisites
+            .Select(prerequisite => $"<li>Prérequis du catalogue : {Encode(prerequisite)} — Non vérifié.</li>")
+            .Concat(recipe?.RequiredTools.Select(FormatToolRequirement)
+                .Select(requirement => $"<li>Outil requis par la recette : {Encode(requirement)} — Non vérifié.</li>")
+                ?? []);
+        var prerequisiteList = string.Join(Environment.NewLine, prerequisites);
+        if (string.IsNullOrEmpty(prerequisiteList))
+        {
+            prerequisiteList = "<li>Non vérifié — aucun prérequis déclaratif disponible.</li>";
+        }
+
+        var creationAction = framework.SupportLevel != FrameworkSupportLevel.Reference
+            && recipe is not null
+            && string.Equals(recipe.FrameworkId, framework.Id, StringComparison.OrdinalIgnoreCase)
+            && (recipe.Generator is DotnetTemplateGenerator or CreateViteGenerator)
+                ? """<a class="button" href="../../composer/">Composer une commande FrameForge</a>"""
+                : "<p>Commande de création : Non vérifié — aucune recette Core prise en charge.</p>";
+        return $"""
+            <section class="page-heading">
+              <a class="text-link" href="../../catalogue/">← Retour au catalogue</a>
+              <p class="eyebrow">{Encode(framework.Language)} · {Encode(framework.Category)}</p>
+              <h1>{Encode(framework.Name)}</h1>
+              <span class="badge">{Encode(FormatSupport(framework.SupportLevel))}</span>
+            </section>
+            <section class="content-panel">
+              <h2>À propos</h2>
+              <p>{Encode(framework.Description)}</p>
+              <h2>Prérequis déclarés</h2>
+              <ul>{prerequisiteList}</ul>
+              <p class="notice compact">Vérification et compatibilité par système : Non vérifié. Le contrat Core ne déclare pas les prérequis par système.</p>
+              <h2>Commande de création</h2>
+              {creationAction}
+              <a class="button" href="{Encode(framework.DocumentationUrl)}" target="_blank" rel="noopener noreferrer">Documentation officielle ↗</a>
+            </section>
+            """;
+    }
 
     private static string ComposerPage(FrameworkCatalog catalog)
     {
@@ -261,11 +284,56 @@ public static class StaticSiteGenerator
             Environment.NewLine,
             catalog.Frameworks
                 .OrderBy(item => item.Name, StringComparer.CurrentCulture)
-                .Select(framework => $"""
-                    <option value="{Encode(framework.Id)}"
-                            data-support="{Encode(framework.SupportLevel.ToString())}"
-                            data-command="{Encode(framework.CreationCommand)}">{Encode(framework.Name)} — {Encode(FormatSupport(framework.SupportLevel))}</option>
-                    """));
+                .Select(framework =>
+                {
+                    var recipe = recipes.FindById(framework.Id);
+                    var supportsCliGeneration = framework.SupportLevel != FrameworkSupportLevel.Reference
+                        && recipe is not null
+                        && string.Equals(recipe.FrameworkId, framework.Id, StringComparison.OrdinalIgnoreCase)
+                        && (recipe.Generator is DotnetTemplateGenerator or CreateViteGenerator);
+                    var requiresNetwork = recipe is not null
+                        && (recipe.Generator is CreateViteGenerator
+                            || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)
+                            || recipe.Steps.OfType<AddPackageReferenceRecipeStep>()
+                                .Any(step => step.Manager == RecipePackageManager.Npm));
+                    return $"""
+                        <option value="{Encode(framework.Id)}"
+                                data-support="{Encode(framework.SupportLevel.ToString())}"
+                                data-cli-generation="{supportsCliGeneration.ToString().ToLowerInvariant()}"
+                                data-requires-network="{requiresNetwork.ToString().ToLowerInvariant()}">{Encode(framework.Name)} — {Encode(FormatSupport(framework.SupportLevel))}</option>
+                        """;
+                }));
+        var prerequisitePanels = string.Join(
+            Environment.NewLine,
+            catalog.Frameworks.Select(framework =>
+            {
+                var recipe = recipes.FindById(framework.Id);
+                var declaredPrerequisites = framework.Prerequisites
+                    .Select(prerequisite => $"Prérequis du catalogue : {Encode(prerequisite)} — Non vérifié.")
+                    .Concat(recipe?.RequiredTools.Select(FormatToolRequirement)
+                        .Select(requirement => $"Outil requis par la recette : {Encode(requirement)} — Non vérifié.")
+                        ?? []);
+                var prerequisiteItems = string.Join(
+                    Environment.NewLine,
+                    declaredPrerequisites.Select(prerequisite => $"<li>{prerequisite}</li>"));
+                if (string.IsNullOrEmpty(prerequisiteItems))
+                {
+                    prerequisiteItems = "<li>Non vérifié — aucun prérequis déclaratif disponible.</li>";
+                }
+
+                return $"""
+                    <section data-composer-prerequisites="{Encode(framework.Id)}" hidden>
+                      <h2>Prérequis déclarés — {Encode(framework.Name)}</h2>
+                      <ul>{prerequisiteItems}</ul>
+                      <p class="support-note">Disponibilité et compatibilité par système : Non vérifié. Le contrat Core ne déclare pas de prérequis par système.</p>
+                      <ul class="support-note">
+                        <li>Windows : Non vérifié.</li>
+                        <li>macOS : Non vérifié.</li>
+                        <li>Linux : Non vérifié.</li>
+                      </ul>
+                    </section>
+                    """;
+            }));
         var moduleGroups = string.Join(
             Environment.NewLine,
             catalog.Frameworks.Select(framework =>
@@ -282,6 +350,10 @@ public static class StaticSiteGenerator
                     .Where(module => module.SupportedFrameworkIds.Contains(framework.Id, StringComparer.OrdinalIgnoreCase))
                     .OrderBy(module => module.Name, StringComparer.CurrentCulture)
                     .ToArray();
+                var networkModules = compatible
+                    .Where(module => recipe.Generator is CreateViteGenerator
+                        && module.Operations.Any(operation => operation.Kind == ModuleOperationKind.AddPackageReference))
+                    .Select(module => module.Id);
                 var baseline = ModuleDependencyResolver.Resolve(modules.Modules, framework.Id, recipe.Modules);
                 var options = compatible.Select(module =>
                 {
@@ -307,7 +379,8 @@ public static class StaticSiteGenerator
                         """;
                 });
                 return $"""
-                    <fieldset data-module-group="{Encode(framework.Id)}" data-baseline="{Encode(JsonSerializer.Serialize(baseline))}" hidden>
+                    <fieldset data-module-group="{Encode(framework.Id)}" data-baseline="{Encode(JsonSerializer.Serialize(baseline))}"
+                              data-network-modules="{Encode(JsonSerializer.Serialize(networkModules))}" hidden>
                       <legend>Modules compatibles</legend>
                       {string.Join(Environment.NewLine, options)}
                       {(compatible.Length == 0 ? "<p>Aucun module compatible dans le catalogue.</p>" : string.Empty)}
@@ -330,31 +403,63 @@ public static class StaticSiteGenerator
               </label>
               <label>Système
                 <select name="system" data-composer-system>
-                  <option value="macos">macOS / Linux (shell)</option>
+                  <option value="macos">macOS (shell POSIX)</option>
+                  <option value="linux">Linux (shell POSIX)</option>
                   <option value="windows">Windows (PowerShell)</option>
                 </select>
               </label>
               <label>Nom du projet
-                <input name="name" data-composer-name value="demo" pattern="[A-Za-z][A-Za-z0-9._-]&#123;0,63&#125;" required>
+                <input name="name" data-composer-name pattern="[A-Za-z][A-Za-z0-9._-]&#123;0,63&#125;" required>
               </label>
               <label>Dossier parent
                 <input name="directory" data-composer-directory value="." required>
               </label>
+              <div data-composer-prerequisites-list>{prerequisitePanels}</div>
+              <p class="notice compact" data-composer-os-status aria-live="polite"></p>
               {moduleGroups}
               <p data-composer-modules-message aria-live="polite"></p>
               <label class="checkbox" data-network-option hidden>
                 <input type="checkbox" data-composer-network>
-                Autoriser explicitement le téléchargement de create-vite@9.4.0 depuis npm.
+                Autoriser explicitement les accès réseau déclarés par la recette.
               </label>
               <p class="notice compact" data-composer-message aria-live="polite">Vérifiez les prérequis affichés avant d'exécuter la commande.</p>
               <div class="command-output">
-                <label for="generated-command">Commande à vérifier</label>
+                <label for="generated-command">Commande CLI générée (exécution par système : Non vérifié)</label>
                 <pre><code id="generated-command" data-composer-output></code></pre>
                 <button class="button" type="button" data-composer-copy disabled>Copier la commande</button>
               </div>
               <p class="support-note" data-composer-storage aria-live="polite">Vos choix sont conservés uniquement en local dans votre navigateur.</p>
             </form>
             """;
+    }
+
+    private static string FormatToolRequirement(RecipeToolRequirement requirement)
+    {
+        var toolName = requirement.Tool switch
+        {
+            RecipeTool.Dotnet => "SDK .NET",
+            RecipeTool.Npm => "npm",
+            RecipeTool.Git => "Git",
+            RecipeTool.Node => "Node.js",
+            _ => throw new ArgumentOutOfRangeException(nameof(requirement), requirement.Tool, null)
+        };
+        if (requirement.VersionRanges.Count == 0)
+        {
+            return $"{toolName} (version non déclarée)";
+        }
+
+        var ranges = requirement.VersionRanges.Select(range =>
+        {
+            var minimum = range.MinimumVersion is null
+                ? null
+                : $"{(range.IncludeMinimum ? ">=" : ">")} {range.MinimumVersion}";
+            var maximum = range.MaximumVersion is null
+                ? null
+                : $"{(range.IncludeMaximum ? "<=" : "<")} {range.MaximumVersion}";
+            var bounds = string.Join(" et ", new[] { minimum, maximum }.Where(bound => bound is not null));
+            return string.IsNullOrEmpty(bounds) ? "plage non déclarée" : bounds;
+        });
+        return $"{toolName} : {string.Join(" ou ", ranges)}";
     }
 
     private const string DocumentationPage = """
@@ -502,8 +607,10 @@ public static class StaticSiteGenerator
         if (form) {
           const framework = form.querySelector("[data-composer-framework]");
           const system = form.querySelector("[data-composer-system]");
+          const systemStatus = form.querySelector("[data-composer-os-status]");
           const name = form.querySelector("[data-composer-name]");
           const directory = form.querySelector("[data-composer-directory]");
+          const prerequisitePanels = [...form.querySelectorAll("[data-composer-prerequisites]")];
           const groups = [...form.querySelectorAll("[data-module-group]")];
           const moduleInputs = [...form.querySelectorAll("[data-composer-module]")];
           const modulesMessage = form.querySelector("[data-composer-modules-message]");
@@ -518,7 +625,7 @@ public static class StaticSiteGenerator
             const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
             if (saved && typeof saved === "object") {
               if (typeof saved.framework === "string" && [...framework.options].some(option => option.value === saved.framework)) framework.value = saved.framework;
-              if (saved.system === "windows" || saved.system === "macos") system.value = saved.system;
+              if (saved.system === "windows" || saved.system === "macos" || saved.system === "linux") system.value = saved.system;
               if (typeof saved.name === "string") name.value = saved.name;
               if (typeof saved.directory === "string") directory.value = saved.directory;
               if (typeof saved.allowNetwork === "boolean") allowNetwork.checked = saved.allowNetwork;
@@ -557,6 +664,11 @@ public static class StaticSiteGenerator
             const selected = framework.selectedOptions[0];
             const isReference = selected.dataset.support === "Reference";
             const group = groups.find(item => item.dataset.moduleGroup === selected.value);
+            const systemName = { windows: "Windows", macos: "macOS", linux: "Linux" }[system.value] || "Système";
+            systemStatus.textContent = `${systemName} : Non vérifié — le contrat Core ne déclare pas de prérequis propres à ce système.`;
+            for (const panel of prerequisitePanels) {
+              panel.hidden = panel.dataset.composerPrerequisites !== selected.value;
+            }
             for (const item of groups) {
               item.hidden = item !== group || isReference;
               if (item !== group || isReference) {
@@ -567,21 +679,15 @@ public static class StaticSiteGenerator
               ? [...group.querySelectorAll("[data-composer-module]")].filter(input => input.checked)
               : [];
             modulesMessage.textContent = "";
-            const requiresNetwork = selected.value === "react";
+            const requiresNetwork = selected.dataset.requiresNetwork === "true";
             networkOption.hidden = !requiresNetwork;
             message.textContent = requiresNetwork
-              ? "React nécessite Node.js, npm et un accès réseau autorisé explicitement pour télécharger create-vite@9.4.0."
+              ? "La recette déclare un accès réseau ; autorisez-le explicitement avant de générer la commande."
               : "Vérifiez les prérequis affichés avant d'exécuter la commande.";
-            if (isReference) {
-              output.textContent = selected.dataset.command;
-              copy.disabled = false;
-              message.textContent = "Fiche de référence : seule la commande officielle est affichée, sans recette FrameForge.";
-              return;
-            }
-            if (!group) {
+            if (isReference || selected.dataset.cliGeneration !== "true" || !group) {
               output.textContent = "";
               copy.disabled = true;
-              message.textContent = "Aucune recette FrameForge disponible pour ce framework.";
+              message.textContent = "Non vérifié — aucune commande de création FrameForge générable depuis une recette Core prise en charge.";
               return;
             }
             const baseline = JSON.parse(group.dataset.baseline);
@@ -626,6 +732,18 @@ public static class StaticSiteGenerator
               copy.disabled = true;
               return;
             }
+            const selectedModuleIds = new Set(resolutions.flatMap(resolution =>
+              resolution.ResolvedModules.map(module => module.Id)));
+            const networkModules = JSON.parse(group.dataset.networkModules || "[]");
+            const moduleRequiresNetwork = networkModules.some(id => selectedModuleIds.has(id));
+            const commandRequiresNetwork = requiresNetwork || moduleRequiresNetwork;
+            networkOption.hidden = !commandRequiresNetwork;
+            if (commandRequiresNetwork && !allowNetwork.checked) {
+              output.textContent = "";
+              copy.disabled = true;
+              message.textContent = "La recette ou un module déclaré nécessite un accès réseau ; autorisez-le explicitement.";
+              return;
+            }
             const windows = system.value === "windows";
             const args = [
               "run",
@@ -640,7 +758,7 @@ public static class StaticSiteGenerator
               quote(directory.value.trim() || ".", windows)
             ];
             if (chosen.length) args.push("--with", quote(chosen.map(input => input.value).join(","), windows));
-            if (requiresNetwork) args.push("--allow-network");
+            if (commandRequiresNetwork) args.push("--allow-network");
             output.textContent = ["dotnet", ...args].join(" ");
             copy.disabled = false;
           };

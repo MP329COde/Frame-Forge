@@ -210,7 +210,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Outils
 - [x] **TOOL-01** Détection locale des versions de .NET, Node.js, npm, Python, Git, Docker et Podman ; commandes fixes, sorties bornées et délais limités.
 - [x] **TOOL-02** Intégration locale en lecture seule de fnm, uv et rustup : versions des gestionnaires et inventaires des runtimes/toolchains installés, commandes fixes, sorties bornées, sans accès réseau ni mutation ; l'écran de gestion reste TOOL-03.
-- [ ] **TOOL-03** Écran : version active, installer, mettre à jour, désinstaller avec confirmation.
+- [ ] **TOOL-03** Écran : version active, installer, mettre à jour, désinstaller avec confirmation. **BLOQUÉ :** l’écran permet les installations/mises à jour exactes confirmées pour fnm, uv et rustup, et les désinstallations fnm/rustup ; uv est volontairement exclu de la désinstallation, car son inventaire ne permet pas d’établir qu’un interpréteur n’est actif dans aucun projet ou processus.
 - [x] **TOOL-04** Exclure Go, JDK, kubectl, pnpm, Flutter et Terraform : ils apparaissent dans la maquette mais pas dans la liste des outils du cahier des charges (`instruction.txt`, outils §12).
 
 ### Services
@@ -292,7 +292,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P2 — Site statique
 
 - [x] **SITE-01** Compositeur : choix des modules réellement compatibles issus du catalogue, résolution des dépendances/conflits et ajout de `--with` à la commande affichée.
-- [ ] **SITE-02** Prérequis par framework et par système ; commandes vérifiées pour chacun.
+- [ ] **SITE-02** Prérequis par framework et par système ; commandes vérifiées pour chacun. **BLOQUÉ :** le site expose les prérequis déclarés dans le catalogue et les recettes, mais le contrat Core ne les décrit pas par système ; les commandes PowerShell/POSIX sont testées comme chaînes, pas exécutées sur Windows, macOS et Linux.
 - [ ] **SITE-03** Retirer les identifiants `react` codés en dur dans le script : lire les données de recette.
 - [ ] **SITE-04** Fiches : cas d'usage, points forts, limites.
 - [ ] **SITE-05** Filtre par langage.

@@ -44,7 +44,8 @@ public sealed class LocalEnvironmentDoctorTests
         AssertCheck("Git", true, false, "2.50.1.windows.1");
         AssertCheck("Docker", true, false, "28.3.3");
         AssertCheck("Podman", true, false, "5.5.2");
-        AssertCheck("fnm", true, false, "22.11.0 (active), 20.18.1");
+        AssertCheck("fnm", true, false, "22.11.0, 20.18.1");
+        Assert.DoesNotContain("active", diagnostic.Checks.Single(check => check.Name == "fnm").Details);
         AssertCheck("uv", true, false, "3.13.18, 3.12.16");
         AssertCheck("rustup", true, false, "stable-aarch64-apple-darwin (active, default)");
         Assert.DoesNotContain("\u001b", diagnostic.Checks.Single(check => check.Name == "rustup").Details, StringComparison.Ordinal);
@@ -133,6 +134,33 @@ public sealed class LocalEnvironmentDoctorTests
         Assert.Contains("non reconnue", diagnostic.Checks.Single(check => check.Name == "Node.js").Details);
         Assert.Contains("python failed", diagnostic.Checks.Single(check => check.Name == "Python").Details);
         Assert.Contains("daemon not contacted", diagnostic.Checks.Single(check => check.Name == "Docker").Details);
+    }
+
+    [Fact]
+    public async Task CheckAsync_ReportsInventoryFailureAndUnrecognizedOutput()
+    {
+        var missing = new DiagnosticCommandResult(false, null, "", "", "introuvable");
+        var runner = new FakeCommandRunner(
+            ("dotnet --list-sdks", missing),
+            ("node --version", missing),
+            ("npm --version", missing),
+            ("python3 --version", missing),
+            ("python --version", missing),
+            ("git --version", missing),
+            ("docker --version", missing),
+            ("podman --version", missing),
+            ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm 1.38.1", "", "")),
+            ("fnm list", new DiagnosticCommandResult(true, 1, "", "accès refusé", "")),
+            ("uv --version", new DiagnosticCommandResult(true, 0, "uv 0.11.28", "", "")),
+            ("uv python list --only-installed --no-python-downloads", new DiagnosticCommandResult(true, 0, "format inconnu", "", "")),
+            ("rustup --version", new DiagnosticCommandResult(true, 0, "rustup 1.29.0", "", "")),
+            ("rustup toolchain list", new DiagnosticCommandResult(true, 0, "no installed toolchains", "", "")));
+
+        var diagnostic = await new LocalEnvironmentDoctor(runner).CheckAsync();
+
+        Assert.Contains("accès refusé", diagnostic.Checks.Single(check => check.Name == "fnm").Details);
+        Assert.Contains("sortie non reconnue", diagnostic.Checks.Single(check => check.Name == "uv").Details);
+        Assert.EndsWith(" : aucune", diagnostic.Checks.Single(check => check.Name == "rustup").Details);
     }
 
     [Fact]
