@@ -83,6 +83,7 @@ public sealed class LocalProjectGenerator
         try
         {
             Directory.CreateDirectory(plan.StagingPath);
+            GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
             {
                 File.Copy(
@@ -92,8 +93,10 @@ public sealed class LocalProjectGenerator
             }
 
             var (standardOutput, standardError) = await RunTemplateAsync(plan, progress, cancellationToken);
+            GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             foreach (var packageStep in plan.RecipeSteps.OfType<AddPackageReferenceRecipeStep>())
             {
+                GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
                 var command = RecipePackageManagerCommandBuilder.Build(packageStep, plan.ProjectName);
                 var packageOutput = await RunDeclaredCommandAsync(
                     command.Executable,
@@ -104,6 +107,7 @@ public sealed class LocalProjectGenerator
                     cancellationToken);
                 standardOutput += packageOutput.StandardOutput;
                 standardError += packageOutput.StandardError;
+                GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             }
 
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
@@ -112,7 +116,7 @@ public sealed class LocalProjectGenerator
             }
 
             var missingFiles = plan.ExpectedFiles
-                .Where(file => !File.Exists(Path.Combine(plan.StagingPath, file)))
+                .Where(file => !File.Exists(GenerationPathGuard.ResolveContainedPath(plan.StagingPath, file)))
                 .ToArray();
             if (missingFiles.Length > 0)
             {
@@ -151,9 +155,17 @@ public sealed class LocalProjectGenerator
             await ApplyStructuredXmlStepsAsync(plan, cancellationToken);
             await ApplyStructuredYamlStepsAsync(plan, cancellationToken);
             await ApplyStructuredTomlStepsAsync(plan, cancellationToken);
+            GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
+            var manifestPath = GenerationPathGuard.ResolveContainedPath(plan.StagingPath, "frameforge.json");
+            if (EntryExists(manifestPath))
+            {
+                throw new IOException($"Le manifeste existe déjà et ne sera pas écrasé : {manifestPath}");
+            }
+
             await WriteManifestAsync(plan, cancellationToken);
             foreach (var _ in plan.RecipeSteps.OfType<InitializeGitRecipeStep>())
             {
+                GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
                 await RunDeclaredCommandAsync(
                     "git",
                     ["init"],
@@ -161,8 +173,10 @@ public sealed class LocalProjectGenerator
                     requiresNetwork: false,
                     progress,
                     cancellationToken);
+                GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             }
 
+            GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
             Directory.Move(plan.StagingPath, plan.TargetPath);

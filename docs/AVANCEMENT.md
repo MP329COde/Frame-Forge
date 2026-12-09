@@ -26,6 +26,7 @@ Mis à jour le 9 décembre 2026.
 - EXEC-07 est livré : l'étape lance `git init` sans shell dans le dossier temporaire, après la génération des fichiers. Le plan montre la commande; le dépôt `.git` est vérifié sans créer de commit.
 - EXEC-08 est livré : `frameforge.json` reçoit la version réelle de la recette, les IDs des modules planifiés et uniquement les valeurs non secrètes fournies.
 - SEC-01 est livré : `ProcessCommandResolver` limite les lancements à `dotnet`, `npm`, `git` et `node`, avec vecteurs d'arguments autorisés, tailles bornées et rejet des caractères de contrôle. Doctor et aperçu React ont été exercés sans lancement du générateur.
+- SEC-02 est livré : `GenerationPathGuard` garantit le confinement lexical des chemins attendus et refuse les liens symboliques/points de réanalyse dans l'arbre temporaire après les processus externes et avant les étapes suivantes. Le manifeste existant n'est jamais écrasé.
 
 ## Environnement et décisions
 
@@ -41,7 +42,7 @@ Mis à jour le 9 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-restore --verbosity minimal` : réussi, 193 tests (91 Core, 22 infrastructure, 67 desktop, 5 site, 8 serveur).
+- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 195 tests (91 Core, 24 infrastructure, 67 desktop, 5 site, 8 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` et les trois fichiers `catalog/recipes/*.json` : syntaxe JSON valide ; les recettes chargées passent les validations du schéma strict.
 - `python3 -m json.tool catalog/schema/module.schema.json` : schéma de module JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
@@ -73,4 +74,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par SEC-02 ; BUG-01 attend une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par SEC-03 ; BUG-01 attend une exécution réelle sur Windows.
