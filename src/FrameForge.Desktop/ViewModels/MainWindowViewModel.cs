@@ -132,6 +132,7 @@ public partial class MainWindowViewModel : ObservableObject
     private const string ComparePage = "Comparer";
     private const string NewProjectPage = "Nouveau projet";
     private const string TemplatesPage = "Modèles";
+    private const string FrameworkDraftPage = "Nouveau framework";
 
     private readonly FrameworkCatalog? catalog;
     private readonly LocalPreferencesStore? preferencesStore;
@@ -240,6 +241,7 @@ public partial class MainWindowViewModel : ObservableObject
         CompareScreen = new CompareScreenViewModel(this, catalog);
         NewProjectScreen = new NewProjectScreenViewModel(this, projectGenerationService, AvailableTemplates);
         TemplatesScreen = new TemplatesScreenViewModel(this, projectTemplateStore);
+        FrameworkDraftScreen = new FrameworkDraftScreenViewModel(this);
         if (preferences is not null)
         {
             if (ThemeOptions.Contains(preferences.Theme, StringComparer.Ordinal))
@@ -268,6 +270,8 @@ public partial class MainWindowViewModel : ObservableObject
     public DiagnosticsScreenViewModel DiagnosticsScreen { get; }
 
     public TemplatesScreenViewModel TemplatesScreen { get; }
+
+    public FrameworkDraftScreenViewModel FrameworkDraftScreen { get; }
 
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
@@ -373,6 +377,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsTemplatesPage => CurrentPage == TemplatesPage;
 
+    public bool IsFrameworkDraftPage => CurrentPage == FrameworkDraftPage;
+
     public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
@@ -415,7 +421,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
-    public int CreateNavigationCount => 1 + (HasCatalog ? 1 : 0) + (HasProjectTemplates ? 1 : 0);
+    public int CreateNavigationCount => 2 + (HasCatalog ? 1 : 0) + (HasProjectTemplates ? 1 : 0);
 
     public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
 
@@ -423,7 +429,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string CurrentPageSection => CurrentPage switch
     {
-        HomePage or DescriptionPage or NewProjectPage => "CRÉER",
+        HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage or DependenciesPage or TemplatesPage => "GÉRER",
         ToolsPage or DiagnosticsPage => "SYSTÈME",
@@ -448,7 +454,8 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand),
             new("Ouvrir : Dépendances", "Page", "dependencies packages", NavigateToDependenciesCommand),
             new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand),
-            new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand)
+            new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand),
+            new("Ouvrir : Nouveau framework", "Page", "create define custom framework identity", NavigateToFrameworkDraftCommand)
         ]);
         if (HasTemplateStore)
         {
@@ -578,6 +585,12 @@ public partial class MainWindowViewModel : ObservableObject
         {
             NavigateToPage(TemplatesPage);
         }
+    }
+
+    [RelayCommand]
+    private void NavigateToFrameworkDraft()
+    {
+        NavigateToPage(FrameworkDraftPage);
     }
 
     [RelayCommand]
@@ -956,6 +969,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsToolsPage));
         OnPropertyChanged(nameof(IsDiagnosticsPage));
         OnPropertyChanged(nameof(IsTemplatesPage));
+        OnPropertyChanged(nameof(IsFrameworkDraftPage));
         OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));

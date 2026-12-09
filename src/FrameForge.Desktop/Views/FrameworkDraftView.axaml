@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.FrameworkDraftView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Brouillon — identité uniquement" Classes="section-title"/>
+        <TextBlock Text="Ce brouillon reste en mémoire pendant cette session. Il recueille uniquement le nom, la description et le langage ; aucun fichier, contenu ou modèle n’est créé ni enregistré."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Text="L’ajout de fichiers, l’éditeur de contenu et de variables, la validation, l’enregistrement, l’export et l’intégration au catalogue viendront dans des étapes ultérieures."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Identité du framework" Classes="section-title"/>
+
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Nom"/>
+          <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumNameLength}"
+                   PlaceholderText="Exemple : Mon framework"
+                   AutomationProperties.Name="Nom du framework"/>
+          <TextBlock Text="{Binding NameError}" Classes="caption muted" IsVisible="{Binding HasNameError}"/>
+        </StackPanel>
+
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Description"/>
+          <TextBox Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   AcceptsReturn="True" TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumDescriptionLength}"
+                   PlaceholderText="À quoi sert ce framework ?"
+                   AutomationProperties.Name="Description du framework"/>
+          <TextBlock Text="{Binding DescriptionError}" Classes="caption muted"
+                     IsVisible="{Binding HasDescriptionError}"/>
+        </StackPanel>
+
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Langage"/>
+          <TextBox Text="{Binding Language, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumLanguageLength}"
+                   PlaceholderText="Exemple : C#, TypeScript, Python"
+                   AutomationProperties.Name="Langage du framework"/>
+          <TextBlock Text="{Binding LanguageError}" Classes="caption muted"
+                     IsVisible="{Binding HasLanguageError}"/>
+        </StackPanel>
+
+        <TextBlock Text="{Binding IdentityStatus}" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

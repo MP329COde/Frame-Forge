@@ -234,7 +234,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **TPL-04** Importer / exporter des modèles JSON validés via les sélecteurs natifs ; refuser les collisions sans écraser un fichier.
 
 ### Nouveau framework
-- [ ] **BLD-01** Identité : nom, description, langage.
+- [x] **BLD-01** Brouillon d’identité Desktop : nom, description et langage, avec validation locale des champs ; aucun enregistrement, fichier ou ajout au catalogue.
 - [ ] **BLD-02** Fichiers : ajouter, retirer, ordonner, avec validation des chemins.
 - [ ] **BLD-03** Éditeur de contenu, variables et aperçu.
 - [ ] **BLD-04** Valider, enregistrer et exporter comme recette.

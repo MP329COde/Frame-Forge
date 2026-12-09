@@ -105,6 +105,14 @@
                   <TextBlock Text="Nouveau projet" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsFrameworkDraftPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Nouveau framework"
+                      Command="{Binding NavigateToFrameworkDraftCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}"/>
+                  <TextBlock Text="Nouveau framework" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
 
             <StackPanel Spacing="{StaticResource Gap2}">
@@ -242,6 +250,8 @@
           <views:DescriptionView DataContext="{Binding DescriptionScreen}"/>
 
           <views:NewProjectView DataContext="{Binding NewProjectScreen}"/>
+
+          <views:FrameworkDraftView DataContext="{Binding FrameworkDraftScreen}"/>
 
         </StackPanel>
       </ScrollViewer>

@@ -26,6 +26,49 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void FrameworkDraftRequiresANameDescriptionAndLanguageWithinTheirLimits()
+    {
+        var draft = CreateViewModel().FrameworkDraftScreen;
+
+        Assert.False(draft.IsIdentityValid);
+        Assert.Contains("obligatoire", draft.NameError, StringComparison.Ordinal);
+        Assert.Contains("obligatoire", draft.DescriptionError, StringComparison.Ordinal);
+        Assert.Contains("obligatoire", draft.LanguageError, StringComparison.Ordinal);
+
+        draft.Name = new string('n', FrameworkDraftScreenViewModel.MaximumNameLength + 1);
+        draft.Description = new string('d', FrameworkDraftScreenViewModel.MaximumDescriptionLength + 1);
+        draft.Language = new string('l', FrameworkDraftScreenViewModel.MaximumLanguageLength + 1);
+        Assert.Contains("100", draft.NameError, StringComparison.Ordinal);
+        Assert.Contains("500", draft.DescriptionError, StringComparison.Ordinal);
+        Assert.Contains("64", draft.LanguageError, StringComparison.Ordinal);
+
+        draft.Name = "Mon framework";
+        draft.Description = "Une description utile.";
+        draft.Language = "C#";
+
+        Assert.True(draft.IsIdentityValid);
+        Assert.Equal("Identité complète — ce brouillon n’est pas encore enregistré.", draft.IdentityStatus);
+    }
+
+    [Fact]
+    public void FrameworkDraftNavigationActivatesTheScreenAndSupportsBackNavigation()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.NavigateToFrameworkDraftCommand.Execute(null);
+
+        Assert.True(viewModel.IsFrameworkDraftPage);
+        Assert.True(viewModel.FrameworkDraftScreen.IsActive);
+        Assert.Equal("CRÉER", viewModel.CurrentPageSection);
+        Assert.Equal("Nouveau framework", viewModel.CurrentPageTitle);
+
+        viewModel.NavigateBackCommand.Execute(null);
+
+        Assert.True(viewModel.IsHomePage);
+        Assert.False(viewModel.FrameworkDraftScreen.IsActive);
+    }
+
+    [Fact]
     public void ProjectSelectionUpdatesEnvironmentWithoutKeepingPreviousKeys()
     {
         var directory = Path.Combine(Environment.CurrentDirectory, $"env-selection-{Guid.NewGuid():N}");
@@ -110,13 +153,14 @@ public sealed class MainWindowViewModelTests
             viewModel.CatalogScreen,
             viewModel.FrameworkDetailScreen,
             viewModel.CompareScreen,
-            viewModel.NewProjectScreen
+            viewModel.NewProjectScreen,
+            viewModel.FrameworkDraftScreen
         };
 
         Assert.All(screens, screen => Assert.Same(viewModel, screen.Shell));
         Assert.Equal(screens.Length, screens.Distinct().Count());
         Assert.True(viewModel.HomeScreen.IsActive);
-        Assert.Equal(3, viewModel.CreateNavigationCount);
+        Assert.Equal(4, viewModel.CreateNavigationCount);
         Assert.Equal(4, viewModel.ManageNavigationCount);
         Assert.Equal(3, viewModel.SystemNavigationCount);
 
@@ -563,6 +607,7 @@ public sealed class MainWindowViewModelTests
     [InlineData("Catalogue")]
     [InlineData("Comparer")]
     [InlineData("Nouveau projet")]
+    [InlineData("Nouveau framework")]
     public void PaletteExecutesNavigationAndCloses(string page)
     {
         var viewModel = CreateViewModel();
@@ -1503,7 +1548,7 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.HasCatalogError);
         Assert.False(viewModel.HasProjectTemplates);
-        Assert.Equal(1, viewModel.CreateNavigationCount);
+        Assert.Equal(2, viewModel.CreateNavigationCount);
         Assert.Equal(2, viewModel.ManageNavigationCount);
         Assert.False(viewModel.DescriptionScreen.CanAnalyze);
         Assert.False(viewModel.CatalogScreen.HasNoSearchResults);
