@@ -293,6 +293,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenThemePalette()
+    {
+        OpenPalette();
+        PaletteQuery = "Thème";
+    }
+
+    [RelayCommand]
     private void ClosePalette()
     {
         IsPaletteOpen = false;

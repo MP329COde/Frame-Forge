@@ -131,6 +131,19 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void ThemePaletteCommandOpensThePaletteFilteredToThemeOptions()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.OpenThemePaletteCommand.Execute(null);
+
+        Assert.True(viewModel.IsPaletteOpen);
+        Assert.Equal("Thème", viewModel.PaletteQuery);
+        Assert.Equal(viewModel.ThemeOptions.Count, viewModel.FilteredPaletteEntries.Count);
+        Assert.All(viewModel.FilteredPaletteEntries, entry => Assert.Equal("Thème", entry.Kind));
+    }
+
+    [Fact]
     public void PaletteOffersReferenceDetailsButNotUnsupportedProjectCreation()
     {
         const string json = """

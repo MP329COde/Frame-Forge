@@ -68,6 +68,28 @@ public partial class MainWindow : Window
 
             eventArgs.Handled = true;
         }
+        else if (eventArgs.KeyModifiers == shortcutModifier && !viewModel.IsPaletteOpen)
+        {
+            switch (eventArgs.Key)
+            {
+                case Key.N when viewModel.HasProjectTemplates:
+                    viewModel.NavigateToNewProjectCommand.Execute(null);
+                    eventArgs.Handled = true;
+                    break;
+                case Key.P when viewModel.HasCatalog:
+                    viewModel.NavigateToCatalogCommand.Execute(null);
+                    eventArgs.Handled = true;
+                    break;
+                case Key.B:
+                    viewModel.ToggleSidebarCommand.Execute(null);
+                    eventArgs.Handled = true;
+                    break;
+                case Key.OemComma:
+                    viewModel.OpenThemePaletteCommand.Execute(null);
+                    eventArgs.Handled = true;
+                    break;
+            }
+        }
         else if (viewModel.IsPaletteOpen && eventArgs.Key == Key.Escape)
         {
             viewModel.ClosePaletteCommand.Execute(null);
