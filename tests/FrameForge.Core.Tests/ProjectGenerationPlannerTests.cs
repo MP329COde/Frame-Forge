@@ -164,6 +164,23 @@ public sealed class ProjectGenerationPlannerTests
         Assert.False(plan.RequiresNetwork);
     }
 
+    [Fact]
+    public void CreatePlan_IncludesRedisClientForAspNetCore()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "CacheDemo",
+            "/tmp",
+            ["redis"]);
+
+        Assert.Contains(plan.Packages, package =>
+            package.PackageId == "StackExchange.Redis"
+            && package.Version == "2.13.1"
+            && package.Manager == RecipePackageManager.Dotnet);
+        Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");
+        Assert.False(plan.RequiresNetwork);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {

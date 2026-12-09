@@ -26,6 +26,7 @@ public sealed class ModuleCatalogTests
         Assert.Equal(ModuleOperationKind.AddPackageReference, Assert.Single(module.Operations).Kind);
         Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", module.Operations[0].Target);
         Assert.NotNull(catalog.FindById("sqlite"));
+        Assert.NotNull(catalog.FindById("redis"));
     }
 
     [Fact]
@@ -37,6 +38,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("console-logging"));
         Assert.NotNull(catalog.FindById("db"));
         Assert.NotNull(catalog.FindById("sqlite"));
+        Assert.NotNull(catalog.FindById("redis"));
     }
 
     [Fact]

@@ -77,7 +77,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 
 - [ ] **MOD-01** PostgreSQL (`db`). **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet avec Npgsql requiert la restauration NuGet, non autorisée dans cet environnement.
 - [ ] **MOD-02** SQLite. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
-- [ ] **MOD-03** Redis.
+- [ ] **MOD-03** Redis. **BLOQUÉ :** génération vérifiée sans restauration ; la compilation du projet généré requiert NuGet, non autorisé dans cet environnement.
 - [ ] **MOD-04** Authentification (requiert `db`).
 - [ ] **MOD-05** ORM et migrations (requiert `db`).
 - [ ] **MOD-06** Docker.

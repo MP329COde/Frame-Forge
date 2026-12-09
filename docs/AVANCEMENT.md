@@ -35,6 +35,7 @@ Mis à jour le 9 décembre 2026.
 - SEC-08 est couvert par les tests hostiles existants et ajoutés : traversées de chemins et liens symboliques, arguments de processus, secrets dans les sorties, schémas/champs arbitraires et outils shell non autorisés dans les recettes.
 - MOD-01 : les opérations déclaratives des modules sont maintenant exécutées et planifiées ; PostgreSQL ajoute `Npgsql.EntityFrameworkCore.PostgreSQL@10.0.0` au projet ASP.NET Core, et la CLI accepte `--with db`. La génération et l’insertion du paquet sans restauration ont réussi ; la restauration/compilation du projet généré n’a pas été exécutée faute d’autorisation réseau, donc MOD-01 reste bloqué.
 - MOD-02 : SQLite ajoute `Microsoft.EntityFrameworkCore.Sqlite@10.0.0` via le même chemin déclaratif ; génération réelle et insertion sans restauration réussies. La compilation avec le paquet n’a pas été exécutée sans restauration NuGet, donc MOD-02 reste bloqué.
+- MOD-03 : Redis ajoute `StackExchange.Redis@2.13.1` au catalogue ASP.NET Core ; planification et génération réelle sans restauration réussies. La compilation du projet avec ce paquet reste bloquée en attente de restauration NuGet autorisée.
 
 ## Environnement et décisions
 
@@ -50,7 +51,7 @@ Mis à jour le 9 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 220 tests (97 Core, 43 infrastructure, 67 desktop, 5 site, 8 serveur).
+- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 222 tests (98 Core, 44 infrastructure, 67 desktop, 5 site, 8 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` et les trois fichiers `catalog/recipes/*.json` : syntaxe JSON valide ; les recettes chargées passent les validations du schéma strict.
 - `python3 -m json.tool catalog/schema/module.schema.json` : schéma de module JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
@@ -82,4 +83,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-03 ; MOD-01 attend la compilation Npgsql, MOD-02 la compilation SQLite, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par MOD-04 ; MOD-01 attend la compilation Npgsql, MOD-02 la compilation SQLite, MOD-03 la compilation Redis, SEC-04 la validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "redis",
+  "name": "Redis",
+  "description": "Ajoute le client StackExchange.Redis aux projets ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "StackExchange.Redis",
+      "value": "2.13.1"
+    }
+  ]
+}

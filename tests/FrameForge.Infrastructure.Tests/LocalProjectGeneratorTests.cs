@@ -183,7 +183,8 @@ public sealed class LocalProjectGeneratorTests
     [Theory]
     [InlineData("db", "Npgsql.EntityFrameworkCore.PostgreSQL")]
     [InlineData("sqlite", "Microsoft.EntityFrameworkCore.Sqlite")]
-    public async Task GenerateAsync_AddsDatabaseModulePackageAndManifestWithoutRestoringPackages(
+    [InlineData("redis", "StackExchange.Redis")]
+    public async Task GenerateAsync_AddsModulePackageAndManifestWithoutRestoringPackages(
         string moduleId,
         string packageId)
     {
