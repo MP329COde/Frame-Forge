@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using FrameForge.Core;
 
 namespace FrameForge.Core.Tests;
@@ -41,6 +42,36 @@ public sealed class FrameworkCatalogTests
             Framework(id, "Example", "C#", "Web API", documentationUrl));
 
         Assert.Throws<InvalidDataException>(() => FrameworkCatalog.Load(stream));
+    }
+
+    [Fact]
+    public void FrameworkSchemaIsValidJsonAndDeclaresRequiredMetadata()
+    {
+        var schemaPath = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "..", "..", "..", "..", "..", "catalog", "schema", "framework.schema.json"));
+        using var document = JsonDocument.Parse(File.ReadAllText(schemaPath));
+        var root = document.RootElement;
+
+        Assert.Equal("https://json-schema.org/draft/2020-12/schema",
+            root.GetProperty("$schema").GetString());
+        var requiredFields = root.GetProperty("required")
+            .EnumerateArray()
+            .Select(property => property.GetString())
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var field in new[]
+        {
+            "useCases",
+            "strengths",
+            "limitations",
+            "prerequisites",
+            "associatedFrameworkIds",
+            "recipeIds"
+        })
+        {
+            Assert.Contains(field, requiredFields);
+        }
+
+        Assert.False(root.GetProperty("additionalProperties").GetBoolean());
     }
 
     [Fact]

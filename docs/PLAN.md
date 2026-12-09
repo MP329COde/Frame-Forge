@@ -105,7 +105,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **CAT-08** Ajouter .NET MAUI, Jetpack Compose, SwiftUI, Flutter, React Native, Expo, Ionic.
 - [x] **CAT-09** Ajouter Streamlit, Gradio, LangChain, PyTorch, Typer, Clap, Cobra.
 - [x] **CAT-10** Ajouter Bevy, Godot, MonoGame, Phaser, Terraform, Ansible, Helm, Pulumi.
-- [ ] **CAT-11** Valider en CI schéma, identifiants uniques, dépendances, conflits et liens.
+- [x] **CAT-11** Valider en CI les schémas et catalogues via les tests Core, les identifiants uniques, dépendances et conflits via les chargeurs/résolveurs, et la disponibilité des liens documentaires via un contrôle HTTP dédié.
 
 ## P1 — Analyse de description
 
