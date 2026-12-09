@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../catalog/modules/*.json" Link="catalog/modules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../global.json" Link="global.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
   </ItemGroup>
 

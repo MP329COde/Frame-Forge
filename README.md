@@ -25,6 +25,8 @@ La CLI permet de consulter le catalogue local et d'analyser une description avec
 dotnet run --project src/FrameForge.Cli -- catalog list
 dotnet run --project src/FrameForge.Cli -- catalog search react --json
 dotnet run --project src/FrameForge.Cli -- catalog show asp-net-core
+dotnet run --project src/FrameForge.Cli -- catalog modules list
+dotnet run --project src/FrameForge.Cli -- catalog modules show console-logging
 dotnet run --project src/FrameForge.Cli -- describe "Application web sans Docker avec une API en ASP.NET"
 dotnet run --project src/FrameForge.Cli -- doctor
 dotnet run --project src/FrameForge.Cli -- doctor --json
@@ -34,6 +36,8 @@ dotnet run --project src/FrameForge.Cli -- new web-demo --template react --allow
 dotnet run --project src/FrameForge.Site -- --output ./frameforge-site
 dotnet run --project src/FrameForge.Server -- --urls http://127.0.0.1:5000
 ```
+
+Les opérations de modules affichées sont déclaratives : elles ne sont pas encore appliquées lors de la génération.
 
 La génération réelle est disponible depuis la CLI pour ASP.NET Core, Avalonia et React, au niveau `experimental` : elle refuse toute destination existante, affiche son plan et n'effectue pas de restauration des dépendances du projet. React requiert `--allow-network` pour télécharger explicitement le générateur Vite épinglé à la version 9.4.0. Avalonia requiert l'installation préalable du modèle officiel :
 

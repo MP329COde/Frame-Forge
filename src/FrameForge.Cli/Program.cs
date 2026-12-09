@@ -16,7 +16,8 @@ internal static class Program
         Converters =
         {
             new JsonStringEnumConverter<FrameworkSupportLevel>(JsonNamingPolicy.CamelCase),
-            new JsonStringEnumConverter<DockerIntent>(JsonNamingPolicy.CamelCase)
+            new JsonStringEnumConverter<DockerIntent>(JsonNamingPolicy.CamelCase),
+            new JsonStringEnumConverter<ModuleOperationKind>(JsonNamingPolicy.CamelCase)
         }
     };
 
@@ -30,8 +31,12 @@ internal static class Program
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
         var showCommand = new Command("show", "Afficher une fiche du catalogue.");
+        var modulesCommand = new Command("modules", "Consulter les modules déclaratifs disponibles.");
+        var modulesListCommand = new Command("list", "Afficher les modules disponibles.");
+        var modulesShowCommand = new Command("show", "Afficher un module et ses opérations déclaratives.");
         var queryArgument = new Argument<string>("query");
         var idArgument = new Argument<string>("id");
+        var moduleIdArgument = new Argument<string>("id");
         var descriptionArgument = new Argument<string>("description");
         var projectNameArgument = new Argument<string>("name");
         var templateOption = new Option<string>("--template")
@@ -66,6 +71,14 @@ internal static class Program
         {
             Description = "Afficher la fiche au format JSON."
         };
+        var modulesListJsonOption = new Option<bool>("--json")
+        {
+            Description = "Afficher les modules au format JSON."
+        };
+        var modulesShowJsonOption = new Option<bool>("--json")
+        {
+            Description = "Afficher le module au format JSON."
+        };
         var describeJsonOption = new Option<bool>("--json")
         {
             Description = "Afficher l'analyse au format JSON."
@@ -80,6 +93,9 @@ internal static class Program
         searchCommand.Options.Add(searchJsonOption);
         showCommand.Arguments.Add(idArgument);
         showCommand.Options.Add(showJsonOption);
+        modulesListCommand.Options.Add(modulesListJsonOption);
+        modulesShowCommand.Arguments.Add(moduleIdArgument);
+        modulesShowCommand.Options.Add(modulesShowJsonOption);
         describeCommand.Arguments.Add(descriptionArgument);
         describeCommand.Options.Add(describeJsonOption);
         newCommand.Arguments.Add(projectNameArgument);
@@ -157,6 +173,52 @@ internal static class Program
                 AnsiConsole.MarkupLine(Markup.Escape(framework.Description));
                 AnsiConsole.MarkupLine($"Documentation : {Markup.Escape(framework.DocumentationUrl)}");
                 AnsiConsole.MarkupLine($"Commande officielle : [green]{Markup.Escape(framework.CreationCommand)}[/]");
+            }
+
+            return 0;
+        });
+
+        modulesListCommand.SetAction(parseResult =>
+        {
+            var catalog = LoadModuleCatalog();
+            if (catalog is null)
+            {
+                return 1;
+            }
+
+            DisplayModules(catalog.Modules, parseResult.GetValue(modulesListJsonOption));
+            return 0;
+        });
+
+        modulesShowCommand.SetAction(parseResult =>
+        {
+            var catalog = LoadModuleCatalog();
+            if (catalog is null)
+            {
+                return 1;
+            }
+
+            var id = parseResult.GetValue(moduleIdArgument);
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                AnsiConsole.MarkupLine("[red]L'identifiant du module est obligatoire.[/]");
+                return 2;
+            }
+
+            var module = catalog.FindById(id);
+            if (module is null)
+            {
+                AnsiConsole.MarkupLine($"[red]Module introuvable : {Markup.Escape(id)}[/]");
+                return 2;
+            }
+
+            if (parseResult.GetValue(modulesShowJsonOption))
+            {
+                Console.WriteLine(JsonSerializer.Serialize(module, JsonOptions));
+            }
+            else
+            {
+                DisplayModule(module);
             }
 
             return 0;
@@ -248,6 +310,9 @@ internal static class Program
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
         catalogCommand.Subcommands.Add(showCommand);
+        modulesCommand.Subcommands.Add(modulesListCommand);
+        modulesCommand.Subcommands.Add(modulesShowCommand);
+        catalogCommand.Subcommands.Add(modulesCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
         rootCommand.Subcommands.Add(newCommand);
@@ -270,6 +335,26 @@ internal static class Program
         catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException)
         {
             AnsiConsole.MarkupLine($"[red]Impossible de charger le catalogue local : {Markup.Escape(exception.Message)}[/]");
+            return null;
+        }
+    }
+
+    private static ModuleCatalog? LoadModuleCatalog()
+    {
+        var frameworkCatalog = LoadCatalog();
+        if (frameworkCatalog is null)
+        {
+            return null;
+        }
+
+        var moduleDirectory = Path.Combine(AppContext.BaseDirectory, "catalog", "modules");
+        try
+        {
+            return ModuleCatalog.LoadDirectory(moduleDirectory, frameworkCatalog);
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de charger le catalogue de modules : {Markup.Escape(exception.Message)}[/]");
             return null;
         }
     }
@@ -464,6 +549,66 @@ internal static class Program
         }
 
         AnsiConsole.Write(table);
+    }
+
+    private static void DisplayModules(IReadOnlyList<ModuleDefinition> modules, bool asJson)
+    {
+        if (asJson)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(modules, JsonOptions));
+            return;
+        }
+
+        if (modules.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[yellow]Aucun module n'est disponible.[/]");
+            return;
+        }
+
+        var table = new Table()
+            .AddColumn("Identifiant")
+            .AddColumn("Module")
+            .AddColumn("Frameworks")
+            .AddColumn("Dépendances")
+            .AddColumn("Opérations");
+
+        foreach (var module in modules)
+        {
+            table.AddRow(
+                Markup.Escape(module.Id),
+                Markup.Escape(module.Name),
+                Markup.Escape(string.Join(", ", module.SupportedFrameworkIds)),
+                Markup.Escape(module.Dependencies.Count == 0 ? "—" : string.Join(", ", module.Dependencies)),
+                module.Operations.Count.ToString());
+        }
+
+        AnsiConsole.Write(table);
+        AnsiConsole.MarkupLine("[grey]Les opérations affichées sont déclaratives et ne sont pas encore appliquées à la génération.[/]");
+    }
+
+    private static void DisplayModule(ModuleDefinition module)
+    {
+        AnsiConsole.MarkupLine($"[bold]{Markup.Escape(module.Name)}[/] [grey]({Markup.Escape(module.Id)})[/]");
+        AnsiConsole.MarkupLine(Markup.Escape(module.Description));
+        AnsiConsole.MarkupLine($"Frameworks : {Markup.Escape(string.Join(", ", module.SupportedFrameworkIds))}");
+        AnsiConsole.MarkupLine(
+            $"Dépendances : {Markup.Escape(module.Dependencies.Count == 0 ? "—" : string.Join(", ", module.Dependencies))}");
+        AnsiConsole.MarkupLine(
+            $"Conflits : {Markup.Escape(module.ConflictsWith.Count == 0 ? "—" : string.Join(", ", module.ConflictsWith))}");
+
+        if (module.Operations.Count == 0)
+        {
+            AnsiConsole.MarkupLine("Opérations : aucune");
+        }
+        else
+        {
+            AnsiConsole.MarkupLine("Opérations déclaratives (non exécutées) :");
+            foreach (var operation in module.Operations)
+            {
+                AnsiConsole.MarkupLine(
+                    $"  • {Markup.Escape(operation.Kind.ToString())} — {Markup.Escape(operation.Target)} : {Markup.Escape(operation.Value)}");
+            }
+        }
     }
 
     private static string FormatSupport(FrameworkSupportLevel supportLevel) => supportLevel switch
