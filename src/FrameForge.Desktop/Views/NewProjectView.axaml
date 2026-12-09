@@ -171,8 +171,19 @@
       <Border Classes="card" IsVisible="{Binding IsDestinationWizardStep}">
         <StackPanel Spacing="12">
           <TextBlock Text="3 · Destination" Classes="section-title"/>
-          <TextBlock Text="Dossier de sortie" Classes="muted"/>
-          <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="Dossier parent de destination" Classes="muted"/>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Grid.Column="1" Classes="nav"
+                    Command="{Binding ChooseOutputDirectoryCommand}"
+                    AutomationProperties.Name="Choisir le dossier de sortie">
+              Parcourir…
+            </Button>
+          </Grid>
+          <TextBlock Text="{Binding SelectedTemplateManagerDescription}" Classes="muted"
+                     TextWrapping="Wrap"/>
+          <TextBlock Text="La recette actuelle ne définit pas de choix d’architecture, de licence ou d’initialisation Git."
+                     Classes="caption muted" TextWrapping="Wrap"/>
         </StackPanel>
       </Border>
 

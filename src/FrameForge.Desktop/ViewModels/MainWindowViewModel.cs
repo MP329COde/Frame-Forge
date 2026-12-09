@@ -280,6 +280,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public event Func<string, Task<ClipboardCopyResult>>? ClipboardCopyRequested;
 
+    public event Func<Task<string?>>? OutputDirectorySelectionRequested;
+
     public bool HasCatalog => catalog is not null;
 
     public bool HasSavedProjectTemplates => SavedProjectTemplates.Count > 0;
@@ -817,6 +819,17 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         return handler(request);
+    }
+
+    internal async Task<string?> RequestOutputDirectorySelectionAsync()
+    {
+        var handler = OutputDirectorySelectionRequested;
+        if (handler is null)
+        {
+            throw new InvalidOperationException("Le sélecteur de dossier natif n’est pas disponible.");
+        }
+
+        return await handler();
     }
 
     internal void PrepareProjectFromHistory(RecentProject? project)

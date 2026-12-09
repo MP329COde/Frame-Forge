@@ -208,6 +208,23 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public string SelectedModuleSummary => string.Join(", ", SelectedModuleIds);
 
+    public string SelectedTemplateManagerDescription
+    {
+        get
+        {
+            if (SelectedTemplate is null)
+            {
+                return "Aucune recette sélectionnée.";
+            }
+
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                SelectedTemplate.Framework.Id,
+                "FrameForgeWizard",
+                Path.Combine(Path.GetTempPath(), "FrameForgeWizard"));
+            return $"Gestionnaire imposé par la recette : {plan.Executable}.";
+        }
+    }
+
     public bool HasGenerationMessage => !string.IsNullOrWhiteSpace(GenerationMessage);
 
     public bool HasGenerationOutput => !string.IsNullOrWhiteSpace(GenerationOutput);
@@ -425,6 +442,29 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         SelectedModuleIds = Array.AsReadOnly(updatedIds.ToArray());
     }
 
+    [RelayCommand]
+    private async Task ChooseOutputDirectoryAsync()
+    {
+        try
+        {
+            var selectedPath = await Shell.RequestOutputDirectorySelectionAsync();
+            if (!string.IsNullOrWhiteSpace(selectedPath))
+            {
+                OutputDirectory = selectedPath;
+                GenerationMessage = string.Empty;
+            }
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or InvalidOperationException
+                or NotSupportedException)
+        {
+            GenerationMessage = $"Impossible de choisir le dossier de sortie : {exception.Message}";
+            Shell.StatusText = "Le dossier de sortie n’a pas été modifié.";
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(IsGenerating))]
     private void CancelGeneration()
     {
@@ -491,6 +531,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         RefreshWizardNavigation();
         OnPropertyChanged(nameof(FrameworkSearchResults));
         OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
+        OnPropertyChanged(nameof(SelectedTemplateManagerDescription));
         OnPropertyChanged(nameof(ModuleOptions));
         OnPropertyChanged(nameof(HasNoAvailableModules));
         OnPropertyChanged(nameof(ModuleResolutionIssues));

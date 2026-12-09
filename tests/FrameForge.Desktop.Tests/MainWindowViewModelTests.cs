@@ -838,6 +838,21 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task NewProjectWizardUsesSelectedLocalDirectoryAndRecipeManager()
+    {
+        var viewModel = CreateViewModel();
+        const string outputDirectory = "/tmp/frameforge-wizard-destination";
+        viewModel.OutputDirectorySelectionRequested += () => Task.FromResult<string?>(outputDirectory);
+
+        await viewModel.NewProjectScreen.ChooseOutputDirectoryCommand.ExecuteAsync(null);
+
+        Assert.Equal(outputDirectory, viewModel.NewProjectScreen.OutputDirectory);
+        Assert.Equal(
+            "Gestionnaire imposé par la recette : dotnet.",
+            viewModel.NewProjectScreen.SelectedTemplateManagerDescription);
+    }
+
+    [Fact]
     public async Task FrameworkDetailsExposeAndCopyOfficialAndFrameForgeCommands()
     {
         var viewModel = CreateViewModel();

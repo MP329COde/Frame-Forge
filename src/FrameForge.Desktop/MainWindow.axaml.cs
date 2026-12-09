@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using FrameForge.Desktop.Design;
@@ -40,6 +41,7 @@ public partial class MainWindow : Window
         viewModel.ConfirmationRequested += ConfirmActionAsync;
         viewModel.ToastShown += HandleToastShown;
         viewModel.ClipboardCopyRequested += CopyTextToClipboardAsync;
+        viewModel.OutputDirectorySelectionRequested += SelectOutputDirectoryAsync;
         ApplyTheme(viewModel.SelectedTheme);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -54,6 +56,25 @@ public partial class MainWindow : Window
 
     private Task<bool> ConfirmActionAsync(ConfirmationRequest request) =>
         new ConfirmationDialog(request).ShowDialog<bool>(this);
+
+    private async Task<string?> SelectOutputDirectoryAsync()
+    {
+        var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider
+            ?? throw new InvalidOperationException("Le sélecteur de stockage n’est pas disponible.");
+        var selectedFolders = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Choisir le dossier de sortie",
+            AllowMultiple = false
+        });
+        var selectedFolder = selectedFolders.FirstOrDefault();
+        if (selectedFolder is null)
+        {
+            return null;
+        }
+
+        return selectedFolder.TryGetLocalPath()
+            ?? throw new InvalidOperationException("Le dossier choisi ne fournit pas de chemin local utilisable.");
+    }
 
     private async void HandleWindowOpened(object? sender, EventArgs eventArgs)
     {
