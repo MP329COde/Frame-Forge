@@ -1410,5 +1410,197 @@
       "react"
     ],
     "recipeIds": []
+  },
+  {
+    "id": "streamlit",
+    "name": "Streamlit",
+    "language": "Python",
+    "category": "Données",
+    "description": "Framework Python pour transformer des scripts de données en applications web interactives.",
+    "documentationUrl": "https://docs.streamlit.io/get-started/installation/command-line",
+    "creationCommand": "python -m pip install streamlit",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des tableaux de bord et outils d’exploration de données",
+      "Présenter des modèles de machine learning dans une interface web"
+    ],
+    "strengths": [
+      "Permet de construire une interface interactive directement depuis un script Python",
+      "Fournit des composants pour visualiser des données et gérer les interactions"
+    ],
+    "limitations": [
+      "Le modèle de réexécution des scripts et l’état des sessions diffèrent des architectures frontend classiques"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de Streamlit choisie",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "gradio",
+    "name": "Gradio",
+    "language": "Python",
+    "category": "IA",
+    "description": "Bibliothèque Python pour créer rapidement des interfaces web autour de fonctions, modèles et API.",
+    "documentationUrl": "https://www.gradio.app/guides/quickstart",
+    "creationCommand": "python -m pip install gradio",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des démonstrations interactives de modèles de machine learning",
+      "Exposer une fonction ou une API à travers une interface web"
+    ],
+    "strengths": [
+      "Composants d’interface prêts à l’emploi reliés à des fonctions Python",
+      "Mode de partage de démonstration intégré pour les essais"
+    ],
+    "limitations": [
+      "La publication d’une démonstration publique n’équivaut pas à un déploiement de production sécurisé"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de Gradio choisie",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "langchain",
+    "name": "LangChain",
+    "language": "Python, JavaScript, TypeScript",
+    "category": "IA",
+    "description": "Framework pour composer des applications à base de modèles de langage et d’intégrations de fournisseurs.",
+    "documentationUrl": "https://docs.langchain.com/oss/python/langchain/quickstart",
+    "creationCommand": "uv init my-app --bare && cd my-app && uv add langchain",
+    "supportLevel": "reference",
+    "useCases": [
+      "Composer des applications qui utilisent des modèles de langage",
+      "Relier modèles, outils, données et flux d’exécution"
+    ],
+    "strengths": [
+      "Abstractions et intégrations pour plusieurs fournisseurs de modèles",
+      "Composants réutilisables pour construire des flux d’application"
+    ],
+    "limitations": [
+      "Les intégrations de fournisseurs et les identifiants nécessaires s’installent séparément",
+      "Les abstractions ajoutent une couche qu’il faut évaluer face aux API directes des fournisseurs"
+    ],
+    "prerequisites": [
+      "Python 3.11 ou ultérieur pour la version courante documentée",
+      "uv",
+      "Dépendance d’intégration et identifiants du fournisseur de modèle utilisé"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "pytorch",
+    "name": "PyTorch",
+    "language": "Python, C++",
+    "category": "IA",
+    "description": "Bibliothèque de calcul tensoriel et d’apprentissage automatique avec prise en charge CPU et accélérateurs.",
+    "documentationUrl": "https://pytorch.org/get-started/locally/",
+    "creationCommand": "Choisir l’installation adaptée sur https://pytorch.org/get-started/locally/",
+    "supportLevel": "reference",
+    "useCases": [
+      "Entraîner et exécuter des modèles d’apprentissage profond",
+      "Construire des pipelines de calcul tensoriel et d’inférence"
+    ],
+    "strengths": [
+      "Calcul sur CPU et accélérateurs compatibles",
+      "Écosystème d’autograd, de tenseurs et d’outils d’entraînement"
+    ],
+    "limitations": [
+      "Le paquet et la commande d’installation dépendent du système, de Python et de la configuration CPU, CUDA ou ROCm"
+    ],
+    "prerequisites": [
+      "Version de Python et système pris en charge par la version choisie",
+      "Pilote et runtime compatibles pour l’accélération GPU"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "typer",
+    "name": "Typer",
+    "language": "Python",
+    "category": "CLI",
+    "description": "Bibliothèque Python pour créer des interfaces en ligne de commande à partir d’annotations de types.",
+    "documentationUrl": "https://typer.tiangolo.com/tutorial/",
+    "creationCommand": "python -m pip install typer",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des commandes et outils CLI Python",
+      "Exposer fonctions, options et arguments avec aide générée"
+    ],
+    "strengths": [
+      "Utilise les annotations de types Python pour décrire les paramètres",
+      "Génère les messages d’aide et complète les commandes"
+    ],
+    "limitations": [
+      "La bibliothèque fournit les mécanismes CLI mais ne crée pas à elle seule la logique métier de l’application"
+    ],
+    "prerequisites": [
+      "Python",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "clap",
+    "name": "Clap",
+    "language": "Rust",
+    "category": "CLI",
+    "description": "Bibliothèque Rust pour définir, analyser et documenter les arguments et sous-commandes CLI.",
+    "documentationUrl": "https://docs.rs/clap/latest/clap/",
+    "creationCommand": "cargo add clap --features derive",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des outils CLI en Rust",
+      "Définir des options, arguments et sous-commandes typés"
+    ],
+    "strengths": [
+      "API derive qui génère l’analyse et l’aide depuis des structures Rust",
+      "Prend en charge validation, complétion et affichage des erreurs"
+    ],
+    "limitations": [
+      "La commande ajoute Clap à un projet Cargo existant ; elle ne génère pas une application complète"
+    ],
+    "prerequisites": [
+      "Toolchain Rust avec Cargo",
+      "Projet Cargo initialisé"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "cobra",
+    "name": "Cobra",
+    "language": "Go",
+    "category": "CLI",
+    "description": "Bibliothèque et générateur Go pour créer des CLI à commandes et sous-commandes.",
+    "documentationUrl": "https://cobra.dev/docs/tutorials/getting-started/",
+    "creationCommand": "cobra-cli init",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des outils CLI hiérarchiques en Go",
+      "Générer des commandes et options avec aide intégrée"
+    ],
+    "strengths": [
+      "Générateur de structure et modèle établi pour les sous-commandes",
+      "Intégration avec pflag et Viper"
+    ],
+    "limitations": [
+      "La CLI génératrice doit être installée et utilisée depuis un module Go initialisé"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version de Cobra choisie",
+      "Module Go initialisé",
+      "Générateur cobra-cli"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
   }
 ]

@@ -153,7 +153,14 @@ public sealed class FrameworkCatalogTests
             "flutter",
             "react-native",
             "expo",
-            "ionic"
+            "ionic",
+            "streamlit",
+            "gradio",
+            "langchain",
+            "pytorch",
+            "typer",
+            "clap",
+            "cobra"
         };
 
         foreach (var frameworkId in frameworkIds)
