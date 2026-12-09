@@ -957,6 +957,12 @@ public sealed class MainWindowViewModelTests
         var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
         Assert.Contains("type de projet", recommendation.Reason, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(["Minimal API"], recommendation.Alternatives);
+        Assert.True(recommendation.CanCreateProject);
+
+        recommendation.ToggleSelectionCommand.Execute(null);
+
+        Assert.False(recommendation.IsSelected);
+        Assert.False(recommendation.CanCreateProject);
     }
 
     [Fact]

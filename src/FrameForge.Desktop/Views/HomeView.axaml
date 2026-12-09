@@ -410,7 +410,7 @@
                         IsVisible="{Binding DescriptionScreen.HasDescriptionRecommendations}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4" ColumnSpacing="8">
                   <StackPanel Spacing="4">
                     <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
@@ -422,10 +422,20 @@
                                  TextWrapping="Wrap"/>
                     </StackPanel>
                   </StackPanel>
-                  <Button Grid.Column="1" Classes="primary"
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <Button Classes="primary" IsVisible="{Binding IsSelected}"
+                            Command="{Binding ToggleSelectionCommand}">
+                      Retenu
+                    </Button>
+                    <Button Classes="nav" IsVisible="{Binding !IsSelected}"
+                            Command="{Binding ToggleSelectionCommand}">
+                      Retenir
+                    </Button>
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="primary"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
                           CommandParameter="{Binding Framework.Id}"
-                          IsVisible="{Binding CanCreate}">
+                          IsVisible="{Binding CanCreateProject}">
                     Créer
                   </Button>
                 </Grid>

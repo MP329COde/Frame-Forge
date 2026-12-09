@@ -122,10 +122,13 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
     };
 }
 
-public sealed class DescriptionRecommendationViewModel(
+public sealed partial class DescriptionRecommendationViewModel(
     FrameworkCardViewModel frameworkCard,
-    FrameworkRecommendation recommendation)
+    FrameworkRecommendation recommendation) : ObservableObject
 {
+    [ObservableProperty]
+    private bool isSelected = true;
+
     public FrameworkCardViewModel FrameworkCard { get; } = frameworkCard;
 
     public FrameworkDefinition Framework => FrameworkCard.Framework;
@@ -134,6 +137,8 @@ public sealed class DescriptionRecommendationViewModel(
 
     public bool CanCreate => FrameworkCard.CanCreate;
 
+    public bool CanCreateProject => CanCreate && IsSelected;
+
     public string Reason { get; } = recommendation.Reason;
 
     public IReadOnlyList<string> Alternatives { get; } = recommendation.Alternatives;
@@ -141,4 +146,12 @@ public sealed class DescriptionRecommendationViewModel(
     public bool HasAlternatives => Alternatives.Count > 0;
 
     public string AlternativesSummary => string.Join(", ", Alternatives);
+
+    [RelayCommand]
+    private void ToggleSelection() => IsSelected = !IsSelected;
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanCreateProject));
+    }
 }

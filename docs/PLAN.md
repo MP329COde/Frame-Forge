@@ -160,7 +160,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Décrire un projet
 - [x] **DSC-01** Carte de proposition par framework avec justification issue de l'analyse, alternatives du catalogue et aperçu réutilisé.
-- [ ] **DSC-02** Éléments retenus activables, avec la raison de chacun.
+- [x] **DSC-02** Propositions activables individuellement ; la justification reste visible et la création est proposée uniquement pour un élément retenu et générable.
 - [ ] **DSC-03** Commande équivalente copiable.
 - [ ] **DSC-04** Cartes « Mots compris », « Services à démarrer » et « Prérequis sur la machine ».
 - [ ] **DSC-05** « Générer ce projet » ouvre l'assistant prérempli.
