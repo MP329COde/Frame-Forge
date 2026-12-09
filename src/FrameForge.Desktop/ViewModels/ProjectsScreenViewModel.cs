@@ -114,6 +114,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         {
             ReplaceRecentProjects(await projectHistoryStore.RemoveAsync(project.ProjectPath));
             ProjectHistoryError = null;
+            Shell.ShowToast("Projet retiré de l’historique ; les fichiers sont conservés.", ToastSeverity.Success);
         }
         catch (ProjectHistoryException exception)
         {

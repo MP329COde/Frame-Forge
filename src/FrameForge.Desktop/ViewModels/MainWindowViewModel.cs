@@ -46,6 +46,14 @@ public sealed record PaletteEntryViewModel(
 
 public sealed record ConfirmationRequest(string Title, string Message, string ConfirmLabel);
 
+public enum ToastSeverity
+{
+    Info,
+    Success,
+    Warning,
+    Error
+}
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private const string HomePage = "Accueil";
@@ -91,6 +99,12 @@ public partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private string statusText = "Prêt";
+
+    [ObservableProperty]
+    private string? toastMessage;
+
+    [ObservableProperty]
+    private ToastSeverity toastSeverity = ToastSeverity.Success;
 
     [ObservableProperty]
     private string? preferencesError;
@@ -169,6 +183,8 @@ public partial class MainWindowViewModel : ObservableObject
     public string? CatalogError { get; }
 
     public event Func<ConfirmationRequest, Task<bool>>? ConfirmationRequested;
+
+    public event EventHandler? ToastShown;
 
     public bool HasCatalog => catalog is not null;
 
@@ -501,6 +517,29 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int FavoriteCount => favoriteFrameworkIds.Count;
 
+    public bool HasToast => !string.IsNullOrWhiteSpace(ToastMessage);
+
+    public bool IsSuccessToast => ToastSeverity == ToastSeverity.Success;
+
+    public bool IsInfoToast => ToastSeverity == ToastSeverity.Info;
+
+    public bool IsWarningToast => ToastSeverity == ToastSeverity.Warning;
+
+    public bool IsErrorToast => ToastSeverity == ToastSeverity.Error;
+
+    public void ShowToast(string message, ToastSeverity severity = ToastSeverity.Success)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        ToastSeverity = severity;
+        ToastMessage = message;
+        ToastShown?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ClearToast()
+    {
+        ToastMessage = null;
+    }
+
     internal Task<bool> RequestConfirmationAsync(ConfirmationRequest request)
     {
         var handler = ConfirmationRequested;
@@ -575,6 +614,19 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnPreferencesErrorChanged(string? value)
     {
         OnPropertyChanged(nameof(HasPreferencesError));
+    }
+
+    partial void OnToastMessageChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasToast));
+    }
+
+    partial void OnToastSeverityChanged(ToastSeverity value)
+    {
+        OnPropertyChanged(nameof(IsSuccessToast));
+        OnPropertyChanged(nameof(IsInfoToast));
+        OnPropertyChanged(nameof(IsWarningToast));
+        OnPropertyChanged(nameof(IsErrorToast));
     }
 
     partial void OnIsSidebarExpandedChanged(bool value)

@@ -15,11 +15,15 @@ namespace FrameForge.Desktop;
 public partial class MainWindow : Window
 {
     private const double SidebarCollapseWidth = 1100;
+    private readonly DispatcherTimer toastTimer;
     private IInputElement? focusBeforePalette;
 
     public MainWindow()
     {
         InitializeComponent();
+        toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2600) };
+        toastTimer.Tick += HandleToastTimerTick;
+        Closed += (_, _) => toastTimer.Stop();
         using var iconStream = AssetLoader.Open(
             new Uri("avares://FrameForge.Desktop/Assets/FrameForgeAppIcon.png"));
         Icon = new WindowIcon(iconStream);
@@ -32,6 +36,7 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         viewModel.PropertyChanged += HandleViewModelPropertyChanged;
         viewModel.ConfirmationRequested += ConfirmActionAsync;
+        viewModel.ToastShown += HandleToastShown;
         ApplyTheme(viewModel.SelectedTheme);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -46,6 +51,21 @@ public partial class MainWindow : Window
 
     private Task<bool> ConfirmActionAsync(ConfirmationRequest request) =>
         new ConfirmationDialog(request).ShowDialog<bool>(this);
+
+    private void HandleToastShown(object? sender, EventArgs eventArgs)
+    {
+        toastTimer.Stop();
+        toastTimer.Start();
+    }
+
+    private void HandleToastTimerTick(object? sender, EventArgs eventArgs)
+    {
+        toastTimer.Stop();
+        if (DataContext is MainWindowViewModel viewModel)
+        {
+            viewModel.ClearToast();
+        }
+    }
 
     private void HandlePaletteOverlayPointerPressed(object? sender, PointerPressedEventArgs eventArgs)
     {

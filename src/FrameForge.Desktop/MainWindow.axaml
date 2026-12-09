@@ -222,6 +222,19 @@
       </Grid>
     </Border>
   </Grid>
+    <Border Classes="toast"
+            Classes.toast-success="{Binding IsSuccessToast}"
+            Classes.toast-info="{Binding IsInfoToast}"
+            Classes.toast-warning="{Binding IsWarningToast}"
+            Classes.toast-error="{Binding IsErrorToast}"
+            IsVisible="{Binding HasToast}"
+            Width="{DynamicResource ToastWidth}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="16,64,16,0"
+            AutomationProperties.Name="{Binding ToastMessage}">
+      <TextBlock Text="{Binding ToastMessage}" TextWrapping="Wrap"/>
+    </Border>
     <Border Classes="palette-overlay" IsVisible="{Binding IsPaletteOpen}"
             Background="#99000000" PointerPressed="HandlePaletteOverlayPointerPressed">
       <Border Classes="palette-panel" Background="{DynamicResource SurfaceBrush}"

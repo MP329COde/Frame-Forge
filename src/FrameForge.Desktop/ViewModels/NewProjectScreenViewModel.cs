@@ -185,12 +185,14 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                 plan.TemplateId,
                 result.ProjectPath,
                 DateTimeOffset.UtcNow));
+            Shell.ShowToast("Projet créé avec succès.", ToastSeverity.Success);
             pendingPlan = null;
         }
         catch (OperationCanceledException)
         {
             GenerationMessage = "Génération annulée ; le moteur a nettoyé ses fichiers temporaires.";
             Shell.StatusText = "Génération annulée.";
+            Shell.ShowToast("Génération annulée.", ToastSeverity.Warning);
         }
         catch (ProjectGenerationException exception)
         {
@@ -199,6 +201,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                 exception.StandardOutput ?? string.Empty,
                 exception.StandardError ?? string.Empty);
             Shell.StatusText = "Échec de la génération.";
+            Shell.ShowToast("Échec de la génération. Consultez le journal pour le détail.", ToastSeverity.Error);
         }
         catch (Exception exception) when (
             exception is IOException
@@ -210,6 +213,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         {
             GenerationMessage = $"Échec de la génération : {exception.Message}";
             Shell.StatusText = "Échec de la génération.";
+            Shell.ShowToast("Échec de la génération. Consultez le journal pour le détail.", ToastSeverity.Error);
         }
         finally
         {

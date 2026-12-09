@@ -540,6 +540,31 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void ToastNotificationsExposeSeverityAndCanBeDismissed()
+    {
+        var viewModel = CreateViewModel();
+        var shownCount = 0;
+        viewModel.ToastShown += (_, _) => shownCount++;
+
+        viewModel.ShowToast("Projet créé avec succès.");
+
+        Assert.True(viewModel.HasToast);
+        Assert.Equal("Projet créé avec succès.", viewModel.ToastMessage);
+        Assert.True(viewModel.IsSuccessToast);
+
+        viewModel.ShowToast("Génération annulée.", ToastSeverity.Warning);
+
+        Assert.Equal(2, shownCount);
+        Assert.True(viewModel.IsWarningToast);
+        Assert.False(viewModel.IsSuccessToast);
+
+        viewModel.ClearToast();
+
+        Assert.False(viewModel.HasToast);
+        Assert.Null(viewModel.ToastMessage);
+    }
+
+    [Fact]
     public async Task SelectThemeCommandOnlyAcceptsAvailableThemes()
     {
         var viewModel = CreateViewModel();

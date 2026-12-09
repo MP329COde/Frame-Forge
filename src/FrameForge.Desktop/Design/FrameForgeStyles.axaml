@@ -96,6 +96,27 @@
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space16}" />
   </Style>
+  <Style Selector="Border.toast">
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
+    <Setter Property="Padding" Value="{StaticResource Space16}" />
+  </Style>
+  <Style Selector="Border.toast-success">
+    <Setter Property="Background" Value="{DynamicResource SuccessBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Border.toast-info">
+    <Setter Property="Background" Value="{DynamicResource InfoBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource InfoBrush}" />
+  </Style>
+  <Style Selector="Border.toast-warning">
+    <Setter Property="Background" Value="{DynamicResource WarningBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+  </Style>
+  <Style Selector="Border.toast-error">
+    <Setter Property="Background" Value="{DynamicResource DangerBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+  </Style>
   <Style Selector="Button">
     <Setter Property="MinHeight" Value="{StaticResource ControlMedium}" />
     <Setter Property="Padding" Value="12,6" />
