@@ -1,0 +1,95 @@
+using FrameForge.Core;
+using FrameForge.Infrastructure;
+using Xunit;
+
+namespace FrameForge.Infrastructure.Tests;
+
+public sealed class ProcessCommandResolverTests
+{
+    [Fact]
+    public void AllowsTheDeclaredDotnetGeneratorWithSeparatedPathArguments()
+    {
+        var arguments = new[]
+        {
+            "new",
+            "webapi",
+            "--name",
+            "DemoApi",
+            "--output",
+            "/tmp/Frame Forge/DemoApi",
+            "--framework",
+            "net10.0",
+            "--no-restore"
+        };
+
+        var command = ProcessCommandResolver.Resolve("dotnet", arguments);
+
+        Assert.Equal("dotnet", command.Executable);
+        Assert.Equal(arguments, command.Arguments);
+    }
+
+    [Fact]
+    public void AllowsThePinnedReactGeneratorVector()
+    {
+        var command = ProcessCommandResolver.Resolve(
+            "npm",
+            [
+                "exec",
+                "--yes",
+                "--package=create-vite@9.4.0",
+                "--",
+                "create-vite",
+                ".",
+                "--template",
+                "react-ts"
+            ]);
+
+        Assert.Equal("npm", command.Executable);
+        Assert.Equal(8, command.Arguments.Count);
+    }
+
+    [Theory]
+    [InlineData("bash", "-c")]
+    [InlineData("node", "-e")]
+    [InlineData("dotnet", "exec")]
+    [InlineData("git", "config")]
+    [InlineData("npm", "run")]
+    [InlineData("/usr/bin/dotnet", "--list-sdks")]
+    public void RejectsUnlistedExecutablesAndCommandFamilies(string executable, string argument)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve(executable, [argument]));
+    }
+
+    [Fact]
+    public void RejectsArgumentsContainingControlCharacters()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("git", ["init\n--bare"]));
+    }
+
+    [Fact]
+    public void RejectsExcessiveArgumentLists()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("git", Enumerable.Repeat("--version", 129).ToArray()));
+    }
+
+    [Theory]
+    [InlineData(RecipePackageManager.Dotnet, "Example.Package", "1.2.3")]
+    [InlineData(RecipePackageManager.Npm, "example-package", "1.2.3")]
+    public void AllowsPackageCommandsBuiltFromValidatedRecipeSteps(
+        RecipePackageManager manager,
+        string packageId,
+        string version)
+    {
+        var packageStep = new AddPackageReferenceRecipeStep(manager, packageId, version);
+        var packageCommand = RecipePackageManagerCommandBuilder.Build(packageStep, "DemoProject");
+
+        var command = ProcessCommandResolver.Resolve(
+            packageCommand.Executable,
+            packageCommand.Arguments);
+
+        Assert.Equal(packageCommand.Arguments, command.Arguments);
+    }
+}

@@ -1,16 +1,22 @@
+using System.Text.RegularExpressions;
+
 namespace FrameForge.Infrastructure;
 
 public sealed record ProcessCommand(string Executable, IReadOnlyList<string> Arguments);
 
 public static class ProcessCommandResolver
 {
+    private const int MaximumArgumentCount = 128;
+    private const int MaximumArgumentLength = 4096;
+
     public static ProcessCommand Resolve(string executable, IReadOnlyList<string> arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executable);
         ArgumentNullException.ThrowIfNull(arguments);
+        ValidateCommand(executable, arguments);
 
         if (OperatingSystem.IsWindows()
-            && string.Equals(executable, "npm", StringComparison.OrdinalIgnoreCase))
+            && string.Equals(executable, "npm", StringComparison.Ordinal))
         {
             var searchDirectories = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
                 .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
@@ -26,6 +32,7 @@ public static class ProcessCommandResolver
     {
         ArgumentNullException.ThrowIfNull(searchDirectories);
         ArgumentNullException.ThrowIfNull(arguments);
+        ValidateCommand("npm", arguments);
 
         var directories = searchDirectories
             .Select(TryGetFullPath)
@@ -60,6 +67,169 @@ public static class ProcessCommandResolver
 
         return new ProcessCommand(nodePath, Array.AsReadOnly(resolvedArguments));
     }
+
+    private static void ValidateCommand(string executable, IReadOnlyList<string> arguments)
+    {
+        if (arguments.Count is 0 or > MaximumArgumentCount
+            || arguments.Any(argument =>
+                argument is null
+                || argument.Length > MaximumArgumentLength
+                || argument.Any(char.IsControl)))
+        {
+            throw new ArgumentException("La liste d'arguments est vide ou invalide.", nameof(arguments));
+        }
+
+        var allowed = executable switch
+        {
+            "dotnet" => IsAllowedDotnetCommand(arguments),
+            "npm" => IsAllowedNpmCommand(arguments),
+            "git" => arguments.SequenceEqual(["--version"])
+                || arguments.SequenceEqual(["init"]),
+            "node" => arguments.SequenceEqual(["--version"]),
+            _ => false
+        };
+        if (!allowed)
+        {
+            throw new ArgumentException(
+                $"L'exécutable ou la commande n'est pas autorisé : {executable}.",
+                nameof(executable));
+        }
+    }
+
+    private static bool IsAllowedDotnetCommand(IReadOnlyList<string> arguments)
+    {
+        if (arguments.SequenceEqual(["--list-sdks"])
+            || arguments.SequenceEqual(["new", "list", "avalonia"]))
+        {
+            return true;
+        }
+
+        if (arguments.Count == 8
+            && arguments[0] == "add"
+            && arguments[1] == "package"
+            && IsValidPackageId(arguments[2])
+            && arguments[3] == "--version"
+            && IsValidPackageVersion(arguments[4])
+            && arguments[5] == "--no-restore"
+            && arguments[6] == "--project"
+            && IsSafeProjectFileName(arguments[7]))
+        {
+            return true;
+        }
+
+        if (arguments.Count < 2
+            || arguments[0] != "new"
+            || arguments[1] is not ("webapi" or "avalonia.app"))
+        {
+            return false;
+        }
+
+        var seenOptions = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 2; index < arguments.Count; index++)
+        {
+            var option = arguments[index];
+            if (option == "--no-restore")
+            {
+                if (!seenOptions.Add(option))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (option is not ("--name" or "--output" or "--framework")
+                || !seenOptions.Add(option)
+                || index + 1 >= arguments.Count
+                || string.IsNullOrWhiteSpace(arguments[index + 1])
+                || arguments[index + 1].StartsWith("--", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            if (option == "--name" && !IsValidProjectName(arguments[index + 1]))
+            {
+                return false;
+            }
+
+            if (option == "--framework"
+                && !Regex.IsMatch(
+                    arguments[index + 1],
+                    @"^net[0-9]+(?:\.[0-9]+)*$",
+                    RegexOptions.CultureInvariant))
+            {
+                return false;
+            }
+
+            index++;
+        }
+
+        return seenOptions.Contains("--name")
+            && seenOptions.Contains("--output")
+            && seenOptions.Contains("--no-restore")
+            && (arguments[1] != "webapi" || seenOptions.Contains("--framework"));
+    }
+
+    private static bool IsAllowedNpmCommand(IReadOnlyList<string> arguments)
+    {
+        if (arguments.SequenceEqual(["--version"]))
+        {
+            return true;
+        }
+
+        if (arguments.Count == 8
+            && arguments[0] == "exec"
+            && arguments[1] == "--yes"
+            && arguments[2].StartsWith("--package=create-vite@", StringComparison.Ordinal)
+            && IsValidPackageVersion(arguments[2]["--package=create-vite@".Length..])
+            && arguments[3] == "--"
+            && arguments[4] == "create-vite"
+            && arguments[5] == "."
+            && arguments[6] == "--template"
+            && arguments[7] == "react-ts")
+        {
+            return true;
+        }
+
+        if (arguments.Count == 7
+            && arguments[0] == "install"
+            && arguments[1] == "--package-lock-only"
+            && arguments[2] == "--save-exact"
+            && arguments[3] == "--ignore-scripts"
+            && arguments[4] == "--no-audit"
+            && arguments[5] == "--no-fund")
+        {
+            var packageReference = arguments[6];
+            var separator = packageReference.LastIndexOf('@');
+            return separator > 0
+                && IsValidPackageId(packageReference[..separator])
+                && IsValidPackageVersion(packageReference[(separator + 1)..]);
+        }
+
+        return false;
+    }
+
+    private static bool IsValidProjectName(string value) =>
+        value.Length is > 0 and <= 64
+        && value.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-');
+
+    private static bool IsValidPackageId(string value) =>
+        value.Length is > 0 and <= 100
+        && char.IsAsciiLetterOrDigit(value[0])
+        && value.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-');
+
+    private static bool IsValidPackageVersion(string value) =>
+        Regex.IsMatch(
+            value,
+            @"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+            RegexOptions.CultureInvariant);
+
+    private static bool IsSafeProjectFileName(string value) =>
+        string.Equals(Path.GetFileName(value), value, StringComparison.Ordinal)
+        && value.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+        && value.Length > ".csproj".Length;
 
     private static string? TryGetFullPath(string directory)
     {
