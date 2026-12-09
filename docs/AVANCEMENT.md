@@ -116,4 +116,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par CLI-07 ; les tâches P0 non cochées restent bloquées pour les raisons indiquées dans le plan, notamment les validations sur plateformes absentes, les dépendances nécessitant une restauration ou l’extension sûre du DSL.
+Consulter le [plan détaillé](PLAN.md) : CLI-07 est bloquée, car sa politique de sources, de versions et de confirmation des modifications n'est pas définie ; reprendre par CLI-08. Les tâches P0 non cochées restent bloquées pour les raisons indiquées dans le plan, notamment les validations sur plateformes absentes, les dépendances nécessitant une restauration ou l’extension sûre du DSL.
