@@ -376,6 +376,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool CanGenerateProject =>
         !IsGenerating
         && pendingPlan is not null
+        && pendingPlan.ModuleResolutionSucceeded
+        && pendingPlan.Modules.Count == 0
         && IsPlanReviewed
         && (!pendingPlan.RequiresNetwork || AllowNetworkAccess);
 
@@ -1372,6 +1374,21 @@ public partial class MainWindowViewModel : ObservableObject
         lines.AddRange(plan.Arguments.Select((argument, index) => $"  {index + 1}. {argument}"));
         lines.Add("Fichiers attendus :");
         lines.AddRange(plan.ExpectedFiles.Select(file => $"  • {file}"));
+        foreach (var module in plan.Modules)
+        {
+            lines.Add($"Module : {module.Definition.Name} — {module.Explanation}");
+        }
+
+        foreach (var issue in plan.ModuleIssues)
+        {
+            lines.Add($"Problème de module : {issue.Message}");
+        }
+
+        if (plan.Modules.Count > 0)
+        {
+            lines.Add("Les opérations déclaratives des modules ne sont pas encore exécutées.");
+        }
+
         lines.Add("Le téléchargement de dépendances du projet n'est pas automatique.");
         if (plan.RequiresNetwork)
         {

@@ -71,4 +71,77 @@ public sealed class ProjectGenerationPlannerTests
             generator.ExpectedFiles.Select(file => file.Replace("{projectName}", "Demo", StringComparison.Ordinal)),
             plan.ExpectedFiles);
     }
+
+    [Fact]
+    public void CreatePlan_ExplainsAutomaticallyAddedDependencies()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(root, "core-logging.json"),
+                ModuleJson("core-logging", "Journalisation de base", []));
+            File.WriteAllText(
+                Path.Combine(root, "api-logging.json"),
+                ModuleJson("api-logging", "Journalisation API", ["core-logging"]));
+            using var frameworkStream = File.OpenRead(
+                Path.Combine(AppContext.BaseDirectory, "catalog", "frameworks.json"));
+            var frameworkCatalog = FrameworkCatalog.Load(frameworkStream);
+            var moduleCatalog = ModuleCatalog.LoadDirectory(root, frameworkCatalog);
+
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "Demo",
+                root,
+                moduleCatalog,
+                ["api-logging"]);
+
+            Assert.True(plan.ModuleResolutionSucceeded);
+            Assert.Equal(["core-logging", "api-logging"], plan.Modules
+                .Select(module => module.Definition.Id));
+            var addedModule = plan.Modules[0];
+            Assert.True(addedModule.IsAutomaticallyAdded);
+            Assert.Equal(["api-logging"], addedModule.RequiredBy);
+            Assert.Contains("Journalisation API", addedModule.Explanation, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CreatePlan_ReportsUnknownRequestedModules()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "Demo",
+            "/tmp",
+            ["unknown-module"]);
+
+        Assert.False(plan.ModuleResolutionSucceeded);
+        Assert.Empty(plan.Modules);
+        Assert.Contains(plan.ModuleIssues, issue => issue.Kind == ModuleResolutionIssueKind.UnknownModule);
+    }
+
+    private static string ModuleJson(string id, string name, string[] dependencies) =>
+        $$"""
+        {
+          "schemaVersion": 1,
+          "id": {{System.Text.Json.JsonSerializer.Serialize(id)}},
+          "name": {{System.Text.Json.JsonSerializer.Serialize(name)}},
+          "description": "Configuration de journalisation.",
+          "supportedFrameworkIds": ["asp-net-core"],
+          "dependencies": {{System.Text.Json.JsonSerializer.Serialize(dependencies)}},
+          "conflictsWith": [],
+          "operations": []
+        }
+        """;
+
+    private static string CreateTemporaryDirectory()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"frameforge-planner-tests-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(path);
+        return path;
+    }
 }

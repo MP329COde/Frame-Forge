@@ -47,7 +47,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **RCP-02** Schéma et chargeur strict des modules dans `catalog/modules/`, avec vérification des frameworks et des références.
 - [x] **RCP-03** Chargeur strict de `catalog/recipes/` : refus des versions inconnues, champs invalides et chemins traversants ; catalogue sans identifiants dupliqués ni frameworks inconnus.
 - [x] **RCP-04** Sortir les trois recettes codées en dur de `ProjectGenerationPlan.cs` vers des fichiers JSON intégrés et consommés par le planificateur.
-- [ ] **PLAN-01** Intégrer `ModuleDependencyResolver` au planificateur et expliquer chaque module ajouté.
+- [x] **PLAN-01** Intégrer `ModuleDependencyResolver` au planificateur et expliquer chaque module ajouté ; la génération bloque explicitement les plans contenant des modules tant que leurs étapes ne sont pas exécutées.
 - [ ] **PLAN-02** Plan complet : commandes, fichiers créés ou modifiés, paquets, outils manquants, variables, accès réseau, risques.
 - [ ] **PLAN-03** Un plan avec conflit ou prérequis bloquant n'est pas exécutable et indique la cause.
 - [ ] **EXEC-01** Étape « copier un gabarit » avec substitution de variables.

@@ -791,6 +791,22 @@ internal static class Program
         }
 
         AnsiConsole.Write(commandTable);
+
+        foreach (var module in plan.Modules)
+        {
+            AnsiConsole.MarkupLine(
+                $"Module : {Markup.Escape(module.Definition.Name)} — {Markup.Escape(module.Explanation)}");
+        }
+
+        foreach (var issue in plan.ModuleIssues)
+        {
+            AnsiConsole.MarkupLine($"[red]Problème de module : {Markup.Escape(issue.Message)}[/]");
+        }
+
+        if (plan.Modules.Count > 0)
+        {
+            AnsiConsole.MarkupLine("[yellow]Les opérations déclaratives des modules ne sont pas encore exécutées.[/]");
+        }
     }
 
     private sealed record DoctorCheck(

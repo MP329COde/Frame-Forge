@@ -166,6 +166,30 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_RefusesModulesUntilTheirDeclaredStepsAreImplemented()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "DemoApi",
+                root,
+                ["console-logging"]);
+
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                CreateGenerator().GenerateAsync(plan));
+
+            Assert.Contains("opérations déclaratives", error.Message, StringComparison.Ordinal);
+            Assert.Empty(Directory.GetDirectories(root));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 

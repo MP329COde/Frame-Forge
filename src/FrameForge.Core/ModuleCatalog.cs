@@ -2,6 +2,8 @@ namespace FrameForge.Core;
 
 public sealed class ModuleCatalog
 {
+    private const string ModuleResourcePrefix = "FrameForge.Core.catalog.modules.";
+
     private readonly IReadOnlyList<ModuleDefinition> modules;
 
     private ModuleCatalog(IReadOnlyList<ModuleDefinition> modules)
@@ -10,6 +12,33 @@ public sealed class ModuleCatalog
     }
 
     public IReadOnlyList<ModuleDefinition> Modules => modules;
+
+    public static ModuleCatalog LoadEmbedded()
+    {
+        var assembly = typeof(ModuleCatalog).Assembly;
+        using var frameworkStream = assembly.GetManifestResourceStream("FrameForge.Core.catalog.frameworks.json")
+            ?? throw new InvalidDataException("Le catalogue de frameworks intégré est introuvable.");
+        var frameworkCatalog = FrameworkCatalog.Load(frameworkStream);
+        var resourceNames = assembly.GetManifestResourceNames()
+            .Where(name => name.StartsWith(ModuleResourcePrefix, StringComparison.Ordinal)
+                && name.EndsWith(".json", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        if (resourceNames.Length == 0)
+        {
+            throw new InvalidDataException("L’assembly ne contient aucun module intégré.");
+        }
+
+        var loadedModules = new List<ModuleDefinition>(resourceNames.Length);
+        foreach (var resourceName in resourceNames)
+        {
+            using var stream = assembly.GetManifestResourceStream(resourceName)
+                ?? throw new InvalidDataException($"La ressource de module est introuvable : {resourceName}.");
+            loadedModules.Add(ModuleLoader.Load(stream));
+        }
+
+        return Create(loadedModules, frameworkCatalog);
+    }
 
     public static ModuleCatalog LoadDirectory(string directoryPath, FrameworkCatalog frameworkCatalog)
     {

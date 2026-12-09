@@ -13,9 +13,14 @@ public sealed record ModuleResolutionIssue(
     IReadOnlyList<string> ModuleIds,
     string Message);
 
+public sealed record ResolvedModule(
+    string Id,
+    IReadOnlyList<string> RequiredBy);
+
 public sealed record ModuleResolutionResult(
     IReadOnlyList<string> Modules,
-    IReadOnlyList<ModuleResolutionIssue> Issues)
+    IReadOnlyList<ModuleResolutionIssue> Issues,
+    IReadOnlyList<ResolvedModule> ResolvedModules)
 {
     public bool Succeeded => Issues.Count == 0;
 }
@@ -30,6 +35,7 @@ public static class ModuleDependencyResolver
         ArgumentNullException.ThrowIfNull(modules);
         ArgumentException.ThrowIfNullOrWhiteSpace(frameworkId);
         ArgumentNullException.ThrowIfNull(requestedModuleIds);
+        var sortedRequestedIds = SortIds(requestedModuleIds).ToArray();
 
         var definitions = new Dictionary<string, ModuleDefinition>(StringComparer.OrdinalIgnoreCase);
         foreach (var module in modules)
@@ -48,6 +54,7 @@ public static class ModuleDependencyResolver
         var visiting = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var traversal = new List<string>();
         var issueKeys = new HashSet<string>(StringComparer.Ordinal);
+        var requiredBy = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
 
         void AddIssue(ModuleResolutionIssueKind kind, IEnumerable<string> moduleIds, string message)
         {
@@ -68,9 +75,20 @@ public static class ModuleDependencyResolver
                     ModuleResolutionIssueKind.UnknownModule,
                     ids,
                     dependencyOf is null
-                        ? $"Requested module '{moduleId}' is unknown."
-                        : $"Module '{dependencyOf}' depends on unknown module '{moduleId}'.");
+                        ? $"Le module demandé « {moduleId} » est inconnu."
+                        : $"Le module « {dependencyOf} » dépend du module inconnu « {moduleId} ».");
                 return;
+            }
+
+            if (dependencyOf is not null)
+            {
+                if (!requiredBy.TryGetValue(module.Id, out var parents))
+                {
+                    parents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    requiredBy.Add(module.Id, parents);
+                }
+
+                parents.Add(dependencyOf);
             }
 
             if (visiting.Contains(module.Id))
@@ -80,7 +98,7 @@ public static class ModuleDependencyResolver
                 AddIssue(
                     ModuleResolutionIssueKind.DependencyCycle,
                     cycle,
-                    $"Module dependency cycle: {string.Join(" -> ", cycle)}.");
+                    $"Cycle de dépendances de modules : {string.Join(" -> ", cycle)}.");
                 return;
             }
 
@@ -94,7 +112,7 @@ public static class ModuleDependencyResolver
                 AddIssue(
                     ModuleResolutionIssueKind.UnsupportedFramework,
                     [module.Id],
-                    $"Module '{module.Id}' does not support framework '{frameworkId}'.");
+                    $"Le module « {module.Id} » ne prend pas en charge le framework « {frameworkId} ».");
             }
 
             visiting.Add(module.Id);
@@ -110,14 +128,14 @@ public static class ModuleDependencyResolver
             orderedModules.Add(module.Id);
         }
 
-        foreach (var requestedModuleId in SortIds(requestedModuleIds))
+        foreach (var requestedModuleId in sortedRequestedIds)
         {
             if (string.IsNullOrWhiteSpace(requestedModuleId))
             {
                 AddIssue(
                     ModuleResolutionIssueKind.UnknownModule,
                     [requestedModuleId],
-                    "A requested module identifier is empty.");
+                    "Un identifiant de module demandé est vide.");
                 continue;
             }
 
@@ -139,7 +157,7 @@ public static class ModuleDependencyResolver
                     AddIssue(
                         ModuleResolutionIssueKind.UnknownModule,
                         [module.Id, conflictId],
-                        $"Module '{module.Id}' conflicts with unknown module '{conflictId}'.");
+                        $"Le module « {module.Id} » entre en conflit avec le module inconnu « {conflictId} ».");
                     continue;
                 }
 
@@ -155,14 +173,23 @@ public static class ModuleDependencyResolver
                     AddIssue(
                         ModuleResolutionIssueKind.Conflict,
                         pair,
-                        $"Module '{module.Id}' conflicts with included module '{conflict.Id}'.");
+                        $"Le module « {module.Id} » entre en conflit avec le module inclus « {conflict.Id} ».");
                 }
             }
         }
 
+        var resolvedModules = orderedModules
+            .Select(id => new ResolvedModule(
+                id,
+                Array.AsReadOnly(requiredBy.TryGetValue(id, out var parents)
+                    ? SortIds(parents).ToArray()
+                    : Array.Empty<string>())))
+            .ToArray();
+
         return new ModuleResolutionResult(
             Array.AsReadOnly(orderedModules.ToArray()),
-            Array.AsReadOnly(issues.ToArray()));
+            Array.AsReadOnly(issues.ToArray()),
+            Array.AsReadOnly(resolvedModules));
     }
 
     private static IEnumerable<string> SortIds(IEnumerable<string> ids) =>

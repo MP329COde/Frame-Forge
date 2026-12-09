@@ -34,6 +34,18 @@ public sealed class LocalProjectGenerator
     {
         ArgumentNullException.ThrowIfNull(plan);
         ValidatePlan(plan);
+        if (!plan.ModuleResolutionSucceeded)
+        {
+            throw new InvalidOperationException(
+                $"Les modules du plan sont incompatibles : {string.Join(" ", plan.ModuleIssues.Select(issue => issue.Message))}");
+        }
+
+        if (plan.Modules.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Les modules sont inclus dans le plan, mais leurs opérations déclaratives ne sont pas encore exécutées.");
+        }
+
         if (plan.RequiresNetwork && !allowNetwork)
         {
             throw new InvalidOperationException(

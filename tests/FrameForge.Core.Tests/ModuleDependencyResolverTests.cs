@@ -19,6 +19,9 @@ public sealed class ModuleDependencyResolverTests
 
         Assert.True(result.Succeeded);
         Assert.Equal(["common", "logging", "storage", "app"], result.Modules);
+        Assert.Equal(
+            ["logging", "storage"],
+            result.ResolvedModules.Single(module => module.Id == "common").RequiredBy);
     }
 
     [Fact]

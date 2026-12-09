@@ -13,6 +13,9 @@
     <EmbeddedResource Include="../../catalog/recipes/*.json">
       <LogicalName>FrameForge.Core.catalog.recipes.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="../../catalog/modules/*.json">
+      <LogicalName>FrameForge.Core.catalog.modules.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

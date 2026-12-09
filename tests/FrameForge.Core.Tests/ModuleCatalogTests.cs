@@ -26,6 +26,15 @@ public sealed class ModuleCatalogTests
     }
 
     [Fact]
+    public void LoadEmbedded_IncludesPackagedModuleDefinitions()
+    {
+        var catalog = ModuleCatalog.LoadEmbedded();
+
+        Assert.NotEmpty(catalog.Modules);
+        Assert.NotNull(catalog.FindById("console-logging"));
+    }
+
+    [Fact]
     public void ModuleSchemaIsValidJsonAndTracksTheLoaderVersion()
     {
         var schemaPath = Path.GetFullPath(Path.Combine(
