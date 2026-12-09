@@ -70,7 +70,11 @@ public sealed class LocalProjectGeneratorTests
             Assert.True(File.Exists(projectFilePath));
             Assert.True(File.Exists(sourceFilePath));
             Assert.True(File.Exists(manifestPath));
+            Assert.True(Directory.Exists(Path.Combine(result.ProjectPath, ".git")));
             var actualFiles = Directory.EnumerateFiles(result.ProjectPath, "*", SearchOption.AllDirectories)
+                .Where(path => !Path.GetRelativePath(result.ProjectPath, path)
+                    .Replace(Path.DirectorySeparatorChar, '/')
+                    .StartsWith(".git/", StringComparison.Ordinal))
                 .Select(path => Path.GetRelativePath(result.ProjectPath, path)
                     .Replace(Path.DirectorySeparatorChar, '/'))
                 .Order(StringComparer.Ordinal)

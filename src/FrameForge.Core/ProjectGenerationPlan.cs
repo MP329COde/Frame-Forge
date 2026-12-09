@@ -236,6 +236,7 @@ public sealed class ProjectGenerationPlan
     public bool HasUnimplementedRecipeSteps =>
         RecipeSteps.Any(step => step is not CopyTemplateRecipeStep
             and not AddPackageReferenceRecipeStep
+            and not InitializeGitRecipeStep
             and not SetStructuredValueRecipeStep
             {
                 Format: RecipeFileFormat.Json or RecipeFileFormat.Xml
@@ -521,6 +522,12 @@ public static class ProjectGenerationPlanner
                 step.Manager == RecipePackageManager.Npm,
                 $"Ajout du paquet {step.PackageId}");
         }));
+        plannedCommands.AddRange(recipe.Steps.OfType<InitializeGitRecipeStep>().Select(_ =>
+            new PlannedCommand(
+                "git",
+                Array.AsReadOnly<string>(["init"]),
+                RequiresNetwork: false,
+                "Initialisation du dépôt Git local")));
 
         var toolRequirements = new Dictionary<RecipeTool, List<RecipeVersionRange>>();
         foreach (var requirement in recipe.RequiredTools)
@@ -546,6 +553,10 @@ public static class ProjectGenerationPlanner
             else if (step is AddPackageReferenceRecipeStep packageStep)
             {
                 AddToolRequirement(toolRequirements, GetTool(packageStep.Manager), []);
+            }
+            else if (step is InitializeGitRecipeStep)
+            {
+                AddToolRequirement(toolRequirements, RecipeTool.Git, []);
             }
         }
 
@@ -644,6 +655,7 @@ public static class ProjectGenerationPlanner
 
         if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep
             and not AddPackageReferenceRecipeStep
+            and not InitializeGitRecipeStep
             and not SetStructuredValueRecipeStep
             {
                 Format: RecipeFileFormat.Json or RecipeFileFormat.Xml

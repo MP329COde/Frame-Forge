@@ -24,7 +24,9 @@ public sealed class RecipeLoaderTests
             Assert.Equal(FrameworkSupportLevel.Experimental, recipe.SupportLevel);
             Assert.Empty(recipe.Modules);
             Assert.All(recipe.Steps, step =>
-                Assert.True(step is CopyTemplateRecipeStep or SetStructuredValueRecipeStep));
+                Assert.True(step is CopyTemplateRecipeStep
+                    or SetStructuredValueRecipeStep
+                    or InitializeGitRecipeStep));
             Assert.All(recipe.Templates, template => Assert.NotEmpty(template.Files));
             Assert.Contains(recipe.Variables, variable => variable.Id == "projectName" && !variable.Secret);
             Assert.DoesNotContain("command", JsonSerializer.Serialize(recipe), StringComparison.OrdinalIgnoreCase);

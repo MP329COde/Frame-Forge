@@ -95,8 +95,9 @@ public sealed class LocalProjectGenerator
             foreach (var packageStep in plan.RecipeSteps.OfType<AddPackageReferenceRecipeStep>())
             {
                 var command = RecipePackageManagerCommandBuilder.Build(packageStep, plan.ProjectName);
-                var packageOutput = await RunPackageManagerAsync(
-                    command,
+                var packageOutput = await RunDeclaredCommandAsync(
+                    command.Executable,
+                    command.Arguments,
                     plan.StagingPath,
                     packageStep.Manager == RecipePackageManager.Npm,
                     progress,
@@ -151,6 +152,17 @@ public sealed class LocalProjectGenerator
             await ApplyStructuredYamlStepsAsync(plan, cancellationToken);
             await ApplyStructuredTomlStepsAsync(plan, cancellationToken);
             await WriteManifestAsync(plan, cancellationToken);
+            foreach (var _ in plan.RecipeSteps.OfType<InitializeGitRecipeStep>())
+            {
+                await RunDeclaredCommandAsync(
+                    "git",
+                    ["init"],
+                    plan.StagingPath,
+                    requiresNetwork: false,
+                    progress,
+                    cancellationToken);
+            }
+
             ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
             Directory.Move(plan.StagingPath, plan.TargetPath);
@@ -259,14 +271,15 @@ public sealed class LocalProjectGenerator
         return (standardOutput, standardError);
     }
 
-    private static async Task<(string StandardOutput, string StandardError)> RunPackageManagerAsync(
-        RecipePackageManagerCommand command,
+    private static async Task<(string StandardOutput, string StandardError)> RunDeclaredCommandAsync(
+        string executable,
+        IReadOnlyList<string> arguments,
         string workingDirectory,
         bool requiresNetwork,
         IProgress<ProjectGenerationOutput>? progress,
         CancellationToken cancellationToken)
     {
-        var resolvedCommand = ProcessCommandResolver.Resolve(command.Executable, command.Arguments);
+        var resolvedCommand = ProcessCommandResolver.Resolve(executable, arguments);
         var startInfo = new ProcessStartInfo
         {
             FileName = resolvedCommand.Executable,
@@ -285,7 +298,7 @@ public sealed class LocalProjectGenerator
         if (!process.Start())
         {
             throw new ProjectGenerationException(
-                $"Le gestionnaire {command.Executable} n'a pas pu démarrer.",
+                $"L'exécutable {executable} n'a pas pu démarrer.",
                 null,
                 "",
                 "");
@@ -324,7 +337,7 @@ public sealed class LocalProjectGenerator
             }
 
             throw new ProjectGenerationException(
-                $"Le gestionnaire {command.Executable} a dépassé le délai autorisé.",
+                $"L'exécutable {executable} a dépassé le délai autorisé.",
                 null,
                 "",
                 "");
@@ -335,7 +348,7 @@ public sealed class LocalProjectGenerator
         if (process.ExitCode != 0)
         {
             throw new ProjectGenerationException(
-                $"Le gestionnaire {command.Executable} a échoué avec le code {process.ExitCode}.",
+                $"L'exécutable {executable} a échoué avec le code {process.ExitCode}.",
                 process.ExitCode,
                 standardOutput,
                 standardError);
@@ -730,11 +743,23 @@ public sealed class LocalProjectGenerator
         string standardOutput,
         string standardError)
     {
+        var initializesGit = plan.RecipeSteps.Any(step => step is InitializeGitRecipeStep);
+        if (initializesGit)
+        {
+            var gitDirectory = Path.Combine(plan.StagingPath, ".git");
+            if (!Directory.Exists(gitDirectory)
+                || (File.GetAttributes(gitDirectory) & FileAttributes.ReparsePoint) != 0)
+            {
+                throw new IOException("L'étape Git n'a pas créé un dossier .git local valide.");
+            }
+        }
+
         var expectedFiles = plan.Files
             .Select(file => NormalizeRelativePath(file.Path))
             .ToHashSet(StringComparer.Ordinal);
         var actualFiles = Directory.EnumerateFiles(plan.StagingPath, "*", SearchOption.AllDirectories)
             .Select(path => NormalizeRelativePath(Path.GetRelativePath(plan.StagingPath, path)))
+            .Where(path => !initializesGit || !path.StartsWith(".git/", StringComparison.Ordinal))
             .ToHashSet(StringComparer.Ordinal);
         var missingFiles = expectedFiles.Except(actualFiles, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         var unplannedFiles = actualFiles.Except(expectedFiles, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();

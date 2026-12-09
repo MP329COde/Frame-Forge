@@ -23,6 +23,7 @@ Mis à jour le 9 décembre 2026.
 - EXEC-04 est livré : la recette ajoute ou met à jour une clé YAML scalaire à la racine d'un document YAML unique, au moyen de YamlDotNet 18.1.1 référencé centralement. Une génération CLI réelle a confirmé la valeur écrite.
 - EXEC-05 est livré : la recette ajoute ou met à jour une clé TOML racine à l'aide de Tomlyn 2.11.1 référencé centralement. Une génération CLI réelle a confirmé la valeur écrite et `tomllib` a validé le fichier.
 - EXEC-06 est livré : les étapes NuGet ajoutent une référence avec `dotnet add package --no-restore`; les étapes npm mettent à jour le manifeste et le lock avec scripts, audit et collecte de financement désactivés. Le plan annonce les commandes, les fichiers et le réseau npm; commandes générées testées par xUnit et ajout NuGet vérifié sans restauration. L'exécution npm réelle n'a pas été vérifiée, car elle nécessite un accès réseau explicitement autorisé.
+- EXEC-07 est livré : l'étape lance `git init` sans shell dans le dossier temporaire, après la génération des fichiers. Le plan montre la commande; le dépôt `.git` est vérifié sans créer de commit.
 
 ## Environnement et décisions
 
@@ -70,4 +71,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par EXEC-07 ; BUG-01 attend une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par EXEC-08 ; BUG-01 attend une exécution réelle sur Windows.

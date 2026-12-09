@@ -130,6 +130,9 @@
       "format": "toml",
       "key": "ProjectName",
       "value": "{{projectName}}"
+    },
+    {
+      "kind": "initialize-git"
     }
   ]
 }
