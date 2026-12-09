@@ -41,15 +41,42 @@
         <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="12">
             <TextBlock Text="Framework" Classes="section-title"/>
-            <ComboBox ItemsSource="{Binding AvailableTemplates}"
-                      SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
-                      HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:FrameworkCardViewModel">
-                  <TextBlock Text="{Binding Framework.Name}"/>
+            <TextBox Text="{Binding FrameworkSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="Rechercher un framework"/>
+            <ItemsControl ItemsSource="{Binding FrameworkSearchResults}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="2"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectWizardFrameworkOptionViewModel">
+                  <Button Classes="nav" Margin="4"
+                          HorizontalContentAlignment="Stretch"
+                          Command="{Binding $parent[UserControl].DataContext.SelectFrameworkCommand}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <Border Width="38" Height="38" CornerRadius="9"
+                              Background="{Binding Framework.AccentBrush}">
+                        <TextBlock Text="{Binding Framework.VisualMark}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontWeight="Bold"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="{Binding Framework.Framework.Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Framework.Framework.Language}"
+                                   Classes="caption muted"/>
+                        <TextBlock Text="Sélectionné" IsVisible="{Binding IsSelected}"
+                                   Classes="caption muted"/>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
                 </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock IsVisible="{Binding HasNoFrameworkSearchResults}"
+                       Text="Aucun framework générable ne correspond à cette recherche."
+                       Classes="muted" TextWrapping="Wrap"/>
             <Border IsVisible="{Binding HasSelectedPreset}" Classes="card" Padding="12">
               <StackPanel Spacing="4">
                 <TextBlock Text="Modèle enregistré appliqué" Classes="caption muted"/>

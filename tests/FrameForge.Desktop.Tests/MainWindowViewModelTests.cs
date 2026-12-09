@@ -792,6 +792,26 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void NewProjectWizardSearchesAndSelectsFrameworksFromTheCatalog()
+    {
+        var wizard = CreateViewModel().NewProjectScreen;
+        wizard.FrameworkSearchQuery = "typescript";
+
+        var option = Assert.Single(wizard.FrameworkSearchResults);
+        Assert.Equal("react", option.Framework.Framework.Id);
+
+        wizard.SelectFrameworkCommand.Execute(option);
+
+        Assert.Equal("react", wizard.SelectedTemplate?.Framework.Id);
+        Assert.True(Assert.Single(wizard.FrameworkSearchResults).IsSelected);
+
+        wizard.FrameworkSearchQuery = "framework-inconnu";
+        Assert.Empty(wizard.FrameworkSearchResults);
+        Assert.True(wizard.HasNoFrameworkSearchResults);
+        Assert.Equal("react", wizard.SelectedTemplate?.Framework.Id);
+    }
+
+    [Fact]
     public async Task FrameworkDetailsExposeAndCopyOfficialAndFrameForgeCommands()
     {
         var viewModel = CreateViewModel();

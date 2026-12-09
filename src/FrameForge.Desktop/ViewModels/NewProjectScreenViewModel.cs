@@ -27,6 +27,9 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private string newProjectName = string.Empty;
 
     [ObservableProperty]
+    private string frameworkSearchQuery = string.Empty;
+
+    [ObservableProperty]
     private string? selectedPresetName;
 
     [ObservableProperty]
@@ -72,6 +75,19 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     public override bool IsActive => Shell.IsNewProjectPage;
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates => availableTemplates;
+
+    public IReadOnlyList<ProjectWizardFrameworkOptionViewModel> FrameworkSearchResults =>
+        availableTemplates
+            .Where(template => MatchesFrameworkSearch(template.Framework, FrameworkSearchQuery))
+            .Select(template => new ProjectWizardFrameworkOptionViewModel(
+                template,
+                string.Equals(
+                    template.Framework.Id,
+                    SelectedTemplate?.Framework.Id,
+                    StringComparison.Ordinal)))
+            .ToArray();
+
+    public bool HasNoFrameworkSearchResults => FrameworkSearchResults.Count == 0;
 
     public int CurrentWizardStep => currentWizardStep;
 
@@ -301,6 +317,22 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     [RelayCommand(CanExecute = nameof(CanGoToNextWizardStep))]
     private void GoToNextWizardStep() => SetWizardStep(CurrentWizardStep + 1);
 
+    [RelayCommand]
+    private void SelectFramework(ProjectWizardFrameworkOptionViewModel? option)
+    {
+        if (option is null
+            || !availableTemplates.Any(template =>
+                string.Equals(
+                    template.Framework.Id,
+                    option.Framework.Framework.Id,
+                    StringComparison.Ordinal)))
+        {
+            return;
+        }
+
+        SelectedTemplate = option.Framework;
+    }
+
     [RelayCommand(CanExecute = nameof(IsGenerating))]
     private void CancelGeneration()
     {
@@ -365,6 +397,14 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
         InvalidatePendingPlan();
         RefreshWizardNavigation();
+        OnPropertyChanged(nameof(FrameworkSearchResults));
+        OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
+    }
+
+    partial void OnFrameworkSearchQueryChanged(string value)
+    {
+        OnPropertyChanged(nameof(FrameworkSearchResults));
+        OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
     }
 
     partial void OnSelectedPresetNameChanged(string? value)
@@ -469,6 +509,19 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         GoToNextWizardStepCommand.NotifyCanExecuteChanged();
     }
 
+    private static bool MatchesFrameworkSearch(FrameworkDefinition framework, string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return true;
+        }
+
+        return framework.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || framework.Language.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || framework.Category.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || framework.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+    }
+
     private static string FormatPlan(ProjectGenerationPlan plan)
     {
         var lines = new List<string>
@@ -566,3 +619,7 @@ public sealed record ProjectWizardStepViewModel(
     string Title,
     bool IsCurrent,
     bool IsComplete);
+
+public sealed record ProjectWizardFrameworkOptionViewModel(
+    FrameworkCardViewModel Framework,
+    bool IsSelected);
