@@ -67,7 +67,7 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
       <Border Grid.Column="0" Classes="sidebar" Width="{Binding SidebarWidth}">
         <ScrollViewer>
           <StackPanel Margin="8,12" Spacing="14">
@@ -206,6 +206,9 @@
 
         </StackPanel>
       </ScrollViewer>
+
+      <views:FrameworkPreviewView Grid.Column="2"
+                                 DataContext="{Binding FrameworkPreviewPanel}"/>
     </Grid>
 
     <Border Grid.Row="3" Classes="status-bar" Background="{DynamicResource SurfaceBrush}"

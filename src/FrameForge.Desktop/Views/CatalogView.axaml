@@ -89,6 +89,11 @@
                 </StackPanel>
                 <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="6">
                   <Button Classes="nav"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFrameworkPreviewCommand}"
+                          CommandParameter="{Binding}">
+                    Aperçu
+                  </Button>
+                  <Button Classes="nav"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFrameworkDetailsCommand}"
                           CommandParameter="{Binding}">
                     Fiche

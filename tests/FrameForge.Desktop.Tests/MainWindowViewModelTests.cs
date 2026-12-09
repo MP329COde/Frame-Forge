@@ -490,6 +490,56 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
+    {
+        var viewModel = CreateViewModel();
+        var react = viewModel.CatalogScreen.FilteredFrameworks.Single(framework =>
+            framework.Framework.Id == "react");
+
+        viewModel.ShowFrameworkPreviewCommand.Execute(react);
+
+        Assert.True(viewModel.FrameworkPreviewPanel.IsOpen);
+        Assert.Equal("React", viewModel.FrameworkPreviewPanel.FrameworkName);
+        Assert.Equal(["Applications web interactives"], viewModel.FrameworkPreviewPanel.UseCases);
+        Assert.Equal(["Interface déclarative"], viewModel.FrameworkPreviewPanel.Strengths);
+        Assert.Equal(["Nécessite une chaîne JavaScript"], viewModel.FrameworkPreviewPanel.Limitations);
+        Assert.Equal(["Node.js"], viewModel.FrameworkPreviewPanel.Prerequisites);
+
+        viewModel.FrameworkPreviewPanel.ClosePreviewCommand.Execute(null);
+
+        Assert.False(viewModel.FrameworkPreviewPanel.IsOpen);
+        viewModel.DescriptionScreen.ProjectDescription = "Créer une interface React pour le web";
+        viewModel.DescriptionScreen.AnalyzeDescriptionCommand.Execute(null);
+        var recommendation = Assert.Single(viewModel.DescriptionScreen.DescriptionRecommendations);
+        viewModel.ShowFrameworkPreviewCommand.Execute(recommendation);
+
+        Assert.True(viewModel.FrameworkPreviewPanel.IsOpen);
+        Assert.Equal("React", viewModel.FrameworkPreviewPanel.FrameworkName);
+    }
+
+    [Fact]
+    public void FrameworkPreviewActionsOpenDetailsOrProjectAndNavigationDismissesPanel()
+    {
+        var viewModel = CreateViewModel();
+        var react = viewModel.CatalogScreen.FilteredFrameworks.Single(framework =>
+            framework.Framework.Id == "react");
+
+        viewModel.ShowFrameworkPreviewCommand.Execute(react);
+        viewModel.FrameworkPreviewPanel.OpenDetailsCommand.Execute(null);
+
+        Assert.True(viewModel.IsDetailPage);
+        Assert.False(viewModel.FrameworkPreviewPanel.IsOpen);
+
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        viewModel.ShowFrameworkPreviewCommand.Execute(react);
+        viewModel.FrameworkPreviewPanel.CreateProjectCommand.Execute(null);
+
+        Assert.True(viewModel.IsNewProjectPage);
+        Assert.Equal("react", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
+        Assert.False(viewModel.FrameworkPreviewPanel.IsOpen);
+    }
+
+    [Fact]
     public async Task SelectThemeCommandOnlyAcceptsAvailableThemes()
     {
         var viewModel = CreateViewModel();
@@ -1048,7 +1098,11 @@ public sealed class MainWindowViewModelTests
               "description": "Bibliothèque d'interface web",
               "documentationUrl": "https://react.dev/",
               "creationCommand": "npm create vite",
-              "supportLevel": "experimental"
+              "supportLevel": "experimental",
+              "useCases": ["Applications web interactives"],
+              "strengths": ["Interface déclarative"],
+              "limitations": ["Nécessite une chaîne JavaScript"],
+              "prerequisites": ["Node.js"]
             }]
             """;
 

@@ -45,12 +45,17 @@
                         IsVisible="{Binding HasDescriptionRecommendations}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FrameworkCardViewModel">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4" ColumnSpacing="8">
                   <StackPanel>
                     <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                   </StackPanel>
-                  <Button Grid.Column="1" Classes="primary"
+                  <Button Grid.Column="1" Classes="nav"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFrameworkPreviewCommand}"
+                          CommandParameter="{Binding}">
+                    Aperçu
+                  </Button>
+                  <Button Grid.Column="2" Classes="primary"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
                           CommandParameter="{Binding Framework.Id}"
                           IsVisible="{Binding CanCreate}">

@@ -119,6 +119,7 @@ public partial class MainWindowViewModel : ObservableObject
         HomeScreen = new HomeScreenViewModel(this);
         DescriptionScreen = new DescriptionScreenViewModel(this, catalog);
         CatalogScreen = new CatalogScreenViewModel(this, catalog);
+        FrameworkPreviewPanel = new FrameworkPreviewPanelViewModel(this);
         FrameworkDetailScreen = new FrameworkDetailScreenViewModel(this);
         CompareScreen = new CompareScreenViewModel(this, catalog);
         NewProjectScreen = new NewProjectScreenViewModel(this, projectGenerationService, AvailableTemplates);
@@ -146,6 +147,8 @@ public partial class MainWindowViewModel : ObservableObject
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
     public CatalogScreenViewModel CatalogScreen { get; }
+
+    public FrameworkPreviewPanelViewModel FrameworkPreviewPanel { get; }
 
     public FrameworkDetailScreenViewModel FrameworkDetailScreen { get; }
 
@@ -388,6 +391,12 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ShowFrameworkPreview(FrameworkCardViewModel? framework)
+    {
+        FrameworkPreviewPanel.Show(framework);
+    }
+
+    [RelayCommand]
     private void ToggleSidebar()
     {
         isSidebarManuallyConfigured = true;
@@ -562,6 +571,7 @@ public partial class MainWindowViewModel : ObservableObject
         FrameworkCardViewModel? framework = null,
         PageState? previousState = null)
     {
+        FrameworkPreviewPanel.Dismiss();
         var next = new PageState(page, framework);
         if (AreSamePage(CapturePageState(), next))
         {
@@ -591,6 +601,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        FrameworkPreviewPanel.Dismiss();
         destination.Push(CapturePageState());
         RestorePageState(source.Pop());
         NotifyNavigationChanged();

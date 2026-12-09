@@ -142,7 +142,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SHELL-06** Palette : pages réellement disponibles et bascule de thème ; les destinations dépendant du catalogue ou de recettes absents ne sont pas proposées.
 - [ ] **SHELL-07** Raccourcis Cmd/Ctrl + N, P, J, B et virgule. **BLOQUÉ :** N/P/B sont liés aux écrans existants et la virgule ouvre les options d’apparence ; J attend l’écran Terminal réel de TERM-01, qui ne doit pas être remplacé par une commande simulée.
 - [x] **SHELL-08** Retour en haut de page à chaque navigation ; le défilement du contenu central est remis à zéro après un changement de page.
-- [ ] **SHELL-09** Panneau latéral d'aperçu d'un framework (réutilisé par catalogue et description).
+- [x] **SHELL-09** Panneau latéral d'aperçu d'un framework réutilisé par le catalogue et les recommandations de description ; il présente les métadonnées disponibles du catalogue et permet d'ouvrir la fiche ou la création lorsque celle-ci est prise en charge.
 - [ ] **SHELL-10** Dialogue de confirmation pour les actions destructrices.
 - [ ] **SHELL-11** Notifications temporaires (toasts).
 - [ ] **SHELL-12** Barre d'état : mode, plateforme, services actifs.
