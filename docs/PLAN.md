@@ -235,7 +235,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Nouveau framework
 - [x] **BLD-01** Brouillon d’identité Desktop : nom, description et langage, avec validation locale des champs ; aucun enregistrement, fichier ou ajout au catalogue.
-- [ ] **BLD-02** Fichiers : ajouter, retirer, ordonner, avec validation des chemins.
+- [x] **BLD-02** Liste de chemins relatifs dans le brouillon en mémoire uniquement : ajout, retrait, réordonnancement et validation portable (chemins absolus, traversée, segments vides/invalides, caractères non sûrs et doublons insensibles à la casse refusés).
 - [ ] **BLD-03** Éditeur de contenu, variables et aperçu.
 - [ ] **BLD-04** Valider, enregistrer et exporter comme recette.
 - [ ] **BLD-05** Afficher les créations dans le catalogue, catégorie « Personnel ».

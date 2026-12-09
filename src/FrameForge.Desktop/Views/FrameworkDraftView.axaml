@@ -6,10 +6,10 @@
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Brouillon — identité uniquement" Classes="section-title"/>
-        <TextBlock Text="Ce brouillon reste en mémoire pendant cette session. Il recueille uniquement le nom, la description et le langage ; aucun fichier, contenu ou modèle n’est créé ni enregistré."
+        <TextBlock Text="Brouillon — identité et chemins en mémoire" Classes="section-title"/>
+        <TextBlock Text="Ce brouillon reste en mémoire pendant cette session. Il recueille le nom, la description, le langage et une liste de chemins relatifs ; aucun fichier ni contenu n’est créé ou enregistré."
                    Classes="muted" TextWrapping="Wrap"/>
-        <TextBlock Text="L’ajout de fichiers, l’éditeur de contenu et de variables, la validation, l’enregistrement, l’export et l’intégration au catalogue viendront dans des étapes ultérieures."
+        <TextBlock Text="L’éditeur de contenu et de variables, l’aperçu, la validation finale, l’enregistrement, l’export et l’intégration au catalogue viendront dans des étapes ultérieures."
                    Classes="caption muted" TextWrapping="Wrap"/>
       </StackPanel>
     </Border>
@@ -49,6 +49,59 @@
         </StackPanel>
 
         <TextBlock Text="{Binding IdentityStatus}" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Fichiers du brouillon" Classes="section-title"/>
+        <TextBlock Text="Seuls les chemins relatifs validés sont gardés en mémoire. Aucun fichier n’est créé sur le disque."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+          <TextBox Text="{Binding FilePathInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="Exemple : src/app.ts"
+                   AutomationProperties.Name="Chemin relatif du fichier à ajouter"/>
+          <Button Grid.Column="1" Classes="primary" Command="{Binding AddFileCommand}"
+                  AutomationProperties.Name="Ajouter le chemin au brouillon">
+            Ajouter
+          </Button>
+        </Grid>
+        <TextBlock Text="{Binding FilePathError}" Classes="caption muted"
+                   IsVisible="{Binding HasFilePathError}" AutomationProperties.LiveSetting="Assertive"/>
+        <TextBlock Text="{Binding FileStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock IsVisible="{Binding HasNoFiles}"
+                   Text="Aucun chemin de fichier dans ce brouillon."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <ItemsControl ItemsSource="{Binding Files}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+                  <TextBlock Text="{Binding}" VerticalAlignment="Center" TextWrapping="Wrap"
+                             AutomationProperties.Name="{Binding}"/>
+                  <Button Grid.Column="1"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.MoveFileUpCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Monter ce chemin">
+                    Monter
+                  </Button>
+                  <Button Grid.Column="2"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.MoveFileDownCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Descendre ce chemin">
+                    Descendre
+                  </Button>
+                  <Button Grid.Column="3"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FrameworkDraftScreen.RemoveFileCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Retirer ce chemin">
+                    Retirer
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
     </Border>
   </StackPanel>
