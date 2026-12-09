@@ -17,6 +17,7 @@ internal static class Program
         {
             new JsonStringEnumConverter<FrameworkSupportLevel>(JsonNamingPolicy.CamelCase),
             new JsonStringEnumConverter<DockerIntent>(JsonNamingPolicy.CamelCase),
+            new JsonStringEnumConverter<ProjectType>(JsonNamingPolicy.CamelCase),
             new JsonStringEnumConverter<ModuleOperationKind>(JsonNamingPolicy.CamelCase)
         }
     };
@@ -244,7 +245,7 @@ internal static class Program
                 return 1;
             }
 
-            var analysis = ProjectDescriptionAnalyzer.Analyze(description);
+            var analysis = ProjectDescriptionAnalyzer.Analyze(description, catalog);
             var recommendations = new List<(FrameworkDefinition Framework, string Reason)>();
             foreach (var recommendation in analysis.Recommendations)
             {
@@ -264,9 +265,22 @@ internal static class Program
                         recommendation.Framework,
                         recommendation.Reason
                     }),
+                    analysis.ProjectTypes,
+                    analysis.Languages,
                     analysis.DockerIntent
                 }, JsonOptions));
                 return 0;
+            }
+
+            if (analysis.ProjectTypes.Count > 0)
+            {
+                AnsiConsole.MarkupLine(
+                    $"Type(s) détecté(s) : {Markup.Escape(string.Join(", ", analysis.ProjectTypes.Select(ProjectDescriptionAnalyzer.FormatProjectType)))}");
+            }
+
+            if (analysis.Languages.Count > 0)
+            {
+                AnsiConsole.MarkupLine($"Langages détectés : {Markup.Escape(string.Join(", ", analysis.Languages))}");
             }
 
             if (recommendations.Count == 0)

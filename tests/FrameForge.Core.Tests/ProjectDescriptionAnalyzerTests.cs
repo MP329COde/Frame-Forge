@@ -40,12 +40,86 @@ public sealed class ProjectDescriptionAnalyzerTests
     }
 
     [Fact]
-    public void Analyze_RecommendsReactAndAspNetForWebApiDescription()
+    public void Analyze_RecognizesEveryFrameworkNameInTheCatalog()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+
+        foreach (var framework in catalog.Frameworks)
+        {
+            var analysis = ProjectDescriptionAnalyzer.Analyze(framework.Name, catalog);
+
+            Assert.Contains(
+                framework.Id,
+                analysis.Recommendations.Select(recommendation => recommendation.FrameworkId));
+        }
+    }
+
+    [Theory]
+    [InlineData("Une interface Next.js", "nextjs")]
+    [InlineData("Un client React Native", "react-native")]
+    [InlineData("Un service Rails", "ruby-on-rails")]
+    [InlineData("Une application ASP.NET", "asp-net-core")]
+    public void Analyze_RecognizesCommonFrameworkAliases(string description, string expectedFrameworkId)
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var analysis = ProjectDescriptionAnalyzer.Analyze(description, catalog);
+
+        Assert.Contains(
+            expectedFrameworkId,
+            analysis.Recommendations.Select(recommendation => recommendation.FrameworkId));
+    }
+
+    [Fact]
+    public void Analyze_RecognizesLanguagesDeclaredInTheCatalog()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+
+        var analysis = ProjectDescriptionAnalyzer.Analyze(
+            "Créer un service C# et Python avec TypeScript côté client.",
+            catalog);
+
+        Assert.Equal(["C#", "Python", "TypeScript"], analysis.Languages);
+    }
+
+    [Fact]
+    public void Analyze_RecognizesAliasesForPunctuatedLanguageNames()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var analysis = ProjectDescriptionAnalyzer.Analyze("Créer un service en C sharp et cpp.", catalog);
+
+        Assert.Equal(["C#", "C++"], analysis.Languages);
+    }
+
+    [Fact]
+    public void Analyze_UsesDetectedLanguageForFrameworkFallbacks()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var analysis = ProjectDescriptionAnalyzer.Analyze("Une API en Python", catalog);
+
+        Assert.Equal("fastapi", Assert.Single(analysis.Recommendations).FrameworkId);
+    }
+
+    [Fact]
+    public void Analyze_DoesNotRecommendWebReactForReactNative()
+    {
+        var catalog = FrameworkCatalog.LoadEmbedded();
+        var analysis = ProjectDescriptionAnalyzer.Analyze(
+            "Une application web React Native avec une API en Python",
+            catalog);
+
+        Assert.Contains("react-native", analysis.Recommendations.Select(item => item.FrameworkId));
+        Assert.Contains("fastapi", analysis.Recommendations.Select(item => item.FrameworkId));
+        Assert.DoesNotContain("react", analysis.Recommendations.Select(item => item.FrameworkId));
+        Assert.Contains(ProjectType.Mobile, analysis.ProjectTypes);
+    }
+
+    [Fact]
+    public void Analyze_UsesLanguageCompatibleWebFrameworkAlongsideMentionedApiFramework()
     {
         var analysis = ProjectDescriptionAnalyzer.Analyze(
-            "Je veux une application web avec une API en ASP.NET.");
+            "Je veux une application web en C# avec une API en ASP.NET.");
 
-        Assert.Equal(["react", "asp-net-core"], analysis.Recommendations.Select(item => item.FrameworkId));
+        Assert.Equal(["blazor", "asp-net-core"], analysis.Recommendations.Select(item => item.FrameworkId));
     }
 
     [Fact]

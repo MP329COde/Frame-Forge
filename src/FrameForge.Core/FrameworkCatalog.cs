@@ -20,6 +20,14 @@ public sealed class FrameworkCatalog
 
     public IReadOnlyList<FrameworkDefinition> Frameworks => frameworks;
 
+    public static FrameworkCatalog LoadEmbedded()
+    {
+        var assembly = typeof(FrameworkCatalog).Assembly;
+        using var stream = assembly.GetManifestResourceStream("FrameForge.Core.catalog.frameworks.json")
+            ?? throw new InvalidDataException("Le catalogue de frameworks intégré est introuvable.");
+        return Load(stream);
+    }
+
     public static FrameworkCatalog Load(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
