@@ -108,14 +108,63 @@
       <Border Classes="card" IsVisible="{Binding IsModulesWizardStep}">
         <StackPanel Spacing="12">
           <TextBlock Text="2 · Modules" Classes="section-title"/>
-          <TextBlock IsVisible="{Binding HasSelectedModules}"
-                     Text="Modules transmis par le modèle ou l'analyse"
-                     Classes="muted"/>
-          <TextBlock IsVisible="{Binding HasSelectedModules}"
-                     Text="{Binding SelectedModuleSummary}" TextWrapping="Wrap"/>
-          <TextBlock IsVisible="{Binding !HasSelectedModules}"
-                     Text="Aucun module optionnel n'a été transmis au projet."
+          <TextBlock Text="Ajoutez les options prises en charge par la recette sélectionnée."
                      Classes="muted" TextWrapping="Wrap"/>
+          <TextBlock IsVisible="{Binding HasNoAvailableModules}"
+                     Text="Aucun module n'est déclaré pour ce framework."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding ModuleOptions}"
+                        IsVisible="{Binding !HasNoAvailableModules}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProjectWizardModuleOptionViewModel">
+                <Button Classes="nav" Margin="0,3" HorizontalContentAlignment="Stretch"
+                        Command="{Binding $parent[UserControl].DataContext.ToggleModuleCommand}"
+                        CommandParameter="{Binding}"
+                        IsEnabled="{Binding !IsAutomaticallyAdded}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3">
+                      <TextBlock Text="{Binding Module.Name}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Module.Description}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding DependencyDetails}" Classes="caption muted"
+                                 IsVisible="{Binding IsAutomaticallyAdded}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding ActionLabel}"
+                               Classes="caption muted" VerticalAlignment="Center"/>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Spacing="6" IsVisible="{Binding HasResolvedModules}">
+            <TextBlock Text="Inclus dans le plan" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding ResolvedModuleOptions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectWizardModuleOptionViewModel">
+                  <StackPanel Spacing="2" Margin="0,2">
+                    <TextBlock Text="{Binding Module.Name}"/>
+                    <TextBlock Text="{Binding DependencyDetails}"
+                               IsVisible="{Binding IsAutomaticallyAdded}"
+                               Classes="caption muted" TextWrapping="Wrap"/>
+                    <TextBlock Text="Demandé explicitement"
+                               IsVisible="{Binding IsRequested}"
+                               Classes="caption muted"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding HasModuleResolutionIssues}">
+            <TextBlock Text="Conflits ou erreurs" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding ModuleResolutionIssues}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Message}" Classes="caption muted"
+                             TextWrapping="Wrap" Margin="0,2"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
         </StackPanel>
       </Border>
 

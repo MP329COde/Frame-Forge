@@ -812,6 +812,32 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void NewProjectWizardSelectsSupportedModulesAndReflectsThemInThePlan()
+    {
+        var wizard = CreateViewModel().NewProjectScreen;
+        var databaseModule = wizard.ModuleOptions.Single(option => option.Module.Id == "db");
+
+        wizard.ToggleModuleCommand.Execute(databaseModule);
+
+        Assert.Equal(["db"], wizard.SelectedModuleIds);
+        Assert.True(Assert.Single(wizard.ModuleOptions, option => option.Module.Id == "db").IsRequested);
+        Assert.Empty(wizard.ModuleResolutionIssues);
+        Assert.Contains(
+            "db",
+            ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "WizardProject",
+                Path.Combine(Path.GetTempPath(), "FrameForgeWizardPlan"),
+                requestedModuleIds: wizard.SelectedModuleIds).Modules
+                .Select(module => module.Definition.Id));
+
+        wizard.ToggleModuleCommand.Execute(databaseModule);
+
+        Assert.Empty(wizard.SelectedModuleIds);
+        Assert.False(wizard.HasResolvedModules);
+    }
+
+    [Fact]
     public async Task FrameworkDetailsExposeAndCopyOfficialAndFrameForgeCommands()
     {
         var viewModel = CreateViewModel();

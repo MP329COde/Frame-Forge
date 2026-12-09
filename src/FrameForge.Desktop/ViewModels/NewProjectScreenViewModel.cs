@@ -13,6 +13,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 {
     private readonly IProjectGenerationService projectGenerationService;
     private readonly IReadOnlyList<FrameworkCardViewModel> availableTemplates;
+    private readonly ModuleCatalog moduleCatalog;
     private readonly object generationLogLock = new();
     private ProjectGenerationPlan? pendingPlan;
     private CancellationTokenSource? generationCancellation;
@@ -67,6 +68,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     {
         this.projectGenerationService = projectGenerationService;
         this.availableTemplates = availableTemplates;
+        moduleCatalog = ModuleCatalog.LoadEmbedded();
         SelectedTemplate = availableTemplates.FirstOrDefault(template =>
             template.Framework.Id == "asp-net-core")
             ?? availableTemplates.FirstOrDefault();
@@ -125,6 +127,63 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public bool HasSelectedModules => SelectedModuleIds.Count > 0;
 
+    public IReadOnlyList<ProjectWizardModuleOptionViewModel> ModuleOptions
+    {
+        get
+        {
+            if (SelectedTemplate is null)
+            {
+                return Array.Empty<ProjectWizardModuleOptionViewModel>();
+            }
+
+            var frameworkId = SelectedTemplate.Framework.Id;
+            var requestedIds = SelectedModuleIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var resolution = ModuleDependencyResolver.Resolve(
+                moduleCatalog.Modules,
+                frameworkId,
+                SelectedModuleIds);
+            var resolvedModules = resolution.ResolvedModules.ToDictionary(
+                item => item.Id,
+                StringComparer.OrdinalIgnoreCase);
+
+            return moduleCatalog.Modules
+                .Where(module => module.SupportedFrameworkIds.Contains(frameworkId, StringComparer.OrdinalIgnoreCase))
+                .Select(module =>
+                {
+                    var isRequested = requestedIds.Contains(module.Id);
+                    var isAutomaticallyAdded = !isRequested && resolvedModules.ContainsKey(module.Id);
+                    var dependencyDetails = !isRequested
+                        && resolvedModules.TryGetValue(module.Id, out var resolvedModule)
+                            ? $"Ajouté automatiquement, requis par {string.Join(", ", resolvedModule.RequiredBy)}."
+                            : string.Empty;
+                    return new ProjectWizardModuleOptionViewModel(
+                        module,
+                        isRequested,
+                        isAutomaticallyAdded,
+                        dependencyDetails);
+                })
+                .ToArray();
+        }
+    }
+
+    public bool HasNoAvailableModules => ModuleOptions.Count == 0;
+
+    public IReadOnlyList<ModuleResolutionIssue> ModuleResolutionIssues =>
+        SelectedTemplate is null
+            ? Array.Empty<ModuleResolutionIssue>()
+            : ModuleDependencyResolver.Resolve(
+                moduleCatalog.Modules,
+                SelectedTemplate.Framework.Id,
+                SelectedModuleIds).Issues;
+
+    public bool HasModuleResolutionIssues => ModuleResolutionIssues.Count > 0;
+
+    public bool HasResolvedModules => ModuleOptions.Any(option =>
+        option.IsRequested || option.IsAutomaticallyAdded);
+
+    public IReadOnlyList<ProjectWizardModuleOptionViewModel> ResolvedModuleOptions =>
+        ModuleOptions.Where(option => option.IsRequested || option.IsAutomaticallyAdded).ToArray();
+
     public IReadOnlyList<string> SelectedModuleIds
     {
         get => selectedModuleIds;
@@ -134,6 +193,12 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             {
                 OnPropertyChanged(nameof(HasSelectedModules));
                 OnPropertyChanged(nameof(SelectedModuleSummary));
+                OnPropertyChanged(nameof(ModuleOptions));
+                OnPropertyChanged(nameof(HasNoAvailableModules));
+                OnPropertyChanged(nameof(ModuleResolutionIssues));
+                OnPropertyChanged(nameof(HasModuleResolutionIssues));
+                OnPropertyChanged(nameof(HasResolvedModules));
+                OnPropertyChanged(nameof(ResolvedModuleOptions));
                 InvalidatePendingPlan();
             }
         }
@@ -333,6 +398,33 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         SelectedTemplate = option.Framework;
     }
 
+    [RelayCommand]
+    private void ToggleModule(ProjectWizardModuleOptionViewModel? option)
+    {
+        if (option is null
+            || SelectedTemplate is null
+            || !option.Module.SupportedFrameworkIds.Contains(
+                SelectedTemplate.Framework.Id,
+                StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var updatedIds = SelectedModuleIds.ToList();
+        var existingId = updatedIds.FindIndex(id =>
+            string.Equals(id, option.Module.Id, StringComparison.OrdinalIgnoreCase));
+        if (existingId >= 0)
+        {
+            updatedIds.RemoveAt(existingId);
+        }
+        else
+        {
+            updatedIds.Add(option.Module.Id);
+        }
+
+        SelectedModuleIds = Array.AsReadOnly(updatedIds.ToArray());
+    }
+
     [RelayCommand(CanExecute = nameof(IsGenerating))]
     private void CancelGeneration()
     {
@@ -399,6 +491,12 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         RefreshWizardNavigation();
         OnPropertyChanged(nameof(FrameworkSearchResults));
         OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
+        OnPropertyChanged(nameof(ModuleOptions));
+        OnPropertyChanged(nameof(HasNoAvailableModules));
+        OnPropertyChanged(nameof(ModuleResolutionIssues));
+        OnPropertyChanged(nameof(HasModuleResolutionIssues));
+        OnPropertyChanged(nameof(HasResolvedModules));
+        OnPropertyChanged(nameof(ResolvedModuleOptions));
     }
 
     partial void OnFrameworkSearchQueryChanged(string value)
@@ -623,3 +721,16 @@ public sealed record ProjectWizardStepViewModel(
 public sealed record ProjectWizardFrameworkOptionViewModel(
     FrameworkCardViewModel Framework,
     bool IsSelected);
+
+public sealed record ProjectWizardModuleOptionViewModel(
+    ModuleDefinition Module,
+    bool IsRequested,
+    bool IsAutomaticallyAdded,
+    string DependencyDetails)
+{
+    public string ActionLabel => IsAutomaticallyAdded
+        ? "Dépendance"
+        : IsRequested
+            ? "Retirer"
+            : "Ajouter";
+}

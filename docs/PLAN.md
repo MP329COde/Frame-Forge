@@ -180,7 +180,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Assistant Nouveau projet
 - [x] **WIZ-01** Barre des quatre étapes, navigation Retour / Continuer et conditions de passage pour nom, framework et dossier.
 - [x] **WIZ-02** Étape 1 : nom et grille de frameworks avec recherche dans les métadonnées du catalogue.
-- [ ] **WIZ-03** Étape 2 : modules, dépendances ajoutées automatiquement, conflits expliqués.
+- [x] **WIZ-03** Étape 2 : sélection des modules compatibles, résolution automatique des dépendances et affichage des conflits.
 - [ ] **WIZ-04** Étape 3 : dossier (avec sélecteur natif), gestionnaire de paquets, architecture, licence, Git.
 - [ ] **WIZ-05** Étape 4 : récapitulatif, plan, commande équivalente, journal horodaté, annulation.
 - [ ] **WIZ-06** « Ouvrir le projet » après succès.
