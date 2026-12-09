@@ -421,17 +421,47 @@ public sealed class LocalEnvironmentDoctor
         var results = new List<LocalEnvironmentFixResult>(plan.Fixes.Count);
         foreach (var fix in plan.Fixes)
         {
-            var result = await commandRunner.RunAsync(fix.Executable, fix.Arguments, cancellationToken);
-            var succeeded = result.Started && result.ExitCode == 0;
-            results.Add(new LocalEnvironmentFixResult(
-                fix.Name,
-                succeeded,
-                succeeded
-                    ? "La commande de correction s'est terminée correctement."
-                    : result.GetFailureDetails("La commande de correction a échoué.")));
+            results.Add(await ExecuteFixAsync(fix, cancellationToken));
         }
 
         return Array.AsReadOnly(results.ToArray());
+    }
+
+    public Task<LocalEnvironmentFixResult> ApplyFixAsync(
+        LocalEnvironmentDiagnostic diagnostic,
+        LocalEnvironmentFix fix,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(fix);
+        var plan = CreateFixPlan(diagnostic);
+        var canonicalFix = plan.Fixes.FirstOrDefault(declared =>
+            string.Equals(declared.Name, fix.Name, StringComparison.Ordinal)
+            && string.Equals(declared.Executable, fix.Executable, StringComparison.Ordinal)
+            && fix.Arguments is not null
+            && declared.Arguments.SequenceEqual(fix.Arguments, StringComparer.Ordinal)
+            && declared.RequiresNetwork == fix.RequiresNetwork
+            && string.Equals(declared.Details, fix.Details, StringComparison.Ordinal));
+
+        if (canonicalFix is null)
+        {
+            throw new ArgumentException("La correction sélectionnée ne correspond pas au plan déclaré.", nameof(fix));
+        }
+
+        return ExecuteFixAsync(canonicalFix, cancellationToken);
+    }
+
+    private async Task<LocalEnvironmentFixResult> ExecuteFixAsync(
+        LocalEnvironmentFix fix,
+        CancellationToken cancellationToken)
+    {
+        var result = await commandRunner.RunAsync(fix.Executable, fix.Arguments, cancellationToken);
+        var succeeded = result.Started && result.ExitCode == 0;
+        return new LocalEnvironmentFixResult(
+            fix.Name,
+            succeeded,
+            succeeded
+                ? "La commande de correction s'est terminée correctement."
+                : result.GetFailureDetails("La commande de correction a échoué."));
     }
 }
 

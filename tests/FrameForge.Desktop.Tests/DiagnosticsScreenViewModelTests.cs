@@ -60,6 +60,7 @@ public sealed class DiagnosticsScreenViewModelTests
         Assert.Contains(screen.Findings, item => item.Finding.Kind == LocalDiagnosticFindingKind.SecurityAdvisoryCoverage && item.Status == "Non vérifié");
         Assert.Empty(screen.Fixes);
         Assert.True(screen.HasNoFixes);
+        Assert.False(screen.ApplyAllFixesCommand.CanExecute(null));
         Assert.Contains(screen.ManualActions, action => action.Contains("SDK .NET", StringComparison.Ordinal));
 
         screen.ClearProjectCommand.Execute(null);
@@ -85,6 +86,50 @@ public sealed class DiagnosticsScreenViewModelTests
         Assert.False(screen.HasReport);
         Assert.Empty(screen.Fixes);
         Assert.Contains("sélection a changé", screen.Status);
+    }
+
+    [Fact]
+    public async Task FixRequiresConfirmationAndBulkExecutionUsesOnlyTheDeclaredCommand()
+    {
+        var deniedRunner = new FakeRunner { DotnetAvailable = true };
+        var deniedShell = CreateShell(deniedRunner);
+        await deniedShell.DiagnosticsScreen.RefreshCommand.ExecuteAsync(null);
+        ConfirmationRequest? deniedRequest = null;
+        deniedShell.ConfirmationRequested += request =>
+        {
+            deniedRequest = request;
+            return Task.FromResult(false);
+        };
+
+        var deniedFix = Assert.Single(deniedShell.DiagnosticsScreen.Fixes);
+        await deniedShell.DiagnosticsScreen.ApplyFixCommand.ExecuteAsync(deniedFix);
+        Assert.NotNull(deniedRequest);
+        Assert.Contains("Exécutable : dotnet", deniedRequest.Message, StringComparison.Ordinal);
+        Assert.Contains("- new", deniedRequest.Message, StringComparison.Ordinal);
+        Assert.Contains("Accès réseau requis", deniedRequest.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            deniedRunner.Commands,
+            command => command.Arguments.SequenceEqual(["new", "install", "Avalonia.Templates"]));
+        Assert.Contains("non confirmée", deniedShell.DiagnosticsScreen.Status, StringComparison.Ordinal);
+
+        var acceptedRunner = new FakeRunner { DotnetAvailable = true };
+        var acceptedShell = CreateShell(acceptedRunner);
+        await acceptedShell.DiagnosticsScreen.RefreshCommand.ExecuteAsync(null);
+        acceptedShell.ConfirmationRequested += request =>
+        {
+            Assert.Contains("Avalonia.Templates", request.Message, StringComparison.Ordinal);
+            return Task.FromResult(true);
+        };
+
+        await acceptedShell.DiagnosticsScreen.ApplyAllFixesCommand.ExecuteAsync(null);
+
+        var executed = Assert.Single(
+            acceptedRunner.Commands,
+            command => command.Arguments.SequenceEqual(["new", "install", "Avalonia.Templates"]));
+        Assert.Equal("dotnet", executed.Executable);
+        Assert.Single(acceptedShell.DiagnosticsScreen.FixResults);
+        Assert.False(acceptedShell.DiagnosticsScreen.FixResults[0].Succeeded);
+        Assert.Contains("Échec de correction", acceptedShell.DiagnosticsScreen.Status, StringComparison.Ordinal);
     }
 
     private static MainWindowViewModel CreateShell(FakeRunner runner) =>

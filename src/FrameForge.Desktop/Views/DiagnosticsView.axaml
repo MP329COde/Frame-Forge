@@ -5,7 +5,7 @@
              x:Class="FrameForge.Desktop.Views.DiagnosticsView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Diagnostic local en lecture seule. Les corrections ci-dessous ne sont pas exécutées ; la copie ne lance aucune commande."
+    <TextBlock Text="Diagnostic local. Les corrections ne sont exécutées qu’après confirmation explicite ; les outils absents restent des actions manuelles."
                Classes="muted" TextWrapping="Wrap"/>
     <TextBlock Text="Fraîcheur des dépendances et alertes de sécurité : non vérifiées. Aucune source ni politique réseau n’est configurée."
                TextWrapping="Wrap"/>
@@ -43,6 +43,8 @@
     </ItemsControl>
     <TextBlock Text="Corrections déclarées pour l’environnement" Classes="section-title" IsVisible="{Binding HasReport}"/>
     <TextBlock Text="Aucune commande de correction déclarée pour cet état." IsVisible="{Binding HasNoFixes}" TextWrapping="Wrap"/>
+    <Button Command="{Binding ApplyAllFixesCommand}" IsVisible="{Binding HasFixes}"
+            HorizontalAlignment="Left">Tout corriger</Button>
     <ItemsControl ItemsSource="{Binding Fixes}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:LocalEnvironmentFix">
@@ -69,11 +71,25 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DiagnosticsScreen.ApplyFixCommand}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="Confirmer et appliquer cette correction">Corriger</Button>
             </StackPanel>
           </Border>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+      <ItemsControl ItemsSource="{Binding FixResults}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="infrastructure:LocalEnvironmentFixResult">
+            <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     <TextBlock Text="Actions manuelles" Classes="section-title" IsVisible="{Binding HasReport}"/>
     <ItemsControl ItemsSource="{Binding ManualActions}">
       <ItemsControl.ItemTemplate>

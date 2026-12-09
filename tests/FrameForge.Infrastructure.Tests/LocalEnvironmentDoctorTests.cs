@@ -205,14 +205,75 @@ public sealed class LocalEnvironmentDoctorTests
         Assert.Equal(["dotnet new install Avalonia.Templates"], runner.Commands);
     }
 
+    [Fact]
+    public async Task ApplyFixAsync_ExecutesTheDeclaredFixAsSeparateCommandArguments()
+    {
+        var runner = new FakeCommandRunner(
+            ("dotnet new install Avalonia.Templates", new DiagnosticCommandResult(true, 0, "Installed.", "", "")));
+        var doctor = new LocalEnvironmentDoctor(runner);
+        var diagnostic = new LocalEnvironmentDiagnostic(
+        [
+            new LocalEnvironmentCheck(".NET SDK 10", "", true, true, ""),
+            new LocalEnvironmentCheck("Modèle Avalonia", "", false, true, "")
+        ]);
+        var declared = Assert.Single(doctor.CreateFixPlan(diagnostic).Fixes);
+        var selected = declared with { Arguments = declared.Arguments.ToArray() };
+
+        var result = await doctor.ApplyFixAsync(diagnostic, selected);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(declared.Name, result.Name);
+        var command = Assert.Single(runner.CommandVectors);
+        Assert.Equal("dotnet", command.Executable);
+        Assert.Equal(["new", "install", "Avalonia.Templates"], command.Arguments);
+        Assert.NotSame(selected.Arguments, command.Arguments);
+    }
+
+    [Fact]
+    public async Task ApplyFixAsync_RejectsInventedAlteredOrUndeclaredFixesWithoutRunning()
+    {
+        var runner = new FakeCommandRunner();
+        var doctor = new LocalEnvironmentDoctor(runner);
+        var diagnostic = new LocalEnvironmentDiagnostic(
+        [
+            new LocalEnvironmentCheck(".NET SDK 10", "", true, true, ""),
+            new LocalEnvironmentCheck("Modèle Avalonia", "", false, true, "")
+        ]);
+        var declared = Assert.Single(doctor.CreateFixPlan(diagnostic).Fixes);
+        var invalidFixes = new[]
+        {
+            declared with { Name = "Invented" },
+            declared with { Executable = "other" },
+            declared with { Arguments = ["new", "install", "Other.Template"] },
+            declared with { Arguments = ["new", "install", "Avalonia.Templates", "--force"] },
+            declared with { Details = "Altered details" },
+            declared with { RequiresNetwork = false }
+        };
+
+        foreach (var fix in invalidFixes)
+        {
+            await Assert.ThrowsAsync<ArgumentException>(() => doctor.ApplyFixAsync(diagnostic, fix));
+        }
+
+        var missingSdk = new LocalEnvironmentDiagnostic(
+        [
+            new LocalEnvironmentCheck(".NET SDK 10", "", false, true, ""),
+            new LocalEnvironmentCheck("Node.js", "", false, false, "")
+        ]);
+        await Assert.ThrowsAsync<ArgumentException>(() => doctor.ApplyFixAsync(missingSdk, declared));
+        Assert.Empty(runner.CommandVectors);
+    }
+
     private sealed class FakeCommandRunner(params (string Command, DiagnosticCommandResult Result)[] results)
         : ILocalDiagnosticCommandRunner
     {
         private readonly IReadOnlyDictionary<string, DiagnosticCommandResult> responses =
             results.ToDictionary(result => result.Command, result => result.Result, StringComparer.Ordinal);
         private readonly List<string> commands = [];
+        private readonly List<(string Executable, IReadOnlyList<string> Arguments)> commandVectors = [];
 
         public IReadOnlyList<string> Commands => commands;
+        public IReadOnlyList<(string Executable, IReadOnlyList<string> Arguments)> CommandVectors => commandVectors;
 
         public Task<DiagnosticCommandResult> RunAsync(
             string executable,
@@ -222,6 +283,7 @@ public sealed class LocalEnvironmentDoctorTests
             cancellationToken.ThrowIfCancellationRequested();
             var command = string.Join(' ', new[] { executable }.Concat(arguments));
             commands.Add(command);
+            commandVectors.Add((executable, arguments));
             return Task.FromResult(responses[command]);
         }
     }

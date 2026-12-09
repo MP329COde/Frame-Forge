@@ -225,7 +225,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Diagnostic
 - [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités. **Partiellement implémenté, bloqué :** le service Infrastructure et l’écran Desktop affichent les outils absents, les plages de versions incompatibles et les lacunes d’inventaire ; l’état « en retard » et les alertes exigent des sources et une politique réseau non configurées.
 - [x] **DIAG-02** Commandes visibles et copiables avant action : l’écran présente l’exécutable et chaque argument séparément, avec une commande de copie par valeur ; aucune correction n’est lancée.
-- [ ] **DIAG-03** Correction unitaire et « Tout corriger », sans installer un outil absent sans accord.
+- [x] **DIAG-03** Correction unitaire et « Tout corriger » après confirmation explicite ; chaque commande est revérifiée contre le plan déclaré, et l’absence du SDK .NET reste une action manuelle.
 
 ### Modèles
 - [x] **TPL-01** Stockage local des modèles (framework et modules) via `LocalProjectTemplateStore` partagé entre CLI et Desktop ; validation stricte des recettes/modules et écritures sans écrasement.
