@@ -84,7 +84,7 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [ ] **MOD-07** Kubernetes (requiert `docker`). **BLOQUÉ :** MOD-06 n’est pas validé ; le module Kubernetes dépend d’une image Docker construite et nommée réellement.
 - [x] **MOD-08** CI GitLab.
 - [x] **MOD-09** GitHub Actions.
-- [ ] **MOD-10** Tests.
+- [x] **MOD-10** Tests.
 - [ ] **MOD-11** Qualité du code.
 - [ ] **MOD-12** Documentation.
 - [ ] **MOD-13** Observabilité.

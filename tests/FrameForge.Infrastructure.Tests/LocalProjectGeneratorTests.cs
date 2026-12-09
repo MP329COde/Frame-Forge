@@ -291,6 +291,37 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_CreatesSolutionAndTestProjectFromValidatedModuleOperations()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "TestDemo",
+                root,
+                ["tests"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var solution = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "FrameForge.sln"));
+            var buildTargets = await File.ReadAllTextAsync(
+                Path.Combine(result.ProjectPath, "Directory.Build.targets"));
+            var testProject = await File.ReadAllTextAsync(
+                Path.Combine(result.ProjectPath, "tests", "FrameForge.Tests", "FrameForge.Tests.csproj"));
+            var testSource = await File.ReadAllTextAsync(
+                Path.Combine(result.ProjectPath, "tests", "FrameForge.Tests", "GeneratedProjectTests.cs"));
+
+            Assert.Contains("TestDemo.csproj", solution, StringComparison.Ordinal);
+            Assert.Contains("<Compile Remove=\"tests/**/*.cs\" />", buildTargets, StringComparison.Ordinal);
+            Assert.Contains("IsTestProject", testProject, StringComparison.Ordinal);
+            Assert.Contains("TestDemo", testSource, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 

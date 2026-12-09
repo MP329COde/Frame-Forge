@@ -233,6 +233,33 @@ public sealed class ProjectGenerationPlannerTests
         Assert.Contains("npm ci && npm run build", workflowContent, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void CreatePlan_AddsSolutionAndManifestTestProject()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "TestDemo",
+            "/tmp",
+            ["tests"]);
+        var solution = Assert.Single(plan.Files, file => file.Path == "FrameForge.sln");
+        var testProject = Assert.Single(
+            plan.Files,
+            file => file.Path == "tests/FrameForge.Tests/FrameForge.Tests.csproj");
+        var buildTargets = Assert.Single(plan.Files, file => file.Path == "Directory.Build.targets");
+        var testSource = Assert.Single(
+            plan.Files,
+            file => file.Path == "tests/FrameForge.Tests/GeneratedProjectTests.cs");
+
+        Assert.Contains("TestDemo.csproj", Assert.IsType<string>(solution.Content), StringComparison.Ordinal);
+        Assert.Contains(
+            "<Compile Remove=\"tests/**/*.cs\" />",
+            Assert.IsType<string>(buildTargets.Content),
+            StringComparison.Ordinal);
+        Assert.Contains("Version=\"2.9.3\"", Assert.IsType<string>(testProject.Content), StringComparison.Ordinal);
+        Assert.Contains("TestDemo", Assert.IsType<string>(testSource.Content), StringComparison.Ordinal);
+        Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {
