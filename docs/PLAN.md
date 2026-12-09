@@ -126,7 +126,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **CLI-08** `tools list|add|update|use`. **BLOQUÉ :** les gestionnaires à utiliser, les sources et versions autorisées, le consentement réseau et le périmètre de `use` ne sont pas définis ; installer ou modifier des SDK système sans cette politique n'est pas sûr.
 - [ ] **CLI-09** `services list|up|down|logs`. **BLOQUÉ :** aucun descripteur Compose local n'existe et les services/images ne sont pas validés ; afficher des services fictifs ou lancer des images non vérifiées serait trompeur.
 - [ ] **CLI-10** `instance login|status|sync|logout`, clé saisie masquée ou par stdin. **BLOQUÉ :** l'ADR REPO-04 exclut l'instance « Cloud » et aucun protocole/end-point auto-hébergé n'est encore défini ; ne pas inventer une authentification ou une synchronisation distante.
-- [ ] **CLI-11** `config get|set`.
+- [x] **CLI-11** `config get|set` pour le thème et les favoris validés du catalogue, sans exposer l'historique privé.
 - [ ] **CLI-12** Codes de sortie documentés.
 - [ ] **CLI-13** `--json` sur toutes les commandes de lecture.
 - [ ] **CLI-14** Complétion shell, `NO_COLOR`, mode non interactif.

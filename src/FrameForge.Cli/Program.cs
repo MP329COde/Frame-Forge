@@ -32,6 +32,7 @@ internal static class Program
         var doctorCommand = new Command("doctor", "Vérifier les prérequis locaux des recettes disponibles.");
         var templateCommand = new Command("template", "Gérer les préréglages locaux de projets.");
         var projectCommand = new Command("project", "Gérer les projets locaux et leurs scripts sûrs.");
+        var configCommand = new Command("config", "Lire ou modifier les préférences locales.");
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
         var showCommand = new Command("show", "Afficher une fiche du catalogue.");
@@ -45,7 +46,9 @@ internal static class Program
         var projectListCommand = new Command("list", "Afficher les projets locaux enregistrés.");
         var projectAddCommand = new Command("add", "Ajouter un dossier existant à l'historique local.");
         var projectRemoveCommand = new Command("remove", "Retirer un projet de l'historique sans supprimer ses fichiers.");
-        var projectRunCommand = new Command("run", "Lancer une opération prédéfinie dans un projet .NET.");
+        var projectRunCommand = new Command("run", "Lancer une opération prédéfinie dans un projet .NET ou Vite.");
+        var configGetCommand = new Command("get", "Afficher une préférence ou toute la configuration.");
+        var configSetCommand = new Command("set", "Modifier une préférence locale prise en charge.");
         var queryArgument = new Argument<string>("query");
         var idArgument = new Argument<string>("id");
         var moduleIdArgument = new Argument<string>("id");
@@ -57,6 +60,12 @@ internal static class Program
         var projectAddPathArgument = new Argument<string>("path");
         var projectRemovePathArgument = new Argument<string>("path");
         var projectScriptArgument = new Argument<string>("script");
+        var configGetKeyArgument = new Argument<string?>("key")
+        {
+            Arity = ArgumentArity.ZeroOrOne
+        };
+        var configSetKeyArgument = new Argument<string>("key");
+        var configSetValueArgument = new Argument<string>("value");
         var templateOption = new Option<string>("--template")
         {
             Description = "Identifiant du modèle, éventuellement suivi de @version."
@@ -153,6 +162,10 @@ internal static class Program
         {
             Description = "Afficher l'exécutable et ses arguments sans lancer le processus."
         };
+        var configJsonOption = new Option<bool>("--json")
+        {
+            Description = "Afficher le résultat au format JSON."
+        };
 
         listCommand.Options.Add(listJsonOption);
         searchCommand.Arguments.Add(queryArgument);
@@ -189,6 +202,10 @@ internal static class Program
         projectRunCommand.Arguments.Add(projectScriptArgument);
         projectRunCommand.Options.Add(projectRunPathOption);
         projectRunCommand.Options.Add(projectRunDryRunOption);
+        configGetCommand.Arguments.Add(configGetKeyArgument);
+        configGetCommand.Options.Add(configJsonOption);
+        configSetCommand.Arguments.Add(configSetKeyArgument);
+        configSetCommand.Arguments.Add(configSetValueArgument);
 
         listCommand.SetAction(parseResult =>
         {
@@ -473,6 +490,14 @@ internal static class Program
                 parseResult.GetValue(projectScriptArgument),
                 parseResult.GetValue(projectRunPathOption),
                 parseResult.GetValue(projectRunDryRunOption)));
+        configGetCommand.SetAction(async parseResult =>
+            await DisplayConfigurationAsync(
+                parseResult.GetValue(configGetKeyArgument),
+                parseResult.GetValue(configJsonOption)));
+        configSetCommand.SetAction(async parseResult =>
+            await SetConfigurationAsync(
+                parseResult.GetValue(configSetKeyArgument),
+                parseResult.GetValue(configSetValueArgument)));
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -488,16 +513,19 @@ internal static class Program
         projectCommand.Subcommands.Add(projectAddCommand);
         projectCommand.Subcommands.Add(projectRemoveCommand);
         projectCommand.Subcommands.Add(projectRunCommand);
+        configCommand.Subcommands.Add(configGetCommand);
+        configCommand.Subcommands.Add(configSetCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
         rootCommand.Subcommands.Add(newCommand);
         rootCommand.Subcommands.Add(doctorCommand);
         rootCommand.Subcommands.Add(templateCommand);
         rootCommand.Subcommands.Add(projectCommand);
+        rootCommand.Subcommands.Add(configCommand);
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/] et [bold]project[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/] et [bold]config[/]."));
 
         return rootCommand.Parse(args).InvokeAsync();
     }
@@ -943,6 +971,110 @@ internal static class Program
 
     private static string NormalizeProjectPath(string projectPath) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath));
+
+    private static async Task<int> DisplayConfigurationAsync(string? key, bool asJson)
+    {
+        try
+        {
+            var preferences = await new LocalPreferencesStore().LoadAsync();
+            if (key is null)
+            {
+                if (asJson)
+                {
+                    Console.WriteLine(JsonSerializer.Serialize(new
+                    {
+                        preferences.Theme,
+                        FavoriteFrameworkIds = preferences.FavoriteFrameworkIds
+                    }, JsonOptions));
+                    return 0;
+                }
+
+                var table = new Table().AddColumn("Clé").AddColumn("Valeur");
+                table.AddRow("theme", Markup.Escape(preferences.Theme));
+                table.AddRow(
+                    "favorite-frameworks",
+                    Markup.Escape(preferences.FavoriteFrameworkIds.Count == 0
+                        ? "Aucun favori"
+                        : string.Join(", ", preferences.FavoriteFrameworkIds)));
+                AnsiConsole.Write(table);
+                return 0;
+            }
+
+            object value = key switch
+            {
+                "theme" => preferences.Theme,
+                "favorite-frameworks" => preferences.FavoriteFrameworkIds,
+                _ => throw new ArgumentException(
+                    "Clé inconnue. Les clés disponibles sont : theme et favorite-frameworks.",
+                    nameof(key))
+            };
+            if (asJson)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new { Key = key, Value = value }, JsonOptions));
+            }
+            else
+            {
+                var displayValue = value is IReadOnlyList<string> favoriteIds
+                    ? favoriteIds.Count == 0 ? "Aucun favori" : string.Join(", ", favoriteIds)
+                    : value.ToString() ?? string.Empty;
+                AnsiConsole.MarkupLine($"{Markup.Escape(key)} : {Markup.Escape(displayValue)}");
+            }
+
+            return 0;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de lire la configuration : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
+
+    private static async Task<int> SetConfigurationAsync(string? key, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(key) || value is null)
+        {
+            AnsiConsole.MarkupLine("[red]La clé et la valeur de configuration sont obligatoires.[/]");
+            return 2;
+        }
+
+        if (!LocalConfigurationService.IsSupportedKey(key))
+        {
+            AnsiConsole.MarkupLine("[red]Clé inconnue. Les clés disponibles sont : theme et favorite-frameworks.[/]");
+            return 2;
+        }
+
+        try
+        {
+            var preferencesStore = new LocalPreferencesStore();
+            var preferences = await preferencesStore.LoadAsync();
+            LocalPreferences updatedPreferences;
+            if (key == "theme")
+            {
+                updatedPreferences = LocalConfigurationService.SetTheme(preferences, value);
+            }
+            else
+            {
+                var catalog = LoadCatalog();
+                if (catalog is null)
+                {
+                    return 1;
+                }
+
+                updatedPreferences = LocalConfigurationService.SetFavoriteFrameworks(preferences, value, catalog);
+            }
+
+            await preferencesStore.SaveAsync(updatedPreferences);
+            AnsiConsole.MarkupLine($"Préférence enregistrée : {Markup.Escape(key)}.");
+            return 0;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible d'enregistrer la configuration : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
 
     private static async Task RecordGeneratedProjectAsync(
         string projectName,
