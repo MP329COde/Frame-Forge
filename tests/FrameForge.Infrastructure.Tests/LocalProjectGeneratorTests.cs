@@ -373,6 +373,39 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_EnablesAspNetCoreRequestLogsWithoutAddingTelemetry()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "LogsDemo",
+                root,
+                ["observability"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            using var settings = JsonDocument.Parse(
+                await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "appsettings.json")));
+            var logLevels = settings.RootElement.GetProperty("Logging").GetProperty("LogLevel");
+
+            Assert.Equal(
+                "Information",
+                logLevels.GetProperty("Microsoft.AspNetCore").GetString());
+            Assert.Equal(
+                "Information",
+                logLevels.GetProperty("Microsoft.Hosting.Lifetime").GetString());
+            Assert.False(
+                settings.RootElement.TryGetProperty(
+                    "Logging:LogLevel:Microsoft.AspNetCore",
+                    out _));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 

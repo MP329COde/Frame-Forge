@@ -505,18 +505,22 @@ public sealed class LocalProjectGenerator
         ProjectGenerationPlan plan,
         CancellationToken cancellationToken)
     {
-        foreach (var step in plan.RecipeSteps
+        var steps = plan.RecipeSteps
             .OfType<SetStructuredValueRecipeStep>()
             .Where(step => step.Format == RecipeFileFormat.Json)
+            .Select(step => (Step: step, IsModuleConfiguration: false))
             .Concat(plan.Modules.SelectMany(module => module.Definition.Operations
                 .Where(operation => operation.Kind == ModuleOperationKind.SetConfigurationValue)
-                .Select(operation => new SetStructuredValueRecipeStep(
-                    string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal)
-                        ? "appsettings.json"
-                        : "package.json",
-                    RecipeFileFormat.Json,
-                    operation.Target,
-                        operation.Value)))))
+                .Select(operation => (
+                    Step: new SetStructuredValueRecipeStep(
+                        string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal)
+                            ? "appsettings.json"
+                            : "package.json",
+                        RecipeFileFormat.Json,
+                        operation.Target,
+                        operation.Value),
+                    IsModuleConfiguration: true))));
+        foreach (var (step, isModuleConfiguration) in steps)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var filePath = ResolveStagingPath(plan.StagingPath, step.FilePath);
@@ -545,7 +549,15 @@ public sealed class LocalProjectGenerator
             }
 
             var value = RecipeVariableSubstitutor.Substitute(step.Value, plan.Variables);
-            jsonObject[step.Key] = JsonValue.Create(value);
+            if (isModuleConfiguration)
+            {
+                SetNestedJsonValue(jsonObject, step.Key, JsonValue.Create(value));
+            }
+            else
+            {
+                jsonObject[step.Key] = JsonValue.Create(value);
+            }
+
             var updatedJson = jsonObject.ToJsonString(new JsonSerializerOptions
             {
                 WriteIndented = true
@@ -561,6 +573,29 @@ public sealed class LocalProjectGenerator
                 new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(updatedJson),
                 cancellationToken);
         }
+    }
+
+    private static void SetNestedJsonValue(JsonObject root, string path, JsonNode? value)
+    {
+        var segments = path.Split(':');
+        var current = root;
+        for (var index = 0; index < segments.Length - 1; index++)
+        {
+            if (current.TryGetPropertyValue(segments[index], out var child))
+            {
+                current = child as JsonObject
+                    ?? throw new InvalidDataException(
+                        $"La clé de configuration « {segments[index]} » n'est pas un objet JSON.");
+            }
+            else
+            {
+                var childObject = new JsonObject();
+                current[segments[index]] = childObject;
+                current = childObject;
+            }
+        }
+
+        current[segments[^1]] = value;
     }
 
     private static async Task ApplyStructuredXmlStepsAsync(

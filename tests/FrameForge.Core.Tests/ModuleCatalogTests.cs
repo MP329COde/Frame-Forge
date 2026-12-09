@@ -33,6 +33,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("tests"));
         Assert.NotNull(catalog.FindById("quality"));
         Assert.NotNull(catalog.FindById("documentation"));
+        Assert.NotNull(catalog.FindById("observability"));
     }
 
     [Fact]
@@ -51,6 +52,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("tests"));
         Assert.NotNull(catalog.FindById("quality"));
         Assert.NotNull(catalog.FindById("documentation"));
+        Assert.NotNull(catalog.FindById("observability"));
     }
 
     [Fact]
@@ -71,6 +73,7 @@ public sealed class ModuleCatalogTests
     [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"run-command","target":"dotnet","value":"unsafe"}]}""")]
     [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"createFile","target":"../outside","value":"unsafe"}]}""")]
     [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"createFile","target":"Dockerfile","value":"unsafe\u001b"}]}""")]
+    [InlineData("""{"schemaVersion":1,"id":"console-logging","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[{"kind":"setConfigurationValue","target":"Logging::LogLevel","value":"Information"}]}""")]
     [InlineData("""{"schemaVersion":1,"id":"../outside","name":"Logging","description":"Adds logging.","supportedFrameworkIds":["asp-net-core"],"dependencies":[],"conflictsWith":[],"operations":[]}""")]
     public void Load_RejectsUnknownFieldsMalformedOrUnsafeDefinitions(string json)
     {

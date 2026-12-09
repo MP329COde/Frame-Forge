@@ -208,9 +208,7 @@ public static class ModuleLoader
                 && char.IsAsciiLetterOrDigit(operation.Target[^1])
                 && Version.TryParse(operation.Value, out _),
             ModuleOperationKind.SetConfigurationValue =>
-                operation.Target.All(character =>
-                    char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_' or ':')
-                && char.IsAsciiLetterOrDigit(operation.Target[0]),
+                IsSafeConfigurationPath(operation.Target),
             ModuleOperationKind.CreateFile =>
                 IsSafeRelativePath(operation.Target)
                 && operation.Value.Length <= 262_144
@@ -233,6 +231,20 @@ public static class ModuleLoader
         }
 
         return value.Split('/').All(segment => segment.Length > 0 && segment is not ("." or ".."));
+    }
+
+    private static bool IsSafeConfigurationPath(string? value)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length > 260)
+        {
+            return false;
+        }
+
+        return value.Split(':').All(segment =>
+            segment.Length > 0
+            && char.IsAsciiLetter(segment[0])
+            && segment.All(character =>
+                char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_'));
     }
 
     private static bool IsValidIdentifier(string? identifier) =>

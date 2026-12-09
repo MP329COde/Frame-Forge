@@ -297,6 +297,21 @@ public sealed class ProjectGenerationPlannerTests
         Assert.Contains("Program.cs", Assert.IsType<string>(architecture.Content), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void CreatePlan_AddsLocalAspNetCoreLoggingConfiguration()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "LogsDemo",
+            "/tmp",
+            ["observability"]);
+        var settings = Assert.Single(plan.Files, file => file.Path == "appsettings.json");
+
+        Assert.Equal(PlannedFileAction.CreateAndModify, settings.Action);
+        Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");
+        Assert.False(plan.RequiresNetwork);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {
