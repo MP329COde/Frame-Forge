@@ -1,5 +1,6 @@
 using System.CommandLine;
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FrameForge.Core;
@@ -30,6 +31,7 @@ internal static class Program
         var newCommand = new Command("new", "Générer un projet à partir d'une recette disponible.");
         var doctorCommand = new Command("doctor", "Vérifier les prérequis locaux des recettes disponibles.");
         var templateCommand = new Command("template", "Gérer les préréglages locaux de projets.");
+        var projectCommand = new Command("project", "Gérer les projets locaux et leurs scripts sûrs.");
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
         var showCommand = new Command("show", "Afficher une fiche du catalogue.");
@@ -40,6 +42,10 @@ internal static class Program
         var templateSaveCommand = new Command("save", "Enregistrer un préréglage local à partir d'une recette intégrée.");
         var templateExportCommand = new Command("export", "Exporter un préréglage local en JSON.");
         var templateImportCommand = new Command("import", "Importer et valider un préréglage JSON.");
+        var projectListCommand = new Command("list", "Afficher les projets locaux enregistrés.");
+        var projectAddCommand = new Command("add", "Ajouter un dossier existant à l'historique local.");
+        var projectRemoveCommand = new Command("remove", "Retirer un projet de l'historique sans supprimer ses fichiers.");
+        var projectRunCommand = new Command("run", "Lancer une opération prédéfinie dans un projet .NET.");
         var queryArgument = new Argument<string>("query");
         var idArgument = new Argument<string>("id");
         var moduleIdArgument = new Argument<string>("id");
@@ -48,6 +54,9 @@ internal static class Program
         var templateSaveIdArgument = new Argument<string>("id");
         var templateExportIdArgument = new Argument<string>("id");
         var templateImportPathArgument = new Argument<string>("path");
+        var projectAddPathArgument = new Argument<string>("path");
+        var projectRemovePathArgument = new Argument<string>("path");
+        var projectScriptArgument = new Argument<string>("script");
         var templateOption = new Option<string>("--template")
         {
             Description = "Identifiant du modèle, éventuellement suivi de @version."
@@ -132,6 +141,18 @@ internal static class Program
         {
             Description = "Chemin du fichier JSON à créer, qui ne doit pas déjà exister."
         };
+        var projectListJsonOption = new Option<bool>("--json")
+        {
+            Description = "Afficher la liste au format JSON."
+        };
+        var projectRunPathOption = new Option<string?>("--project")
+        {
+            Description = "Dossier du projet ; par défaut, le dossier courant."
+        };
+        var projectRunDryRunOption = new Option<bool>("--dry-run")
+        {
+            Description = "Afficher l'exécutable et ses arguments sans lancer le processus."
+        };
 
         listCommand.Options.Add(listJsonOption);
         searchCommand.Arguments.Add(queryArgument);
@@ -162,6 +183,12 @@ internal static class Program
         templateExportCommand.Arguments.Add(templateExportIdArgument);
         templateExportCommand.Options.Add(templateExportOutputOption);
         templateImportCommand.Arguments.Add(templateImportPathArgument);
+        projectListCommand.Options.Add(projectListJsonOption);
+        projectAddCommand.Arguments.Add(projectAddPathArgument);
+        projectRemoveCommand.Arguments.Add(projectRemovePathArgument);
+        projectRunCommand.Arguments.Add(projectScriptArgument);
+        projectRunCommand.Options.Add(projectRunPathOption);
+        projectRunCommand.Options.Add(projectRunDryRunOption);
 
         listCommand.SetAction(parseResult =>
         {
@@ -435,6 +462,17 @@ internal static class Program
                 parseResult.GetValue(templateExportOutputOption)));
         templateImportCommand.SetAction(parseResult =>
             ImportTemplatePreset(parseResult.GetValue(templateImportPathArgument)));
+        projectListCommand.SetAction(async parseResult =>
+            await DisplayProjectsAsync(parseResult.GetValue(projectListJsonOption)));
+        projectAddCommand.SetAction(async parseResult =>
+            await AddProjectAsync(parseResult.GetValue(projectAddPathArgument)));
+        projectRemoveCommand.SetAction(async parseResult =>
+            await RemoveProjectAsync(parseResult.GetValue(projectRemovePathArgument)));
+        projectRunCommand.SetAction(async parseResult =>
+            await RunProjectScriptAsync(
+                parseResult.GetValue(projectScriptArgument),
+                parseResult.GetValue(projectRunPathOption),
+                parseResult.GetValue(projectRunDryRunOption)));
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -446,15 +484,20 @@ internal static class Program
         templateCommand.Subcommands.Add(templateSaveCommand);
         templateCommand.Subcommands.Add(templateExportCommand);
         templateCommand.Subcommands.Add(templateImportCommand);
+        projectCommand.Subcommands.Add(projectListCommand);
+        projectCommand.Subcommands.Add(projectAddCommand);
+        projectCommand.Subcommands.Add(projectRemoveCommand);
+        projectCommand.Subcommands.Add(projectRunCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
         rootCommand.Subcommands.Add(newCommand);
         rootCommand.Subcommands.Add(doctorCommand);
         rootCommand.Subcommands.Add(templateCommand);
+        rootCommand.Subcommands.Add(projectCommand);
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/] et [bold]template[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/] et [bold]project[/]."));
 
         return rootCommand.Parse(args).InvokeAsync();
     }
@@ -662,6 +705,263 @@ internal static class Program
         {
             AnsiConsole.MarkupLine($"[red]Impossible d’importer le préréglage : {Markup.Escape(exception.Message)}[/]");
             return 2;
+        }
+    }
+
+    private static async Task<int> DisplayProjectsAsync(bool asJson)
+    {
+        try
+        {
+            var projects = await LoadProjectHistoryAsync();
+            if (asJson)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(projects, JsonOptions));
+                return 0;
+            }
+
+            var table = new Table()
+                .AddColumn("Projet")
+                .AddColumn("Recette")
+                .AddColumn("Dossier")
+                .AddColumn("Ajouté");
+            foreach (var project in projects)
+            {
+                table.AddRow(
+                    Markup.Escape(project.ProjectName),
+                    Markup.Escape(project.TemplateId),
+                    Markup.Escape(project.ProjectPath),
+                    Markup.Escape(project.GeneratedAt.ToLocalTime().ToString(
+                        "g",
+                        CultureInfo.GetCultureInfo("fr-FR"))));
+            }
+
+            AnsiConsole.Write(table);
+            return 0;
+        }
+        catch (Exception exception) when (IsProjectStoreException(exception))
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de lire les projets locaux : {Markup.Escape(exception.Message)}[/]");
+            return 1;
+        }
+    }
+
+    private static async Task<int> AddProjectAsync(string? projectPath)
+    {
+        if (string.IsNullOrWhiteSpace(projectPath))
+        {
+            AnsiConsole.MarkupLine("[red]Le chemin du projet est obligatoire.[/]");
+            return 2;
+        }
+
+        try
+        {
+            var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath));
+            if (!Directory.Exists(fullPath))
+            {
+                AnsiConsole.MarkupLine($"[red]Le dossier du projet n'existe pas : {Markup.Escape(fullPath)}[/]");
+                return 2;
+            }
+
+            if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+            {
+                AnsiConsole.MarkupLine("[red]Un projet ne peut pas être un lien symbolique.[/]");
+                return 2;
+            }
+
+            var project = new RecentProject(
+                Path.GetFileName(fullPath),
+                ReadProjectTemplateId(fullPath),
+                fullPath,
+                DateTimeOffset.UtcNow);
+            var store = await InitializeProjectHistoryStoreAsync();
+            await store.RecordAsync(project);
+            AnsiConsole.MarkupLine($"Projet ajouté à l'historique local : [bold]{Markup.Escape(project.ProjectName)}[/].");
+            return 0;
+        }
+        catch (Exception exception) when (IsProjectStoreException(exception) || exception is JsonException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible d'ajouter le projet : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
+
+    private static async Task<int> RemoveProjectAsync(string? projectPath)
+    {
+        if (string.IsNullOrWhiteSpace(projectPath))
+        {
+            AnsiConsole.MarkupLine("[red]Le chemin du projet est obligatoire.[/]");
+            return 2;
+        }
+
+        try
+        {
+            var fullPath = Path.GetFullPath(projectPath);
+            var store = await InitializeProjectHistoryStoreAsync();
+            var existingProjects = await store.LoadAsync(null);
+            if (!existingProjects.Any(project =>
+                    string.Equals(
+                        NormalizeProjectPath(project.ProjectPath),
+                        NormalizeProjectPath(fullPath),
+                        OperatingSystem.IsWindows()
+                            ? StringComparison.OrdinalIgnoreCase
+                            : StringComparison.Ordinal)))
+            {
+                AnsiConsole.MarkupLine("[red]Ce projet n'est pas présent dans l'historique local.[/]");
+                return 2;
+            }
+
+            await store.RemoveAsync(fullPath);
+            AnsiConsole.MarkupLine(
+                $"Projet retiré de l'historique local : {Markup.Escape(fullPath)}. Aucun fichier du disque n'a été supprimé.");
+            return 0;
+        }
+        catch (Exception exception) when (IsProjectStoreException(exception))
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible de retirer le projet : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
+
+    private static async Task<int> RunProjectScriptAsync(string? script, string? projectPath, bool dryRun)
+    {
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            AnsiConsole.MarkupLine("[red]Le nom du script est obligatoire.[/]");
+            return 2;
+        }
+
+        try
+        {
+            var targetDirectory = projectPath ?? Directory.GetCurrentDirectory();
+            var command = LocalProjectScriptResolver.Resolve(script, targetDirectory);
+            if (dryRun)
+            {
+                AnsiConsole.MarkupLine($"Simulation du script « {Markup.Escape(command.Script)} » :");
+                AnsiConsole.MarkupLine($"  Exécutable : {Markup.Escape(command.ProcessCommand.Executable)}");
+                foreach (var argument in command.ProcessCommand.Arguments)
+                {
+                    AnsiConsole.MarkupLine($"  Argument : {Markup.Escape(argument)}");
+                }
+
+                AnsiConsole.MarkupLine($"  Dossier : {Markup.Escape(command.ProjectDirectory)}");
+                return 0;
+            }
+
+            using var cancellationSource = new CancellationTokenSource();
+            ConsoleCancelEventHandler cancelHandler = (_, eventArgs) =>
+            {
+                eventArgs.Cancel = true;
+                cancellationSource.Cancel();
+            };
+            Console.CancelKeyPress += cancelHandler;
+            try
+            {
+                AnsiConsole.MarkupLine($"Exécution du script « {Markup.Escape(script)} » ; Ctrl+C pour annuler.");
+                var exitCode = await new LocalProjectScriptRunner().RunAsync(
+                    script,
+                    command.ProjectDirectory,
+                    Console.Out,
+                    Console.Error,
+                    cancellationSource.Token);
+                return exitCode;
+            }
+            finally
+            {
+                Console.CancelKeyPress -= cancelHandler;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            AnsiConsole.MarkupLine("[yellow]Exécution annulée ; le processus et ses processus enfants ont été arrêtés.[/]");
+            return 130;
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or ArgumentException
+                or InvalidOperationException or Win32Exception or JsonException)
+        {
+            AnsiConsole.MarkupLine($"[red]Impossible d'exécuter le script : {Markup.Escape(exception.Message)}[/]");
+            return 2;
+        }
+    }
+
+    private static async Task<IReadOnlyList<RecentProject>> LoadProjectHistoryAsync()
+    {
+        var store = await InitializeProjectHistoryStoreAsync();
+        return await store.LoadAsync(null);
+    }
+
+    private static async Task<LocalProjectHistoryStore> InitializeProjectHistoryStoreAsync()
+    {
+        var preferences = await new LocalPreferencesStore().LoadAsync();
+        var store = new LocalProjectHistoryStore();
+        await store.LoadAsync(preferences.RecentProjects);
+        return store;
+    }
+
+    private static string ReadProjectTemplateId(string projectDirectory)
+    {
+        var manifestPath = Path.Combine(projectDirectory, "frameforge.json");
+        if (!File.Exists(manifestPath))
+        {
+            return "local";
+        }
+
+        if ((File.GetAttributes(manifestPath) & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new InvalidDataException("Le manifeste frameforge.json ne peut pas être un lien symbolique.");
+        }
+
+        using var stream = File.OpenRead(manifestPath);
+        if (stream.Length is <= 0 or > 65_536)
+        {
+            throw new InvalidDataException("Le manifeste frameforge.json est vide ou dépasse la taille maximale.");
+        }
+
+        var manifest = JsonSerializer.Deserialize<FrameForgeProjectManifest>(
+            stream,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            {
+                MaxDepth = 16,
+                UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+            });
+        if (manifest is null
+            || manifest.SchemaVersion != 1
+            || string.IsNullOrWhiteSpace(manifest.TemplateId)
+            || string.IsNullOrWhiteSpace(manifest.RecipeVersion)
+            || manifest.Modules is null
+            || manifest.Variables is null)
+        {
+            throw new InvalidDataException("Le manifeste frameforge.json ne respecte pas le schéma pris en charge.");
+        }
+
+        return manifest.TemplateId;
+    }
+
+    private static bool IsProjectStoreException(Exception exception) =>
+        exception is ProjectHistoryException or IOException or UnauthorizedAccessException
+            or ArgumentException or InvalidOperationException or JsonException;
+
+    private static string NormalizeProjectPath(string projectPath) =>
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectPath));
+
+    private static async Task RecordGeneratedProjectAsync(
+        string projectName,
+        string templateId,
+        string projectPath)
+    {
+        try
+        {
+            var store = await InitializeProjectHistoryStoreAsync();
+            await store.RecordAsync(new RecentProject(
+                projectName,
+                templateId,
+                projectPath,
+                DateTimeOffset.UtcNow));
+        }
+        catch (Exception exception) when (IsProjectStoreException(exception))
+        {
+            AnsiConsole.MarkupLine(
+                $"[yellow]Le projet a été créé, mais l'historique local n'a pas été mis à jour : {Markup.Escape(exception.Message)}[/]");
         }
     }
 
@@ -1152,6 +1452,7 @@ internal static class Program
 
             AnsiConsole.MarkupLine($"[green]Projet créé : {Markup.Escape(result.ProjectPath)}[/]");
             AnsiConsole.MarkupLine("Les dépendances du projet ne sont pas téléchargées automatiquement ; utilisez dotnet restore ou npm install.");
+            await RecordGeneratedProjectAsync(projectName, plan.TemplateId, result.ProjectPath);
             return 0;
         }
         catch (OperationCanceledException)

@@ -1,12 +1,7 @@
 using System.Text.Json;
+using FrameForge.Infrastructure;
 
-namespace FrameForge.Desktop.Services;
-
-public sealed record RecentProject(
-    string ProjectName,
-    string TemplateId,
-    string ProjectPath,
-    DateTimeOffset GeneratedAt);
+namespace FrameForge.Infrastructure;
 
 public sealed record LocalPreferences
 {

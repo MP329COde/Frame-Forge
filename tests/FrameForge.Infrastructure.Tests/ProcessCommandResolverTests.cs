@@ -111,6 +111,13 @@ public sealed class ProcessCommandResolverTests
             ProcessCommandResolver.Resolve("git", Enumerable.Repeat("--version", 129).ToArray()));
     }
 
+    [Fact]
+    public void GenericCommandResolverDoesNotAuthorizeProjectScripts()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("dotnet", ["build", "Demo.csproj", "--no-restore"]));
+    }
+
     [Theory]
     [InlineData(RecipePackageManager.Dotnet, "Example.Package", "1.2.3")]
     [InlineData(RecipePackageManager.Npm, "example-package", "1.2.3")]

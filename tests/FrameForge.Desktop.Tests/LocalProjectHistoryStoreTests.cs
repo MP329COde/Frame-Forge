@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FrameForge.Desktop.Services;
+using FrameForge.Infrastructure;
 
 namespace FrameForge.Desktop.Tests;
 

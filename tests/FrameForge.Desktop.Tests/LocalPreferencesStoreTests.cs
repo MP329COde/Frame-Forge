@@ -1,4 +1,4 @@
-using FrameForge.Desktop.Services;
+using FrameForge.Infrastructure;
 
 namespace FrameForge.Desktop.Tests;
 

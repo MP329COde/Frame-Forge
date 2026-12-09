@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 
-namespace FrameForge.Desktop.Services;
+namespace FrameForge.Infrastructure;
 
 public interface IProjectHistoryStore
 {

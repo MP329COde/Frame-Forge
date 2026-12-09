@@ -26,6 +26,41 @@ public static class ProcessCommandResolver
         return new ProcessCommand(executable, Array.AsReadOnly(arguments.ToArray()));
     }
 
+    public static ProcessCommand ResolveProjectScript(string script, string projectFileName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(script);
+        ArgumentException.ThrowIfNullOrWhiteSpace(projectFileName);
+        if (!IsSafeProjectFileName(projectFileName))
+        {
+            throw new ArgumentException("Le nom de fichier projet est invalide.", nameof(projectFileName));
+        }
+
+        var arguments = script switch
+        {
+            "build" => new[] { "build", projectFileName, "--no-restore" },
+            "test" => new[] { "test", projectFileName, "--no-restore" },
+            "run" => new[] { "run", "--project", projectFileName, "--no-restore" },
+            _ => throw new ArgumentException(
+                "Script non pris en charge. Les scripts autorisés sont : build, test et run.",
+                nameof(script))
+        };
+        return new ProcessCommand("dotnet", Array.AsReadOnly(arguments));
+    }
+
+    public static ProcessCommand ResolveViteProjectScript(string script)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(script);
+        var arguments = script switch
+        {
+            "build" => new[] { "node_modules/vite/bin/vite.js", "build" },
+            "run" => new[] { "node_modules/vite/bin/vite.js" },
+            _ => throw new ArgumentException(
+                "Script non pris en charge pour Vite. Les scripts autorisés sont : build et run.",
+                nameof(script))
+        };
+        return new ProcessCommand("node", Array.AsReadOnly(arguments));
+    }
+
     public static ProcessCommand ResolveWindowsNpm(
         IEnumerable<string> searchDirectories,
         IReadOnlyList<string> arguments)
@@ -261,8 +296,12 @@ public static class ProcessCommandResolver
 
     private static bool IsSafeProjectFileName(string value) =>
         string.Equals(Path.GetFileName(value), value, StringComparison.Ordinal)
+        && value.Length > ".csproj".Length
+        && value.Length <= 255
+        && !value.StartsWith("-", StringComparison.Ordinal)
         && value.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
-        && value.Length > ".csproj".Length;
+        && value.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' or ' ');
 
     private static string? TryGetFullPath(string directory)
     {
