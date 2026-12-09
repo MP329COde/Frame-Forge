@@ -31,6 +31,9 @@
     <Content Include="../../src/FrameForge.Desktop/MainWindow.axaml"
              Link="brand-assets/MainWindow.axaml"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/FrameForge.Desktop/Views/*.axaml"
+             Link="brand-assets/views/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../src/FrameForge.Desktop/Design/FrameForgeTheme.axaml"
              Link="brand-assets/FrameForgeTheme.axaml"
              CopyToOutputDirectory="PreserveNewest" />

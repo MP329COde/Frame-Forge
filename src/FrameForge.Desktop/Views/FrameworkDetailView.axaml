@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.FrameworkDetailView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <Button Classes="nav" Command="{Binding NavigateBackToCatalogCommand}">
+          ‹ Retour
+        </Button>
+        <Button Grid.Column="1" Classes="nav" HorizontalAlignment="Right"
+                Command="{Binding ToggleFavoriteCommand}"
+                CommandParameter="{Binding SelectedFramework}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="★ Ajouter aux favoris"
+                       IsVisible="{Binding !IsSelectedFrameworkFavorite}"/>
+            <TextBlock Text="★ Retirer des favoris"
+                       IsVisible="{Binding IsSelectedFrameworkFavorite}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding SelectedFrameworkName}" Classes="page-title"/>
+          <TextBlock Text="{Binding SelectedFrameworkCategory}" Classes="muted"/>
+          <TextBlock Text="{Binding SelectedFrameworkDescription}" TextWrapping="Wrap"/>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="8">
+            <Border CornerRadius="999" Background="{DynamicResource RaisedSurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,3">
+              <TextBlock Text="{Binding SelectedFrameworkSupportLabel}" FontSize="12"/>
+            </Border>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
+        <StackPanel Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Commande de création" Classes="section-title"/>
+              <Border CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
+                      Padding="12">
+                <TextBlock Text="{Binding SelectedFrameworkCreationCommand}"
+                           FontFamily="Menlo, Consolas, monospace"/>
+              </Border>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Text="À propos du support" Classes="section-title"/>
+              <TextBlock Text="{Binding SelectedFrameworkSupportDescription}"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Actions" Classes="section-title"/>
+            <Button Classes="primary" HorizontalAlignment="Stretch"
+                    Command="{Binding UseFrameworkForProjectCommand}"
+                    CommandParameter="{Binding SelectedFramework.Framework.Id}">
+              Créer un projet
+            </Button>
+            <Button Classes="primary" HorizontalAlignment="Stretch"
+                    Command="{Binding OpenDocumentationCommand}">
+              Documentation officielle
+            </Button>
+            <Button Classes="nav" HorizontalAlignment="Stretch"
+                    Command="{Binding ToggleComparisonCommand}"
+                    CommandParameter="{Binding SelectedFramework}">
+              Ajouter à la comparaison
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

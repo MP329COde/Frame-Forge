@@ -191,6 +191,13 @@ public partial class MainWindowViewModel : ObservableObject
         DescriptionRecommendations = new ObservableCollection<FrameworkCardViewModel>();
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         RecentProjects = new ObservableCollection<RecentProject>();
+        HomeScreen = new HomeScreenViewModel(this);
+        ProjectsScreen = new ProjectsScreenViewModel(this);
+        DescriptionScreen = new DescriptionScreenViewModel(this);
+        CatalogScreen = new CatalogScreenViewModel(this);
+        FrameworkDetailScreen = new FrameworkDetailScreenViewModel(this);
+        CompareScreen = new CompareScreenViewModel(this);
+        NewProjectScreen = new NewProjectScreenViewModel(this);
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
         CategoryOptions = Array.AsReadOnly(new[] { "Toutes" }.Concat(catalog?.Frameworks
             .Select(framework => framework.Category)
@@ -226,6 +233,20 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     public ObservableCollection<FrameworkCardViewModel> FilteredFrameworks { get; }
+
+    public HomeScreenViewModel HomeScreen { get; }
+
+    public ProjectsScreenViewModel ProjectsScreen { get; }
+
+    public DescriptionScreenViewModel DescriptionScreen { get; }
+
+    public CatalogScreenViewModel CatalogScreen { get; }
+
+    public FrameworkDetailScreenViewModel FrameworkDetailScreen { get; }
+
+    public CompareScreenViewModel CompareScreen { get; }
+
+    public NewProjectScreenViewModel NewProjectScreen { get; }
 
     public ObservableCollection<FrameworkCardViewModel> PagedFrameworks { get; }
 

@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.CatalogView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="12">
+      <Border Classes="card" Padding="12">
+        <Grid ColumnDefinitions="220,180,180,Auto,*,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="Nom, langage, usage…"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding CategoryOptions}"
+                    SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch"/>
+          <ComboBox Grid.Column="2" ItemsSource="{Binding LanguageOptions}"
+                    SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch"/>
+          <Button Grid.Column="3" Classes="nav"
+                  Classes.nav-current="{Binding ShowFavoritesOnly}"
+                  Command="{Binding ToggleFavoritesOnlyCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Favoris"/>
+              <TextBlock Text="{Binding FavoriteCount}" Classes="caption"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="5" Command="{Binding ResetCatalogFiltersCommand}">
+            Réinitialiser
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Trier par" VerticalAlignment="Center"/>
+        <ComboBox ItemsSource="{Binding CatalogSortOptions}"
+                  SelectedItem="{Binding SelectedCatalogSort, Mode=TwoWay}"
+                  AutomationProperties.Name="Trier les frameworks"/>
+        <TextBlock Text="Affichage" VerticalAlignment="Center"/>
+        <RadioButton Content="Grille" GroupName="CatalogView"
+                     IsChecked="{Binding IsCatalogGridView, Mode=OneWay}"
+                     Command="{Binding ShowCatalogGridCommand}"
+                     AutomationProperties.Name="Affichage en grille"/>
+        <RadioButton Content="Liste" GroupName="CatalogView"
+                     IsChecked="{Binding IsCatalogListView, Mode=OneWay}"
+                     Command="{Binding ShowCatalogListCommand}"
+                     AutomationProperties.Name="Affichage en liste"/>
+      </StackPanel>
+
+      <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
+        <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding PagedFrameworks}"
+                    HorizontalAlignment="Stretch">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogColumns}"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+            <Border Classes="card framework-card" Margin="4"
+                    MinHeight="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CatalogCardMinHeight}">
+              <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Framework.Name}" Classes="section-title"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="nav" Width="32" Padding="4"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
+                          CommandParameter="{Binding}"
+                          ToolTip.Tip="Ajouter ou retirer des favoris">
+                    <StackPanel>
+                      <TextBlock Text="☆" IsVisible="{Binding !IsFavorite}"/>
+                      <TextBlock Text="★" IsVisible="{Binding IsFavorite}"
+                                 Foreground="{DynamicResource AccentBrush}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <StackPanel Grid.Row="1" Spacing="8">
+                  <TextBlock Text="{Binding Framework.Description}" TextWrapping="Wrap"
+                             Classes="muted"/>
+                  <TextBlock Text="{Binding Framework.Category}" Classes="caption"/>
+                  <TextBlock Text="{Binding SupportLabel}" FontSize="12"
+                             Foreground="{DynamicResource InfoBrush}"/>
+                </StackPanel>
+                <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="6">
+                  <Button Classes="nav"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFrameworkDetailsCommand}"
+                          CommandParameter="{Binding}">
+                    Fiche
+                  </Button>
+                  <Button Classes="nav"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleComparisonCommand}"
+                          CommandParameter="{Binding}">
+                    Comparer
+                  </Button>
+                  <Button Classes="primary"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          CommandParameter="{Binding Framework.Id}"
+                          IsVisible="{Binding CanCreate}">
+                    Créer
+                  </Button>
+                </WrapPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel IsVisible="{Binding HasCatalog}" Orientation="Horizontal"
+                  HorizontalAlignment="Center" Spacing="12">
+        <Button Command="{Binding PreviousCatalogPageCommand}">Précédent</Button>
+        <TextBlock Text="{Binding CatalogPageStatus}" VerticalAlignment="Center"/>
+        <Button Command="{Binding NextCatalogPageCommand}">Suivant</Button>
+      </StackPanel>
+
+      <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state" Padding="24">
+        <StackPanel HorizontalAlignment="Center" Spacing="8">
+          <TextBlock Text="Aucun framework trouvé" Classes="section-title"
+                     HorizontalAlignment="Center"/>
+          <TextBlock Text="Réinitialisez les filtres pour revoir tout le catalogue."
+                     Classes="muted"/>
+          <Button Classes="primary" Command="{Binding ResetCatalogFiltersCommand}"
+                  HorizontalAlignment="Center">
+            Réinitialiser les filtres
+          </Button>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

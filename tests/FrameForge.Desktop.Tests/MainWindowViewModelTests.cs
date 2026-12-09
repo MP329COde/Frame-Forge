@@ -54,6 +54,31 @@ public sealed class MainWindowViewModelTests
         Assert.False(viewModel.IsSidebarExpanded);
     }
 
+    [Fact]
+    public void ScreenViewModelsShareTheApplicationShellWithoutSharingScreenIdentity()
+    {
+        var viewModel = CreateViewModel();
+        var screens = new ScreenViewModel[]
+        {
+            viewModel.HomeScreen,
+            viewModel.ProjectsScreen,
+            viewModel.DescriptionScreen,
+            viewModel.CatalogScreen,
+            viewModel.FrameworkDetailScreen,
+            viewModel.CompareScreen,
+            viewModel.NewProjectScreen
+        };
+
+        Assert.All(screens, screen => Assert.Same(viewModel, screen.Shell));
+        Assert.Equal(screens.Length, screens.Distinct().Count());
+        Assert.True(viewModel.HomeScreen.IsActive);
+
+        viewModel.NavigateToProjectsCommand.Execute(null);
+
+        Assert.False(viewModel.HomeScreen.IsActive);
+        Assert.True(viewModel.ProjectsScreen.IsActive);
+    }
+
     [Theory]
     [InlineData("Accueil")]
     [InlineData("Projets")]

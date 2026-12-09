@@ -31,4 +31,27 @@ public sealed class BrandLogoTests
         Assert.Contains("/Assets/FrameForgeLogoDark.svg", theme, StringComparison.Ordinal);
         Assert.Contains("/Assets/FrameForgeLogoLight.svg", theme, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void MainWindowComposesEveryExistingScreenAsASeparateView()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "brand-assets");
+        var window = File.ReadAllText(Path.Combine(directory, "MainWindow.axaml"));
+        var screens = new[]
+        {
+            "Home",
+            "Projects",
+            "Description",
+            "Catalog",
+            "FrameworkDetail",
+            "Compare",
+            "NewProject"
+        };
+
+        foreach (var screen in screens)
+        {
+            Assert.Contains($"<views:{screen}View", window, StringComparison.Ordinal);
+            Assert.True(File.Exists(Path.Combine(directory, "views", $"{screen}View.axaml")));
+        }
+    }
 }

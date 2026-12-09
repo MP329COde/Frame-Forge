@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.DescriptionView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Décrivez votre projet avec vos mots" Classes="section-title"/>
+          <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   AcceptsReturn="True" TextWrapping="Wrap" Height="100"
+                   PlaceholderText="Exemple : une application de bureau C# qui fonctionne hors ligne"/>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="8">
+            <Button Classes="nav" Padding="8,4"
+                    Command="{Binding UseExampleCommand}"
+                    CommandParameter="Une API C# avec comptes utilisateurs et Docker">
+              API C# + Docker
+            </Button>
+            <Button Classes="nav" Padding="8,4"
+                    Command="{Binding UseExampleCommand}"
+                    CommandParameter="Une application Bureau Avalonia hors ligne">
+              Bureau hors ligne
+            </Button>
+            <Button Classes="nav" Padding="8,4"
+                    Command="{Binding UseExampleCommand}"
+                    CommandParameter="Une interface web React accessible">
+              Interface web React
+            </Button>
+          </WrapPanel>
+          <TextBlock Text="Analyse locale par mots-clés : rien ne quitte votre machine."
+                     Classes="caption muted"/>
+        </StackPanel>
+      </Border>
+      <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Proposition locale" Classes="section-title"/>
+          <TextBlock Text="{Binding AnalysisMessage}" TextWrapping="Wrap"/>
+          <Button Classes="primary" HorizontalAlignment="Left"
+                  Command="{Binding NavigateToCatalogCommand}">
+            Voir le catalogue
+          </Button>
+          <ItemsControl ItemsSource="{Binding DescriptionRecommendations}"
+                        IsVisible="{Binding HasDescriptionRecommendations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="primary"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          CommandParameter="{Binding Framework.Id}"
+                          IsVisible="{Binding CanCreate}">
+                    Créer
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border IsVisible="{Binding !HasAnalysisMessage}" Classes="card">
+        <TextBlock Text="La proposition s'affiche ici après l'analyse."
+                   Classes="muted"/>
+      </Border>
+      <Button Classes="primary" HorizontalAlignment="Right"
+              Command="{Binding AnalyzeDescriptionCommand}"
+              IsEnabled="{Binding CanAnalyze}">
+        Analyser la description
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

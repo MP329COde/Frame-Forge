@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.NewProjectView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="1 · Projet" Classes="section-title"/>
+            <TextBlock Text="Nom du projet" Classes="muted"/>
+            <TextBox Text="{Binding NewProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="MonProjet"/>
+            <TextBlock Text="Dossier de sortie" Classes="muted"/>
+            <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="2 · Framework" Classes="section-title"/>
+            <ComboBox ItemsSource="{Binding AvailableTemplates}"
+                      SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                  <TextBlock Text="{Binding Framework.Name}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
+                      IsVisible="{Binding IsNetworkTemplate}">
+              Autoriser explicitement l'accès réseau
+            </CheckBox>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="3 · Plan de génération" Classes="section-title"/>
+          <Button Classes="primary" HorizontalAlignment="Left"
+                  Command="{Binding PreviewProjectPlanCommand}"
+                  IsEnabled="{Binding CanPreviewProjectPlan}">
+            Préparer le plan
+          </Button>
+          <Border IsVisible="{Binding HasPlanPreview}"
+                  CornerRadius="6" Background="{DynamicResource RaisedSurfaceBrush}"
+                  Padding="12">
+            <TextBlock Text="{Binding PlanPreviewText}" TextWrapping="Wrap"
+                       FontFamily="Menlo, Consolas, monospace"/>
+          </Border>
+          <CheckBox IsChecked="{Binding IsPlanReviewed, Mode=TwoWay}"
+                    IsVisible="{Binding HasPlanPreview}">
+            J'ai vérifié la destination et j'approuve ce plan
+          </CheckBox>
+          <ProgressBar IsVisible="{Binding IsGenerating}" IsIndeterminate="True"
+                       AutomationProperties.Name="Progression de la génération"/>
+          <TextBlock IsVisible="{Binding HasGenerationMessage}"
+                     Text="{Binding GenerationMessage}" TextWrapping="Wrap"/>
+          <Border IsVisible="{Binding HasGenerationLog}" Classes="card" Padding="12">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Journal de génération" Classes="section-title"/>
+              <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding GenerationLog}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap"
+                                 FontFamily="Menlo, Consolas, monospace"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+          <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+            <Button Classes="primary" Command="{Binding GenerateProjectCommand}"
+                    IsEnabled="{Binding CanGenerateProject}">
+              Générer le projet
+            </Button>
+            <Button Grid.Column="1" Command="{Binding CancelGenerationCommand}"
+                    IsEnabled="{Binding IsGenerating}">
+              Annuler
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

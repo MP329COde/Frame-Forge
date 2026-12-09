@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.ProjectsView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Les dix derniers projets générés sur cet appareil." Classes="muted"
+                     TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"/>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="nav" VerticalAlignment="Top"
+                Command="{Binding RefreshProjectHistoryCommand}">Actualiser</Button>
+      </Grid>
+      <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16">
+        <StackPanel Spacing="12">
+          <TextBox Text="{Binding ProjectSearchQuery}" PlaceholderText="Filtrer les projets"
+                   AutomationProperties.Name="Filtrer les projets par nom, chemin ou modèle"/>
+          <ComboBox ItemsSource="{Binding ProjectTemplateFilters}"
+                    SelectedItem="{Binding SelectedProjectTemplateFilter}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrer par modèle"/>
+          <TextBlock Text="Aucun projet ne correspond. Générez un projet ou modifiez les filtres."
+                     IsVisible="{Binding HasNoProjectResults}" Classes="muted" TextWrapping="Wrap"/>
+          <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
+                   MaxHeight="520" AutomationProperties.Name="Projets locaux">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="infrastructure:RecentProject">
+                <StackPanel Spacing="4" Margin="4,8">
+                  <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding TemplateId}" Classes="caption muted"/>
+                  <TextBlock Text="{Binding ProjectPath}" Classes="caption muted" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="card" VerticalAlignment="Top"
+                IsVisible="{Binding HasSelectedProject}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{Binding SelectedProject.ProjectName}" Classes="section-title"
+                       TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding SelectedProject.ProjectPath}" Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Text="Modèle enregistré" Classes="caption muted"/>
+            <TextBlock Text="{Binding SelectedProject.TemplateId}" TextWrapping="Wrap"/>
+            <TextBlock Text="Généré le" Classes="caption muted"/>
+            <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
+            <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
+            <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
+              Réutiliser la configuration
+            </Button>
+            <Button Classes="nav" Command="{Binding RemoveSelectedProjectCommand}"
+                    IsEnabled="{Binding CanRemoveSelectedProject}"
+                    ToolTip.Tip="Retire uniquement l’entrée de l’historique, sans supprimer les fichiers du disque.">
+              Retirer de l’historique
+            </Button>
+            <TextBlock IsVisible="{Binding !CanReuseSelectedProject}"
+                       Text="Ce modèle n’est plus disponible dans le catalogue local."
+                       Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Text="La réutilisation prépare un nouveau projet ; elle ne modifie pas les fichiers existants."
+                       Classes="caption muted" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

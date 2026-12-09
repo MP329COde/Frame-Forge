@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.CompareView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="12">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Comparez jusqu’à trois frameworks côte à côte."
+                     Classes="muted"/>
+          <Button Classes="primary" HorizontalAlignment="Left"
+                  Command="{Binding NavigateToCatalogCommand}">
+            Ajouter depuis le catalogue
+          </Button>
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding ComparedFrameworks}"
+                    IsVisible="{Binding !HasNoComparisons}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="3"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+            <Border Classes="card framework-card" Margin="4">
+              <StackPanel Spacing="10">
+                <TextBlock Text="{Binding Framework.Name}" Classes="section-title"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                <TextBlock Text="{Binding Framework.Category}"/>
+                <TextBlock Text="{Binding Framework.Description}" TextWrapping="Wrap"
+                           Classes="muted"/>
+                <TextBlock Text="{Binding SupportLabel}" FontSize="12"
+                           Foreground="{DynamicResource InfoBrush}"/>
+                <WrapPanel Orientation="Horizontal" ItemSpacing="6">
+                  <Button Classes="nav"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleComparisonCommand}"
+                          CommandParameter="{Binding}">
+                    Retirer
+                  </Button>
+                  <Button Classes="primary"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          CommandParameter="{Binding Framework.Id}"
+                          IsVisible="{Binding CanCreate}">
+                    Créer
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border IsVisible="{Binding HasNoComparisons}" Classes="card empty-state" Padding="24">
+        <StackPanel HorizontalAlignment="Center" Spacing="8">
+          <TextBlock Text="Aucun framework à comparer" Classes="section-title"
+                     HorizontalAlignment="Center"/>
+          <TextBlock Text="Ajoutez-en depuis le catalogue pour comparer leurs usages et leur niveau de support."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <Button Classes="primary" HorizontalAlignment="Center"
+                  Command="{Binding NavigateToCatalogCommand}">
+            Ouvrir le catalogue
+          </Button>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

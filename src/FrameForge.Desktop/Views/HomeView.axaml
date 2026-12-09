@@ -1,0 +1,188 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.HomeView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+      <Border Classes="hero" CornerRadius="10" Padding="2">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0" Color="#FF7A3D"/>
+            <GradientStop Offset="0.35" Color="#FF7AB6"/>
+            <GradientStop Offset="0.68" Color="#B79CFF"/>
+            <GradientStop Offset="1" Color="#4FD1E8"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <Border Classes="card" CornerRadius="8">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Que voulez-vous construire ?" Classes="section-title"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       PlaceholderText="Une API en C# avec comptes utilisateurs et Docker"
+                       Height="40"/>
+              <Button Grid.Column="1" Classes="primary" Height="40"
+                      Command="{Binding AnalyzeDescriptionCommand}"
+                      IsEnabled="{Binding CanAnalyze}">
+                Analyser
+              </Button>
+            </Grid>
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8">
+              <Button Classes="nav" Padding="8,4"
+                      Command="{Binding UseExampleCommand}"
+                      CommandParameter="Une API C# avec comptes utilisateurs et Docker">
+                API C# + Docker
+              </Button>
+              <Button Classes="nav" Padding="8,4"
+                      Command="{Binding UseExampleCommand}"
+                      CommandParameter="Une application Bureau Avalonia hors ligne">
+                Bureau Avalonia hors ligne
+              </Button>
+              <Button Classes="nav" Padding="8,4"
+                      Command="{Binding UseExampleCommand}"
+                      CommandParameter="Une interface web React accessible">
+                Interface React
+              </Button>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </Border>
+
+      <UniformGrid Columns="3">
+        <Border Classes="card" Margin="0,0,8,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Frameworks" Classes="muted"/>
+            <TextBlock Text="{Binding FrameworkCount}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Dans le catalogue local" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="4,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Favoris" Classes="muted"/>
+            <TextBlock Text="{Binding FavoriteCount}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Enregistrés sur cet appareil" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="8,0,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Générables" Classes="muted"/>
+            <TextBlock Text="{Binding GenerationTemplateCount}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Modèles disponibles hors référence" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Modèles disponibles" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding AvailableTemplates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="primary"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                              CommandParameter="{Binding Framework.Id}">
+                        Créer
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Seuls les modèles générables sont proposés."
+                       Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Prise en main" Classes="section-title"/>
+            <Button Classes="nav" HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateToDescriptionCommand}">
+              1. Décrire le projet
+            </Button>
+            <Button Classes="nav" HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateToCatalogCommand}">
+              2. Explorer le catalogue
+            </Button>
+            <Button Classes="nav" HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateToNewProjectCommand}">
+              3. Préparer la génération
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Projets récents" Classes="section-title"/>
+            <Button Grid.Column="1" Classes="nav" Command="{Binding NavigateToProjectsCommand}">
+              Voir les projets
+            </Button>
+          </Grid>
+          <TextBlock IsVisible="{Binding !HasRecentProjects}"
+                     Text="Les projets générés apparaîtront ici sur cet appareil."
+                     Classes="muted"/>
+          <ItemsControl ItemsSource="{Binding RecentProjects}"
+                        IsVisible="{Binding HasRecentProjects}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="infrastructure:RecentProject">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                        Padding="0,8">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3">
+                      <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding ProjectPath}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseRecentProjectSetupCommand}"
+                            CommandParameter="{Binding}">
+                      Réutiliser la configuration
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
+        <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
+      </Border>
+      <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding AnalysisMessage}" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding DescriptionRecommendations}"
+                        IsVisible="{Binding HasDescriptionRecommendations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="primary"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          CommandParameter="{Binding Framework.Id}"
+                          IsVisible="{Binding CanCreate}">
+                    Créer
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>
