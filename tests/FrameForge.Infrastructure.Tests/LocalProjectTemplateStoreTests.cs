@@ -96,6 +96,29 @@ public sealed class LocalProjectTemplateStoreTests
         }
     }
 
+    [Fact]
+    public void DeleteRemovesOnlyAValidStoredPreset()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var store = new LocalProjectTemplateStore(Path.Combine(root, "templates"));
+            var preset = CreatePreset();
+            var otherPreset = preset with { Id = "other-preset", Name = "Autre modèle" };
+            store.Save(preset);
+            store.Save(otherPreset);
+
+            Assert.True(store.Delete(preset.Id));
+            Assert.False(store.Delete(preset.Id));
+            Assert.Throws<ArgumentException>(() => store.Delete("../other-preset"));
+            AssertPresetEqual(otherPreset, Assert.Single(store.List()));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static ProjectTemplatePreset CreatePreset() =>
         new(
             ProjectTemplatePreset.CurrentSchemaVersion,

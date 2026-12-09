@@ -57,6 +57,35 @@ public sealed class LocalProjectTemplateStore
         WriteWithoutOverwrite(path, JsonSerializer.SerializeToUtf8Bytes(preset, SerializerOptions));
     }
 
+    public bool Delete(string id)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        if (!IsValidPresetId(id))
+        {
+            throw new ArgumentException("L’identifiant du modèle est invalide.", nameof(id));
+        }
+
+        if (!Directory.Exists(directoryPath))
+        {
+            return false;
+        }
+
+        EnsureDirectoryIsSafe();
+        var path = GetPresetPath(id);
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new InvalidDataException("Un modèle local ne peut pas être un lien symbolique.");
+        }
+
+        File.Delete(path);
+        return true;
+    }
+
     public ProjectTemplatePreset Import(string sourcePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
@@ -129,8 +158,7 @@ public sealed class LocalProjectTemplateStore
             throw new InvalidDataException($"Version de schéma de modèle non prise en charge : {preset.SchemaVersion}.");
         }
 
-        if (string.IsNullOrWhiteSpace(preset.Id)
-            || !Regex.IsMatch(preset.Id, @"^[a-z0-9][a-z0-9-]{0,62}$", RegexOptions.CultureInvariant)
+        if (!IsValidPresetId(preset.Id)
             || string.IsNullOrWhiteSpace(preset.Name)
             || preset.Name.Length > 100
             || string.IsNullOrWhiteSpace(preset.RecipeId)
@@ -189,6 +217,10 @@ public sealed class LocalProjectTemplateStore
 
     private string GetPresetPath(string id) =>
         Path.Combine(directoryPath, $"{id}.json");
+
+    private static bool IsValidPresetId(string? id) =>
+        !string.IsNullOrWhiteSpace(id)
+            && Regex.IsMatch(id, @"^[a-z0-9][a-z0-9-]{0,62}$", RegexOptions.CultureInvariant);
 
     private static void WriteWithoutOverwrite(string path, byte[] contents)
     {

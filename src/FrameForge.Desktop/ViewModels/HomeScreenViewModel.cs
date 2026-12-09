@@ -53,6 +53,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         this.environmentDoctor = environmentDoctor ?? new LocalEnvironmentDoctor();
         ProjectsScreen.RecentProjects.CollectionChanged += HandleRecentProjectsChanged;
         ProjectsScreen.PropertyChanged += HandleProjectsScreenPropertyChanged;
+        Shell.SavedProjectTemplates.CollectionChanged += HandleSavedProjectTemplatesChanged;
     }
 
     public override bool IsActive => Shell.IsHomePage;
@@ -323,6 +324,12 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasProjectInHistory));
         OnPropertyChanged(nameof(CompletedGettingStartedCount));
         OnPropertyChanged(nameof(GettingStartedSummary));
+    }
+
+    private void HandleSavedProjectTemplatesChanged(object? sender, NotifyCollectionChangedEventArgs eventArgs)
+    {
+        OnPropertyChanged(nameof(HasSavedProjectTemplates));
+        OnPropertyChanged(nameof(HasNoSavedProjectTemplates));
     }
 
     private void HandleProjectsScreenPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)

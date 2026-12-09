@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:core="using:FrameForge.Core"
+             x:Class="FrameForge.Desktop.Views.TemplatesView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Enregistrez les choix du nouvel assistant et réutilisez-les sans écraser un modèle existant."
+               Classes="muted" TextWrapping="Wrap"/>
+    <Border IsVisible="{Binding !HasStore}" Classes="error-card">
+      <TextBlock Text="Le stockage local des modèles n’est pas disponible." TextWrapping="Wrap"/>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Enregistrer la sélection actuelle" Classes="section-title"/>
+        <TextBlock Text="Le framework et les modules sélectionnés dans Nouveau projet seront conservés."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+          <TextBox Text="{Binding TemplateName, Mode=TwoWay}" MaxLength="100"
+                   PlaceholderText="Nom du modèle" AutomationProperties.Name="Nom du modèle à enregistrer"/>
+          <Button Grid.Column="1" Classes="primary" Command="{Binding SaveCurrentSelectionCommand}">
+            Enregistrer
+          </Button>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+    <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
+    <TextBlock IsVisible="{Binding HasNoPresets}"
+               Text="Aucun modèle local. Enregistrez les choix de l’assistant pour les retrouver ici."
+               Classes="muted" TextWrapping="Wrap"/>
+    <ItemsControl ItemsSource="{Binding Presets}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="core:ProjectTemplatePreset">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding RecipeId}" Classes="caption muted"/>
+                <TextBlock Text="{Binding ModuleIds.Count, StringFormat='Modules : {0}'}"
+                           Classes="caption muted"/>
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.UsePresetCommand}"
+                      CommandParameter="{Binding}">
+                Utiliser
+              </Button>
+              <Button Grid.Column="2"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.DuplicatePresetCommand}"
+                      CommandParameter="{Binding}">
+                Dupliquer
+              </Button>
+              <Button Grid.Column="3"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TemplatesScreen.DeletePresetCommand}"
+                      CommandParameter="{Binding}">
+                Supprimer
+              </Button>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -229,7 +229,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ### Modèles
 - [x] **TPL-01** Stockage local des modèles (framework et modules) via `LocalProjectTemplateStore` partagé entre CLI et Desktop ; validation stricte des recettes/modules et écritures sans écrasement.
-- [ ] **TPL-02** Écran : enregistrer, utiliser, dupliquer, supprimer.
+- [x] **TPL-02** Écran Modèles : enregistrer les choix actuels de l’assistant, utiliser, dupliquer avec un nouvel identifiant et supprimer après confirmation.
 - [ ] **TPL-03** Monter / Descendre.
 - [ ] **TPL-04** Importer / exporter.
 

@@ -1,0 +1,77 @@
+using FrameForge.Core;
+using FrameForge.Desktop.Services;
+using FrameForge.Desktop.ViewModels;
+using FrameForge.Infrastructure;
+
+namespace FrameForge.Desktop.Tests;
+
+public sealed class TemplatesScreenViewModelTests
+{
+    [Fact]
+    public async Task TemplatesCanBeSavedUsedDuplicatedAndDeletedAfterConfirmation()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"frameforge-template-screen-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var store = new LocalProjectTemplateStore(Path.Combine(root, "templates"));
+            var shell = new MainWindowViewModel(
+                FrameworkCatalog.LoadEmbedded(),
+                null,
+                new NoGeneration(),
+                projectTemplateStore: store);
+            var screen = shell.TemplatesScreen;
+            shell.NavigateToTemplatesCommand.Execute(null);
+            Assert.True(screen.IsActive);
+            Assert.Equal(5, shell.ManageNavigationCount);
+
+            shell.NewProjectScreen.SelectedTemplate = shell.AvailableTemplates.Single(
+                template => template.Framework.Id == "asp-net-core");
+            screen.TemplateName = "API Équipe";
+            screen.SaveCurrentSelectionCommand.Execute(null);
+
+            var original = Assert.Single(screen.Presets);
+            Assert.Equal("api-equipe", original.Id);
+            Assert.Equal("asp-net-core", original.RecipeId);
+            Assert.True(shell.HomeScreen.HasSavedProjectTemplates);
+
+            screen.DuplicatePresetCommand.Execute(original);
+            var duplicate = Assert.Single(screen.Presets, preset => preset.Id != original.Id);
+            Assert.NotEqual(original.Id, duplicate.Id);
+            Assert.Contains("(copie)", duplicate.Name, StringComparison.Ordinal);
+            Assert.Equal(original.ModuleIds, duplicate.ModuleIds);
+
+            screen.UsePresetCommand.Execute(duplicate);
+            Assert.True(shell.NewProjectScreen.HasSelectedPreset);
+            Assert.True(shell.NewProjectScreen.IsActive);
+
+            var confirmDelete = false;
+            shell.ConfirmationRequested += _ => Task.FromResult(confirmDelete);
+            await screen.DeletePresetCommand.ExecuteAsync(original);
+            Assert.Equal(2, screen.Presets.Count);
+            Assert.Contains("non confirmée", screen.Status, StringComparison.Ordinal);
+
+            confirmDelete = true;
+            await screen.DeletePresetCommand.ExecuteAsync(original);
+            Assert.Single(screen.Presets);
+            await screen.DeletePresetCommand.ExecuteAsync(duplicate);
+            Assert.Empty(screen.Presets);
+            Assert.True(shell.HomeScreen.HasNoSavedProjectTemplates);
+            Assert.Empty(store.List());
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private sealed class NoGeneration : IProjectGenerationService
+    {
+        public Task<ProjectGenerationResult> GenerateAsync(
+            ProjectGenerationPlan plan,
+            bool allowNetwork,
+            CancellationToken cancellationToken,
+            IProgress<ProjectGenerationOutput>? progress = null) =>
+            throw new NotSupportedException();
+    }
+}

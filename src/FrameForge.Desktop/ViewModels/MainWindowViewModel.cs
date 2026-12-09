@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
@@ -130,9 +131,11 @@ public partial class MainWindowViewModel : ObservableObject
     private const string DetailPage = "Détail";
     private const string ComparePage = "Comparer";
     private const string NewProjectPage = "Nouveau projet";
+    private const string TemplatesPage = "Modèles";
 
     private readonly FrameworkCatalog? catalog;
     private readonly LocalPreferencesStore? preferencesStore;
+    private readonly LocalProjectTemplateStore? projectTemplateStore;
     private readonly Stack<PageState> backHistory = new();
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
@@ -191,17 +194,17 @@ public partial class MainWindowViewModel : ObservableObject
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
+        this.projectTemplateStore = projectTemplateStore;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
-        if (projectTemplateStore is null)
-        {
-            SavedProjectTemplates = Array.Empty<ProjectTemplatePreset>();
-        }
-        else
+        if (projectTemplateStore is not null)
         {
             try
             {
-                SavedProjectTemplates = projectTemplateStore.List();
+                foreach (var preset in projectTemplateStore.List())
+                {
+                    SavedProjectTemplates.Add(preset);
+                }
             }
             catch (Exception exception) when (
                 exception is IOException
@@ -209,11 +212,11 @@ public partial class MainWindowViewModel : ObservableObject
                     or InvalidDataException
                     or System.Text.Json.JsonException)
             {
-                SavedProjectTemplates = Array.Empty<ProjectTemplatePreset>();
                 SavedProjectTemplateError =
                     $"Impossible de lire les modèles enregistrés : {exception.Message}";
             }
         }
+        SavedProjectTemplates.CollectionChanged += HandleSavedProjectTemplatesChanged;
 
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
         ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
@@ -236,6 +239,7 @@ public partial class MainWindowViewModel : ObservableObject
         FrameworkDetailScreen = new FrameworkDetailScreenViewModel(this);
         CompareScreen = new CompareScreenViewModel(this, catalog);
         NewProjectScreen = new NewProjectScreenViewModel(this, projectGenerationService, AvailableTemplates);
+        TemplatesScreen = new TemplatesScreenViewModel(this, projectTemplateStore);
         if (preferences is not null)
         {
             if (ThemeOptions.Contains(preferences.Theme, StringComparer.Ordinal))
@@ -263,6 +267,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public DiagnosticsScreenViewModel DiagnosticsScreen { get; }
 
+    public TemplatesScreenViewModel TemplatesScreen { get; }
+
     public DescriptionScreenViewModel DescriptionScreen { get; }
 
     public CatalogScreenViewModel CatalogScreen { get; }
@@ -281,7 +287,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public IReadOnlyList<FrameworkCardViewModel> AvailableTemplates { get; }
 
-    public IReadOnlyList<ProjectTemplatePreset> SavedProjectTemplates { get; }
+    public ObservableCollection<ProjectTemplatePreset> SavedProjectTemplates { get; } = new();
 
     public string? SavedProjectTemplateError { get; }
 
@@ -302,6 +308,8 @@ public partial class MainWindowViewModel : ObservableObject
     public bool HasCatalog => catalog is not null;
 
     public bool HasSavedProjectTemplates => SavedProjectTemplates.Count > 0;
+
+    public bool HasTemplateStore => projectTemplateStore is not null;
 
     public bool HasSavedProjectTemplateError => !string.IsNullOrWhiteSpace(SavedProjectTemplateError);
 
@@ -363,6 +371,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsDiagnosticsPage => CurrentPage == DiagnosticsPage;
 
+    public bool IsTemplatesPage => CurrentPage == TemplatesPage;
+
     public bool CanStartProjectFromHeader => (IsHomePage || IsProjectsPage) && HasProjectTemplates;
 
     public bool IsDescriptionPage => CurrentPage == DescriptionPage;
@@ -407,7 +417,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int CreateNavigationCount => 1 + (HasCatalog ? 1 : 0) + (HasProjectTemplates ? 1 : 0);
 
-    public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0);
+    public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
 
     public int SystemNavigationCount => 2 + (ThemeOptions.Count > 0 ? 1 : 0);
 
@@ -415,7 +425,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         HomePage or DescriptionPage or NewProjectPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
-        ProjectsPage or DependenciesPage => "GÉRER",
+        ProjectsPage or DependenciesPage or TemplatesPage => "GÉRER",
         ToolsPage or DiagnosticsPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
@@ -440,6 +450,11 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand),
             new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand)
         ]);
+        if (HasTemplateStore)
+        {
+            paletteEntries.Add(new("Ouvrir : Modèles", "Page", "templates saved presets", NavigateToTemplatesCommand));
+        }
+
         if (HasCatalog)
         {
             paletteEntries.AddRange(
@@ -554,6 +569,15 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToDiagnostics()
     {
         NavigateToPage(DiagnosticsPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToTemplates()
+    {
+        if (HasTemplateStore)
+        {
+            NavigateToPage(TemplatesPage);
+        }
     }
 
     [RelayCommand]
@@ -748,6 +772,21 @@ public partial class MainWindowViewModel : ObservableObject
         ShowToast(StatusText);
     }
 
+    internal void ReloadSavedProjectTemplates()
+    {
+        var store = projectTemplateStore
+            ?? throw new InvalidOperationException("Le stockage local des modèles n’est pas disponible.");
+        var presets = store.List();
+        SavedProjectTemplates.Clear();
+        foreach (var preset in presets)
+        {
+            SavedProjectTemplates.Add(preset);
+        }
+    }
+
+    private void HandleSavedProjectTemplatesChanged(object? sender, NotifyCollectionChangedEventArgs eventArgs) =>
+        OnPropertyChanged(nameof(HasSavedProjectTemplates));
+
     [RelayCommand]
     private void GenerateFromDescription(DescriptionRecommendationViewModel? recommendation)
     {
@@ -916,6 +955,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDependenciesPage));
         OnPropertyChanged(nameof(IsToolsPage));
         OnPropertyChanged(nameof(IsDiagnosticsPage));
+        OnPropertyChanged(nameof(IsTemplatesPage));
         OnPropertyChanged(nameof(CanStartProjectFromHeader));
         OnPropertyChanged(nameof(IsDescriptionPage));
         OnPropertyChanged(nameof(IsCatalogPage));

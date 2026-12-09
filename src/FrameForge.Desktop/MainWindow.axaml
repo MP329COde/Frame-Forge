@@ -156,6 +156,14 @@
                   <TextBlock Text="Dépendances" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsTemplatesPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding HasTemplateStore}"
+                      AutomationProperties.Name="Modèles" Command="{Binding NavigateToTemplatesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <TextBlock Text="Modèles" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
             </StackPanel>
 
             <StackPanel Spacing="{StaticResource Gap2}">
@@ -220,6 +228,8 @@
           <views:ToolsView DataContext="{Binding ToolsScreen}"/>
 
           <views:DiagnosticsView DataContext="{Binding DiagnosticsScreen}"/>
+
+          <views:TemplatesView DataContext="{Binding TemplatesScreen}"/>
 
           <views:HomeView DataContext="{Binding HomeScreen}"/>
 
