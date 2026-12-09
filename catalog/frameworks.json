@@ -567,5 +567,226 @@
     ],
     "associatedFrameworkIds": [],
     "recipeIds": []
+  },
+  {
+    "id": "fastapi",
+    "name": "FastAPI",
+    "language": "Python",
+    "category": "Web API",
+    "description": "Framework Python pour créer des API avec validation des données et documentation OpenAPI générée.",
+    "documentationUrl": "https://fastapi.tiangolo.com/tutorial/",
+    "creationCommand": "uv init my-app --bare && cd my-app && uv add \"fastapi[standard]\"",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP en Python",
+      "Créer des services asynchrones avec documentation OpenAPI"
+    ],
+    "strengths": [
+      "Génère la documentation OpenAPI à partir des routes et des modèles",
+      "Valide et sérialise les données avec les annotations de types Python"
+    ],
+    "limitations": [
+      "La commande documentée initialise un projet uv et ajoute FastAPI, mais ne génère pas une application métier complète"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de FastAPI choisie",
+      "uv"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "nestjs",
+    "name": "NestJS",
+    "language": "TypeScript",
+    "category": "Web API",
+    "description": "Framework Node.js structuré pour créer des applications serveur et des API en TypeScript.",
+    "documentationUrl": "https://docs.nestjs.com/first-steps",
+    "creationCommand": "nest new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des API et services serveur Node.js",
+      "Organiser une application avec modules, contrôleurs et fournisseurs injectés"
+    ],
+    "strengths": [
+      "Fournit une architecture modulaire et l’injection de dépendances",
+      "Peut utiliser Express ou Fastify comme plateforme HTTP"
+    ],
+    "limitations": [
+      "Son architecture et ses abstractions apportent davantage de structure qu’un micro-framework"
+    ],
+    "prerequisites": [
+      "Node.js compatible avec la version de NestJS et de sa CLI",
+      "npm",
+      "NestJS CLI"
+    ],
+    "associatedFrameworkIds": [
+      "express",
+      "fastify"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "express",
+    "name": "Express",
+    "language": "JavaScript, TypeScript",
+    "category": "Web API",
+    "description": "Framework web minimaliste pour Node.js, basé sur des routes et un middleware composable.",
+    "documentationUrl": "https://expressjs.com/en/starter/generator/",
+    "creationCommand": "npx express-generator my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des serveurs HTTP et des API Node.js",
+      "Ajouter des routes et du middleware à une application web"
+    ],
+    "strengths": [
+      "Noyau léger et écosystème étendu de middleware",
+      "Le générateur officiel crée un squelette configurable"
+    ],
+    "limitations": [
+      "La validation, l’accès aux données et les conventions d’architecture reposent sur des choix complémentaires"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "fastify",
+    "name": "Fastify",
+    "language": "JavaScript, TypeScript",
+    "category": "Web API",
+    "description": "Framework web Node.js conçu pour des serveurs HTTP rapides avec validation par schémas.",
+    "documentationUrl": "https://fastify.dev/docs/latest/Guides/Getting-Started/",
+    "creationCommand": "npm init fastify",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API et serveurs HTTP Node.js",
+      "Construire des services avec validation et sérialisation par schéma"
+    ],
+    "strengths": [
+      "Architecture à plugins et validation des échanges basée sur des schémas",
+      "Le générateur Fastify Create initialise un projet"
+    ],
+    "limitations": [
+      "Les plugins et conventions sont propres à Fastify et doivent être choisis selon les besoins du projet"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "hono",
+    "name": "Hono",
+    "language": "JavaScript, TypeScript",
+    "category": "Web API",
+    "description": "Framework web léger fondé sur les standards Web et compatible avec plusieurs runtimes JavaScript.",
+    "documentationUrl": "https://hono.dev/docs/guides/create-hono",
+    "creationCommand": "npm create hono@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API légères pour Node.js et les runtimes edge",
+      "Partager des routes entre plusieurs environnements JavaScript compatibles"
+    ],
+    "strengths": [
+      "S’appuie sur les standards Web et propose des adaptateurs pour plusieurs runtimes",
+      "Générateur officiel avec choix de modèles de déploiement"
+    ],
+    "limitations": [
+      "Les API disponibles et les capacités de déploiement varient selon le runtime et l’adaptateur"
+    ],
+    "prerequisites": [
+      "Node.js et npm pour le modèle Node.js",
+      "Runtime compatible avec le modèle choisi"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "flask",
+    "name": "Flask",
+    "language": "Python",
+    "category": "Web API",
+    "description": "Micro-framework Python pour créer des applications web et des API avec un noyau minimal.",
+    "documentationUrl": "https://flask.palletsprojects.com/en/stable/quickstart/",
+    "creationCommand": "python -m pip install Flask",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web et des API Python de petite ou moyenne taille",
+      "Ajouter des routes et des extensions selon les besoins"
+    ],
+    "strengths": [
+      "Noyau simple et extensible",
+      "Permet de choisir séparément les extensions et composants complémentaires"
+    ],
+    "limitations": [
+      "Le routage, la persistance et les autres composants avancés nécessitent des choix ou extensions supplémentaires"
+    ],
+    "prerequisites": [
+      "Python",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "litestar",
+    "name": "Litestar",
+    "language": "Python",
+    "category": "Web API",
+    "description": "Framework ASGI Python pour créer des API et des applications web asynchrones.",
+    "documentationUrl": "https://docs.litestar.dev/latest/",
+    "creationCommand": "python -m pip install \"litestar[standard]\"",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP asynchrones en Python",
+      "Créer des applications avec injection de dépendances, middleware et génération OpenAPI"
+    ],
+    "strengths": [
+      "Prend en charge les gestionnaires de routes fonctionnels et orientés contrôleurs",
+      "Fournit injection de dépendances, primitives de sécurité et génération OpenAPI"
+    ],
+    "limitations": [
+      "L’application et sa structure doivent être définies par le projet ; l’installation seule ne génère pas de squelette métier"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de Litestar choisie",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "symfony",
+    "name": "Symfony",
+    "language": "PHP",
+    "category": "Application web",
+    "description": "Framework PHP modulaire pour créer des applications web, des API et des services.",
+    "documentationUrl": "https://symfony.com/doc/current/setup.html",
+    "creationCommand": "symfony new my-project --webapp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web PHP complètes",
+      "Développer des API et services à partir de composants modulaires"
+    ],
+    "strengths": [
+      "Composants réutilisables et intégration flexible",
+      "Outils officiels pour créer des applications et gérer les dépendances"
+    ],
+    "limitations": [
+      "Les versions du framework imposent des exigences PHP précises et les choix d’architecture restent à configurer"
+    ],
+    "prerequisites": [
+      "Version de PHP compatible avec la version de Symfony retenue",
+      "Composer",
+      "Symfony CLI pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
   }
 ]

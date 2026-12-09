@@ -93,13 +93,13 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 
 ## P1 — Catalogue
 
-La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuellement 20. Les fiches ajoutées restent `reference` ; documentation et commande officielle sont vérifiées à la source, les versions de la maquette ne sont pas recopiées.
+La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuellement 28. Les fiches ajoutées restent `reference` ; documentation et commande officielle sont vérifiées à la source, les versions de la maquette ne sont pas recopiées.
 
 - [x] **CAT-01** Étendre schéma et modèle : cas d'usage, points forts, limites, prérequis, associations, recettes.
 - [x] **CAT-02** Compléter ces champs pour ASP.NET Core, Avalonia et React.
 - [x] **CAT-03** Ajouter Next.js, Vue, Angular, Svelte, SolidJS, Astro, Qwik, Preact.
 - [x] **CAT-04** Ajouter Blazor, Nuxt, SvelteKit, Remix (parcours actuel React Router v7), Django, Laravel, Ruby on Rails, Phoenix, Leptos.
-- [ ] **CAT-05** Ajouter FastAPI, NestJS, Express, Fastify, Hono, Flask, Litestar, Symfony.
+- [x] **CAT-05** Ajouter FastAPI, NestJS, Express, Fastify, Hono, Flask, Litestar, Symfony.
 - [ ] **CAT-06** Ajouter Axum, Actix Web, Gin, Echo, Fiber, Spring Boot, Quarkus, Micronaut, Ktor, Vapor.
 - [ ] **CAT-07** Ajouter Tauri, Wails, Compose Multiplatform, Electron, Qt.
 - [ ] **CAT-08** Ajouter .NET MAUI, Jetpack Compose, SwiftUI, Flutter, React Native, Expo, Ionic.

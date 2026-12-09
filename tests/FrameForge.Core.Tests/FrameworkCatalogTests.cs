@@ -123,7 +123,15 @@ public sealed class FrameworkCatalogTests
             "laravel",
             "ruby-on-rails",
             "phoenix",
-            "leptos"
+            "leptos",
+            "fastapi",
+            "nestjs",
+            "express",
+            "fastify",
+            "hono",
+            "flask",
+            "litestar",
+            "symfony"
         };
 
         foreach (var frameworkId in frameworkIds)
