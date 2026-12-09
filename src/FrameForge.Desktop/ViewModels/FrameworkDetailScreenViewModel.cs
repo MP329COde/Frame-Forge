@@ -1,9 +1,14 @@
 using System.ComponentModel;
+using FrameForge.Core;
 
 namespace FrameForge.Desktop.ViewModels;
 
 public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : ScreenViewModel(shell)
 {
+    private IReadOnlyList<FrameworkStructureItemViewModel> selectedFrameworkStructure =
+        Array.Empty<FrameworkStructureItemViewModel>();
+    private string selectedFrameworkStructureMessage = "Aucun framework sélectionné.";
+
     public override bool IsActive => Shell.IsDetailPage;
 
     public bool IsSelectedFrameworkFavorite => Shell.SelectedFramework?.IsFavorite ?? false;
@@ -45,6 +50,13 @@ public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : 
             ? $"frameforge new MonProjet --template {framework.Framework.Id} --dir ."
             : string.Empty;
 
+    public IReadOnlyList<FrameworkStructureItemViewModel> SelectedFrameworkStructure =>
+        selectedFrameworkStructure;
+
+    public string SelectedFrameworkStructureMessage => selectedFrameworkStructureMessage;
+
+    public bool HasSelectedFrameworkStructure => SelectedFrameworkStructure.Count > 0;
+
     protected override void OnShellPropertyChanged(PropertyChangedEventArgs eventArgs)
     {
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.SelectedFramework))
@@ -64,6 +76,47 @@ public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : 
             OnPropertyChanged(nameof(SelectedFrameworkCreationCommand));
             OnPropertyChanged(nameof(HasSelectedFrameworkFrameForgeCommand));
             OnPropertyChanged(nameof(SelectedFrameworkFrameForgeCommand));
+            RefreshFrameworkStructure();
         }
     }
+
+    private void RefreshFrameworkStructure()
+    {
+        selectedFrameworkStructure = Array.Empty<FrameworkStructureItemViewModel>();
+        if (Shell.SelectedFramework is not { CanCreate: true } framework)
+        {
+            selectedFrameworkStructureMessage = Shell.SelectedFramework is null
+                ? "Aucun framework sélectionné."
+                : "Ce framework de référence ne possède pas de recette de génération.";
+        }
+        else
+        {
+            try
+            {
+                var plan = ProjectGenerationPlanner.CreatePlan(
+                    framework.Framework.Id,
+                    "MonProjet",
+                    Path.Combine(Path.GetTempPath(), "FrameForgeDetail"));
+                selectedFrameworkStructure = plan.Files
+                    .Select(file => new FrameworkStructureItemViewModel(
+                        file.Path,
+                        ProjectPlanLabels.FileAction(file.Action),
+                        file.Purpose))
+                    .ToArray();
+                selectedFrameworkStructureMessage = selectedFrameworkStructure.Count == 0
+                    ? "La recette ne déclare aucun fichier de structure."
+                    : "Structure déclarée par la recette intégrée, hors modules optionnels.";
+            }
+            catch (NotSupportedException exception)
+            {
+                selectedFrameworkStructureMessage = exception.Message;
+            }
+        }
+
+        OnPropertyChanged(nameof(SelectedFrameworkStructure));
+        OnPropertyChanged(nameof(SelectedFrameworkStructureMessage));
+        OnPropertyChanged(nameof(HasSelectedFrameworkStructure));
+    }
 }
+
+public sealed record FrameworkStructureItemViewModel(string Path, string Action, string Purpose);

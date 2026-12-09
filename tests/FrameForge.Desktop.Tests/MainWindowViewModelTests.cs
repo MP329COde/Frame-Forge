@@ -790,6 +790,29 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void FrameworkDetailsShowFilesDeclaredByTheGenerationRecipe()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        var react = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "react");
+        var expectedFiles = ProjectGenerationPlanner.CreatePlan(
+            "react",
+            "MonProjet",
+            Path.Combine(Path.GetTempPath(), "FrameForgeDetail")).Files;
+
+        viewModel.OpenFrameworkDetailsCommand.Execute(react);
+
+        Assert.Equal(
+            expectedFiles.Select(file => file.Path),
+            viewModel.FrameworkDetailScreen.SelectedFrameworkStructure.Select(file => file.Path));
+        Assert.Equal(
+            "Structure déclarée par la recette intégrée, hors modules optionnels.",
+            viewModel.FrameworkDetailScreen.SelectedFrameworkStructureMessage);
+        Assert.True(viewModel.FrameworkDetailScreen.HasSelectedFrameworkStructure);
+    }
+
+    [Fact]
     public async Task FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
     {
         var viewModel = CreateViewModel();

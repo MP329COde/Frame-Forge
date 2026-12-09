@@ -86,6 +86,31 @@
         </Border>
       </UniformGrid>
 
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Structure générée" Classes="section-title"/>
+          <TextBlock Text="{Binding SelectedFrameworkStructureMessage}" Classes="caption muted"
+                     TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding SelectedFrameworkStructure}"
+                        IsVisible="{Binding HasSelectedFrameworkStructure}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkStructureItemViewModel">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Path}" FontFamily="Menlo, Consolas, monospace"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Purpose}" Classes="caption muted"
+                               TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Action}" Classes="caption muted"
+                             VerticalAlignment="Center"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
         <StackPanel Spacing="16">
           <Border Classes="card">
