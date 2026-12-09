@@ -235,7 +235,10 @@ public sealed class ProjectGenerationPlan
 
     public bool HasUnimplementedRecipeSteps =>
         RecipeSteps.Any(step => step is not CopyTemplateRecipeStep
-            and not SetStructuredValueRecipeStep { Format: RecipeFileFormat.Json });
+            and not SetStructuredValueRecipeStep
+            {
+                Format: RecipeFileFormat.Json or RecipeFileFormat.Xml
+            });
 
     public IReadOnlyList<ProjectPlanBlocker> BlockingIssues
     {
@@ -628,7 +631,10 @@ public static class ProjectGenerationPlanner
         }
 
         if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep
-            and not SetStructuredValueRecipeStep { Format: RecipeFileFormat.Json }))
+            and not SetStructuredValueRecipeStep
+            {
+                Format: RecipeFileFormat.Json or RecipeFileFormat.Xml
+            }))
         {
             plannedRisks.Add(new PlannedRisk("Les étapes déclaratives de la recette sont inventoriées, mais le moteur ne les exécute pas encore."));
         }

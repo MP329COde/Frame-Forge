@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Xml;
 using System.Text.Json.Serialization;
 
 namespace FrameForge.Core;
@@ -439,6 +440,7 @@ public static class RecipeLoader
                     && !string.IsNullOrWhiteSpace(setting.Key)
                     && setting.Key.Length <= 256
                     && !setting.Key.Any(char.IsControl)
+                    && (setting.Format != RecipeFileFormat.Xml || IsValidXmlElementName(setting.Key))
                     && setting.Value is not null
                     && setting.Value.Length <= 4096
                     && !setting.Value.Contains('\0'),
@@ -471,6 +473,19 @@ public static class RecipeLoader
                 or '-')
         && !value.EndsWith('-')
         && !value.Contains("--", StringComparison.Ordinal);
+
+    private static bool IsValidXmlElementName(string value)
+    {
+        try
+        {
+            XmlConvert.VerifyNCName(value);
+            return true;
+        }
+        catch (XmlException)
+        {
+            return false;
+        }
+    }
 
     private static bool IsValidVariableId(string? value) =>
         !string.IsNullOrWhiteSpace(value)

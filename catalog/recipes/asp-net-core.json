@@ -53,6 +53,15 @@
           "destinationPath": "README.md"
         }
       ]
+    },
+    {
+      "id": "metadata",
+      "files": [
+        {
+          "sourcePath": "metadata.xml",
+          "destinationPath": "frameforge.xml"
+        }
+      ]
     }
   ],
   "steps": [
@@ -66,6 +75,18 @@
       "filePath": "appsettings.json",
       "format": "json",
       "key": "FrameForgeProjectName",
+      "value": "{{projectName}}"
+    },
+    {
+      "kind": "copy-template",
+      "templateId": "metadata",
+      "destinationPath": "config"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "config/frameforge.xml",
+      "format": "xml",
+      "key": "ProjectName",
       "value": "{{projectName}}"
     }
   ]

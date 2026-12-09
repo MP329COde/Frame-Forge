@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Xml;
+using System.Xml.Linq;
 using FrameForge.Core;
 
 namespace FrameForge.Infrastructure;
@@ -129,6 +131,7 @@ public sealed class LocalProjectGenerator
 
             await CopyTemplateFilesAsync(plan, cancellationToken);
             await ApplyStructuredJsonStepsAsync(plan, cancellationToken);
+            await ApplyStructuredXmlStepsAsync(plan, cancellationToken);
             await WriteManifestAsync(plan, cancellationToken);
             ValidateFinalFileInventory(plan, standardOutput, standardError);
             cancellationToken.ThrowIfCancellationRequested();
@@ -364,6 +367,81 @@ public sealed class LocalProjectGenerator
             await stream.WriteAsync(
                 new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(updatedJson),
                 cancellationToken);
+        }
+    }
+
+    private static async Task ApplyStructuredXmlStepsAsync(
+        ProjectGenerationPlan plan,
+        CancellationToken cancellationToken)
+    {
+        foreach (var step in plan.RecipeSteps
+            .OfType<SetStructuredValueRecipeStep>()
+            .Where(step => step.Format == RecipeFileFormat.Xml))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var filePath = ResolveStagingPath(plan.StagingPath, step.FilePath);
+            EnsureSafeParentDirectories(plan.StagingPath, filePath);
+            if (!File.Exists(filePath))
+            {
+                throw new IOException(
+                    $"Le fichier XML à modifier n'existe pas dans le dossier généré : {step.FilePath}");
+            }
+
+            var attributes = File.GetAttributes(filePath);
+            if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+            {
+                throw new IOException(
+                    $"Le fichier XML à modifier n'est pas un fichier ordinaire : {step.FilePath}");
+            }
+
+            var xmlSettings = new XmlReaderSettings
+            {
+                Async = true,
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null
+            };
+            XDocument document;
+            await using (var input = new FileStream(
+                filePath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read))
+            using (var reader = XmlReader.Create(input, xmlSettings))
+            {
+                document = await XDocument.LoadAsync(
+                    reader,
+                    LoadOptions.PreserveWhitespace,
+                    cancellationToken);
+            }
+
+            var root = document.Root
+                ?? throw new XmlException($"Le fichier XML ne contient pas d'élément racine : {step.FilePath}");
+            var localName = XmlConvert.VerifyNCName(step.Key);
+            var elementName = XName.Get(localName, root.Name.NamespaceName);
+            var matches = root.Elements(elementName).Take(2).ToArray();
+            if (matches.Length > 1)
+            {
+                throw new XmlException(
+                    $"Le fichier XML contient plusieurs éléments « {step.Key} » à la racine.");
+            }
+
+            var value = RecipeVariableSubstitutor.Substitute(step.Value, plan.Variables);
+            if (matches.Length == 0)
+            {
+                root.Add(new XElement(elementName, value));
+            }
+            else
+            {
+                matches[0].Value = value;
+            }
+
+            await using var output = new FileStream(
+                filePath,
+                FileMode.Open,
+                FileAccess.Write,
+                FileShare.None);
+            output.SetLength(0);
+            await document.SaveAsync(output, SaveOptions.None, cancellationToken);
         }
     }
 
