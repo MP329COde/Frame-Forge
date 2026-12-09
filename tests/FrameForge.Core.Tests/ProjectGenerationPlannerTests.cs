@@ -200,6 +200,22 @@ public sealed class ProjectGenerationPlannerTests
         Assert.Contains(plan.Files, file => file.Path == ".dockerignore" && file.Content is not null);
     }
 
+    [Fact]
+    public void CreatePlan_AddsGitLabPipelineForDotnetAndNodeProjects()
+    {
+        var plan = ProjectGenerationPlanner.CreatePlan(
+            "asp-net-core",
+            "PipelineDemo",
+            "/tmp",
+            ["gitlab-ci"]);
+        var pipeline = Assert.Single(plan.Files, file => file.Path == ".gitlab-ci.yml");
+        var pipelineContent = Assert.IsType<string>(pipeline.Content);
+
+        Assert.Equal(PlannedFileAction.Create, pipeline.Action);
+        Assert.Contains("dotnet build --no-restore", pipelineContent, StringComparison.Ordinal);
+        Assert.Contains("npm ci", pipelineContent, StringComparison.Ordinal);
+    }
+
     private static string ModuleJson(string id, string name, string[] dependencies) =>
         $$"""
         {

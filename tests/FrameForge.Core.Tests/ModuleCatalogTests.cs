@@ -28,6 +28,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("sqlite"));
         Assert.NotNull(catalog.FindById("redis"));
         Assert.NotNull(catalog.FindById("docker"));
+        Assert.NotNull(catalog.FindById("gitlab-ci"));
     }
 
     [Fact]
@@ -41,6 +42,7 @@ public sealed class ModuleCatalogTests
         Assert.NotNull(catalog.FindById("sqlite"));
         Assert.NotNull(catalog.FindById("redis"));
         Assert.NotNull(catalog.FindById("docker"));
+        Assert.NotNull(catalog.FindById("gitlab-ci"));
     }
 
     [Fact]

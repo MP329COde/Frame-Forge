@@ -243,6 +243,29 @@ public sealed class LocalProjectGeneratorTests
         }
     }
 
+    [Fact]
+    public async Task GenerateAsync_CreatesGitLabPipelineFromValidatedModuleOperations()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var plan = ProjectGenerationPlanner.CreatePlan(
+                "asp-net-core",
+                "PipelineDemo",
+                root,
+                ["gitlab-ci"]);
+            var result = await CreateGenerator().GenerateAsync(plan);
+            var pipeline = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, ".gitlab-ci.yml"));
+
+            Assert.Contains("dotnet test --no-build --no-restore", pipeline, StringComparison.Ordinal);
+            Assert.Contains("npm ci", pipeline, StringComparison.Ordinal);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
     private static LocalProjectGenerator CreateGenerator() =>
         new(Path.Combine(AppContext.BaseDirectory, "global.json"));
 
