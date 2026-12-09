@@ -14,6 +14,12 @@ dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
 - CLI : catalogue, analyse de description, diagnostic avec corrections confirmées,
   génération ASP.NET Core/Avalonia/React/FastAPI/Next.js/Tauri, modèles locaux, historique des projets,
   scripts prédéfinis, préférences et complétions Bash/Zsh/Fish.
+- Dépendances : registres officiels/OSV opt-in, propositions stables et majeures
+  signalées, diff/empreinte avant modification du seul manifeste sans restauration.
+- CLI de runtimes exacts via fnm/uv/rustup, épinglage atomique local au projet ;
+  client d’instance auto-hébergée CLI/Desktop et synchronisation de cache inerte.
+- Services Mailpit réels dans CLI/Desktop : Docker local, profil isolé,
+  confirmations, journaux privés et état réel ; PostgreSQL/Redis non pilotés.
 - Desktop : navigation adaptative, logos SVG fournis, thèmes, palette, catalogue et
   comparaison, assistant de création, projets locaux, inventaire des dépendances,
   outils, diagnostic, modèles, créateur de recettes personnelles, documentation
@@ -22,7 +28,8 @@ dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
   raccourcis, éditeur/terminal, icône système et autostart local optionnels,
   export de configuration sans historique privé ni secret.
 - Polices Inter/JetBrains Mono embarquées avec licences OFL et provenance ;
-  68 rendus Headless couvrant 17 écrans/états, deux tailles et deux thèmes.
+  72 rendus Headless couvrant 18 écrans/états, deux tailles et deux thèmes,
+  confrontés aux 23 planches ; logos SVG existants vérifiés dans le rendu.
 - Catalogue Personnel partagé par le Desktop et la CLI ; génération avec variables
   non secrètes et rechargement des recettes enregistrées.
 - Modules PostgreSQL, SQLite et Redis enregistrant les services réels dans les
@@ -50,8 +57,13 @@ dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
 - Démarrage Desktop : liaison XAML de l’accueil corrigée.
 - Liaisons réflexives et compteur de modules corrigés ; vues inactives masquées
   pour supprimer leurs espacements, filtres du catalogue sans débordement.
-- Accueil : capacités internes nommées « Fonctions locales », sans prétendre
-  mesurer les conteneurs actifs ; lanceur Next.js inclus dans Git.
+- Accueil : mesures inconnues distinctes de zéro, couverture des paquets vérifiés
+  et inventaire réel de Mailpit, sans confondre capacités et conteneurs actifs ;
+  lanceur Next.js inclus dans Git.
+- SDK et npm retrouvés depuis un lancement graphique macOS restreint, sans
+  profil shell ; télémétrie .NET des processus enfants désactivée.
+- Mises à jour préservant BOM/permissions et déclarations sémantiques ; résultats
+  asynchrones périmés rejetés, annulation et nettoyages partiels explicités.
 - Conservation du choix de barre latérale lors des redimensionnements et des
   préférences étendues lors des modifications par la CLI.
 - Isolation MSBuild/NuGet des projets générés pour ne pas modifier les versions

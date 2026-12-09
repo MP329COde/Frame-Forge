@@ -14,7 +14,8 @@
       <Button Grid.Column="2" Classes="nav" Command="{Binding ClearActivityCommand}"
               IsEnabled="{Binding CanClearActivity}">Effacer le journal</Button>
     </Grid>
-    <TextBlock Text="{Binding ActivityStatus}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding ActivityStatus}" TextWrapping="Wrap"
+               AutomationProperties.LiveSetting="Polite"/>
     <Border IsVisible="{Binding HasNoActivities}" Classes="card">
       <TextBlock Text="Aucune activité à afficher." Classes="muted"/>
     </Border>

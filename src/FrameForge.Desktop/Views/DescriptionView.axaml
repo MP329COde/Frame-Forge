@@ -11,6 +11,7 @@
           <TextBlock Text="Décrivez votre projet avec vos mots" Classes="section-title"/>
           <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                    AcceptsReturn="True" TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}"
+                   AutomationProperties.Name="Description du projet"
                    PlaceholderText="Exemple : une application de bureau C# qui fonctionne hors ligne"/>
           <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
             <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
@@ -46,7 +47,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
                 <Border Classes="card" Margin="{StaticResource InsetRecommendation}" Padding="{StaticResource Space12}">
-                  <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+                  <StackPanel Spacing="{StaticResource Gap8}">
                     <StackPanel Spacing="{StaticResource Gap4}">
                       <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
                       <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
@@ -61,7 +62,7 @@
                                  Classes="caption muted" TextWrapping="Wrap"
                                  IsVisible="{Binding HasCreationCommand}"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+                    <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
                       <Button Classes="primary" IsVisible="{Binding IsSelected}"
                               Command="{Binding ToggleSelectionCommand}">
                         Retenu
@@ -70,25 +71,25 @@
                               Command="{Binding ToggleSelectionCommand}">
                         Retenir
                       </Button>
-                    </StackPanel>
-                    <Button Grid.Column="2" Classes="nav" VerticalAlignment="Center"
+                    <Button Classes="nav" VerticalAlignment="Center"
                             Command="{Binding $parent[Window].DataContext.ShowFrameworkPreviewCommand}"
                             CommandParameter="{Binding FrameworkCard}">
                       Aperçu
                     </Button>
-                    <Button Grid.Column="3" Classes="primary" VerticalAlignment="Center"
+                    <Button Classes="primary" VerticalAlignment="Center"
                             Command="{Binding $parent[Window].DataContext.GenerateFromDescriptionCommand}"
                             CommandParameter="{Binding}"
                             IsVisible="{Binding CanCreateProject}">
                       Générer ce projet
                     </Button>
-                    <Button Grid.Column="4" Classes="nav" VerticalAlignment="Center"
+                    <Button Classes="nav" VerticalAlignment="Center"
                             Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
                             CommandParameter="{Binding CreationCommand}"
                             IsVisible="{Binding HasCreationCommand}">
                       Copier la commande
                     </Button>
-                  </Grid>
+                    </WrapPanel>
+                  </StackPanel>
                 </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

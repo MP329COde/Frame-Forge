@@ -9,6 +9,8 @@ public sealed record KeyboardShortcutViewModel(string Action, string Shortcut);
 public sealed partial class SettingsScreenViewModel : ScreenViewModel
 {
     private readonly ISessionStartup? sessionStartup;
+    private readonly Lazy<InstanceClient> instanceClient;
+    private int instanceOperationInProgress;
     public static IReadOnlyList<string> DensityChoices { get; } = Array.AsReadOnly(
         new[] { "Confortable", "Compacte" });
 
@@ -27,10 +29,20 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string sessionStartupStatus = "Lancement de session indisponible.";
 
-    public SettingsScreenViewModel(MainWindowViewModel shell, ISessionStartup? sessionStartup = null)
+    [ObservableProperty]
+    private string instanceUrl = "";
+
+    [ObservableProperty]
+    private string instanceKey = "";
+
+    [ObservableProperty]
+    private string instanceStatus = "Aucun test de connexion effectué.";
+
+    public SettingsScreenViewModel(MainWindowViewModel shell, ISessionStartup? sessionStartup = null, InstanceClient? instanceClient = null)
         : base(shell)
     {
         this.sessionStartup = sessionStartup;
+        this.instanceClient = new(() => instanceClient ?? InstanceClient.CreateDefault());
         Shell.ProjectsScreen.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(ProjectsScreenViewModel.SelectedTerminal))
@@ -69,6 +81,127 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     public bool CanExportConfiguration => Shell.CanExportConfiguration;
 
     public bool CanConfigureSessionStartup => sessionStartup?.IsSupported == true;
+
+    public bool IsInstanceBusy => Volatile.Read(ref instanceOperationInProgress) != 0;
+
+    public string DependencyNetworkPolicy =>
+        "Aucune vérification réseau automatique. Dans Dépendances, le consentement explicite autorise la consultation du paquet sélectionné sur son registre officiel et OSV ; son nom et sa version peuvent être transmis.";
+
+    public string DependencyUpdatePolicy =>
+        "Versions stables uniquement, sans changement majeur implicite. La compatibilité n’est pas garantie, notamment en 0.x. Les avis restent non vérifiés si OSV ou une version résolue fiable est indisponible.";
+
+    public string DependencyWritePolicy =>
+        "Chaque modification exige un plan et une confirmation : seul le manifeste est modifié, sans mise à jour du verrou, restauration, installation, script ni hook.";
+
+    [RelayCommand]
+    private void OpenDependencies() => Shell.NavigateToDependenciesCommand.Execute(null);
+
+    [RelayCommand(CanExecute = nameof(CanStartInstanceOperation))]
+    private async Task ConnectInstanceAsync()
+    {
+        if (!TryBeginInstanceOperation()) return;
+        var key = InstanceKey;
+        InstanceKey = "";
+        try
+        {
+            InstanceStatus = "Connexion en cours…";
+            var result = await instanceClient.Value.LoginAsync(InstanceUrl, key);
+            InstanceStatus = result.PreviousSecretCleanupFailed
+                ? "Connexion authentifiée enregistrée. Attention : l’ancienne clé n’a pas pu être supprimée du trousseau ; retirez-la manuellement."
+                : "Connexion authentifiée enregistrée dans le trousseau natif.";
+        }
+        catch (InstanceLoginRollbackException)
+        {
+            InstanceStatus = "Connexion non enregistrée ; la nouvelle clé n’a pas pu être retirée du trousseau. Vérifiez le trousseau manuellement.";
+        }
+        catch (Exception)
+        {
+            InstanceStatus = "Connexion impossible. Vérifiez l’URL, la clé, le trousseau et la protection des lectures du serveur.";
+        }
+        finally { EndInstanceOperation(); }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStartInstanceOperation))]
+    private async Task TestInstanceAsync()
+    {
+        if (!TryBeginInstanceOperation()) return;
+        try
+        {
+            InstanceStatus = "Test de connexion en cours…";
+            var status = await instanceClient.Value.StatusAsync(testConnection: true);
+            InstanceStatus = status is null ? "Aucune instance connectée." : $"Connexion authentifiée : {status.Url} ; {status.Documents} documents en cache.";
+            if (status is not null) InstanceUrl = status.Url;
+        }
+        catch (Exception)
+        {
+            InstanceStatus = "Test impossible. Vérifiez la connexion, la clé et la protection des lectures du serveur.";
+        }
+        finally { EndInstanceOperation(); }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStartInstanceOperation), IncludeCancelCommand = true)]
+    private async Task SyncInstanceAsync(CancellationToken cancellationToken)
+    {
+        if (!TryBeginInstanceOperation()) return;
+        try
+        {
+            InstanceStatus = "Synchronisation en cours…";
+            var status = await instanceClient.Value.SyncAsync(cancellationToken);
+            InstanceStatus = $"Synchronisation en lecture seule terminée : {status.Documents} documents, curseur {status.Cursor}.";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            InstanceStatus = "Synchronisation annulée ; les pages déjà enregistrées sont conservées.";
+        }
+        catch (Exception)
+        {
+            InstanceStatus = "Synchronisation impossible ou limite atteinte ; les pages déjà enregistrées sont conservées.";
+        }
+        finally { EndInstanceOperation(); }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStartInstanceOperation))]
+    private async Task LogoutInstanceAsync()
+    {
+        if (!TryBeginInstanceOperation()) return;
+        try
+        {
+            InstanceStatus = "Déconnexion en cours…";
+            await instanceClient.Value.LogoutAsync();
+            InstanceKey = "";
+            InstanceUrl = "";
+            InstanceStatus = "Instance déconnectée et cache supprimé.";
+        }
+        catch (Exception)
+        {
+            InstanceStatus = "Déconnexion impossible ; vérifiez le trousseau et le cache.";
+        }
+        finally { EndInstanceOperation(); }
+    }
+
+    private bool CanStartInstanceOperation() => !IsInstanceBusy;
+
+    private bool TryBeginInstanceOperation()
+    {
+        if (Interlocked.CompareExchange(ref instanceOperationInProgress, 1, 0) != 0) return false;
+        NotifyInstanceOperationChanged();
+        return true;
+    }
+
+    private void EndInstanceOperation()
+    {
+        Interlocked.Exchange(ref instanceOperationInProgress, 0);
+        NotifyInstanceOperationChanged();
+    }
+
+    private void NotifyInstanceOperationChanged()
+    {
+        OnPropertyChanged(nameof(IsInstanceBusy));
+        ConnectInstanceCommand.NotifyCanExecuteChanged();
+        TestInstanceCommand.NotifyCanExecuteChanged();
+        SyncInstanceCommand.NotifyCanExecuteChanged();
+        LogoutInstanceCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand]
     private void ToggleSessionStartup()

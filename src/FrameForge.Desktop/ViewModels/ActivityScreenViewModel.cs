@@ -24,6 +24,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
 
     private readonly IActivityStore? activityStore;
     private bool refreshQueued;
+    private bool hasLoaded;
 
     [ObservableProperty]
     private string selectedFilter = AllFilter;
@@ -61,7 +62,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
 
     public bool HasActivities => Activities.Count > 0;
 
-    public bool HasNoActivities => activityStore is not null && !IsBusy
+    public bool HasNoActivities => activityStore is not null && hasLoaded && !IsBusy
         && Activities.Count == 0 && !ActivityStatus.StartsWith("Impossible", StringComparison.Ordinal);
 
     public bool CanGoToPreviousPage => !IsBusy && PageIndex > 0;
@@ -142,6 +143,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
                 PageCount = page.PageCount;
                 totalEventCount = page.TotalEventCount;
                 ReplaceActivities(page.Items);
+                hasLoaded = true;
                 ActivityStatus = page.TotalCount == 0
                     ? "Aucune activité enregistrée pour ce filtre."
                     : $"{page.TotalCount} événement(s) dans le journal local.";
@@ -149,6 +151,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
         }
         catch (Exception exception) when (IsStoreError(exception))
         {
+            hasLoaded = false;
             Activities.Clear();
             OnPropertyChanged(nameof(HasActivities));
             ActivityStatus = "Impossible de lire le journal d’activité local.";
@@ -192,6 +195,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
             PageCount = 1;
             totalEventCount = 0;
             Activities.Clear();
+            hasLoaded = true;
             ActivityStatus = "Le journal d’activité local est vide.";
             OnPropertyChanged(nameof(HasActivities));
             OnPropertyChanged(nameof(HasNoActivities));

@@ -152,15 +152,25 @@
   <Style Selector="Button.nav:pointerover">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
   </Style>
+  <Style Selector="Border.sidebar-collapsed Button.nav">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
   <Style Selector="Button.nav-current">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="{StaticResource BorderLeft2}" />
     <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="Button.nav-current:pointerover">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
+  </Style>
+  <Style Selector="Button.nav-current Path.lucide-icon">
+    <Setter Property="Stroke" Value="{DynamicResource BrandTextBrush}" />
+  </Style>
+  <Style Selector="Button.nav-current TextBlock:not(.muted)">
+    <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
   </Style>
   <Style Selector="Button.search-trigger">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
@@ -246,18 +256,18 @@
   <Style Selector="TextBox">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
   </Style>
   <Style Selector="TextBox.filter">
     <Setter Property="MinHeight" Value="{StaticResource ControlLarge}" />
     <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}" />
   </Style>
   <Style Selector="ComboBox">
     <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}" />
   </Style>
   <Style Selector="ComboBox.theme-selector">
     <Setter Property="MinHeight" Value="{StaticResource ControlMedium}" />
@@ -270,5 +280,21 @@
   <Style Selector="ListBox">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Button.nav:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="TextBox:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="ComboBox:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusRingBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
 </Styles>

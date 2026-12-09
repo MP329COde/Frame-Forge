@@ -50,7 +50,7 @@
           Activer ou désactiver le lancement à l’ouverture de session
         </Button>
         <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"/>
-        <TextBlock Text="Linux (autostart XDG) et macOS (LaunchAgent) avec exécutable natif uniquement ; Windows et lancement via dotnet non pris en charge."
+        <TextBlock Text="Linux (autostart XDG), macOS (LaunchAgent) et Windows (entrée de démarrage utilisateur), avec exécutable natif uniquement ; lancement via dotnet non pris en charge."
                    Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="Le changement s’applique à la prochaine session. Une entrée existante différente, notamment après déplacement de l’application, n’est jamais remplacée ni supprimée."
                    Classes="caption muted" TextWrapping="Wrap"/>
@@ -86,6 +86,45 @@
                    Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="Les terminaux Linux listés et l’alias Windows Terminal doivent être installés aux emplacements reconnus ; les autres systèmes ne sont pas pris en charge."
                    Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Dépendances et mises à jour" Classes="section-title"/>
+        <TextBlock Text="{Binding DependencyNetworkPolicy}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding DependencyUpdatePolicy}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding DependencyWritePolicy}" TextWrapping="Wrap"/>
+        <TextBlock Text="Ne transmettez pas de noms ou versions de paquets confidentiels aux sources publiques."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">
+          Ouvrir les dépendances
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
+        <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
+                   TextWrapping="Wrap" Classes="caption muted"/>
+        <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"
+                 AutomationProperties.Name="URL de l’instance"/>
+        <TextBox Text="{Binding InstanceKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’accès"
+                 AutomationProperties.Name="Clé d’accès à l’instance"/>
+        <WrapPanel>
+          <Button Classes="nav" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
+          <Button Classes="nav" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
+          <Button Classes="nav" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
+          <Button Classes="nav" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
+          <Button Classes="nav" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
+        </WrapPanel>
+        <TextBlock Text="Opération d’instance en cours…" IsVisible="{Binding IsInstanceBusy}"
+                   TextWrapping="Wrap" Classes="caption muted"/>
+        <TextBlock Text="{Binding InstanceStatus}" TextWrapping="Wrap" Classes="caption muted"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="Synchronisation en lecture seule de données déclaratives vers un cache local borné ; aucune recette téléchargée n’est exécutée ni intégrée au générateur."
+                   TextWrapping="Wrap" Classes="caption muted"/>
       </StackPanel>
     </Border>
 

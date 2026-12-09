@@ -17,6 +17,7 @@
             <TextBlock Text="Que voulez-vous construire ?" Classes="section-title"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
               <TextBox Text="{Binding DescriptionScreen.ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       AutomationProperties.Name="Description du projet"
                        PlaceholderText="Une API en C# avec comptes utilisateurs et Docker"
                        Height="{StaticResource ControlLarge}"/>
               <Button Grid.Column="1" Classes="primary" Height="{StaticResource ControlLarge}"
@@ -84,10 +85,18 @@
         </Border>
         <Border Classes="card" Margin="{StaticResource InsetCardTrailing}">
           <StackPanel Spacing="{StaticResource Gap4}">
-            <TextBlock Text="Fonctions locales" Classes="muted"/>
-            <TextBlock Text="{Binding ActiveServiceCount}" FontSize="{StaticResource FontSize24}"
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap4}">
+              <TextBlock Text="Conteneurs du profil" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" Classes="nav" Padding="{StaticResource InsetCompactButtonTight}"
+                      Command="{Binding Shell.ServicesScreen.RefreshCommand}"
+                      IsEnabled="{Binding Shell.ServicesScreen.CanOperate}"
+                      AutomationProperties.Name="Vérifier les conteneurs du profil">
+                Vérifier
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding ActiveContainerValue}" FontSize="{StaticResource FontSize24}"
                        FontWeight="{StaticResource FontWeightSemiBold}"/>
-            <TextBlock Text="{Binding ActiveServicesSummary}" Classes="caption muted"
+            <TextBlock Text="{Binding ActiveContainerDescription}" Classes="caption muted"
                        TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
@@ -192,7 +201,9 @@
               </StackPanel>
               <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasProjectInHistory}"
                          Classes="caption" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding !HasProjectInHistory}"
+              <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding HasNoKnownRecentProjects}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="Non vérifié" IsVisible="{Binding !ProjectsScreen.IsProjectHistoryKnown}"
                          Classes="caption muted" VerticalAlignment="Center"/>
               <Button Grid.Column="2" Classes="nav" IsEnabled="{Binding CanStartProject}"
                       Command="{Binding NavigateToNewProjectCommand}">
@@ -209,6 +220,8 @@
           <Border IsVisible="{Binding HasSavedProjectTemplateError}" Classes="error-card">
             <TextBlock Text="{Binding SavedProjectTemplateError}" TextWrapping="Wrap"/>
           </Border>
+          <TextBlock IsVisible="{Binding !Shell.HasTemplateStore}"
+                     Text="Stockage local des modèles indisponible." Classes="muted" TextWrapping="Wrap"/>
           <TextBlock IsVisible="{Binding HasNoSavedProjectTemplates}"
                      Text="Aucun modèle local enregistré. Les modèles enregistrés apparaîtront ici."
                      Classes="muted" TextWrapping="Wrap"/>
@@ -370,11 +383,13 @@
               Voir les projets
             </Button>
           </Grid>
-          <TextBlock IsVisible="{Binding !ProjectsScreen.HasRecentProjects}"
+          <TextBlock IsVisible="{Binding HasNoKnownRecentProjects}"
                      Text="Les projets générés apparaîtront ici sur cet appareil."
                      Classes="muted"/>
+          <TextBlock IsVisible="{Binding !ProjectsScreen.IsProjectHistoryKnown}"
+                     Text="{Binding ProjectsScreen.ProjectHistorySummary}" Classes="muted" TextWrapping="Wrap"/>
           <ItemsControl ItemsSource="{Binding RecentProjectCards}"
-                        IsVisible="{Binding ProjectsScreen.HasRecentProjects}">
+                        IsVisible="{Binding HasProjectInHistory}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:RecentProjectCardViewModel">
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"

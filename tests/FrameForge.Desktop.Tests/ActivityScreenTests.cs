@@ -90,6 +90,29 @@ public sealed class ActivityScreenTests : IDisposable
     }
 
     [Fact]
+    public async Task EmptyStateRequiresSuccessfulRead()
+    {
+        var shell = new MainWindowViewModel(null, null, new StubGenerationService(
+            (_, _, _, _) => throw new NotSupportedException()), activityStore: CreateStore());
+        var screen = shell.ActivityScreen;
+
+        Assert.False(screen.HasNoActivities);
+        await screen.RefreshActivityAsync();
+        Assert.True(screen.HasNoActivities);
+    }
+
+    [Fact]
+    public async Task FailedReadDoesNotShowEmptyActivityState()
+    {
+        var shell = new MainWindowViewModel(null, null, new StubGenerationService(
+            (_, _, _, _) => throw new NotSupportedException()), activityStore: new UnreadableActivityStore());
+        var screen = shell.ActivityScreen;
+        await screen.RefreshActivityAsync();
+        Assert.False(screen.HasNoActivities);
+        Assert.StartsWith("Impossible", screen.ActivityStatus);
+    }
+
+    [Fact]
     public async Task ScreenPaginatesAndClearRequiresShellConfirmation()
     {
         var store = CreateStore();
@@ -174,6 +197,22 @@ public sealed class ActivityScreenTests : IDisposable
             CancellationToken cancellationToken,
             IProgress<ProjectGenerationOutput>? progress = null) =>
             generate(plan, allowNetwork, cancellationToken, progress);
+    }
+
+    private sealed class UnreadableActivityStore : IActivityStore
+    {
+        public Task RecordAsync(ActivityEvent activityEvent, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<ActivityPage> LoadPageAsync(
+            ActivityFilter filter,
+            int pageIndex,
+            int pageSize,
+            CancellationToken cancellationToken = default) =>
+            Task.FromException<ActivityPage>(new IOException("Lecture indisponible"));
+
+        public Task ClearAsync(CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FailingActivityStore : IActivityStore

@@ -28,6 +28,52 @@ public sealed class CliCommandTests
         Assert.Contains("Shell non pris en charge", result.StandardOutput + result.StandardError, StringComparison.Ordinal);
     }
 
+    [BashTheory]
+    [InlineData("to", "tools")]
+    [InlineData("de", "deps")]
+    [InlineData("se", "services")]
+    [InlineData("in", "instance")]
+    public async Task BashCompletionFiltersNewCommandPrefixes(string prefix, string expected)
+    {
+        var script = await RunCliAsync("completion", "bash");
+        Assert.Equal(0, script.ExitCode);
+        var startInfo = new ProcessStartInfo("/bin/bash")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        startInfo.Environment.Remove("BASH_ENV");
+        startInfo.Environment.Remove("ENV");
+        foreach (var argument in new[]
+        {
+            "--noprofile", "--norc", "-c",
+            "set -e\n" + script.StandardOutput
+                + "\nCOMP_WORDS=(frameforge \"$1\"); COMP_CWORD=1; _frameforge_complete; printf '%s\\n' \"${COMPREPLY[@]}\"",
+            "completion-test", prefix
+        })
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(startInfo)!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
+        var error = process.StandardError.ReadToEndAsync(timeout.Token);
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            process.Kill(entireProcessTree: true);
+            throw;
+        }
+
+        Assert.True(process.ExitCode == 0, await error);
+        Assert.Contains(expected, (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     [Fact]
     public async Task VersionOptionPrintsTheCliVersion()
     {
@@ -35,6 +81,19 @@ public sealed class CliCommandTests
 
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("0.1.0", result.StandardOutput, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("deps", "check")]
+    [InlineData("tools", "use")]
+    [InlineData("services", "logs")]
+    [InlineData("instance", "sync")]
+    public async Task AdvancedCommandGroupsAreReachableFromTheExecutable(string command, string subcommand)
+    {
+        var result = await RunCliAsync(command, "--help");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains(subcommand, result.StandardOutput, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -109,4 +168,15 @@ public sealed class CliCommandTests
     }
 
     private sealed record CliResult(int ExitCode, string StandardOutput, string StandardError);
+
+    private sealed class BashTheoryAttribute : Xunit.TheoryAttribute
+    {
+        public BashTheoryAttribute()
+        {
+            if (OperatingSystem.IsWindows() || !File.Exists("/bin/bash"))
+            {
+                Skip = "Ce test exécute Bash natif sur macOS/Linux uniquement.";
+            }
+        }
+    }
 }

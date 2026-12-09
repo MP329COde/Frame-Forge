@@ -7,7 +7,7 @@
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <TextBlock Text="Diagnostic local. Les corrections ne sont exécutées qu’après confirmation explicite ; les outils absents restent des actions manuelles."
                Classes="muted" TextWrapping="Wrap"/>
-    <TextBlock Text="Fraîcheur des dépendances et alertes de sécurité : non vérifiées. Aucune source ni politique réseau n’est configurée."
+    <TextBlock Text="Les registres et avis OSV se consultent dans Dépendances après consentement explicite. Ce diagnostic local ne les interroge pas ; il n’établit pas non plus la dernière version publiée des outils."
                TextWrapping="Wrap"/>
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanSelectProject}">
       <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
@@ -25,7 +25,7 @@
       <Button Grid.Column="1" Command="{Binding ClearProjectCommand}">Sans projet</Button>
     </Grid>
     <Button Classes="nav" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">Lancer le diagnostic local</Button>
-    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="Constats" Classes="section-title" IsVisible="{Binding HasReport}"/>
     <TextBlock Text="Aucun constat pour la portée analysée." IsVisible="{Binding HasNoFindings}" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Findings}">

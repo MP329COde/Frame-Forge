@@ -53,6 +53,9 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         this.environmentDoctor = environmentDoctor ?? new LocalEnvironmentDoctor();
         ProjectsScreen.RecentProjects.CollectionChanged += HandleRecentProjectsChanged;
         ProjectsScreen.PropertyChanged += HandleProjectsScreenPropertyChanged;
+        Shell.DependenciesScreen.Dependencies.CollectionChanged += HandleDependenciesChanged;
+        Shell.DependenciesScreen.PropertyChanged += HandleDependenciesPropertyChanged;
+        Shell.ServicesScreen.PropertyChanged += HandleServicesPropertyChanged;
         Shell.SavedProjectTemplates.CollectionChanged += HandleSavedProjectTemplatesChanged;
     }
 
@@ -73,7 +76,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public bool HasSavedProjectTemplateError => Shell.HasSavedProjectTemplateError;
 
     public bool HasNoSavedProjectTemplates =>
-        !HasSavedProjectTemplates && !HasSavedProjectTemplateError;
+        Shell.HasTemplateStore && !HasSavedProjectTemplates && !HasSavedProjectTemplateError;
 
     public string FrameworkCount => Shell.FrameworkCount;
 
@@ -91,21 +94,61 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public Task RecentProjectStatusRefresh { get; private set; } = Task.CompletedTask;
 
-    public string ProjectCountValue => ProjectsScreen.HasHistoryStore
-        && !ProjectsScreen.HasProjectHistoryError
+    public string ProjectCountValue => ProjectsScreen.IsProjectHistoryKnown
             ? ProjectsScreen.RecentProjects.Count.ToString(CultureInfo.CurrentCulture)
             : "—";
 
-    public string ProjectCountDescription => ProjectsScreen.HasProjectHistoryError
-        ? "Historique local en erreur"
-        : ProjectsScreen.HasHistoryStore
+    public string ProjectCountDescription => ProjectsScreen.IsProjectHistoryKnown
             ? "Dans l’historique local"
-            : "Historique indisponible";
+            : ProjectsScreen.ProjectHistorySummary;
 
-    public string OutdatedDependencyCount => "—";
+    public bool HasNoKnownRecentProjects => ProjectsScreen.IsProjectHistoryKnown && !ProjectsScreen.HasRecentProjects;
 
-    public string DependencyDiagnosticMessage =>
-        "Comparaison aux registres de paquets non effectuée.";
+    public string OutdatedDependencyCount
+    {
+        get
+        {
+            var dependencies = Shell.DependenciesScreen.Dependencies;
+            return Shell.DependenciesScreen.SelectedProject is not null && dependencies.Any(IsVerifiedDependency)
+                ? dependencies.Count(dependency => IsVerifiedDependency(dependency)
+                    && dependency.UpdateAssessment!.Check.Update.Status == DependencyUpdateStatus.UpdateAvailable)
+                    .ToString(CultureInfo.CurrentCulture)
+                : "—";
+        }
+    }
+
+    public string DependencyDiagnosticMessage
+    {
+        get
+        {
+            var screen = Shell.DependenciesScreen;
+            if (screen.SelectedProject is null)
+            {
+                return "Aucun projet sélectionné dans Dépendances ; registres non consultés.";
+            }
+
+            var total = screen.Dependencies.Count;
+            var verified = screen.Dependencies.Count(IsVerifiedDependency);
+            if (total == 0)
+            {
+                return $"Projet « {screen.SelectedProject.ProjectName} » : aucune dépendance vérifiée ; "
+                    + "inventaire local potentiellement incomplet.";
+            }
+
+            return $"Projet « {screen.SelectedProject.ProjectName} » : {verified} / {total} vérifiée(s), "
+                + $"{total - verified} inconnue(s). Inventaire local potentiellement incomplet.";
+        }
+    }
+
+    public string ActiveContainerValue => !Shell.ServicesScreen.IsBusy
+        && Shell.ServicesScreen.ActiveContainerCount is int count
+            ? count.ToString(CultureInfo.CurrentCulture)
+            : "—";
+
+    public string ActiveContainerDescription => !Shell.ServicesScreen.IsBusy
+        && Shell.ServicesScreen.ActiveContainerCount is not null
+            ? "Conteneur Mailpit actif du profil local ; PostgreSQL et Redis non pilotés."
+            : "État du profil local non vérifié ou indisponible.";
 
     public bool CanRefreshLocalDiagnostic => !IsCheckingLocalDiagnostic;
 
@@ -117,7 +160,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
 
     public bool HasChosenFavorite => FavoriteCount > 0;
 
-    public bool HasProjectInHistory => ProjectsScreen.RecentProjects.Count > 0;
+    public bool HasProjectInHistory => ProjectsScreen.IsProjectHistoryKnown && ProjectsScreen.RecentProjects.Count > 0;
 
     public int CompletedGettingStartedCount =>
         (HasCompletedLocalDiagnostic ? 1 : 0)
@@ -322,6 +365,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     {
         OnPropertyChanged(nameof(ProjectCountValue));
         OnPropertyChanged(nameof(HasProjectInHistory));
+        OnPropertyChanged(nameof(HasNoKnownRecentProjects));
         OnPropertyChanged(nameof(CompletedGettingStartedCount));
         OnPropertyChanged(nameof(GettingStartedSummary));
     }
@@ -332,12 +376,50 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasNoSavedProjectTemplates));
     }
 
+    private static bool IsVerifiedDependency(DependencyItem dependency) =>
+        dependency.UpdateInput is { } input
+        && dependency.UpdateAssessment is { } assessment
+        && assessment.Package == input
+        && assessment.Check.RegistryStatus == PackageRegistryStatus.Available
+        && assessment.Check.Update.Status is DependencyUpdateStatus.UpToDate or DependencyUpdateStatus.UpdateAvailable;
+
+    private void HandleDependenciesChanged(object? sender, NotifyCollectionChangedEventArgs eventArgs)
+    {
+        OnPropertyChanged(nameof(OutdatedDependencyCount));
+        OnPropertyChanged(nameof(DependencyDiagnosticMessage));
+    }
+
+    private void HandleDependenciesPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(DependenciesScreenViewModel.SelectedProject))
+        {
+            OnPropertyChanged(nameof(OutdatedDependencyCount));
+            OnPropertyChanged(nameof(DependencyDiagnosticMessage));
+        }
+    }
+
+    private void HandleServicesPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(ServicesScreenViewModel.ActiveContainerCount)
+            or nameof(ServicesScreenViewModel.IsBusy))
+        {
+            OnPropertyChanged(nameof(ActiveContainerValue));
+            OnPropertyChanged(nameof(ActiveContainerDescription));
+        }
+    }
+
     private void HandleProjectsScreenPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
-        if (eventArgs.PropertyName == nameof(ProjectsScreenViewModel.ProjectHistoryError))
+        if (eventArgs.PropertyName is nameof(ProjectsScreenViewModel.ProjectHistoryError)
+            or nameof(ProjectsScreenViewModel.IsProjectHistoryKnown)
+            or nameof(ProjectsScreenViewModel.ProjectHistorySummary))
         {
             OnPropertyChanged(nameof(ProjectCountValue));
             OnPropertyChanged(nameof(ProjectCountDescription));
+            OnPropertyChanged(nameof(HasNoKnownRecentProjects));
+            OnPropertyChanged(nameof(HasProjectInHistory));
+            OnPropertyChanged(nameof(CompletedGettingStartedCount));
+            OnPropertyChanged(nameof(GettingStartedSummary));
         }
         else if (eventArgs.PropertyName == nameof(ProjectsScreenViewModel.HasRecentProjects))
         {

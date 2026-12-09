@@ -186,6 +186,7 @@ public sealed class MainWindowViewModelTests
             viewModel.HomeScreen,
             viewModel.ProjectsScreen,
             viewModel.DependenciesScreen,
+            viewModel.ServicesScreen,
             viewModel.DiagnosticsScreen,
             viewModel.DescriptionScreen,
             viewModel.CatalogScreen,
@@ -200,8 +201,8 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(screens.Length, screens.Distinct().Count());
         Assert.True(viewModel.HomeScreen.IsActive);
         Assert.Equal(4, viewModel.CreateNavigationCount);
-        Assert.Equal(4, viewModel.ManageNavigationCount);
-        Assert.Equal(7, viewModel.SystemNavigationCount);
+        Assert.Equal(5, viewModel.ManageNavigationCount);
+        Assert.Equal(6, viewModel.SystemNavigationCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 
@@ -279,6 +280,93 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void HomeDependencyCountsOnlyVerifiedResultsForSelectedProject()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var shell = CreateViewModel();
+            var home = shell.HomeScreen;
+            var dependencies = shell.DependenciesScreen;
+            var changes = new List<string?>();
+            home.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+            Assert.Equal("—", home.OutdatedDependencyCount);
+            dependencies.SelectedProject = new RecentProject("Projet A", "react", directory, DateTimeOffset.UtcNow);
+            var first = Dependency("first", DependencyUpdateStatus.UpToDate, PackageRegistryStatus.Available);
+            var second = Dependency("second", DependencyUpdateStatus.UpdateAvailable, PackageRegistryStatus.Available);
+            var unknown = Dependency("unknown", DependencyUpdateStatus.Unverified, PackageRegistryStatus.Unverified);
+            dependencies.Dependencies.Add(first);
+            dependencies.Dependencies.Add(unknown);
+            Assert.Equal("0", home.OutdatedDependencyCount);
+            Assert.Contains("Projet A", home.DependencyDiagnosticMessage);
+            Assert.Contains("1 / 2", home.DependencyDiagnosticMessage);
+            Assert.Contains("1 inconnue", home.DependencyDiagnosticMessage);
+            dependencies.Dependencies.Add(second);
+            Assert.Equal("1", home.OutdatedDependencyCount);
+            Assert.Contains("2 / 3", home.DependencyDiagnosticMessage);
+            dependencies.Dependencies[0] = first with { UpdateAssessment = second.UpdateAssessment };
+            Assert.Equal("1", home.OutdatedDependencyCount);
+            Assert.Contains("1 / 3", home.DependencyDiagnosticMessage);
+            Assert.Contains(nameof(home.OutdatedDependencyCount), changes);
+            Assert.Contains(nameof(home.DependencyDiagnosticMessage), changes);
+            dependencies.SelectedProject = null;
+            Assert.Equal("—", home.OutdatedDependencyCount);
+            Assert.Contains("Aucun projet", home.DependencyDiagnosticMessage);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task HomeServiceCountRequiresSuccessfulRecognizedLocalInventory()
+    {
+        var lifecycle = new HomeServiceLifecycle();
+        var shell = new MainWindowViewModel(CreateCatalog(), null, new FakeProjectGenerationService(),
+            containerServiceLifecycle: lifecycle);
+        var changes = new List<string?>();
+        shell.HomeScreen.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+        Assert.Equal(0, lifecycle.Reads);
+        Assert.Equal("—", shell.HomeScreen.ActiveContainerValue);
+
+        lifecycle.State = "absent";
+        await shell.ServicesScreen.RefreshAsync();
+        Assert.Equal("0", shell.HomeScreen.ActiveContainerValue);
+        lifecycle.State = "actif";
+        await shell.ServicesScreen.RefreshAsync();
+        Assert.Equal("1", shell.HomeScreen.ActiveContainerValue);
+        Assert.Contains("Mailpit", shell.HomeScreen.ActiveContainerDescription);
+        lifecycle.Pending = new TaskCompletionSource<IReadOnlyList<ContainerServiceStatus>>();
+        var refresh = shell.ServicesScreen.RefreshAsync();
+        Assert.Equal("—", shell.HomeScreen.ActiveContainerValue);
+        lifecycle.Pending.SetResult([new ContainerServiceStatus("mailpit", "Mailpit", "image", "arrêté")]);
+        await refresh;
+        lifecycle.Pending = null;
+        Assert.Equal("0", shell.HomeScreen.ActiveContainerValue);
+        lifecycle.State = "indisponible : Docker inaccessible";
+        await shell.ServicesScreen.RefreshAsync();
+        Assert.Equal("—", shell.HomeScreen.ActiveContainerValue);
+        lifecycle.Fail = true;
+        await shell.ServicesScreen.RefreshAsync();
+        Assert.Equal("—", shell.HomeScreen.ActiveContainerValue);
+        Assert.Contains("indisponible", shell.HomeScreen.ActiveContainerDescription);
+        Assert.Contains(nameof(shell.HomeScreen.ActiveContainerValue), changes);
+        Assert.Contains(nameof(shell.HomeScreen.ActiveContainerDescription), changes);
+    }
+
+    private static DependencyItem Dependency(string name, DependencyUpdateStatus status, PackageRegistryStatus registry)
+    {
+        var input = new PackageUpdateInput(name, PackageEcosystem.Npm, "1.0.0", "1.0.0",
+            "package.json", PackageDeclarationStyle.NpmManifest);
+        var check = new PackageRegistryCheck(registry, "", [],
+            new DependencyUpdateDecision(status, "1.0.0", null, ""),
+            PackageAdvisoryStatus.Unverified, "", [], null);
+        return new DependencyItem(name, "npm", "1.0.0", "package.json", "1.0.0", "",
+            input, new DependencyUpdateAssessment(input, check));
+    }
+
+    [Fact]
     public async Task HomeFavoriteTilesFollowPersistedAndChangedFavorites()
     {
         var viewModel = new MainWindowViewModel(
@@ -330,7 +418,7 @@ public sealed class MainWindowViewModelTests
         Assert.Contains("10.0.100", viewModel.HomeScreen.LocalDiagnosticChecks[0].Details, StringComparison.Ordinal);
         Assert.Contains("3.13.2", viewModel.HomeScreen.LocalDiagnosticChecks.Single(check => check.Name == "Python").Details);
         Assert.Equal(
-            "Comparaison aux registres de paquets non effectuée.",
+            "Aucun projet sélectionné dans Dépendances ; registres non consultés.",
             viewModel.HomeScreen.DependencyDiagnosticMessage);
         Assert.Equal(
             [
@@ -642,6 +730,7 @@ public sealed class MainWindowViewModelTests
     [Theory]
     [InlineData("Accueil")]
     [InlineData("Projets")]
+    [InlineData("Services")]
     [InlineData("Décrire un projet")]
     [InlineData("Catalogue")]
     [InlineData("Comparer")]
@@ -657,6 +746,30 @@ public sealed class MainWindowViewModelTests
 
         Assert.Equal(page, viewModel.CurrentPage);
         Assert.False(viewModel.IsPaletteOpen);
+    }
+
+    [Fact]
+    public void ServicesNavigationRefreshesAndParticipatesInHistory()
+    {
+        var lifecycle = new UiTestApplication.IsolatedServices();
+        var viewModel = new MainWindowViewModel(CreateCatalog(), null, new FakeProjectGenerationService(),
+            containerServiceLifecycle: lifecycle);
+        var changes = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+
+        viewModel.NavigateToServicesCommand.Execute(null);
+
+        Assert.True(viewModel.IsServicesPage);
+        Assert.True(viewModel.ServicesScreen.IsActive);
+        Assert.Equal("GÉRER", viewModel.CurrentPageSection);
+        Assert.Contains(nameof(viewModel.IsServicesPage), changes);
+        Assert.Equal(1, lifecycle.Reads);
+        Assert.Equal(3, viewModel.ServicesScreen.Services.Count);
+        viewModel.NavigateBackCommand.Execute(null);
+        Assert.False(viewModel.ServicesScreen.IsActive);
+        viewModel.NavigateForwardCommand.Execute(null);
+        Assert.True(viewModel.IsServicesPage);
+        Assert.Equal(2, lifecycle.Reads);
     }
 
     [Fact]
@@ -931,6 +1044,24 @@ public sealed class MainWindowViewModelTests
             Assert.Equal(pages, viewModel.CatalogScreen.CatalogPageNumber);
             Assert.Equal(lastPageSize, viewModel.CatalogScreen.PagedFrameworks.Count);
         }
+    }
+
+    [Fact]
+    public void LargeCatalogKeepsPageControlsBoundedAndFirstAndLastReachable()
+    {
+        var catalog = CreatePaginatedViewModel(240).CatalogScreen;
+        Assert.Equal(20, catalog.CatalogPageCount);
+        Assert.Equal([1, 2, 3, 20], catalog.CatalogPages.Select(page => page.PageNumber));
+        catalog.GoToCatalogPageCommand.Execute(catalog.CatalogPages[^1]);
+        Assert.Equal(20, catalog.CatalogPageNumber);
+        Assert.Equal([1, 18, 19, 20], catalog.CatalogPages.Select(page => page.PageNumber));
+        catalog.GoToCatalogPageCommand.Execute(catalog.CatalogPages[0]);
+        for (var index = 0; index < 9; index++)
+        {
+            catalog.NextCatalogPageCommand.Execute(null);
+        }
+
+        Assert.Equal([1, 8, 9, 10, 11, 12, 20], catalog.CatalogPages.Select(page => page.PageNumber));
     }
 
     [Theory]
@@ -1588,7 +1719,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.HasCatalogError);
         Assert.False(viewModel.HasProjectTemplates);
         Assert.Equal(2, viewModel.CreateNavigationCount);
-        Assert.Equal(2, viewModel.ManageNavigationCount);
+        Assert.Equal(3, viewModel.ManageNavigationCount);
         Assert.False(viewModel.DescriptionScreen.CanAnalyze);
         Assert.False(viewModel.CatalogScreen.HasNoSearchResults);
     }
@@ -1698,6 +1829,40 @@ public sealed class MainWindowViewModelTests
         {
             Directory.Delete(outputDirectory, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task ProjectHistoryDoesNotClaimEmptyBeforeReadOrAfterFailure()
+    {
+        var store = new PendingHistoryStore();
+        var shell = new MainWindowViewModel(CreateCatalog(), null, new FakeProjectGenerationService(),
+            projectHistoryStore: store);
+        var screen = shell.ProjectsScreen;
+        Assert.False(screen.HasNoProjectResults);
+        Assert.Equal("—", shell.HomeScreen.ProjectCountValue);
+        Assert.False(shell.HomeScreen.HasNoKnownRecentProjects);
+        Assert.Contains("non encore chargé", screen.ProjectHistorySummary);
+        var loading = screen.LoadProjectHistoryAsync();
+        Assert.True(screen.IsHistoryLoading);
+        Assert.False(screen.HasNoProjectResults);
+        Assert.Contains("Lecture", screen.ProjectHistorySummary);
+        Assert.False(screen.CanAddExistingFolder);
+        store.Completion.SetResult([]);
+        await loading;
+        Assert.True(screen.HasNoProjectResults);
+        Assert.True(screen.CanAddExistingFolder);
+        Assert.Equal("0", shell.HomeScreen.ProjectCountValue);
+        Assert.True(shell.HomeScreen.HasNoKnownRecentProjects);
+
+        store.Completion = new TaskCompletionSource<IReadOnlyList<RecentProject>>();
+        loading = screen.LoadProjectHistoryAsync();
+        store.Completion.SetException(new ProjectHistoryException("Erreur", new IOException()));
+        await loading;
+        Assert.True(screen.HasProjectHistoryError);
+        Assert.False(screen.HasNoProjectResults);
+        Assert.Equal("—", shell.HomeScreen.ProjectCountValue);
+        Assert.False(shell.HomeScreen.HasNoKnownRecentProjects);
+        Assert.Contains("indisponible", screen.ProjectHistorySummary);
     }
 
     [Fact]
@@ -2054,7 +2219,8 @@ public sealed class MainWindowViewModelTests
     }
 
     private static MainWindowViewModel CreateViewModel(FakeProjectGenerationService? service = null) =>
-        new(CreateCatalog(), null, service ?? new FakeProjectGenerationService());
+        new(CreateCatalog(), null, service ?? new FakeProjectGenerationService(),
+            containerServiceLifecycle: new UiTestApplication.IsolatedServices());
 
     private static MainWindowViewModel CreatePaginatedViewModel(int count, int favoriteCount = 0)
     {
@@ -2113,6 +2279,54 @@ public sealed class MainWindowViewModelTests
         var path = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-desktop-tests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
+    }
+
+    private sealed class HomeServiceLifecycle : IContainerServiceLifecycle
+    {
+        public string State { get; set; } = "absent";
+        public bool Fail { get; set; }
+        public int Reads { get; private set; }
+        public TaskCompletionSource<IReadOnlyList<ContainerServiceStatus>>? Pending { get; set; }
+
+        public Task<IReadOnlyList<ContainerServiceStatus>> ListAsync(CancellationToken cancellationToken = default)
+        {
+            Reads++;
+            if (Fail)
+            {
+                throw new IOException("Docker indisponible");
+            }
+
+            if (Pending is not null)
+            {
+                return Pending.Task;
+            }
+
+            return Task.FromResult<IReadOnlyList<ContainerServiceStatus>>(
+                [new ContainerServiceStatus("mailpit", "Mailpit", "image", State)]);
+        }
+
+        public string Describe(string service, string action) => throw new NotSupportedException();
+
+        public Task<ContainerServiceResult> ExecuteAsync(string service, string action, bool dryRun,
+            bool confirmed, bool allowNetwork, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+    }
+
+    private sealed class PendingHistoryStore : IProjectHistoryStore
+    {
+        public TaskCompletionSource<IReadOnlyList<RecentProject>> Completion { get; set; } = new();
+
+        public Task<IReadOnlyList<RecentProject>> LoadAsync(
+            IReadOnlyList<RecentProject>? legacyProjects, CancellationToken cancellationToken = default) =>
+            Completion.Task;
+
+        public Task<IReadOnlyList<RecentProject>> RecordAsync(
+            RecentProject project, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<RecentProject>> RemoveAsync(
+            string projectPath, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class FakeDiagnosticCommandRunner(

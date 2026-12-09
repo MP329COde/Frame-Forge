@@ -29,12 +29,12 @@
           <Button Command="{Binding ManageCommand}">Vérifier et confirmer</Button>
           <Button Command="{Binding StopCommand}">Arrêter</Button>
         </StackPanel>
-        <TextBlock Text="{Binding ManagementStatus}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding ManagementStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
         <TextBlock Text="{Binding ManagementOutput}" TextWrapping="Wrap"/>
       </StackPanel>
     </Border>
     <Button Classes="nav" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">Actualiser le diagnostic</Button>
-    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="Node.js et Python : versions des exécutables détectés ; .NET : SDK installés, version active non vérifiée. Inventaires des gestionnaires : 12 entrées au maximum. Seul rustup signale ici sa toolchain active ; fnm et uv ne signalent pas de version active dans cet écran."
                Classes="caption muted" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Checks}">

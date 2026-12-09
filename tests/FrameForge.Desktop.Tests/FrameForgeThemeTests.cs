@@ -39,6 +39,45 @@ public sealed class FrameForgeThemeTests
     }
 
     [Fact]
+    public void NavigationAndPrimaryTextColorsMeetAaOnTheirBackgrounds()
+    {
+        var app = new App();
+        app.Initialize();
+        foreach (var variant in new[] { ThemeVariant.Dark, ThemeVariant.Light, FrameForgeThemeVariants.HighContrast })
+        {
+            AssertContrast(app, variant, "BrandTextBrush", "RaisedSurfaceBrush");
+            AssertContrast(app, variant, "AccentTextBrush", "AccentBrush");
+            AssertContrast(app, variant, "TextBrush", "BackgroundBrush");
+            AssertContrast(app, variant, "MutedTextBrush", "RaisedSurfaceBrush");
+            AssertContrast(app, variant, "InfoBrush", "RaisedSurfaceBrush");
+            AssertContrast(app, variant, "StrongBorderBrush", "RaisedSurfaceBrush", 3);
+            AssertContrast(app, variant, "FocusRingBrush", "RaisedSurfaceBrush", 3);
+        }
+    }
+
+    private static void AssertContrast(App app, ThemeVariant variant, string foreground, string background,
+        double minimum = 4.5)
+    {
+        Assert.True(app.Resources.TryGetResource(foreground, variant, out var foregroundValue));
+        Assert.True(app.Resources.TryGetResource(background, variant, out var backgroundValue));
+        var first = Luminance(Assert.IsType<SolidColorBrush>(foregroundValue).Color);
+        var second = Luminance(Assert.IsType<SolidColorBrush>(backgroundValue).Color);
+        Assert.True((Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05) >= minimum,
+            $"{foreground} sur {background} ({variant})");
+    }
+
+    private static double Luminance(Color color)
+    {
+        static double Linear(byte channel)
+        {
+            var value = channel / 255d;
+            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
+    }
+
+    [Fact]
     public void DimensionAndTypographyResourcesResolve()
     {
         var app = new App();

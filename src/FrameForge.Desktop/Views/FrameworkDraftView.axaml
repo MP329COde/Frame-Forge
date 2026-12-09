@@ -93,34 +93,36 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
-                  <TextBlock Text="{Binding}" VerticalAlignment="Center" TextWrapping="Wrap"
+                <StackPanel Spacing="{StaticResource Gap8}">
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap"
                              AutomationProperties.Name="{Binding}"/>
-                  <Button Grid.Column="1"
+                  <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+                  <Button
                           Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.SelectFileCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Modifier le contenu de ce fichier">
                     Modifier
                   </Button>
-                  <Button Grid.Column="2"
+                  <Button
                           Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.MoveFileUpCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Monter ce chemin">
                     Monter
                   </Button>
-                  <Button Grid.Column="3"
+                  <Button
                           Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.MoveFileDownCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Descendre ce chemin">
                     Descendre
                   </Button>
-                  <Button Grid.Column="4"
+                  <Button
                           Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.RemoveFileCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="Retirer ce chemin">
                     Retirer
                   </Button>
-                </Grid>
+                  </WrapPanel>
+                </StackPanel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

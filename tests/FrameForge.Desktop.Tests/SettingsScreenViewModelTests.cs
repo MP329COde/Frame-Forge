@@ -9,6 +9,24 @@ namespace FrameForge.Desktop.Tests;
 public sealed class SettingsScreenViewModelTests
 {
     [Fact]
+    public void DependencyPoliciesAreVisibleAndNavigateWithoutEnablingNetwork()
+    {
+        var viewModel = CreateViewModel();
+        var settings = viewModel.SettingsScreen;
+        settings.InstanceUrl = "https://example.invalid";
+        Assert.Contains("consentement explicite", settings.DependencyNetworkPolicy, StringComparison.Ordinal);
+        Assert.Contains("sans changement majeur", settings.DependencyUpdatePolicy, StringComparison.Ordinal);
+        Assert.Contains("sans mise à jour du verrou", settings.DependencyWritePolicy, StringComparison.Ordinal);
+        Assert.False(viewModel.DependenciesScreen.NetworkConsentGranted);
+
+        settings.OpenDependenciesCommand.Execute(null);
+
+        Assert.True(viewModel.IsDependenciesPage);
+        Assert.False(viewModel.DependenciesScreen.NetworkConsentGranted);
+        Assert.Equal("https://example.invalid", settings.InstanceUrl);
+    }
+
+    [Fact]
     public async Task EditorTerminalAndTrayPreferencesAreRestoredAndPreservedByCliConfiguration()
     {
         var directory = CreateTestDirectory();
@@ -128,7 +146,7 @@ public sealed class SettingsScreenViewModelTests
 
         Assert.Equal("Ouvrir : Paramètres",
             Assert.Single(viewModel.FilteredPaletteEntries).Label);
-        Assert.Equal(7, viewModel.SystemNavigationCount);
+        Assert.Equal(6, viewModel.SystemNavigationCount);
     }
 
     [Fact]

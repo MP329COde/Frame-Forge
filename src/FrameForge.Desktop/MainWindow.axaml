@@ -33,6 +33,7 @@
       <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*" ColumnSpacing="{StaticResource Gap8}" Margin="{StaticResource Padding12x4}">
         <Button Grid.Column="0" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space6}"
                 Command="{Binding ToggleSidebarCommand}"
+                AutomationProperties.Name="Afficher ou réduire la navigation"
                 ToolTip.Tip="Afficher ou réduire la navigation">
           <Path Classes="lucide-icon" Data="{StaticResource IconPanelLeftGeometry}"
                 Width="{StaticResource ToolbarIcon}" Height="{StaticResource ToolbarIcon}" HorizontalAlignment="Center"/>
@@ -40,6 +41,7 @@
         <Button Grid.Column="1" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space6}"
                 Command="{Binding NavigateBackCommand}"
                 IsEnabled="{Binding CanNavigateBack}"
+                AutomationProperties.Name="Page précédente"
                 ToolTip.Tip="Page précédente">
           <Path Classes="lucide-icon" Data="{StaticResource IconChevronLeftGeometry}"
                 Width="{StaticResource ToolbarIcon}" Height="{StaticResource ToolbarIcon}" HorizontalAlignment="Center"/>
@@ -47,6 +49,7 @@
         <Button Grid.Column="2" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space6}"
                 Command="{Binding NavigateForwardCommand}"
                 IsEnabled="{Binding CanNavigateForward}"
+                AutomationProperties.Name="Page suivante"
                 ToolTip.Tip="Page suivante">
           <Path Classes="lucide-icon" Data="{StaticResource IconChevronRightGeometry}"
                 Width="{StaticResource ToolbarIcon}" Height="{StaticResource ToolbarIcon}" HorizontalAlignment="Center"/>
@@ -71,7 +74,7 @@
     </Border>
 
     <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
-      <Border Grid.Column="0" Classes="sidebar" Width="{Binding SidebarWidth}">
+      <Border Grid.Column="0" Classes="sidebar" Classes.sidebar-collapsed="{Binding !IsSidebarExpanded}" Width="{Binding SidebarWidth}">
         <ScrollViewer>
           <StackPanel Margin="{StaticResource InsetSidebarStack}" Spacing="{StaticResource Gap14}">
             <StackPanel Spacing="{StaticResource Gap2}">
@@ -83,6 +86,7 @@
               </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsHomePage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Accueil"
+                      ToolTip.Tip="Accueil"
                       Command="{Binding NavigateHomeCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
                   <Path Classes="lucide-icon" Data="{StaticResource IconHouseGeometry}"/>
@@ -92,6 +96,7 @@
               <Button Classes="nav" Classes.nav-current="{Binding IsDescriptionPage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasCatalog}"
                       AutomationProperties.Name="Décrire"
+                      ToolTip.Tip="Décrire"
                       Command="{Binding NavigateToDescriptionCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
                   <Path Classes="lucide-icon" Data="{StaticResource IconPencilGeometry}"/>
@@ -101,6 +106,7 @@
               <Button Classes="nav" Classes.nav-current="{Binding IsNewProjectPage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasProjectTemplates}"
                       AutomationProperties.Name="Nouveau projet"
+                      ToolTip.Tip="Nouveau projet"
                       Command="{Binding NavigateToNewProjectCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
                   <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}"/>
@@ -109,9 +115,10 @@
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsFrameworkDraftPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Nouveau framework"
+                      ToolTip.Tip="Nouveau framework"
                       Command="{Binding NavigateToFrameworkDraftCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconFrameworkGeometry}"/>
                   <TextBlock Text="Nouveau framework" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -127,6 +134,7 @@
               <Button Classes="nav" Classes.nav-current="{Binding IsCatalogNavigationActive}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasCatalog}"
                       AutomationProperties.Name="Catalogue"
+                      ToolTip.Tip="Catalogue"
                       Command="{Binding NavigateToCatalogCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
                   <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
@@ -138,6 +146,7 @@
               <Button Classes="nav" Classes.nav-current="{Binding IsComparePage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasCatalog}"
                       AutomationProperties.Name="Comparer"
+                      ToolTip.Tip="Comparer"
                       Command="{Binding NavigateToCompareCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
                   <Path Classes="lucide-icon" Data="{StaticResource IconCompareGeometry}"/>
@@ -157,18 +166,26 @@
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsDependenciesPage}" HorizontalAlignment="Stretch"
-                      AutomationProperties.Name="Dépendances" Command="{Binding NavigateToDependenciesCommand}">
+                      AutomationProperties.Name="Dépendances" ToolTip.Tip="Dépendances" Command="{Binding NavigateToDependenciesCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconPackageGeometry}"/>
                   <TextBlock Text="Dépendances" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsTemplatesPage}" HorizontalAlignment="Stretch"
                       IsVisible="{Binding HasTemplateStore}"
-                      AutomationProperties.Name="Modèles" Command="{Binding NavigateToTemplatesCommand}">
+                      AutomationProperties.Name="Modèles" ToolTip.Tip="Modèles" Command="{Binding NavigateToTemplatesCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconTemplatesGeometry}"/>
                   <TextBlock Text="Modèles" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsServicesPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Services" ToolTip.Tip="Services locaux"
+                      Command="{Binding NavigateToServicesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconServicesGeometry}"/>
+                  <TextBlock Text="Services" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
             </StackPanel>
@@ -181,16 +198,16 @@
                            IsVisible="{Binding IsSidebarExpanded}"/>
               </Grid>
               <Button Classes="nav" Classes.nav-current="{Binding IsToolsPage}" HorizontalAlignment="Stretch"
-                      AutomationProperties.Name="Outils" Command="{Binding NavigateToToolsCommand}">
+                      AutomationProperties.Name="Outils" ToolTip.Tip="Outils" Command="{Binding NavigateToToolsCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconToolsGeometry}"/>
                   <TextBlock Text="Outils" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsDiagnosticsPage}" HorizontalAlignment="Stretch"
-                      AutomationProperties.Name="Diagnostic" Command="{Binding NavigateToDiagnosticsCommand}">
+                      AutomationProperties.Name="Diagnostic" ToolTip.Tip="Diagnostic" Command="{Binding NavigateToDiagnosticsCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconActivityPulseGeometry}"/>
                   <TextBlock Text="Diagnostic" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -198,13 +215,14 @@
                 <TextBlock Text="Apparence" Classes="caption muted"/>
                 <ComboBox ItemsSource="{Binding ThemeOptions}"
                           SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                          AutomationProperties.Name="Apparence"
                           HorizontalAlignment="Stretch"/>
               </StackPanel>
               <Button Classes="nav" Classes.nav-current="{Binding IsDocumentationPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Documentation hors ligne" ToolTip.Tip="Documentation hors ligne"
                       Command="{Binding NavigateToDocumentationCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconBookGeometry}"/>
                   <TextBlock Text="Documentation" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -212,7 +230,7 @@
                       AutomationProperties.Name="Terminal FrameForge" ToolTip.Tip="Terminal FrameForge"
                       Command="{Binding NavigateToTerminalCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconTerminalGeometry}"/>
                   <TextBlock Text="Terminal" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -220,7 +238,7 @@
                       AutomationProperties.Name="Journal d’activité" ToolTip.Tip="Journal d’activité"
                       Command="{Binding NavigateToActivityCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconHistoryGeometry}"/>
                   <TextBlock Text="Activité" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -228,7 +246,7 @@
                       AutomationProperties.Name="Paramètres" ToolTip.Tip="Paramètres"
                       Command="{Binding NavigateToSettingsCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
-                  <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
+                  <Path Classes="lucide-icon" Data="{StaticResource IconSettingsGeometry}"/>
                   <TextBlock Text="Paramètres" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
@@ -264,6 +282,8 @@
           <views:ProjectsView DataContext="{Binding ProjectsScreen}" IsVisible="{Binding IsActive}"/>
 
           <views:DependenciesView DataContext="{Binding DependenciesScreen}" IsVisible="{Binding IsActive}"/>
+
+          <views:ServicesView DataContext="{Binding ServicesScreen}" IsVisible="{Binding IsActive}"/>
 
           <views:ToolsView DataContext="{Binding ToolsScreen}" IsVisible="{Binding IsActive}"/>
 
@@ -347,6 +367,7 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PaletteEntryViewModel">
                 <Button Classes="palette-entry" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{Binding Label}"
                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExecutePaletteEntryCommand}"
                         CommandParameter="{Binding}">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">

@@ -224,7 +224,8 @@ public partial class MainWindowViewModel : ObservableObject
         LocalFrameworkRecipeStore? frameworkRecipeStore = null,
         IActivityStore? activityStore = null,
         ISessionStartup? sessionStartup = null,
-        LocalProjectTerminalLauncher? projectTerminalLauncher = null)
+        LocalProjectTerminalLauncher? projectTerminalLauncher = null,
+        IContainerServiceLifecycle? containerServiceLifecycle = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -284,6 +285,7 @@ public partial class MainWindowViewModel : ObservableObject
             projectEditorLauncher,
             projectTerminalLauncher);
         DependenciesScreen = new DependenciesScreenViewModel(this);
+        ServicesScreen = new ServicesScreenViewModel(this, containerServiceLifecycle);
         HomeScreen = new HomeScreenViewModel(this, localEnvironmentDoctor);
         ToolsScreen = new ToolsScreenViewModel(this, localEnvironmentDoctor, runtimeManager);
         DiagnosticsScreen = new DiagnosticsScreenViewModel(this, localEnvironmentDoctor);
@@ -418,6 +420,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public DependenciesScreenViewModel DependenciesScreen { get; }
 
+    public ServicesScreenViewModel ServicesScreen { get; }
+
     public ToolsScreenViewModel ToolsScreen { get; }
 
     public DiagnosticsScreenViewModel DiagnosticsScreen { get; }
@@ -542,6 +546,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsDependenciesPage => CurrentPage == DependenciesPage;
 
+    public bool IsServicesPage => CurrentPage == ServicesScreenViewModel.PageName;
+
     public bool IsToolsPage => CurrentPage == ToolsPage;
 
     public bool IsDiagnosticsPage => CurrentPage == DiagnosticsPage;
@@ -607,15 +613,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int CreateNavigationCount => 2 + (HasCatalog ? 1 : 0) + (HasProjectTemplates ? 1 : 0);
 
-    public int ManageNavigationCount => 2 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
+    public int ManageNavigationCount => 3 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
 
-    public int SystemNavigationCount => 6 + (ThemeOptions.Count > 0 ? 1 : 0);
+    public int SystemNavigationCount => 6;
 
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
-        ProjectsPage or DependenciesPage or TemplatesPage => "GÉRER",
+        ProjectsPage or DependenciesPage or TemplatesPage or ServicesScreenViewModel.PageName => "GÉRER",
         ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage or SettingsPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
@@ -669,6 +675,7 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Accueil", "Page", "home", NavigateHomeCommand),
             new("Ouvrir : Projets", "Page", "projects local history", NavigateToProjectsCommand),
             new("Ouvrir : Dépendances", "Page", "dependencies packages", NavigateToDependenciesCommand),
+            new("Ouvrir : Services", "Page", "services conteneurs mailpit docker", NavigateToServicesCommand),
             new("Ouvrir : Outils", "Page", "tools versions runtimes", NavigateToToolsCommand),
             new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand),
             new("Ouvrir : Documentation", "Page", "documentation docs aide hors ligne", NavigateToDocumentationCommand),
@@ -784,6 +791,12 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToDependencies()
     {
         NavigateToPage(DependenciesPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToServices()
+    {
+        NavigateToPage(ServicesScreenViewModel.PageName);
     }
 
     [RelayCommand]
@@ -1244,6 +1257,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsHomePage));
         OnPropertyChanged(nameof(IsProjectsPage));
         OnPropertyChanged(nameof(IsDependenciesPage));
+        OnPropertyChanged(nameof(IsServicesPage));
         OnPropertyChanged(nameof(IsToolsPage));
         OnPropertyChanged(nameof(IsDiagnosticsPage));
         OnPropertyChanged(nameof(IsTemplatesPage));

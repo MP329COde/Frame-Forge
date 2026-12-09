@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Logging;
@@ -28,7 +29,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
     [
         "Accueil", "Projets", "Dépendances", "Outils", "Diagnostic", "Décrire",
         "Modèles", "Brouillon", "Comparer", "Assistant", "Fiche", "Catalogue",
-        "Personnel", "Documentation", "Terminal", "Activité", "Paramètres"
+        "Personnel", "Documentation", "Terminal", "Activité", "Paramètres", "Services"
     ];
 
     [Fact]
@@ -56,7 +57,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
             string.IsNullOrWhiteSpace(captureRoot)
                 ? Path.Combine(AppContext.BaseDirectory, "ui-captures")
                 : Path.GetFullPath(captureRoot),
-            $"frameforge-ui-{DateTime.UtcNow:yyyyMMddTHHmmssfff}-{Guid.NewGuid():N}");
+            $"frameforge-ui-{theme.ToLowerInvariant()}-{width}x{height}-{DateTime.UtcNow:yyyyMMddTHHmmssfff}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(captureDirectory);
         output.WriteLine($"Captures PNG : {captureDirectory}");
         var storageDirectory = Path.Combine(captureDirectory, "isolated-data");
@@ -106,6 +107,17 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         Render(window);
                         Assert.Equal(new Size(width, height), window.Bounds.Size);
                         Assert.Equal(width >= 1100, shell.IsSidebarExpanded);
+                        var sidebar = Assert.Single(window.GetVisualDescendants().OfType<Border>(),
+                            border => border.Classes.Contains("sidebar"));
+                        foreach (var button in sidebar.GetVisualDescendants().OfType<Button>()
+                            .Where(button => button.IsVisible && button.Classes.Contains("nav")))
+                        {
+                            Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)));
+                            var icon = Assert.Single(button.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>());
+                            var position = Assert.IsType<Point>(icon.TranslatePoint(default, sidebar));
+                            Assert.True(position.X >= 0 && position.X + icon.Bounds.Width <= sidebar.Bounds.Width,
+                                $"Icône hors de la navigation : {AutomationProperties.GetName(button)}");
+                        }
                         Assert.Equal(theme == "Clair" ? ThemeVariant.Light : ThemeVariant.Dark,
                             window.ActualThemeVariant);
                         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
@@ -116,6 +128,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                             "Accueil" => "HomeView",
                             "Projets" => "ProjectsView",
                             "Dépendances" => "DependenciesView",
+                            "Services" => "ServicesView",
                             "Outils" => "ToolsView",
                             "Diagnostic" => "DiagnosticsView",
                             "Décrire" => "DescriptionView",
@@ -137,11 +150,29 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         var content = Assert.IsAssignableFrom<Control>(view.Content);
                         Assert.True(content.IsEffectivelyVisible, $"{screen} doit être visible.");
                         Assert.True(content.Bounds.Width > 0 && content.Bounds.Height > 0);
+                        if (screen is not ("Dépendances" or "Paramètres"))
+                        {
+                            foreach (var input in view.GetVisualDescendants().OfType<TextBox>()
+                                .Where(input => input.IsEffectivelyVisible))
+                            {
+                                Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(input)),
+                                    $"Champ sans nom accessible dans {screen}.");
+                            }
+                        }
+                        if (screen == "Comparer")
+                        {
+                            var comparisonGrid = Assert.Single(view.GetVisualDescendants().OfType<UniformGrid>());
+                            Assert.Equal(shell.CompareScreen.CompareCount, comparisonGrid.Columns);
+                        }
                         var screenHost = Assert.IsType<StackPanel>(view.Parent);
                         Assert.Same(view, Assert.Single(screenHost.Children.OfType<UserControl>(),
                             candidate => candidate.IsVisible));
                         if (screen is "Catalogue" or "Personnel")
                         {
+                            Assert.Contains(view.GetVisualDescendants().OfType<TextBox>(),
+                                input => AutomationProperties.GetName(input) == "Rechercher dans le catalogue");
+                            Assert.Contains(view.GetVisualDescendants().OfType<Button>(),
+                                button => AutomationProperties.GetName(button)?.Contains("des favoris", StringComparison.Ordinal) == true);
                             foreach (var filter in view.GetVisualDescendants().OfType<Button>()
                                 .Where(button => button.DataContext is CatalogFilterOptionViewModel))
                             {
@@ -155,12 +186,54 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                             Assert.Equal("Personnel", shell.CatalogScreen.SelectedCategory);
                             Assert.Single(shell.CatalogScreen.FilteredFrameworks);
                         }
+                        if (screen == "Assistant")
+                        {
+                            Assert.Contains(view.GetVisualDescendants().OfType<TextBox>(),
+                                input => AutomationProperties.GetName(input) == "Nom du projet");
+                            Assert.Contains(view.GetVisualDescendants().OfType<TextBox>(),
+                                input => AutomationProperties.GetName(input) == "Rechercher un framework générable");
+                        }
+                        if (screen == "Services")
+                        {
+                            Assert.True(shell.IsServicesPage);
+                            Assert.True(shell.ServicesScreen.IsActive);
+                            Assert.Equal("GÉRER", shell.CurrentPageSection);
+                            Assert.Equal(3, shell.ServicesScreen.Services.Count);
+                            Assert.All(shell.ServicesScreen.Services,
+                                service => Assert.Contains("test isolé", service.State, StringComparison.Ordinal));
+                            Assert.Contains(view.GetVisualDescendants().OfType<Button>(),
+                                button => Equals(button.Content, "Actualiser") && button.IsEffectivelyVisible);
+                        }
 
                         using var frame = window.CaptureRenderedFrame();
                         Assert.NotNull(frame);
                         Assert.Equal(new PixelSize(width, height), frame.PixelSize);
                         using var encoded = new MemoryStream();
                         frame.Save(encoded, new PngBitmapEncoderOptions());
+                        if (screen == "Accueil")
+                        {
+                            var logo = Assert.Single(window.GetVisualDescendants().OfType<Avalonia.Svg.Svg>());
+                            Assert.True(logo.IsEffectivelyVisible && logo.Bounds.Width > 0 && logo.Bounds.Height > 0);
+                            Assert.Equal(theme == "Clair" ? "/Assets/FrameForgeLogoLight.svg" : "/Assets/FrameForgeLogoDark.svg",
+                                logo.Path);
+                            var origin = Assert.IsType<Point>(logo.TranslatePoint(default, window));
+                            using var bitmap = SkiaSharp.SKBitmap.Decode(encoded.ToArray());
+                            Assert.NotNull(bitmap);
+                            var orangePixels = 0;
+                            for (var y = Math.Max(0, (int)origin.Y); y < Math.Min(height, (int)Math.Ceiling(origin.Y + logo.Bounds.Height)); y++)
+                            {
+                                for (var x = Math.Max(0, (int)origin.X); x < Math.Min(width, (int)Math.Ceiling(origin.X + logo.Bounds.Width)); x++)
+                                {
+                                    var pixel = bitmap.GetPixel(x, y);
+                                    if (pixel.Red > 180 && pixel.Green is > 35 and < 160 && pixel.Blue < 105)
+                                    {
+                                        orangePixels++;
+                                    }
+                                }
+                            }
+
+                            Assert.True(orangePixels >= 10, "Le logo SVG doit être réellement dessiné dans l’en-tête.");
+                        }
                         renderedCaptures.Add((screen, encoded.ToArray()));
                     }
                     finally
@@ -197,6 +270,113 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         Assert.True(bindingLog.CriticalMessages.IsEmpty,
             string.Join(Environment.NewLine, bindingLog.CriticalMessages.Distinct(StringComparer.Ordinal)));
         Assert.Equal(Screens.Length, hashes.Count);
+    }
+
+    [Fact]
+    public async Task KeyboardFocusHasVisibleContrastAndPaletteRestoresIt()
+    {
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-ui-focus-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            using var session = HeadlessUnitTestSession.StartNew(
+                typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+            await session.Dispatch(() =>
+            {
+                var window = UiTestApplication.CreateWindow(directory, "Clair");
+                try
+                {
+                    window.Show();
+                    Render(window);
+                    var sidebarToggle = Assert.Single(window.GetVisualDescendants().OfType<Button>(),
+                        button => AutomationProperties.GetName(button) == "Afficher ou réduire la navigation");
+                    Assert.True(sidebarToggle.Focus(NavigationMethod.Tab));
+                    Render(window);
+                    Assert.Same(sidebarToggle, window.FocusManager!.GetFocusedElement());
+                    Assert.Equal(new Thickness(2), sidebarToggle.BorderThickness);
+                    Assert.True(Application.Current!.TryGetResource("FocusRingBrush", ThemeVariant.Light, out var focusBrush));
+                    Assert.Equal(Assert.IsType<SolidColorBrush>(focusBrush).Color,
+                        Assert.IsType<SolidColorBrush>(sidebarToggle.BorderBrush).Color);
+                    var modifier = OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
+                    Press(window, Key.K, modifier, PhysicalKey.K);
+                    Dispatcher.UIThread.RunJobs();
+                    Press(window, Key.Escape, RawInputModifiers.None, PhysicalKey.Escape);
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.Same(sidebarToggle, window.FocusManager!.GetFocusedElement());
+                    Press(window, Key.Tab, RawInputModifiers.None, PhysicalKey.Tab);
+                    Assert.NotSame(sidebarToggle, window.FocusManager.GetFocusedElement());
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, CancellationToken.None);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(900, 600)]
+    [InlineData(1440, 900)]
+    public async Task PopulatedViewsKeepActionsInsideContent(int width, int height)
+    {
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-ui-layout-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            using var session = HeadlessUnitTestSession.StartNew(
+                typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+            await session.Dispatch(async () =>
+            {
+                var window = UiTestApplication.CreateWindow(directory);
+                try
+                {
+                    window.Width = width;
+                    window.Height = height;
+                    window.Show();
+                    var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
+                    shell.TemplatesScreen.TemplateName = "Modèle de test avec un nom long";
+                    shell.TemplatesScreen.SaveCurrentSelectionCommand.Execute(null);
+                    Assert.Single(shell.TemplatesScreen.Presets);
+                    shell.FrameworkDraftScreen.FilePathInput = $"src/{new string('a', 100)}.cs";
+                    shell.FrameworkDraftScreen.AddFileCommand.Execute(null);
+                    Assert.Single(shell.FrameworkDraftScreen.Files);
+                    shell.DescriptionScreen.ProjectDescription = "Créer une interface React pour le web";
+                    await shell.DescriptionScreen.AnalyzeDescriptionCommand.ExecuteAsync(null);
+                    Assert.True(shell.DescriptionScreen.HasDescriptionRecommendations);
+                    foreach (var (page, viewName) in new[]
+                    {
+                        ("Modèles", "TemplatesView"), ("Brouillon", "FrameworkDraftView"), ("Décrire", "DescriptionView")
+                    })
+                    {
+                        UiTestApplication.Navigate(shell, page);
+                        Render(window);
+                        var view = Assert.Single(window.GetVisualDescendants().OfType<UserControl>(),
+                            item => item.GetType().Name == viewName);
+                        var panels = view.GetVisualDescendants().OfType<WrapPanel>()
+                            .Where(panel => panel.Children.OfType<Button>().Count() >= 4).ToArray();
+                        Assert.NotEmpty(panels);
+                        foreach (var button in panels.SelectMany(panel => panel.Children.OfType<Button>()))
+                        {
+                            var origin = Assert.IsType<Point>(button.TranslatePoint(default, view));
+                            Assert.True(origin.X >= 0 && origin.X + button.Bounds.Width <= view.Bounds.Width + 1,
+                                $"{page}: bouton hors du contenu");
+                        }
+                    }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, CancellationToken.None);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

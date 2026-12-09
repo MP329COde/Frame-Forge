@@ -33,6 +33,21 @@ internal static class Program
         var templateCommand = new Command("template", "Gérer les préréglages locaux de projets.");
         var projectCommand = new Command("project", "Gérer les projets locaux et leurs scripts sûrs.");
         var configCommand = new Command("config", "Lire ou modifier les préférences locales.");
+        var instanceCommand = new Command("instance", "Gérer une instance auto-hébergée.");
+        var instanceLoginCommand = new Command("login", "Connecter une instance avec une clé conservée dans le trousseau natif.");
+        var instanceStatusCommand = new Command("status", "Afficher l’état local de l’instance.");
+        var instanceSyncCommand = new Command("sync", "Synchroniser en lecture seule les données déclaratives.");
+        var instanceLogoutCommand = new Command("logout", "Supprimer la clé et le cache de l’instance.");
+        var instanceUrlArgument = new Argument<string>("url");
+        var instanceStdinOption = new Option<bool>("--stdin") { Description = "Lire la clé sur l’entrée standard." };
+        var instanceJsonOption = new Option<bool>("--json") { Description = "Afficher l’état au format JSON." };
+        var instanceSyncJsonOption = new Option<bool>("--json") { Description = "Afficher le résultat de synchronisation au format JSON." };
+        var instanceTestOption = new Option<bool>("--test") { Description = "Tester réellement l’authentification." };
+        instanceLoginCommand.Arguments.Add(instanceUrlArgument);
+        instanceLoginCommand.Options.Add(instanceStdinOption);
+        instanceStatusCommand.Options.Add(instanceJsonOption);
+        instanceStatusCommand.Options.Add(instanceTestOption);
+        instanceSyncCommand.Options.Add(instanceSyncJsonOption);
         var completionCommand = new Command("completion", "Générer une complétion de commandes pour un shell.");
         var listCommand = new Command("list", "Afficher les frameworks disponibles.");
         var searchCommand = new Command("search", "Rechercher dans les fiches du catalogue.");
@@ -509,6 +524,17 @@ internal static class Program
                 parseResult.GetValue(configSetValueArgument)));
         completionCommand.SetAction(parseResult =>
             WriteShellCompletion(parseResult.GetValue(completionShellArgument)));
+        instanceLoginCommand.SetAction(async parseResult =>
+            await RunInstanceAsync("login", parseResult.GetValue(instanceUrlArgument), parseResult.GetValue(instanceStdinOption), false, false));
+        instanceStatusCommand.SetAction(async parseResult =>
+            await RunInstanceAsync("status", null, false, parseResult.GetValue(instanceJsonOption), parseResult.GetValue(instanceTestOption)));
+        instanceSyncCommand.SetAction(async parseResult =>
+            await RunInstanceAsync("sync", null, false, parseResult.GetValue(instanceSyncJsonOption), false));
+        instanceLogoutCommand.SetAction(async _ => await RunInstanceAsync("logout", null, false, false, false));
+        instanceCommand.Subcommands.Add(instanceLoginCommand);
+        instanceCommand.Subcommands.Add(instanceStatusCommand);
+        instanceCommand.Subcommands.Add(instanceSyncCommand);
+        instanceCommand.Subcommands.Add(instanceLogoutCommand);
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -533,13 +559,90 @@ internal static class Program
         rootCommand.Subcommands.Add(templateCommand);
         rootCommand.Subcommands.Add(projectCommand);
         rootCommand.Subcommands.Add(configCommand);
+        rootCommand.Subcommands.Add(ToolCommands.Create());
+        rootCommand.Subcommands.Add(DependencyCommands.Create());
+        rootCommand.Subcommands.Add(ServiceCommands.Create());
+        rootCommand.Subcommands.Add(instanceCommand);
         rootCommand.Subcommands.Add(completionCommand);
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/] et [bold]completion[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]services[/], [bold]instance[/] et [bold]completion[/]."));
 
         return rootCommand.Parse(args).InvokeAsync();
+    }
+
+    private static async Task<int> RunInstanceAsync(string action, string? url, bool stdin, bool json, bool test)
+    {
+        try
+        {
+            var client = InstanceClient.CreateDefault();
+            switch (action)
+            {
+                case "login":
+                    InstanceClient.ValidateUrl(url ?? "");
+                    var key = stdin ? await ReadInstanceKeyFromStdinAsync() : ReadInstanceKey();
+                    var login = await client.LoginAsync(url!, key ?? "");
+                    Console.WriteLine("Connexion authentifiée enregistrée dans le trousseau natif.");
+                    if (login.PreviousSecretCleanupFailed)
+                        Console.Error.WriteLine("Attention : l’ancienne clé reste dans le trousseau ; retirez-la manuellement.");
+                    break;
+                case "status":
+                    var status = await client.StatusAsync(test);
+                    if (json) Console.WriteLine(JsonSerializer.Serialize(status, JsonOptions));
+                    else Console.WriteLine(status is null ? "Aucune instance connectée." : $"Instance : {status.Url} ; curseur : {status.Cursor} ; documents : {status.Documents}." + (test ? " Authentification vérifiée." : ""));
+                    break;
+                case "sync":
+                    var synced = await client.SyncAsync();
+                    if (json) Console.WriteLine(JsonSerializer.Serialize(synced, JsonOptions));
+                    else Console.WriteLine($"Synchronisation en lecture seule : {synced.Documents} documents, curseur {synced.Cursor}.");
+                    break;
+                case "logout":
+                    await client.LogoutAsync();
+                    Console.WriteLine("Instance déconnectée et cache supprimé.");
+                    break;
+            }
+            return 0;
+        }
+        catch (InstanceLoginRollbackException)
+        {
+            Console.Error.WriteLine("Connexion non enregistrée. La nouvelle clé peut rester dans le trousseau ; vérifiez-la manuellement.");
+            return 1;
+        }
+        catch (Exception)
+        {
+            Console.Error.WriteLine("Opération d’instance impossible. Vérifiez l’URL, la connexion, la clé, le trousseau et la protection des lectures du serveur.");
+            return 1;
+        }
+    }
+
+    private static string ReadInstanceKey()
+    {
+        if (Console.IsInputRedirected) throw new InvalidOperationException("Utilisez --stdin pour l’entrée redirigée.");
+        Console.Error.Write("Clé d’accès : ");
+        var value = new System.Text.StringBuilder();
+        while (true)
+        {
+            var key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter) break;
+            if (key.Key == ConsoleKey.Backspace && value.Length > 0) value.Length--;
+            else if (!char.IsControl(key.KeyChar) && value.Length < 1024) value.Append(key.KeyChar);
+        }
+        Console.Error.WriteLine();
+        return value.ToString();
+    }
+
+    private static async Task<string> ReadInstanceKeyFromStdinAsync()
+    {
+        var value = new System.Text.StringBuilder();
+        var character = new char[1];
+        while (await Console.In.ReadAsync(character) != 0 && character[0] != '\n')
+        {
+            if (character[0] == '\r') continue;
+            if (value.Length >= 1024) throw new InvalidOperationException("Clé trop longue.");
+            value.Append(character[0]);
+        }
+        return value.ToString();
     }
 
     private static FrameworkCatalog? LoadCatalog()
@@ -1020,8 +1123,9 @@ internal static class Program
           local command="${COMP_WORDS[1]-}"
           local subcommand="${COMP_WORDS[2]-}"
           local suggestions=""
-          case "$command" in
-            "") suggestions="catalog describe new doctor template project config completion" ;;
+          if (( COMP_CWORD == 1 )); then
+            suggestions="catalog describe new doctor template project config deps tools services instance completion"
+          else case "$command" in
             catalog)
               if (( COMP_CWORD <= 2 )); then suggestions="list search show modules"
               else case "$subcommand" in
@@ -1040,10 +1144,32 @@ internal static class Program
               if (( COMP_CWORD <= 2 )); then suggestions="get set"
               elif [[ "$subcommand" == "get" ]]; then suggestions="theme favorite-frameworks --json"
               elif [[ "$subcommand" == "set" ]]; then suggestions="theme favorite-frameworks"; fi ;;
+            tools)
+              if (( COMP_CWORD <= 2 )); then suggestions="list add update use"
+              elif [[ "$subcommand" == "list" ]]; then suggestions="--json"
+              elif (( COMP_CWORD == 3 )); then suggestions="fnm uv rustup"
+              elif [[ "$subcommand" == "use" ]]; then suggestions="--project --dry-run --yes --expected-sha256"
+              else suggestions="--dry-run --allow-network --yes"; fi ;;
+            deps|dependencies)
+              if (( COMP_CWORD <= 2 )); then suggestions="check update"
+              elif [[ "$subcommand" == "check" ]]; then suggestions="--project --package --ecosystem --allow-network --json"
+              else suggestions="--project --package --ecosystem --version --dry-run --expected-sha256 --yes --json"; fi ;;
+            services)
+              if (( COMP_CWORD <= 2 )); then suggestions="list up down logs"
+              elif [[ "$subcommand" == "list" ]]; then suggestions="--json"
+              elif (( COMP_CWORD == 3 )); then suggestions="mailpit"
+              elif [[ "$subcommand" == "up" ]]; then suggestions="--dry-run --allow-network --yes"
+              elif [[ "$subcommand" == "down" ]]; then suggestions="--dry-run --yes"
+              else suggestions="--dry-run"; fi ;;
+            instance)
+              if (( COMP_CWORD <= 2 )); then suggestions="login status sync logout"
+              elif [[ "$subcommand" == "login" ]]; then suggestions="--stdin"
+              elif [[ "$subcommand" == "status" ]]; then suggestions="--json --test"
+              elif [[ "$subcommand" == "sync" ]]; then suggestions="--json"; fi ;;
             completion) suggestions="bash zsh fish" ;;
             new) suggestions="--template --dir --with --dry-run --allow-network --yes --non-interactive" ;;
             doctor) suggestions="--json --fix --dry-run --yes" ;;
-          esac
+          esac; fi
           COMPREPLY=( $(compgen -W "$suggestions" -- "$current") )
         }
         complete -F _frameforge_complete frameforge
@@ -1054,7 +1180,7 @@ internal static class Program
         _frameforge() {
           local -a suggestions
           if (( CURRENT == 2 )); then
-            suggestions=(catalog describe new doctor template project config completion)
+            suggestions=(catalog describe new doctor template project config deps tools services instance completion)
           else
             case $words[2] in
               catalog)
@@ -1069,6 +1195,18 @@ internal static class Program
               config)
                 if (( CURRENT == 3 )); then suggestions=(get set)
                 else suggestions=(theme favorite-frameworks --json); fi ;;
+              tools)
+                if (( CURRENT == 3 )); then suggestions=(list add update use)
+                else suggestions=(fnm uv rustup --json --project --dry-run --allow-network --yes --expected-sha256); fi ;;
+              deps|dependencies)
+                if (( CURRENT == 3 )); then suggestions=(check update)
+                else suggestions=(--project --package --ecosystem --allow-network --json --version --dry-run --expected-sha256 --yes); fi ;;
+              services)
+                if (( CURRENT == 3 )); then suggestions=(list up down logs)
+                else suggestions=(mailpit --json --dry-run --allow-network --yes); fi ;;
+              instance)
+                if (( CURRENT == 3 )); then suggestions=(login status sync logout)
+                else suggestions=(--stdin --json --test); fi ;;
               completion) suggestions=(bash zsh fish) ;;
               new) suggestions=(--template --dir --with --dry-run --allow-network --yes --non-interactive) ;;
               doctor) suggestions=(--json --fix --dry-run --yes) ;;
@@ -1080,11 +1218,15 @@ internal static class Program
         """;
 
     private const string FishCompletion = """
-        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config completion"
+        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config deps tools services instance completion"
         complete -c frameforge -f -n "__fish_seen_subcommand_from catalog" -a "list search show modules"
         complete -c frameforge -f -n "__fish_seen_subcommand_from template" -a "list save export import"
         complete -c frameforge -f -n "__fish_seen_subcommand_from project" -a "list add remove run"
         complete -c frameforge -f -n "__fish_seen_subcommand_from config" -a "get set"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from tools" -a "list add update use"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from deps dependencies" -a "check update"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from services" -a "list up down logs"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from instance" -a "login status sync logout"
         complete -c frameforge -f -n "__fish_seen_subcommand_from completion" -a "bash zsh fish"
         complete -c frameforge -f -n "__fish_seen_subcommand_from run" -a "build test run"
         complete -c frameforge -l json

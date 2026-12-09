@@ -14,6 +14,10 @@
     <Border IsVisible="{Binding !HasStore}" Classes="error-card">
       <TextBlock Text="Le stockage local des modèles n’est pas disponible." TextWrapping="Wrap"/>
     </Border>
+    <Border IsVisible="{Binding Shell.HasSavedProjectTemplateError}" Classes="error-card">
+      <TextBlock Text="{Binding Shell.SavedProjectTemplateError}" TextWrapping="Wrap"
+                 AutomationProperties.LiveSetting="Assertive"/>
+    </Border>
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Enregistrer la sélection actuelle" Classes="section-title"/>
@@ -28,7 +32,7 @@
         </Grid>
       </StackPanel>
     </Border>
-    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
     <TextBlock IsVisible="{Binding HasNoPresets}"
                Text="Aucun modèle local. Enregistrez les choix de l’assistant pour les retrouver ici."
@@ -37,46 +41,48 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="core:ProjectTemplatePreset">
           <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+            <StackPanel Spacing="{StaticResource Gap8}">
               <StackPanel Spacing="{StaticResource Gap4}">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding RecipeId}" Classes="caption muted"/>
                 <TextBlock Text="{Binding ModuleIds.Count, StringFormat='Modules : {0}'}"
                            Classes="caption muted"/>
               </StackPanel>
-              <Button Grid.Column="1"
+              <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+              <Button
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetUpCommand}"
                       CommandParameter="{Binding}"
                       AutomationProperties.Name="Monter le modèle">
                 Monter
               </Button>
-              <Button Grid.Column="2"
+              <Button
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetDownCommand}"
                       CommandParameter="{Binding}"
                       AutomationProperties.Name="Descendre le modèle">
                 Descendre
               </Button>
-              <Button Grid.Column="3"
+              <Button
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.UsePresetCommand}"
                       CommandParameter="{Binding}">
                 Utiliser
               </Button>
-              <Button Grid.Column="4"
+              <Button
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.DuplicatePresetCommand}"
                       CommandParameter="{Binding}">
                 Dupliquer
               </Button>
-              <Button Grid.Column="5"
+              <Button
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.DeletePresetCommand}"
                       CommandParameter="{Binding}">
                 Supprimer
               </Button>
-              <Button Grid.Column="6" Click="OnExportClicked" CommandParameter="{Binding}"
+              <Button Click="OnExportClicked" CommandParameter="{Binding}"
                       IsEnabled="{Binding $parent[Window].DataContext.TemplatesScreen.HasStore}"
                       AutomationProperties.Name="Exporter le modèle en JSON">
                 Exporter
               </Button>
-            </Grid>
+              </WrapPanel>
+            </StackPanel>
           </Border>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

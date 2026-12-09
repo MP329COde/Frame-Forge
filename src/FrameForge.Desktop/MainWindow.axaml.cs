@@ -40,7 +40,7 @@ public partial class MainWindow : Window
             new Uri("avares://FrameForge.Desktop/Assets/FrameForgeAppIcon.png"));
         Icon = new WindowIcon(iconStream);
         AddHandler(KeyDownEvent, HandleWindowKeyDown, RoutingStrategies.Tunnel);
-        AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Tunnel);
+        AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Bubble);
         Opened += HandleWindowOpened;
         Closing += HandleWindowClosing;
     }

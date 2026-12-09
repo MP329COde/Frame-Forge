@@ -103,7 +103,11 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
     public int CatalogPageCount => (CatalogResultCount + PageSize - 1) / PageSize;
 
     public IReadOnlyList<CatalogPageButtonViewModel> CatalogPages =>
-        Enumerable.Range(1, CatalogPageCount)
+        Enumerable.Range(Math.Max(1, CatalogPageNumber - 2),
+                Math.Max(0, Math.Min(CatalogPageCount, CatalogPageNumber + 2) - Math.Max(1, CatalogPageNumber - 2) + 1))
+            .Concat(CatalogPageCount > 0 ? [1, CatalogPageCount] : Array.Empty<int>())
+            .Distinct()
+            .Order()
             .Select(number => new CatalogPageButtonViewModel(
                 number,
                 number == CatalogPageNumber,

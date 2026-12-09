@@ -1,6 +1,6 @@
 # Guide CLI
 
-La CLI `frameforge` expose les commandes réellement implémentées dans `src/FrameForge.Cli/Program.cs`. Depuis la racine du dépôt, le lancement de développement est `dotnet run --project src/FrameForge.Cli -- <commande>`. `frameforge --help` et `frameforge <commande> --help` affichent les formes et options reconnues.
+La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Program.cs` et leurs fabriques dédiées. Depuis la racine du dépôt, le lancement de développement est `dotnet run --project src/FrameForge.Cli -- <commande>`. `frameforge --help` et `frameforge <commande> --help` affichent les formes et options reconnues.
 
 ## Commandes
 
@@ -24,6 +24,19 @@ La CLI `frameforge` expose les commandes réellement implémentées dans `src/Fr
 | `project run <script> [--project <dossier>] [--dry-run]` | Résout puis lance seulement un script prédéfini. `.NET` : `build`, `test`, `run` pour un unique `.csproj`. Vite : `build`, `run` si `package.json` déclare Vite. Le dossier par défaut est le dossier courant. |
 | `config get [key] [--json]` | Lit `theme`, `favorite-frameworks`, ou les deux sans exposer l’historique privé. |
 | `config set <key> <value>` | Modifie `theme` ou `favorite-frameworks`. Les thèmes acceptés sont `Sombre`, `Clair`, `Contraste élevé`, `Système`. Les favoris sont des identifiants de frameworks séparés par des virgules ; une valeur vide les efface. |
+| `deps check --project <dossier-absolu> [--package <nom> --ecosystem <nuget\|npm\|python\|cargo> --allow-network] [--json]` | Inventaire local ; une consultation externe exige un paquet choisi et le consentement à transmettre son nom/version aux sources publiques. Voir [Dépendances](DEPENDENCY-UPDATES.md). |
+| `deps update --project <dossier-absolu> --package <nom> --ecosystem <type> --version <version> [--dry-run [--json]] [--expected-sha256 <empreinte>] [--yes]` | Diff et empreinte avant écriture du seul manifeste ; remplacement confirmé et vérifié, aucune restauration ni modification du verrou. |
+| `tools list [--json]` | Inventaire réel des outils et des runtimes locaux. |
+| `tools add\|update <fnm\|uv\|rustup> <version-exacte> [--dry-run] [--allow-network] [--yes]` | Utilise un gestionnaire déjà installé ; téléchargement et mutation exigent leurs consentements. Aucun installateur système implicite. |
+| `tools use <fnm\|uv\|rustup> <version-exacte> --project <dossier-absolu> [--dry-run] [--expected-sha256 <empreinte>] [--yes]` | Épingle un fichier de projet reconnu, sans modifier PATH, profil, environnement courant ni version globale. Voir [Outils](TOOLS.md). |
+| `services list [--json]` | État Docker local réel de Mailpit ; autres services et causes de blocage explicites. |
+| `services up <id> [--dry-run] [--allow-network] [--yes]` | Plan avant téléchargement et démarrage confirmé ; seul Mailpit est actuellement pilotable. |
+| `services down <id> [--dry-run] [--yes]` | Arrêt et suppression du seul conteneur dont l’appartenance et la configuration sont vérifiées ; aucun volume supprimé. |
+| `services logs <id> [--dry-run]` | Journaux récents bornés, potentiellement privés. Voir [Services](SERVICES.md) pour les limites de plateforme et d’authentification. |
+| `instance login <url> [--stdin]` | URL HTTPS sauf boucle locale ; clé masquée ou lue sur stdin, jamais argument ni fichier de configuration. Le serveur doit exiger les clés. |
+| `instance status [--test] [--json]` | État du cache local ; `--test` vérifie réellement la connexion. |
+| `instance sync [--json]` | Synchronisation incrémentale bornée vers le cache local, sans import ni exécution des recettes reçues. |
+| `instance logout` | Retire le secret du trousseau natif et le cache de connexion. Voir [Instance](INSTANCE.md). |
 | `completion <bash\|zsh\|fish>` | Écrit le script de complétion sur stdout ; ne l’installe pas. |
 
 Exemples locaux non destructifs :
@@ -38,7 +51,7 @@ frameforge describe "API ASP.NET Core" --json
 frameforge new DocumentationCheck --template asp-net-core --dry-run
 ```
 
-Le dernier exemple affiche le plan, vérifie les outils et n’exécute pas de générateur ni ne crée de projet. Le nom de destination ne doit pas déjà exister. `new --template` accepte les recettes intégrées `asp-net-core`, `avalonia` et `react`, les identifiants de recettes personnelles du catalogue local ou ceux de préréglages locaux validés ; une version peut être précisée sous la forme `id@version`. Les recettes personnelles sont créées dans l’assistant Desktop puis chargées depuis `LocalFrameworkRecipeStore` ; la CLI ne lit pas un fichier recette arbitraire.
+Le dernier exemple affiche le plan, vérifie les outils et n’exécute pas de générateur ni ne crée de projet. Le nom de destination ne doit pas déjà exister. `new --template` accepte les six recettes intégrées `asp-net-core`, `avalonia`, `react`, `fastapi`, `nextjs` et `tauri`, les identifiants de recettes personnelles du catalogue local ou ceux de préréglages locaux validés ; une version peut être précisée sous la forme `id@version`. Les recettes personnelles sont créées dans l’assistant Desktop puis chargées depuis `LocalFrameworkRecipeStore` ; la CLI ne lit pas un fichier recette arbitraire.
 
 L’assistant Desktop peut saisir les valeurs personnalisées non secrètes déclarées par une recette. La CLI ne possède pas d’option pour ces valeurs : si le plan d’une recette personnelle comporte une variable obligatoire non renseignée, il est bloqué et aucune génération ne démarre. `projectName` reste fourni à partir de `<name>`. Pour une recette à variables personnalisées, la commande équivalente est masquée dans le Desktop. Les variables secrètes ne sont pas des paramètres de CLI et ne peuvent pas être inscrites dans le contenu généré.
 
@@ -52,7 +65,7 @@ La recette React utilise `npm` et télécharge `create-vite` ; les paquets npm d
 
 `project run` n’exécute pas les scripts arbitraires de `package.json` ou de shell. Toutefois, les commandes de build/test/run .NET exécutent le code et les cibles du projet ; n’utilisez que des projets de confiance. Pour Vite, FrameForge appelle directement Node et le script local Vite, pas `npm run`.
 
-Les commandes de lecture qui acceptent `--json` sont : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `template list`, `project list` et `config get`. `new --dry-run` et `project run --dry-run` affichent un plan lisible, pas du JSON.
+Les commandes de lecture qui acceptent `--json` sont : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `template list`, `project list`, `config get`, `deps check`, `tools list`, `services list` et `instance status`. `instance sync --json` écrit néanmoins le cache local ; `deps update --dry-run --json` n’écrit pas de manifeste. `new --dry-run` et `project run --dry-run` affichent un plan lisible, pas du JSON.
 
 ## Codes de sortie
 
@@ -72,4 +85,4 @@ Les commandes de lecture qui acceptent `--json` sont : `catalog list|search|show
 
 Les préférences (thème et favoris) sont enregistrées dans `FrameForge/preferences.json` sous le répertoire de données locales de l’utilisateur. Les projets sont conservés dans le stockage SQLite local partagé avec le bureau. Les préréglages sont enregistrés dans `FrameForge/templates`. `config get` ne révèle pas les chemins privés de l’historique.
 
-Les commandes `deps`, `tools`, `services` et `instance` ne sont pas implémentées ; les commandes d’administration et de synchronisation futures ne doivent pas être présentées comme disponibles. Pour le périmètre produit complet, voir [l’avancement](AVANCEMENT.md) ; pour l’architecture et les flux, voir [Architecture](ARCHITECTURE.md) ; pour le contrat des recettes, voir [Recettes](RECIPES.md).
+Les commandes d’administration du serveur appartiennent à son propre exécutable, pas à la CLI locale. Les services avec identifiants et la consommation exécutable de recettes distantes restent limités explicitement dans leurs guides. Pour le périmètre produit complet, voir [l’avancement](AVANCEMENT.md) ; pour l’architecture et les flux, voir [Architecture](ARCHITECTURE.md) ; pour le contrat des recettes, voir [Recettes](RECIPES.md).

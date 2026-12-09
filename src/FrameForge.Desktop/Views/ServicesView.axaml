@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.ServicesView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Services du profil local. Seul Mailpit peut être lancé ; ses messages de test sont éphémères et accessibles aux autres utilisateurs locaux."
+               Classes="muted" TextWrapping="Wrap"/>
+    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+      <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
+      <Button Classes="nav" Command="{Binding CancelCommand}">Annuler</Button>
+    </StackPanel>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <ItemsControl ItemsSource="{Binding Services}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding State}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Image}" Classes="caption muted" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Actions Mailpit" FontWeight="SemiBold"/>
+        <TextBlock Text="Un plan et un consentement réseau seront demandés avant le démarrage. L'arrêt supprime le conteneur, pas les volumes."
+                   TextWrapping="Wrap"/>
+        <WrapPanel>
+          <Button Command="{Binding StartCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer Mailpit</Button>
+          <Button Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer les services disponibles</Button>
+          <Button Command="{Binding StopCommand}" Margin="{StaticResource SpaceBelow8}">Arrêter Mailpit</Button>
+          <Button Command="{Binding CopyUrlCommand}" Margin="{StaticResource SpaceBelow8}">Copier l’URL</Button>
+          <Button Command="{Binding ReadLogsCommand}" Margin="{StaticResource SpaceBelow8}">Afficher les journaux privés</Button>
+          <Button Command="{Binding ClearLogsCommand}" Margin="{StaticResource SpaceBelow8}">Masquer les journaux</Button>
+        </WrapPanel>
+        <TextBlock IsVisible="{Binding HasLogs}" Text="{Binding Logs}" TextWrapping="Wrap" AutomationProperties.Name="Journaux privés Mailpit"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

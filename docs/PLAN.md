@@ -41,12 +41,20 @@ Six recettes v1 strictes consommées par le planificateur ; catalogue de modules
 - [x] **BUG-14** Accueil : appeler « Fonctions locales » les capacités du catalogue/générateur/historique, plutôt que les présenter comme des services en cours d’exécution.
 - [x] **BUG-15** Next.js : déplacer le lanceur du dossier `bin/` ignoré par Git vers `launcher/`, dans les sources et le projet généré ; génération et inclusion vérifiées.
 - [x] **BUG-16** Profils Compose : citer l’option `no-new-privileges:true` dans les séquences YAML pour garantir une analyse portable, sans modifier la protection du conteneur.
-- [ ] **BUG-17** Paramètres : corriger le texte périmé annonçant Windows non pris en charge alors que l’adaptateur de démarrage utilisateur est implémenté.
+- [x] **BUG-17** Paramètres : corriger le texte périmé annonçant Windows non pris en charge alors que l’adaptateur de démarrage utilisateur est implémenté.
 - [x] **BUG-18** Retirer `AvaloniaUI.DiagnosticsSupport`, outillage Debug sans licence déclarée, et son activation ; éviter aussi la dépendance de compilation conditionnelle qui rendait le build Debug sensible aux restaurations Release.
 - [x] **BUG-19** Résoudre les installations standard macOS de .NET/Node/npm lorsque le PATH du lancement graphique ne contient pas les dossiers du terminal ; conserver la priorité d’un PATH déjà configuré et lancer npm via Node sans shell en repli.
 - [x] **BUG-20** Désactiver explicitement la télémétrie du SDK .NET et ses vérifications automatiques de workloads dans les processus de génération, diagnostic et scripts prédéfinis lancés par FrameForge.
-- [ ] **BUG-21** Navigation : ne pas compter le sélecteur d’apparence comme une page Système ; icônes distinctes et centrées en mode réduit.
+- [x] **BUG-21** Navigation : ne pas compter le sélecteur d’apparence comme une page Système ; icônes distinctes et centrées en mode réduit.
 - [x] **BUG-22** Isoler les projets générés par les tests de recettes sous `bin/` pour ne pas les compiler accidentellement comme sources des tests lors d’une exécution concurrente.
+- [x] **BUG-23** Épinglage des runtimes : publication atomique, empreinte revérifiée même sans changement, lectures bornées, refus des liens, préservation du mode Unix et des options/commentaires Rust pris en charge.
+- [x] **BUG-24** Registres : traiter correctement OSV vide, borner aussi la durée des corps HTTP et les métadonnées npm volumineuses, exclure les releases Python sans artefact admissible et signaler les majeures sans les sélectionner.
+- [x] **BUG-25** Mises à jour de manifestes : préserver BOM et permissions, vérifier sémantiquement la déclaration pour ne pas modifier un commentaire XML ou une métadonnée Cargo à sa place.
+- [x] **BUG-26** Dépendances Desktop : annuler/rejeter une consultation devenue périmée après changement de paquet, projet, sélection ou inventaire ; ne jamais attribuer l’avis d’un autre paquet.
+- [x] **BUG-27** Instance : verrou sûr et destination validée avant création ; opérations UI exclusives et état réel explicite si nettoyage d’une clé ou rollback échoue après écriture.
+- [x] **BUG-28** Services : identité distincte par profil et validation des ancêtres avant création ; ne pas gérer un conteneur étranger ni accepter un réseau hôte à la place du loopback annoncé.
+- [x] **BUG-29** Services : annoncer la demande d’annulation avant son signal pour ne pas écraser le statut final d’une opération terminant simultanément.
+- [x] **BUG-30** Complétion Bash : proposer aussi les commandes quand le premier mot est déjà partiellement saisi ; nouveaux groupes réellement raccordés et testés.
 
 ## P0 — Dépôt et références
 
@@ -138,10 +146,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **CLI-04** `doctor --fix` et `--dry-run`, sans installation silencieuse.
 - [x] **CLI-05** `template list|save|export|import`.
 - [x] **CLI-06** `project list|add|remove|run <script>` ; historique SQLite partagé avec le Desktop, scripts prédéfinis et exécutés sans shell (`build|test|run` pour .NET, `build|run` pour Vite).
-- [ ] **CLI-07** `deps check|update <project> [--dry-run]`. **BLOQUÉ :** les sources de versions (NuGet/npm), la politique de mise à jour des versions majeures/préversions et la confirmation avant modification des fichiers de dépendances ne sont pas définies ; choisir une politique implicite risquerait une mise à jour réseau ou des changements incompatibles/sans consentement.
-- [ ] **CLI-08** `tools list|add|update|use`. **BLOQUÉ :** les gestionnaires à utiliser, les sources et versions autorisées, le consentement réseau et le périmètre de `use` ne sont pas définis ; installer ou modifier des SDK système sans cette politique n'est pas sûr.
-- [ ] **CLI-09** `services list|up|down|logs`. **BLOQUÉ :** aucun descripteur Compose local n'existe et les services/images ne sont pas validés ; afficher des services fictifs ou lancer des images non vérifiées serait trompeur.
-- [ ] **CLI-10** `instance login|status|sync|logout`, clé saisie masquée ou par stdin. **BLOQUÉ :** l'ADR REPO-04 exclut l'instance « Cloud » et aucun protocole/end-point auto-hébergé n'est encore défini ; ne pas inventer une authentification ou une synchronisation distante.
+- [x] **CLI-07** `deps check|update --project <dossier> [--dry-run]` : projet absolu explicite, consultation publique consentie, JSON de lecture, version stable même majeure, diff et empreinte confirmés avant modification du seul manifeste ; aucun verrou/restauration implicite.
+- [x] **CLI-08** `tools list|add|update|use` : inventaires réels, fnm/uv/rustup déjà installés, versions exactes, consentement réseau et confirmation ; `use` reste local au projet, sans changer PATH/profil/version globale.
+- [x] **CLI-09** `services list|up|down|logs` : Docker local et Mailpit réellement vérifiés, plans/consentements, appartenance et sorties bornées ; autres services explicitement bloqués, sans processus simulé.
+- [x] **CLI-10** `instance login|status|sync|logout` : protocole auto-hébergé réel, clé masquée/stdin et trousseau natif, URL validée, cache incrémental borné sans exécution ; tests contre les vraies routes du serveur. Aucun « Cloud » ajouté.
 - [x] **CLI-11** `config get|set` pour le thème et les favoris validés du catalogue, sans exposer l'historique privé.
 - [x] **CLI-12** Codes de sortie documentés dans [`docs/CLI.md`](CLI.md).
 - [x] **CLI-13** `--json` sur toutes les commandes de lecture (liste complète dans [`docs/CLI.md`](CLI.md)).
@@ -167,10 +175,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ## P1 — Desktop : écrans existants à compléter
 
 ### Accueil
-- [ ] **HOME-01** Compteurs réels : projets, dépendances en retard, outils prêts, services actifs (au fil des écrans disponibles). **BLOQUÉ :** projets/outils utilisent leurs données réelles, mais les services ne sont pas interrogés et les sources de fraîcheur des paquets restent à intégrer. La carte correspondante est honnêtement nommée « Fonctions locales » ; aucun compteur de conteneurs actifs n’est annoncé.
+- [x] **HOME-01** Compteurs réels : historique connu/inconnu, outils vérifiés, dépendances effectivement vérifiées du projet sélectionné (couverture/inconnues explicites) et conteneur Mailpit du profil après lecture locale réussie. Aucun zéro fictif ni compteur global déduit de vérifications partielles.
 - [x] **HOME-02** Projets récents avec pile du catalogue, branche Git lue en lecture seule, date, présence réelle du dossier/dépôt et action « Ouvrir » qui révèle le dossier dans le gestionnaire de fichiers.
 - [x] **HOME-03** Démarrage rapide depuis les modèles enregistrés ; les recettes et modules sont appliqués à l'assistant et reflétés dans le plan avant génération.
-- [ ] **HOME-04** Diagnostic local réel et aperçu sur l'accueil, y compris les informations permettant de compter les dépendances en retard. **BLOQUÉ :** le diagnostic des outils locaux est livré, mais la fraîcheur des paquets exige une source de versions et une politique d'accès réseau non configurées ; aucune requête externe n'est lancée.
+- [x] **HOME-04** Diagnostic local et aperçu réels ; les consultations consenties de Dépendances mettent à jour le compteur et la couverture de l’accueil. Aucun réseau ni scan global implicite ; résultats périmés et états inconnus écartés.
 - [x] **HOME-05** Tuiles des favoris réelles, avec accès à la fiche et création lorsque le framework est générable.
 - [x] **HOME-06** Liste « Prise en main » dont l'état fait / à faire est calculé depuis le diagnostic local, les favoris et l'historique réel.
 
@@ -219,8 +227,8 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DEP-03** Analyse pip / uv.
 - [x] **DEP-04** Analyse Cargo.
 - [x] **DEP-05** Écran : choix du projet, filtres Tous / En retard / Alertes, sélection. Les filtres de fraîcheur et d'alertes expliquent explicitement qu'ils ne sont pas vérifiés tant qu'aucune source/politique fiable n'est configurée.
-- [ ] **DEP-06** Signaler mises à jour majeures, incompatibilités et alertes de sécurité. **BLOQUÉ :** aucune source fiable de versions ou d'avis de sécurité ni politique réseau n'est configurée ; ne pas inventer l'état des paquets.
-- [ ] **DEP-07** Mise à jour sélective avec commandes et diff affichés avant action. **BLOQUÉ :** requiert une politique de version/préversion et une source d'updates fiable ; aucune modification de manifeste/lockfile ni commande réseau sans consentement explicite.
+- [x] **DEP-06** Registres officiels/OSV consultés après consentement pour un paquet sélectionné ; stables de même majeure proposées, nouvelles majeures signalées séparément, compatibilité non garantie et cas 0.x avertis. Avis/résolutions inconnus restent non vérifiés ; smokes publics React/Next réussis.
+- [x] **DEP-07** Mise à jour sélective : diff exact, empreinte et confirmation avant écriture transactionnelle du seul manifeste ; formats ambigus refusés, aucune commande, installation, restauration ou modification de verrou implicite.
 
 ### Outils
 - [x] **TOOL-01** Détection locale des versions de .NET, Node.js, npm, Python, Git, Docker et Podman ; commandes fixes, sorties bornées et délais limités.
@@ -231,11 +239,13 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 ### Services
 - [x] **SVC-01** Diagnostic local réel de Docker et Podman avec version ou message clair d’indisponibilité, affiché dans l’accueil et la CLI `doctor`.
 - [x] **SVC-02** PostgreSQL : définition de catalogue locale avec image officielle épinglée (`postgres:19.0-bookworm` et son digest), source de licence, architectures Linux publiées et port du conteneur. Le démarrage et le stockage des identifiants relèvent de SVC-06.
-- [ ] **SVC-03** Redis. **BLOQUÉ :** la licence varie selon la version (BSD-3-Clause pour les anciennes versions, RSALv2/SSPLv1/AGPLv3 pour les récentes) ; aucune version supportée et politique de licence ne sont sélectionnées, donc aucun tag ne peut être fixé sûrement.
+- [x] **SVC-03** Définition Redis OSS 7.2.17 sous BSD-3-Clause, image officielle et index multi-architecture épinglés ; sources et support Extended jusqu’au 1 décembre 2029 documentés. Aucune image Redis tirée ni lancée ; authentification/démarrage restent SVC-09.
 - [x] **SVC-04** Serveur mail de test : définition de catalogue locale Mailpit avec tag et digest épinglés, source MIT, architectures Linux publiées et ports du conteneur. Le démarrage relève de SVC-06.
 - [ ] **SVC-05** MinIO. **BLOQUÉ :** le dépôt MinIO Community est archivé et non maintenu ; l'image ELS est payante et les conditions/licences d'AIStor ou ELS ne sont pas établies. Ne pas utiliser ni télécharger l'image historique.
-- [ ] **SVC-06** Écran : démarrer, arrêter, tout démarrer, journaux, copier l'URL. **BLOQUÉ :** le catalogue est en lecture seule ; démarrer PostgreSQL exige un stockage d’identifiants vérifié sur les systèmes cibles (SEC-04 à SEC-06), et aucun runtime/consentement réseau n’est encore relié à l’interface.
-- [x] **SVC-07** Vérifier les candidats et décider : PostgreSQL (licence permissive) et Mailpit (MIT) ont des tags/digests précis épinglés dans le catalogue et leurs architectures sont relevées depuis le registre ; Redis reste bloqué par sa licence variable, MinIO Community est archivé/non maintenu. MongoDB (SSPL) et RabbitMQ (MPL-2.0) ne sont pas ajoutés, car absents du cahier des charges. Aucune image n’a été tirée ou lancée.
+- [x] **SVC-06** Écran Services raccordé : état réel, plans/confirmations et consentement réseau distinct, démarrer/arrêter les services disponibles (Mailpit), journaux privés explicites, URL et annulation. Docker local, profil isolé, non-root, lecture seule/tmpfs et capacités réduites ; smoke HTTP réel nettoyé. PostgreSQL/Redis restent indisponibles explicitement.
+- [x] **SVC-07** PostgreSQL, Mailpit et Redis OSS 7.2 ont des versions/digests précis, architectures et sources de licences vérifiées ; Mailpit réellement lancé et nettoyé en validation. MinIO Community reste archivé/non maintenu. MongoDB/RabbitMQ ne sont pas ajoutés, car absents du cahier des charges ; notices OS distinctes avant redistribution.
+- [ ] **SVC-08** Démarrage authentifié de PostgreSQL depuis l’écran/CLI. **BLOQUÉ :** stockage natif des identifiants non validé (SEC-04/05/06) et transport au moteur sans secret en clair dans fichiers/arguments/métadonnées à établir ; aucun mot de passe de service généré sur le poste.
+- [ ] **SVC-09** Démarrage authentifié de Redis depuis l’écran/CLI. **BLOQUÉ :** mêmes prérequis de confidentialité/stockage que SVC-08 ; la définition BSD maintenue n’autorise pas à exposer implicitement une base non authentifiée.
 
 ### Diagnostic
 - [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités. **Partiellement implémenté, bloqué :** le service Infrastructure et l’écran Desktop affichent les outils absents, les plages de versions incompatibles et les lacunes d’inventaire ; l’état « en retard » et les alertes exigent des sources et une politique réseau non configurées.
@@ -267,8 +277,8 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SET-02** Général : page d'ouverture et notifications persistées ; politique affichée : les confirmations des actions destructives restent obligatoires.
 - [ ] **SET-03** Général : lancement à l’ouverture de session opt-in via XDG, LaunchAgent ou registre utilisateur Windows, sans remplacer de configuration étrangère ; barre système opt-in. Adaptateurs testés sans changer la configuration réelle ; effet à la prochaine session et rendu natif Windows/Linux non vérifiés.
 - [x] **SET-04** Choix d’éditeur et terminal persistés et consommés depuis Projets ; applications/emplacements explicites, chemin validé et arguments séparés, sans shell. Adaptateurs testés ; ouvertures natives non vérifiées sur les trois systèmes.
-- [ ] **SET-05** Paquets et mises à jour.
-- [ ] **SET-06** Instance : URL, clé dans le trousseau, test réel de connexion.
+- [x] **SET-05** Politiques effectives de réseau/versions/écritures expliquées, accès réel à Dépendances ; aucun réglage d’auto-vérification sans effet ni réseau automatique.
+- [x] **SET-06** Instance auto-hébergée : URL, clé masquée/trousseau, test authentifié, synchronisation/annulation et déconnexion ; actions mutuellement exclusives et échecs de nettoyage explicites. Contrat réel serveur testé avec trousseau mémoire, interops natives non vérifiées.
 - [x] **SET-07** Liste des raccourcis réellement disponibles, avec modificateur de la plateforme ; Cmd/Ctrl+virgule ouvre les paramètres.
 - [x] **SET-08** Données : exporter la configuration sans historique privé/secret et sans écrasement ni lien symbolique ; effacer le journal après sa confirmation existante.
 - [x] **SET-09** Choix conventionnel conforme au cahier des charges : français uniquement ; aucune traduction anglaise fictive n’est proposée.
@@ -284,7 +294,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **DSGN-07** Navigation clavier complète et noms accessibles.
 - [ ] **DSGN-08** Contrastes WCAG 2.2 AA et réduction des animations.
 - [x] **DSGN-09** Avalonia.Headless avec rendu Skia : 17 écrans/états × deux thèmes × deux tailles, 68 captures, erreurs de liaison, glyphes embarqués, raccourcis et régressions de mise en page. Ne remplace pas une vérification native.
-- [ ] **DSGN-10** Comparer chaque écran réel à sa planche, sombre et clair.
+- [x] **DSGN-10** Comparaison des 23 planches aux 18 écrans/états réels, sombre et clair (72 captures Headless) consignée dans `DESIGN-REVIEW.md`, variantes absentes et écarts explicites. Ce bilan n’est ni une équivalence parfaite ni une validation native (DSGN-11).
 - [ ] **DSGN-11** Vérifier le rendu sous Windows et Linux (planches dédiées).
 
 ## P2 — Serveur
@@ -302,7 +312,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **SRV-11** Dockerfile serveur non-root, image réellement construite et démarrée localement.
 - [x] **SRV-12** Deux profils explicites `deploy/compose.local.yml` et `deploy/compose.proxy.yml` plutôt qu’un Compose ambigu : volumes, TLS et proxy local vérifiés, aucun déploiement distant.
 - [x] **SRV-13** Commandes administratives de sauvegarde/restauration SQLite : copie cohérente, intégrité, appartenance FrameForge, permissions et refus des collisions/liens testés, restauration Docker vérifiée ; PostgreSQL explicitement refusé par cet adaptateur.
-- [x] **SRV-14** Décision : conserver les DTO spécifiques dans Server tant qu’aucun consommateur partagé ne justifie `FrameForge.Contracts` ; motivation dans `SERVER-API.md`.
+- [x] **SRV-14** DTO serveur et transport client minimal indépendant conservés ; frontière `/api/v1` protégée par deux tests de contrat réels, sans dépendance client vers Server/EF. Extraction de Contracts à réévaluer si des clients publient ou si le protocole évolue ; décision actualisée dans `SERVER-API.md`.
 
 ## P2 — Site statique
 
@@ -333,6 +343,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **CI-04** Workflow d’audit des dépendances et Dependabot configurés ; aucune exécution distante annoncée.
 - [x] **CI-05** Workflow de génération du site configuré, sans publication.
 - [x] **CI-06** Préparation manuelle des archives et sommes, sans tag, publication ni déploiement.
+- [x] **CI-07** Matrice manuelle opt-in de génération/compilation/exercice des six recettes sur les trois systèmes, Python/Rust sélectionnés et prérequis Tauri Linux ; YAML validé localement, aucune exécution distante ni statut `verified` déduit.
 - [ ] **REL-01** Binaires autonomes pour les six RID.
 - [x] **REL-02** CLI empaquetée en outil .NET `frameforge`, paquet local produit et exécution vérifiée.
 - [x] **REL-03** Sommes SHA-256 produites et vérifiées pour les archives autonomes CLI préparées ; régénérer les artefacts après tout changement de source.

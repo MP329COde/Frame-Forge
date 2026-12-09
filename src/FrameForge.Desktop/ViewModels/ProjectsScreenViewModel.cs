@@ -19,6 +19,10 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     private readonly LocalProjectEditorLauncher editorLauncher;
     private readonly LocalProjectTerminalLauncher terminalLauncher;
     private IReadOnlyList<RecentProject>? legacyProjects;
+    private bool historyLoaded;
+
+    [ObservableProperty]
+    private bool isHistoryLoading;
 
     [ObservableProperty]
     private string projectSearchQuery = string.Empty;
@@ -80,13 +84,25 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     public bool HasSelectedProject => SelectedProject is not null;
 
-    public bool HasNoProjectResults => FilteredProjects.Count == 0 && !HasProjectHistoryError;
+    public bool HasNoProjectResults => historyLoaded && !IsHistoryLoading
+        && FilteredProjects.Count == 0 && !HasProjectHistoryError;
 
     public bool HasProjectHistoryError => !string.IsNullOrWhiteSpace(ProjectHistoryError);
 
     public bool HasHistoryStore => projectHistoryStore is not null;
 
-    public string ProjectHistorySummary => $"{FilteredProjects.Count} / {RecentProjects.Count} projet(s) dans l’historique local";
+    public bool IsProjectHistoryKnown => HasHistoryStore && historyLoaded
+        && !IsHistoryLoading && !HasProjectHistoryError;
+
+    public string ProjectHistorySummary => !HasHistoryStore
+        ? "Historique local indisponible."
+        : IsHistoryLoading
+            ? "Lecture de l’historique local…"
+            : HasProjectHistoryError
+                ? "Historique local indisponible."
+                : !historyLoaded
+                    ? "Historique local non encore chargé."
+                    : $"{FilteredProjects.Count} / {RecentProjects.Count} projet(s) dans l’historique local";
 
     public string SelectedProjectDateLabel => "Date d’activité";
 
@@ -102,10 +118,11 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         && Shell.AvailableTemplates.Any(template => template.Framework.Id == SelectedProject.TemplateId)
         && !string.IsNullOrWhiteSpace(Path.GetDirectoryName(SelectedProject.ProjectPath));
 
-    public bool CanAddExistingFolder => projectHistoryStore is not null && !HasProjectHistoryError;
+    public bool CanAddExistingFolder => projectHistoryStore is not null && historyLoaded
+        && !IsHistoryLoading && !HasProjectHistoryError;
 
     public bool CanRemoveSelectedProject => SelectedProject is not null
-        && !HasProjectHistoryError
+        && !IsHistoryLoading && !HasProjectHistoryError
         && projectHistoryStore is not null;
 
     public bool HasRecentProjects => RecentProjects.Count > 0;
@@ -115,20 +132,26 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     [RelayCommand]
     public async Task LoadProjectHistoryAsync()
     {
-        if (projectHistoryStore is null)
+        if (projectHistoryStore is null || IsHistoryLoading)
         {
             return;
         }
 
+        IsHistoryLoading = true;
         try
         {
             ReplaceRecentProjects(await projectHistoryStore.LoadAsync(legacyProjects));
             legacyProjects = [];
             ProjectHistoryError = null;
+            historyLoaded = true;
         }
         catch (ProjectHistoryException exception)
         {
             ProjectHistoryError = $"Impossible de lire ou migrer l’historique local : {exception.Message}";
+        }
+        finally
+        {
+            IsHistoryLoading = false;
         }
     }
 
@@ -334,8 +357,21 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     partial void OnProjectHistoryErrorChanged(string? value)
     {
         OnPropertyChanged(nameof(HasProjectHistoryError));
+        OnPropertyChanged(nameof(IsProjectHistoryKnown));
         OnPropertyChanged(nameof(HasNoProjectResults));
+        OnPropertyChanged(nameof(ProjectHistorySummary));
         OnPropertyChanged(nameof(CanAddExistingFolder));
+        AddExistingFolderCommand.NotifyCanExecuteChanged();
+        RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsHistoryLoadingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasNoProjectResults));
+        OnPropertyChanged(nameof(ProjectHistorySummary));
+        OnPropertyChanged(nameof(IsProjectHistoryKnown));
+        OnPropertyChanged(nameof(CanAddExistingFolder));
+        OnPropertyChanged(nameof(CanRemoveSelectedProject));
         AddExistingFolderCommand.NotifyCanExecuteChanged();
         RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
     }

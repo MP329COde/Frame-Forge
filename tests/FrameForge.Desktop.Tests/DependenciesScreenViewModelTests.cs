@@ -1,3 +1,6 @@
+using System.Collections.Specialized;
+using System.Net;
+using System.Text;
 using FrameForge.Desktop.Services;
 using FrameForge.Desktop.ViewModels;
 using FrameForge.Infrastructure;
@@ -81,6 +84,7 @@ public sealed class DependenciesScreenViewModelTests : IDisposable
             Assert.True(screen.IsUnverifiedFilter);
             Assert.Contains("non vérifi", screen.UnverifiedMessage, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("indisponible", screen.UnverifiedMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal("alpha", Assert.Single(screen.VisibleDependencies).Name);
             Assert.Null(screen.SelectedDependency);
         }
 
@@ -110,6 +114,143 @@ public sealed class DependenciesScreenViewModelTests : IDisposable
         Assert.Contains("introuvable", screen.InventoryStatus, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task SelectedPackageRemainsUnverifiedUntilTheUserConsents()
+    {
+        var project = CreateDirectory("consent");
+        Write(project, "package.json", """{"dependencies":{"alpha":"^1.0.0"}}""");
+        var screen = CreateShell().DependenciesScreen;
+        screen.SelectedProject = Project("consent", project);
+        screen.SelectedDependency = Assert.Single(screen.Dependencies);
+
+        Assert.False(screen.NetworkConsentGranted);
+        await screen.CheckSelectedDependencyCommand.ExecuteAsync(null);
+
+        Assert.Equal(PackageRegistryStatus.ConsentRequired,
+            screen.SelectedDependency?.UpdateAssessment?.Check.RegistryStatus);
+        Assert.Equal(PackageAdvisoryStatus.ConsentRequired,
+            screen.SelectedDependency?.UpdateAssessment?.Check.AdvisoryStatus);
+    }
+
+    [Fact]
+    public async Task SelectedPackageShowsHigherMajorWithoutSelectingIt()
+    {
+        var project = CreateDirectory("major");
+        Write(project, "package.json", """{"dependencies":{"alpha":"1.0.0"}}""");
+        using var registry = new PackageRegistryClient(new RegistryHandler());
+        var screen = new DependenciesScreenViewModel(CreateShell(), new DependencyUpdateService(registry));
+        screen.SelectedProject = Project("major", project);
+        screen.SelectedDependency = Assert.Single(screen.Dependencies);
+        screen.NetworkConsentGranted = true;
+        var inventory = screen.Dependencies;
+        var replacements = 0;
+        inventory.CollectionChanged += (_, args) =>
+        {
+            if (args.Action == NotifyCollectionChangedAction.Replace)
+            {
+                replacements++;
+            }
+        };
+
+        await screen.CheckSelectedDependencyCommand.ExecuteAsync(null);
+
+        var update = screen.SelectedDependency!.UpdateAssessment!.Check.Update;
+        Assert.Same(inventory, screen.Dependencies);
+        Assert.Same(screen.SelectedDependency, Assert.Single(inventory));
+        Assert.Equal(1, replacements);
+        Assert.Equal("1.4.0", update.RecommendedVersion);
+        Assert.Equal("2.0.0", update.HigherMajorVersion);
+        Assert.Contains("2.0.0", update.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task MajorOnlyUpdateRemainsVisibleInOutdatedFilter()
+    {
+        var project = CreateDirectory("major-only");
+        Write(project, "package.json", """{"dependencies":{"alpha":"1.0.0"}}""");
+        using var registry = new PackageRegistryClient(new RegistryHandler(
+            """{"versions":{"1.0.0":{},"2.0.0":{}}}"""));
+        var screen = new DependenciesScreenViewModel(CreateShell(), new DependencyUpdateService(registry));
+        screen.SelectedProject = Project("major-only", project);
+        screen.SelectedFilter = DependenciesScreenViewModel.OutdatedFilter;
+        screen.SelectedDependency = Assert.Single(screen.VisibleDependencies);
+        screen.NetworkConsentGranted = true;
+
+        await screen.CheckSelectedDependencyCommand.ExecuteAsync(null);
+
+        var item = Assert.Single(screen.VisibleDependencies);
+        Assert.Null(item.UpdateAssessment!.Check.Update.RecommendedVersion);
+        Assert.Equal("2.0.0", item.UpdateAssessment.Check.Update.HigherMajorVersion);
+        Assert.False(screen.CanCreateUpdatePlan);
+    }
+
+    [Theory]
+    [InlineData("package")]
+    [InlineData("project")]
+    [InlineData("null")]
+    [InlineData("return")]
+    [InlineData("refresh")]
+    public async Task DelayedCheckCannotModifyAnObsoleteSelectionOrInventory(string change)
+    {
+        var first = CreateDirectory("first");
+        var second = CreateDirectory("second");
+        Write(first, "package.json", """{"dependencies":{"alpha":"1.0.0","beta":"1.0.0"}}""");
+        Write(second, "package.json", """{"dependencies":{"alpha":"1.0.0"}}""");
+        var handler = new DelayedRegistryHandler();
+        using var registry = new PackageRegistryClient(handler);
+        var screen = new DependenciesScreenViewModel(CreateShell(), new DependencyUpdateService(registry));
+        screen.SelectedProject = Project("first", first);
+        var original = screen.Dependencies.Single(item => item.Name == "alpha");
+        screen.SelectedDependency = original;
+        screen.NetworkConsentGranted = true;
+
+        var pending = screen.CheckSelectedDependencyCommand.ExecuteAsync(null);
+        await handler.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        switch (change)
+        {
+            case "package":
+                screen.SelectedDependency = screen.Dependencies.Single(item => item.Name == "beta");
+                break;
+            case "project":
+                screen.SelectedProject = Project("second", second);
+                screen.SelectedDependency = Assert.Single(screen.Dependencies);
+                break;
+            case "null":
+                screen.SelectedDependency = null;
+                break;
+            case "return":
+                screen.SelectedDependency = null;
+                screen.SelectedDependency = original;
+                break;
+            case "refresh":
+                screen.RefreshCommand.Execute(null);
+                screen.SelectedDependency = screen.Dependencies.Single(item => item.Name == "alpha");
+                break;
+        }
+
+        Assert.True(handler.RequestToken.IsCancellationRequested);
+        var selection = screen.SelectedDependency;
+        var status = screen.UpdateStatusMessage;
+        var inventory = screen.Dependencies.ToArray();
+        var replacements = 0;
+        screen.Dependencies.CollectionChanged += (_, args) =>
+        {
+            if (args.Action == NotifyCollectionChangedAction.Replace)
+            {
+                replacements++;
+            }
+        };
+        handler.Release.TrySetResult();
+        await pending.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Same(selection, screen.SelectedDependency);
+        Assert.Equal(status, screen.UpdateStatusMessage);
+        Assert.Equal(inventory, screen.Dependencies);
+        Assert.All(screen.Dependencies, item => Assert.Null(item.UpdateAssessment));
+        Assert.Equal(0, replacements);
+    }
+
     public void Dispose() => Directory.Delete(directory, recursive: true);
 
     private static MainWindowViewModel CreateShell(IProjectHistoryStore? history = null) =>
@@ -124,5 +265,32 @@ public sealed class DependenciesScreenViewModelTests : IDisposable
         var file = Path.Combine(path, name);
         File.WriteAllText(file, contents);
         return file;
+    }
+
+    private sealed class RegistryHandler(string response = """{"versions":{"1.0.0":{},"1.4.0":{},"2.0.0":{}}}""") : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(response, Encoding.UTF8, "application/json")
+            });
+    }
+
+    private sealed class DelayedRegistryHandler : HttpMessageHandler
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public CancellationToken RequestToken { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestToken = cancellationToken;
+            Started.TrySetResult();
+            await Release.Task;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"versions":{"1.0.0":{},"1.4.0":{}}}""", Encoding.UTF8, "application/json")
+            };
+        }
     }
 }

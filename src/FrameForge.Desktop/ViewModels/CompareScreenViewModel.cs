@@ -18,6 +18,8 @@ public sealed partial class CompareScreenViewModel : ScreenViewModel
 
     public int CompareCount => comparedFrameworkIds.Count;
 
+    public int CompareColumnCount => Math.Max(1, CompareCount);
+
     public bool HasNoComparisons => comparedFrameworkIds.Count == 0;
 
     public IReadOnlyList<FrameworkCardViewModel> ComparedFrameworks => catalog is null
@@ -50,6 +52,7 @@ public sealed partial class CompareScreenViewModel : ScreenViewModel
 
         OnPropertyChanged(nameof(ComparedFrameworks));
         OnPropertyChanged(nameof(CompareCount));
+        OnPropertyChanged(nameof(CompareColumnCount));
         OnPropertyChanged(nameof(HasNoComparisons));
         Shell.StatusText = $"{CompareCount} framework(s) sélectionné(s) pour la comparaison.";
     }

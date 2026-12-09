@@ -219,11 +219,15 @@ la sémantique de `ProjectTemplatePreset` mais ajoute sa propre version de publi
 Les quelques DTO HTTP (`SharedTemplateDefinition`, versions, changements, page de sync)
 restent dans `FrameForge.Server/SharedDocumentContracts.cs`.
 
-Aucun client distant CLI/Desktop ne consomme encore ces routes. Créer une assembly ou
-une couche de conversion générique maintenant ajouterait une dépendance et une abstraction
-sans deuxième consommateur. Une extraction sera justifiée lorsqu’un vrai client partagé
-aura besoin d’un contrat HTTP stable ; elle ne doit pas introduire HTTP/EF dans le Core,
-ni remplacer la validation déclarative du Core.
+Le client Infrastructure partagé par CLI/Desktop consomme maintenant ces routes avec
+ses DTO de transport minimaux et sa validation bornée ; il ne référence pas Server/EF.
+Deux tests de contrat exécutent ce client contre les vraies routes : authentification,
+publication suivie de synchronisation, tombstone, révocation, conservation du cache et
+refus de confondre lecture publique et connexion authentifiée. La version HTTP `/api/v1`
+reste la frontière de compatibilité ; les documents du cache sont inertes et ne deviennent
+pas des recettes exécutables. Une assembly `FrameForge.Contracts` n’est pas introduite
+pour ce seul transport en lecture : réévaluer l’extraction si des clients publient ou si
+les contrats évoluent, sans introduire HTTP/EF dans le Core ni remplacer sa validation.
 
 ## Vérification locale
 

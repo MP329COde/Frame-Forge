@@ -35,6 +35,7 @@
             <TextBlock Text="1 · Projet" Classes="section-title"/>
             <TextBlock Text="Nom du projet" Classes="muted"/>
             <TextBox Text="{Binding NewProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Nom du projet"
                      PlaceholderText="MonProjet"/>
             <StackPanel IsVisible="{Binding HasRecipeVariables}" Spacing="{StaticResource Gap8}">
               <TextBlock Text="Variables de la recette locale" Classes="section-title"/>
@@ -59,6 +60,7 @@
           <StackPanel Spacing="{StaticResource Gap12}">
             <TextBlock Text="Framework" Classes="section-title"/>
             <TextBox Text="{Binding FrameworkSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Rechercher un framework générable"
                      PlaceholderText="Rechercher un framework"/>
             <ItemsControl ItemsSource="{Binding FrameworkSearchResults}">
               <ItemsControl.ItemsPanel>
@@ -190,7 +192,8 @@
           <TextBlock Text="3 · Destination" Classes="section-title"/>
           <TextBlock Text="Dossier parent de destination" Classes="muted"/>
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
-            <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Dossier parent de destination"/>
             <Button Grid.Column="1" Classes="nav"
                     Command="{Binding ChooseOutputDirectoryCommand}"
                     AutomationProperties.Name="Choisir le dossier de sortie">
@@ -250,10 +253,11 @@
                     IsVisible="{Binding HasPlanPreview}">
             J'ai vérifié la destination et j'approuve ce plan
           </CheckBox>
-          <ProgressBar IsVisible="{Binding IsGenerating}" IsIndeterminate="True"
-                       AutomationProperties.Name="Progression de la génération"/>
+          <TextBlock IsVisible="{Binding IsGenerating}" Text="Génération en cours…"
+                     AutomationProperties.LiveSetting="Polite"/>
           <TextBlock IsVisible="{Binding HasGenerationMessage}"
-                     Text="{Binding GenerationMessage}" TextWrapping="Wrap"/>
+                     Text="{Binding GenerationMessage}" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite"/>
           <Button Classes="primary" HorizontalAlignment="Left"
                   IsVisible="{Binding HasGeneratedProjectPath}"
                   Command="{Binding Shell.OpenProjectFolderCommand}"

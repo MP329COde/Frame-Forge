@@ -8,6 +8,15 @@ namespace FrameForge.Desktop.Tests;
 public sealed class TemplatesScreenViewModelTests
 {
     [Fact]
+    public void MissingStoreIsNotReportedAsAnEmptyModelList()
+    {
+        var shell = new MainWindowViewModel(FrameworkCatalog.LoadEmbedded(), null, new NoGeneration());
+        Assert.False(shell.TemplatesScreen.HasStore);
+        Assert.False(shell.TemplatesScreen.HasNoPresets);
+        Assert.False(shell.HomeScreen.HasNoSavedProjectTemplates);
+    }
+
+    [Fact]
     public async Task TemplatesCanBeSavedUsedDuplicatedAndDeletedAfterConfirmation()
     {
         var root = Path.Combine(Path.GetTempPath(), $"frameforge-template-screen-{Guid.NewGuid():N}");
@@ -23,7 +32,7 @@ public sealed class TemplatesScreenViewModelTests
             var screen = shell.TemplatesScreen;
             shell.NavigateToTemplatesCommand.Execute(null);
             Assert.True(screen.IsActive);
-            Assert.Equal(5, shell.ManageNavigationCount);
+            Assert.Equal(6, shell.ManageNavigationCount);
 
             shell.NewProjectScreen.SelectedTemplate = shell.AvailableTemplates.Single(
                 template => template.Framework.Id == "asp-net-core");

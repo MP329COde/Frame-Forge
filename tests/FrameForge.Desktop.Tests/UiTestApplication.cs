@@ -10,7 +10,8 @@ namespace FrameForge.Desktop.Tests;
 
 internal static class UiTestApplication
 {
-    public static MainWindow CreateWindow(string storageDirectory, string theme = "Sombre")
+    public static MainWindow CreateWindow(string storageDirectory, string theme = "Sombre",
+        IContainerServiceLifecycle? serviceLifecycle = null)
     {
         var viewModel = new MainWindowViewModel(
             FrameworkCatalog.LoadEmbedded(),
@@ -21,7 +22,8 @@ internal static class UiTestApplication
             localEnvironmentDoctor: new LocalEnvironmentDoctor(new NoDiagnosticCommands()),
             frameworkRecipeStore: new LocalFrameworkRecipeStore(Path.Combine(storageDirectory, "recipes")),
             activityStore: new LocalActivityStore(Path.Combine(storageDirectory, "activity.db")),
-            sessionStartup: new NoSessionStartup());
+            sessionStartup: new NoSessionStartup(),
+            containerServiceLifecycle: serviceLifecycle ?? new IsolatedServices());
         viewModel.SelectedTheme = theme;
         return new MainWindow(viewModel);
     }
@@ -55,6 +57,7 @@ internal static class UiTestApplication
             "Accueil" => viewModel.NavigateHomeCommand,
             "Projets" => viewModel.NavigateToProjectsCommand,
             "Dépendances" => viewModel.NavigateToDependenciesCommand,
+            "Services" => viewModel.NavigateToServicesCommand,
             "Outils" => viewModel.NavigateToToolsCommand,
             "Diagnostic" => viewModel.NavigateToDiagnosticsCommand,
             "Décrire" => viewModel.NavigateToDescriptionCommand,
@@ -90,6 +93,26 @@ internal static class UiTestApplication
 
         public void SetEnabled(bool enabled) =>
             throw new InvalidOperationException("Les tests ne modifient pas le démarrage de la session.");
+    }
+
+    internal sealed class IsolatedServices : IContainerServiceLifecycle
+    {
+        public int Reads { get; private set; }
+
+        public Task<IReadOnlyList<ContainerServiceStatus>> ListAsync(CancellationToken cancellationToken = default)
+        {
+            Reads++;
+            IReadOnlyList<ContainerServiceStatus> services = LocalServiceCatalog.List()
+                .Select(service => new ContainerServiceStatus(service.Id, service.Name, service.Image,
+                    "État non vérifié (test isolé)")).ToArray();
+            return Task.FromResult(services);
+        }
+
+        public string Describe(string service, string action) => throw new NotSupportedException();
+
+        public Task<ContainerServiceResult> ExecuteAsync(string service, string action, bool dryRun,
+            bool confirmed, bool allowNetwork, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 
     private sealed class NoProjectGeneration : IProjectGenerationService

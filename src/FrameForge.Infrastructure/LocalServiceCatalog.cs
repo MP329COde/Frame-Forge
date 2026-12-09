@@ -57,6 +57,16 @@ public static class LocalServiceCatalog
                 ["amd64", "arm64"],
                 [new LocalServicePort("PostgreSQL", 5432, "tcp")]),
             new LocalServiceDefinition(
+                "redis",
+                "Redis",
+                "Base de données Redis OSS locale.",
+                "redis:7.2.17-bookworm@sha256:8ee762cfc4d740ebe5f1371b108487a129cf5fd68b40156d183fc17f0ae512dc",
+                "https://hub.docker.com/v2/repositories/library/redis/tags/7.2.17-bookworm",
+                "BSD-3-Clause",
+                "https://github.com/redis/redis/blob/83937c51afb53e1c69661c8e1533e0e19b896fe1/COPYING",
+                ["amd64", "arm/v7", "arm64/v8", "386", "ppc64le"],
+                [new LocalServicePort("Redis", 6379, "tcp")]),
+            new LocalServiceDefinition(
                 "mailpit",
                 "Mailpit",
                 "Serveur SMTP de test et interface de consultation des messages.",

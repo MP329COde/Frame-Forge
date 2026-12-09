@@ -5,9 +5,20 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      full_recipe_validation:
+        description: Autoriser les téléchargements et compilations réels des six recettes sur les trois systèmes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
 
 jobs:
   build-and-test:
@@ -38,6 +49,38 @@ jobs:
         run: node tests/FrameForge.Site.Tests/composer.test.js artifacts/site
       - run: python3 scripts/validate_catalog_links.py
         if: runner.os == 'Linux'
+
+  recipes:
+    name: Recettes réelles (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch' && inputs.full_recipe_validation
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      FRAMEFORGE_RECIPES_FULL: '1'
+      FRAMEFORGE_RECIPES_PYTHON: python
+      RUSTUP_TOOLCHAIN: 1.97.1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
+        with:
+          dotnet-version: 10.0.404
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Installer les bibliothèques natives Tauri sur Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Préparer le compilateur Rust exact
+        run: rustup toolchain install 1.97.1 --profile minimal --no-self-update
+      - name: Générer, compiler et exercer les six recettes
+        run: dotnet test tests/FrameForge.Recipes.Tests/FrameForge.Recipes.Tests.csproj --logger "trx;LogFileName=recipes.trx"
 
   postgresql:
     name: Persistance PostgreSQL réelle

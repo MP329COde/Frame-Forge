@@ -20,7 +20,7 @@
                     IsVisible="{Binding !HasNoComparisons}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <UniformGrid Columns="3"/>
+            <UniformGrid Columns="{Binding CompareColumnCount}"/>
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>

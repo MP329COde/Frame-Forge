@@ -37,7 +37,7 @@ public sealed partial class TemplatesScreenViewModel : ScreenViewModel
 
     public bool HasStore => store is not null;
 
-    public bool HasNoPresets => Presets.Count == 0;
+    public bool HasNoPresets => HasStore && !Shell.HasSavedProjectTemplateError && Presets.Count == 0;
 
     public void ImportFromPath(string sourcePath)
     {

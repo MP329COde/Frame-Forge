@@ -11,6 +11,7 @@
         <StackPanel Spacing="{StaticResource Gap12}">
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Rechercher dans le catalogue"
                      PlaceholderText="Nom, langage, usage…"/>
             <Button Grid.Column="1" Classes="nav"
                     Classes.nav-current="{Binding ShowFavoritesOnly}"
@@ -107,6 +108,7 @@
                 <Button Grid.Column="2" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space4}"
                           Command="{Binding $parent[Window].DataContext.ToggleFavoriteCommand}"
                           CommandParameter="{Binding}"
+                          AutomationProperties.Name="{Binding Framework.Name, StringFormat='Ajouter ou retirer {0} des favoris'}"
                           ToolTip.Tip="Ajouter ou retirer des favoris">
                     <StackPanel>
                       <Path Classes="lucide-icon" Data="{StaticResource IconStarGeometry}"

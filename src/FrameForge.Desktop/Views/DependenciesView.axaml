@@ -5,7 +5,7 @@
              x:Class="FrameForge.Desktop.Views.DependenciesView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Inventaire local en lecture seule. Aucune commande ni recherche réseau n’est effectuée."
+    <TextBlock Text="L’inventaire est local et n’exécute aucun outil. Les consultations des registres publics sont désactivées par défaut."
                Classes="muted" TextWrapping="Wrap"/>
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
       <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
@@ -24,6 +24,12 @@
               IsEnabled="{Binding HasSelectedProject}">Actualiser</Button>
     </Grid>
     <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap"/>
+    <CheckBox IsChecked="{Binding NetworkConsentGranted}" AutomationProperties.Name="Autoriser les consultations réseau">
+      Autoriser une consultation publique pour le paquet sélectionné. Son nom et sa version seront envoyés au registre officiel et à OSV ; aucune source ni aucun fichier du projet ne sera transmis.
+    </CheckBox>
+    <TextBlock Text="Les registres officiels HTTPS et OSV sont consultés uniquement après ce consentement. Les avis restent non vérifiés si la source ne répond pas ou si une version locale unique manque."
+               Classes="caption muted" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding UpdateStatusMessage}" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Notices}">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
@@ -36,12 +42,12 @@
     <Border IsVisible="{Binding IsUnverifiedFilter}" Classes="card">
       <TextBlock Text="{Binding UnverifiedMessage}" TextWrapping="Wrap"/>
     </Border>
-    <Grid IsVisible="{Binding IsAllFilter}" ColumnSpacing="{StaticResource Gap16}">
+    <Grid ColumnSpacing="{StaticResource Gap16}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="{StaticResource GridPanelPrimaryColumn}"/>
         <ColumnDefinition Width="{StaticResource GridPanelSecondaryColumn}"/>
       </Grid.ColumnDefinitions>
-      <ListBox ItemsSource="{Binding Dependencies}" SelectedItem="{Binding SelectedDependency}"
+      <ListBox ItemsSource="{Binding VisibleDependencies}" SelectedItem="{Binding SelectedDependency}"
                MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Dépendances déclarées">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:DependencyItem">
@@ -63,8 +69,37 @@
           <TextBlock Text="{Binding SelectedDependency.Details}" TextWrapping="Wrap"/>
           <TextBlock Text="Résolution locale" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding SelectedDependency.Resolution}" TextWrapping="Wrap"/>
+          <TextBlock Text="Mises à jour et avis" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding SelectedDependency.UpdateAssessment.Check.Update.Message}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding SelectedDependency.AdvisoryStatusText}" Classes="caption muted"/>
+          <ItemsControl ItemsSource="{Binding SelectedDependency.UpdateAssessment.Check.Advisories}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Spacing="{StaticResource Gap2}" Margin="{StaticResource InsetCaptionRow}">
+                  <TextBlock Text="{Binding Id}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Summary}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Source}" Classes="caption muted" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="nav" Command="{Binding CheckSelectedDependencyCommand}"
+                  IsEnabled="{Binding CanCheckSelectedDependency}">Vérifier sur les sources publiques</Button>
+          <Button Classes="nav" Command="{Binding CreateUpdatePlanCommand}"
+                  IsEnabled="{Binding CanCreateUpdatePlan}">Préparer la mise à jour</Button>
         </StackPanel>
       </Border>
     </Grid>
+    <Border IsVisible="{Binding HasCurrentPlan}" Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Plan et diff exact — aucune écriture avant confirmation" Classes="section-title"
+                   TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding CurrentPlanNotice}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding CurrentPlanExpectedFingerprint}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding CurrentPlanDiff}" FontFamily="monospace" TextWrapping="Wrap"/>
+        <Button Classes="nav" Command="{Binding ApplyUpdatePlanCommand}"
+                IsEnabled="{Binding CanApplyCurrentPlan}">Confirmer et appliquer ce diff</Button>
+      </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

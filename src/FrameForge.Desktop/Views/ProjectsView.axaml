@@ -10,13 +10,14 @@
         <StackPanel Spacing="{StaticResource Gap4}">
           <TextBlock Text="Projets générés et dossiers ajoutés à la bibliothèque sur cet appareil." Classes="muted"
                      TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"/>
+          <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"
+                     AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
         <Button Grid.Column="1" Classes="primary" VerticalAlignment="Top"
                 Command="{Binding AddExistingFolderCommand}"
                 IsEnabled="{Binding CanAddExistingFolder}">Ajouter un dossier</Button>
         <Button Grid.Column="2" Classes="nav" VerticalAlignment="Top"
-                Command="{Binding RefreshProjectHistoryCommand}">Actualiser</Button>
+                Command="{Binding RefreshProjectHistoryCommand}" IsEnabled="{Binding !IsHistoryLoading}">Actualiser</Button>
       </Grid>
       <Grid ColumnSpacing="{StaticResource Gap16}">
         <Grid.ColumnDefinitions>
@@ -116,7 +117,6 @@
                 <TextBlock Text="Aucune modification Git ni synchronisation réseau n’est effectuée."
                            Classes="caption muted" TextWrapping="Wrap"/>
                 <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
-                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Height="{StaticResource DividerHeight}"/>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
                 <StackPanel IsVisible="{Binding HasRepository}" Spacing="{StaticResource Gap8}">
                   <TextBlock Text="Branche" Classes="caption muted"/>
