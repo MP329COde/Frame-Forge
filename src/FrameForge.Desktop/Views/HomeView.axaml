@@ -5,7 +5,7 @@
              x:Class="FrameForge.Desktop.Views.HomeView"
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
-    <StackPanel DataContext="{Binding Shell}" Spacing="16">
+    <StackPanel Spacing="16">
       <Border Classes="hero" CornerRadius="10" Padding="2">
         <Border.Background>
           <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
@@ -87,7 +87,7 @@
                         <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
                       </StackPanel>
                       <Button Grid.Column="1" Classes="primary"
-                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                              Command="{Binding UseFrameworkForProjectCommand}"
                               CommandParameter="{Binding Framework.Id}">
                         Créer
                       </Button>
@@ -144,7 +144,7 @@
                                  TextWrapping="Wrap"/>
                     </StackPanel>
                     <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
-                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ProjectsScreen.UseRecentProjectSetupCommand}"
+                            Command="{Binding ProjectsScreen.UseRecentProjectSetupCommand}"
                             CommandParameter="{Binding}">
                       Réutiliser la configuration
                     </Button>
@@ -172,7 +172,7 @@
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                   </StackPanel>
                   <Button Grid.Column="1" Classes="primary"
-                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UseFrameworkForProjectCommand}"
+                          Command="{Binding UseFrameworkForProjectCommand}"
                           CommandParameter="{Binding Framework.Id}"
                           IsVisible="{Binding CanCreate}">
                     Créer

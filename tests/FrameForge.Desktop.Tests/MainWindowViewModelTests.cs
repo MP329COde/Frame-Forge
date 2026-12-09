@@ -119,7 +119,7 @@ public sealed class MainWindowViewModelTests
         viewModel.ExecutePaletteEntryCommand.Execute(
             viewModel.FilteredPaletteEntries.Single(item => item.Label == "Créer : React"));
         Assert.True(viewModel.IsNewProjectPage);
-        Assert.Equal("react", viewModel.SelectedTemplate?.Framework.Id);
+        Assert.Equal("react", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
         Assert.False(viewModel.IsPaletteOpen);
         viewModel.NavigateBackCommand.Execute(null);
         Assert.True(viewModel.IsDetailPage);
@@ -217,6 +217,7 @@ public sealed class MainWindowViewModelTests
         await viewModel.ToggleFavoriteCommand.ExecuteAsync(react);
 
         Assert.Equal(1, viewModel.FavoriteCount);
+        Assert.Equal(1, viewModel.HomeScreen.FavoriteCount);
         Assert.Contains(viewModel.CatalogScreen.FilteredFrameworks, framework =>
             framework.Framework.Id == "react" && framework.IsFavorite);
 
@@ -556,7 +557,7 @@ public sealed class MainWindowViewModelTests
         viewModel.UseFrameworkForProjectCommand.Execute("react");
 
         Assert.True(viewModel.IsNewProjectPage);
-        Assert.Equal("react", viewModel.SelectedTemplate?.Framework.Id);
+        Assert.Equal("react", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
     }
 
     [Fact]
@@ -586,24 +587,25 @@ public sealed class MainWindowViewModelTests
                 await store.LoadAsync(),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
             await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
-            viewModel.NewProjectName = "DemoApi";
-            viewModel.OutputDirectory = outputDirectory;
+            var projectScreen = viewModel.NewProjectScreen;
+            projectScreen.NewProjectName = "DemoApi";
+            projectScreen.OutputDirectory = outputDirectory;
 
-            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
+            await projectScreen.PreviewProjectPlanCommand.ExecuteAsync(null);
 
-            Assert.True(viewModel.HasPlanPreview);
-            Assert.False(viewModel.CanGenerateProject);
+            Assert.True(projectScreen.HasPlanPreview);
+            Assert.False(projectScreen.CanGenerateProject);
             Assert.Null(service.LastPlan);
 
-            viewModel.IsPlanReviewed = true;
-            Assert.True(viewModel.CanGenerateProject);
+            projectScreen.IsPlanReviewed = true;
+            Assert.True(projectScreen.CanGenerateProject);
 
-            await viewModel.GenerateProjectCommand.ExecuteAsync(null);
+            await projectScreen.GenerateProjectCommand.ExecuteAsync(null);
 
             Assert.Equal("asp-net-core", service.LastPlan?.TemplateId);
             Assert.False(service.LastAllowNetwork);
-            Assert.Contains("Projet créé", viewModel.GenerationMessage, StringComparison.Ordinal);
-            Assert.Equal("Génération terminée.", viewModel.GenerationOutput);
+            Assert.Contains("Projet créé", projectScreen.GenerationMessage, StringComparison.Ordinal);
+            Assert.Equal("Génération terminée.", projectScreen.GenerationOutput);
             var recentProject = Assert.Single(viewModel.ProjectsScreen.RecentProjects);
             Assert.Equal("DemoApi", recentProject.ProjectName);
             Assert.Equal("asp-net-core", recentProject.TemplateId);
@@ -622,9 +624,9 @@ public sealed class MainWindowViewModelTests
             viewModel.ProjectsScreen.UseRecentProjectSetupCommand.Execute(recentProject);
 
             Assert.True(viewModel.IsNewProjectPage);
-            Assert.Equal("DemoApi", viewModel.NewProjectName);
-            Assert.Equal(outputDirectory, viewModel.OutputDirectory);
-            Assert.Equal("asp-net-core", viewModel.SelectedTemplate?.Framework.Id);
+            Assert.Equal("DemoApi", projectScreen.NewProjectName);
+            Assert.Equal(outputDirectory, projectScreen.OutputDirectory);
+            Assert.Equal("asp-net-core", projectScreen.SelectedTemplate?.Framework.Id);
         }
         finally
         {
@@ -640,26 +642,27 @@ public sealed class MainWindowViewModelTests
         {
             var service = new FakeProjectGenerationService { ReportOutput = true };
             var viewModel = CreateViewModel(service);
-            viewModel.NewProjectName = "DemoApi";
-            viewModel.OutputDirectory = outputDirectory;
-            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
-            viewModel.IsPlanReviewed = true;
+            var projectScreen = viewModel.NewProjectScreen;
+            projectScreen.NewProjectName = "DemoApi";
+            projectScreen.OutputDirectory = outputDirectory;
+            await projectScreen.PreviewProjectPlanCommand.ExecuteAsync(null);
+            projectScreen.IsPlanReviewed = true;
 
             var logUpdated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            viewModel.GenerationLog.CollectionChanged += (_, _) =>
+            projectScreen.GenerationLog.CollectionChanged += (_, _) =>
             {
-                if (viewModel.GenerationLog.Count >= 2)
+                if (projectScreen.GenerationLog.Count >= 2)
                 {
                     logUpdated.TrySetResult();
                 }
             };
 
-            await viewModel.GenerateProjectCommand.ExecuteAsync(null);
+            await projectScreen.GenerateProjectCommand.ExecuteAsync(null);
             await logUpdated.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-            Assert.True(viewModel.HasGenerationLog);
-            Assert.Contains("OUT · Sortie en cours", viewModel.GenerationLog);
-            Assert.Contains("ERR · Avertissement de test", viewModel.GenerationLog);
+            Assert.True(projectScreen.HasGenerationLog);
+            Assert.Contains("OUT · Sortie en cours", projectScreen.GenerationLog);
+            Assert.Contains("ERR · Avertissement de test", projectScreen.GenerationLog);
         }
         finally
         {
@@ -719,8 +722,8 @@ public sealed class MainWindowViewModelTests
             viewModel.ProjectsScreen.ProjectSearchQuery = "demoapi";
             viewModel.ProjectsScreen.ReuseSelectedProjectCommand.Execute(null);
             Assert.True(viewModel.IsNewProjectPage);
-            Assert.Equal(api.ProjectName, viewModel.NewProjectName);
-            Assert.Equal(Path.GetDirectoryName(api.ProjectPath), viewModel.OutputDirectory);
+            Assert.Equal(api.ProjectName, viewModel.NewProjectScreen.NewProjectName);
+            Assert.Equal(Path.GetDirectoryName(api.ProjectPath), viewModel.NewProjectScreen.OutputDirectory);
             viewModel.NavigateBackCommand.Execute(null);
             Assert.True(viewModel.IsProjectsPage);
         }
@@ -886,10 +889,11 @@ public sealed class MainWindowViewModelTests
                 preferences: new LocalPreferences("Sombre", [], [legacy]),
                 projectHistoryStore: new LocalProjectHistoryStore(historyPath));
             await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
-            viewModel.NewProjectName = "DemoApi";
-            viewModel.OutputDirectory = directory;
-            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
-            viewModel.IsPlanReviewed = true;
+            var projectScreen = viewModel.NewProjectScreen;
+            projectScreen.NewProjectName = "DemoApi";
+            projectScreen.OutputDirectory = directory;
+            await projectScreen.PreviewProjectPlanCommand.ExecuteAsync(null);
+            projectScreen.IsPlanReviewed = true;
             using (var blocker = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = historyPath,
@@ -899,12 +903,12 @@ public sealed class MainWindowViewModelTests
                 blocker.Open();
                 using var transaction = blocker.BeginTransaction();
 
-                await viewModel.GenerateProjectCommand.ExecuteAsync(null);
+                await projectScreen.GenerateProjectCommand.ExecuteAsync(null);
 
                 Assert.True(viewModel.ProjectsScreen.HasProjectHistoryError);
                 Assert.Contains("impossible d’enregistrer", viewModel.ProjectsScreen.ProjectHistoryError, StringComparison.Ordinal);
-                Assert.Contains("Projet créé", viewModel.GenerationMessage, StringComparison.Ordinal);
-                Assert.DoesNotContain("Échec", viewModel.GenerationMessage, StringComparison.Ordinal);
+                Assert.Contains("Projet créé", projectScreen.GenerationMessage, StringComparison.Ordinal);
+                Assert.DoesNotContain("Échec", projectScreen.GenerationMessage, StringComparison.Ordinal);
                 Assert.Equal(legacy, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
             }
 
@@ -923,20 +927,21 @@ public sealed class MainWindowViewModelTests
         try
         {
             var viewModel = CreateViewModel();
-            viewModel.NewProjectName = "WebDemo";
-            viewModel.OutputDirectory = outputDirectory;
-            viewModel.SelectedTemplate = viewModel.AvailableTemplates
+            var projectScreen = viewModel.NewProjectScreen;
+            projectScreen.NewProjectName = "WebDemo";
+            projectScreen.OutputDirectory = outputDirectory;
+            projectScreen.SelectedTemplate = projectScreen.AvailableTemplates
                 .Single(template => template.Framework.Id == "react");
 
-            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
-            viewModel.IsPlanReviewed = true;
+            await projectScreen.PreviewProjectPlanCommand.ExecuteAsync(null);
+            projectScreen.IsPlanReviewed = true;
 
-            Assert.True(viewModel.IsNetworkTemplate);
-            Assert.False(viewModel.CanGenerateProject);
+            Assert.True(projectScreen.IsNetworkTemplate);
+            Assert.False(projectScreen.CanGenerateProject);
 
-            viewModel.AllowNetworkAccess = true;
+            projectScreen.AllowNetworkAccess = true;
 
-            Assert.True(viewModel.CanGenerateProject);
+            Assert.True(projectScreen.CanGenerateProject);
         }
         finally
         {
@@ -951,17 +956,18 @@ public sealed class MainWindowViewModelTests
         try
         {
             var viewModel = CreateViewModel();
-            viewModel.NewProjectName = "DemoApi";
-            viewModel.OutputDirectory = outputDirectory;
-            await viewModel.PreviewProjectPlanCommand.ExecuteAsync(null);
-            viewModel.IsPlanReviewed = true;
+            var projectScreen = viewModel.NewProjectScreen;
+            projectScreen.NewProjectName = "DemoApi";
+            projectScreen.OutputDirectory = outputDirectory;
+            await projectScreen.PreviewProjectPlanCommand.ExecuteAsync(null);
+            projectScreen.IsPlanReviewed = true;
 
-            Assert.True(viewModel.CanGenerateProject);
+            Assert.True(projectScreen.CanGenerateProject);
 
-            viewModel.NewProjectName = "ChangedApi";
+            projectScreen.NewProjectName = "ChangedApi";
 
-            Assert.False(viewModel.HasPlanPreview);
-            Assert.False(viewModel.CanGenerateProject);
+            Assert.False(projectScreen.HasPlanPreview);
+            Assert.False(projectScreen.CanGenerateProject);
         }
         finally
         {

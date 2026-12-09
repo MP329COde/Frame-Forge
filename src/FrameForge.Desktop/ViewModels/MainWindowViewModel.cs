@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -56,15 +55,11 @@ public partial class MainWindowViewModel : ObservableObject
     private const string NewProjectPage = "Nouveau projet";
 
     private readonly FrameworkCatalog? catalog;
-    private readonly IProjectGenerationService projectGenerationService;
     private readonly LocalPreferencesStore? preferencesStore;
     private readonly Stack<PageState> backHistory = new();
     private readonly Stack<PageState> forwardHistory = new();
     private readonly HashSet<string> favoriteFrameworkIds = new(StringComparer.Ordinal);
     private readonly List<PaletteEntryViewModel> paletteEntries = [];
-    private ProjectGenerationPlan? pendingPlan;
-    private CancellationTokenSource? generationCancellation;
-    private readonly object generationLogLock = new();
     private bool isRestoringNavigation;
     private bool isSidebarManuallyConfigured;
 
@@ -93,36 +88,6 @@ public partial class MainWindowViewModel : ObservableObject
     private string selectedTheme = "Sombre";
 
     [ObservableProperty]
-    private FrameworkCardViewModel? selectedTemplate;
-
-    [ObservableProperty]
-    private string newProjectName = string.Empty;
-
-    [ObservableProperty]
-    private string outputDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
-    [ObservableProperty]
-    private bool allowNetworkAccess;
-
-    [ObservableProperty]
-    private bool isPlanReviewed;
-
-    [ObservableProperty]
-    private bool isGenerating;
-
-    [ObservableProperty]
-    private string planPreviewText = string.Empty;
-
-    [ObservableProperty]
-    private string generationMessage = string.Empty;
-
-    [ObservableProperty]
-    private string generationOutput = string.Empty;
-
-    [ObservableProperty]
-    private ObservableCollection<string> generationLog = new();
-
-    [ObservableProperty]
     private string statusText = "Prêt";
 
     [ObservableProperty]
@@ -138,11 +103,15 @@ public partial class MainWindowViewModel : ObservableObject
         IProjectHistoryStore? projectHistoryStore = null)
     {
         this.catalog = catalog;
-        this.projectGenerationService = projectGenerationService;
         this.preferencesStore = preferencesStore;
         CatalogError = catalogError;
         PreferencesError = preferencesError;
         FilteredPaletteEntries = new ObservableCollection<PaletteEntryViewModel>();
+        ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
+        AvailableTemplates = Array.AsReadOnly(catalog?.Frameworks
+            .Where(framework => framework.SupportLevel != FrameworkSupportLevel.Reference)
+            .Select(FrameworkCardViewModel.From)
+            .ToArray() ?? Array.Empty<FrameworkCardViewModel>());
         ProjectsScreen = new ProjectsScreenViewModel(
             this,
             projectHistoryStore,
@@ -152,14 +121,7 @@ public partial class MainWindowViewModel : ObservableObject
         CatalogScreen = new CatalogScreenViewModel(this, catalog);
         FrameworkDetailScreen = new FrameworkDetailScreenViewModel(this);
         CompareScreen = new CompareScreenViewModel(this, catalog);
-        NewProjectScreen = new NewProjectScreenViewModel(this);
-        ThemeOptions = Array.AsReadOnly(new[] { "Sombre", "Clair", "Contraste élevé", "Système" });
-        AvailableTemplates = Array.AsReadOnly(catalog?.Frameworks
-            .Where(framework => framework.SupportLevel != FrameworkSupportLevel.Reference)
-            .Select(FrameworkCardViewModel.From)
-            .ToArray() ?? Array.Empty<FrameworkCardViewModel>());
-        SelectedTemplate = AvailableTemplates.FirstOrDefault(template => template.Framework.Id == "asp-net-core")
-            ?? AvailableTemplates.FirstOrDefault();
+        NewProjectScreen = new NewProjectScreenViewModel(this, projectGenerationService, AvailableTemplates);
         if (preferences is not null)
         {
             if (ThemeOptions.Contains(preferences.Theme, StringComparer.Ordinal))
@@ -238,29 +200,6 @@ public partial class MainWindowViewModel : ObservableObject
     public bool IsHighContrastThemeSelected => SelectedTheme == "Contraste élevé";
 
     public bool IsSystemThemeSelected => SelectedTheme == "Système";
-
-    public bool HasPlanPreview => pendingPlan is not null;
-
-    public bool IsNetworkTemplate => pendingPlan?.RequiresNetwork ?? SelectedTemplate?.Framework.Id == "react";
-
-    public bool HasGenerationMessage => !string.IsNullOrWhiteSpace(GenerationMessage);
-
-    public bool HasGenerationOutput => !string.IsNullOrWhiteSpace(GenerationOutput);
-
-    public bool HasGenerationLog => GenerationLog.Count > 0;
-
-    public bool CanPreviewProjectPlan =>
-        !IsGenerating
-        && SelectedTemplate is not null
-        && !string.IsNullOrWhiteSpace(NewProjectName)
-        && !string.IsNullOrWhiteSpace(OutputDirectory);
-
-    public bool CanGenerateProject =>
-        !IsGenerating
-        && pendingPlan is not null
-        && pendingPlan.IsExecutable
-        && IsPlanReviewed
-        && (!pendingPlan.RequiresNetwork || AllowNetworkAccess);
 
     public double SidebarWidth => IsSidebarExpanded ? 240 : 48;
 
@@ -462,7 +401,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        SelectedTemplate = template;
+        NewProjectScreen.SelectedTemplate = template;
         NavigateToPage(NewProjectPage);
     }
 
@@ -523,163 +462,6 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int FavoriteCount => favoriteFrameworkIds.Count;
 
-    [RelayCommand(CanExecute = nameof(CanPreviewProjectPlan))]
-    private async Task PreviewProjectPlanAsync(CancellationToken cancellationToken)
-    {
-        pendingPlan = null;
-        IsPlanReviewed = false;
-        PlanPreviewText = string.Empty;
-        GenerationMessage = "Vérification des prérequis de la recette…";
-        StatusText = "Vérification des outils requis.";
-        OnPropertyChanged(nameof(HasPlanPreview));
-        OnPropertyChanged(nameof(HasGenerationMessage));
-        OnPropertyChanged(nameof(CanGenerateProject));
-        GenerateProjectCommand.NotifyCanExecuteChanged();
-
-        try
-        {
-            var templateId = SelectedTemplate?.Framework.Id
-                ?? throw new InvalidOperationException("Sélectionnez un framework avant de préparer le plan.");
-            var plan = ProjectGenerationPlanner.CreatePlan(templateId, NewProjectName, OutputDirectory);
-            var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
-            plan = plan.WithToolChecks(toolChecks);
-            if (!Directory.Exists(OutputDirectory))
-            {
-                throw new DirectoryNotFoundException($"Le dossier de sortie n'existe pas : {OutputDirectory}");
-            }
-
-            if (File.Exists(plan.TargetPath) || Directory.Exists(plan.TargetPath))
-            {
-                throw new IOException($"La destination existe déjà ; aucun fichier ne sera écrasé : {plan.TargetPath}");
-            }
-
-            pendingPlan = plan;
-            IsPlanReviewed = false;
-            GenerationOutput = string.Empty;
-            GenerationLog.Clear();
-            OnPropertyChanged(nameof(HasGenerationLog));
-            PlanPreviewText = FormatPlan(plan);
-            GenerationMessage = "Vérifiez la destination et les opérations ci-dessous avant de confirmer.";
-            StatusText = "Plan prêt à vérifier.";
-        }
-        catch (OperationCanceledException)
-        {
-            pendingPlan = null;
-            PlanPreviewText = string.Empty;
-            GenerationMessage = "La vérification des prérequis a été annulée.";
-            StatusText = "Le plan n'a pas été préparé.";
-        }
-        catch (Exception exception) when (
-            exception is ArgumentException
-                or NotSupportedException
-                or IOException
-                or UnauthorizedAccessException
-                or InvalidOperationException)
-        {
-            pendingPlan = null;
-            PlanPreviewText = string.Empty;
-            GenerationMessage = $"Impossible de préparer le projet : {exception.Message}";
-            StatusText = "Le plan n'a pas pu être préparé.";
-        }
-
-        OnPropertyChanged(nameof(HasPlanPreview));
-        OnPropertyChanged(nameof(IsNetworkTemplate));
-        OnPropertyChanged(nameof(HasGenerationMessage));
-        OnPropertyChanged(nameof(HasGenerationOutput));
-        OnPropertyChanged(nameof(CanGenerateProject));
-        GenerateProjectCommand.NotifyCanExecuteChanged();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanGenerateProject))]
-    private async Task GenerateProjectAsync()
-    {
-        if (pendingPlan is null)
-        {
-            return;
-        }
-
-        var plan = pendingPlan;
-        generationCancellation = new CancellationTokenSource();
-        IsGenerating = true;
-        GenerationMessage = "Génération en cours. Les dépendances du projet ne seront pas installées automatiquement.";
-        GenerationOutput = string.Empty;
-        GenerationLog.Clear();
-        OnPropertyChanged(nameof(HasGenerationLog));
-        StatusText = "Génération en cours.";
-        try
-        {
-            var result = await projectGenerationService.GenerateAsync(
-                plan,
-                AllowNetworkAccess,
-                generationCancellation.Token,
-                new Progress<ProjectGenerationOutput>(AppendGenerationOutput));
-            GenerationMessage = $"Projet créé : {result.ProjectPath}";
-            GenerationOutput = FormatProcessOutput(result.StandardOutput, result.StandardError);
-            StatusText = "Projet créé.";
-            await ProjectsScreen.RecordRecentProjectAsync(new RecentProject(
-                plan.ProjectName,
-                plan.TemplateId,
-                result.ProjectPath,
-                DateTimeOffset.UtcNow));
-            pendingPlan = null;
-        }
-        catch (OperationCanceledException)
-        {
-            GenerationMessage = "Génération annulée ; le moteur a nettoyé ses fichiers temporaires.";
-            StatusText = "Génération annulée.";
-        }
-        catch (ProjectGenerationException exception)
-        {
-            GenerationMessage = $"Échec de la génération : {exception.Message}";
-            GenerationOutput = FormatProcessOutput(
-                exception.StandardOutput ?? string.Empty,
-                exception.StandardError ?? string.Empty);
-            StatusText = "Échec de la génération.";
-        }
-        catch (Exception exception) when (
-            exception is IOException
-                or UnauthorizedAccessException
-                or TimeoutException
-                or Win32Exception
-                or JsonException
-                or InvalidOperationException)
-        {
-            GenerationMessage = $"Échec de la génération : {exception.Message}";
-            StatusText = "Échec de la génération.";
-        }
-        finally
-        {
-            generationCancellation.Dispose();
-            generationCancellation = null;
-            IsGenerating = false;
-            OnPropertyChanged(nameof(HasGenerationMessage));
-            OnPropertyChanged(nameof(HasGenerationOutput));
-            OnPropertyChanged(nameof(HasPlanPreview));
-            OnPropertyChanged(nameof(IsNetworkTemplate));
-            OnPropertyChanged(nameof(CanPreviewProjectPlan));
-            OnPropertyChanged(nameof(CanGenerateProject));
-            PreviewProjectPlanCommand.NotifyCanExecuteChanged();
-            GenerateProjectCommand.NotifyCanExecuteChanged();
-            CancelGenerationCommand.NotifyCanExecuteChanged();
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(IsGenerating))]
-    private void CancelGeneration()
-    {
-        generationCancellation?.Cancel();
-    }
-
-    private void AppendGenerationOutput(ProjectGenerationOutput output)
-    {
-        var streamLabel = output.Stream == ProjectGenerationOutputStream.StandardError ? "ERR" : "OUT";
-        lock (generationLogLock)
-        {
-            GenerationLog.Add($"{streamLabel} · {output.Text}");
-            OnPropertyChanged(nameof(HasGenerationLog));
-        }
-    }
-
     internal void PrepareProjectFromHistory(RecentProject? project)
     {
         if (project is null)
@@ -696,9 +478,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        SelectedTemplate = template;
-        NewProjectName = project.ProjectName;
-        OutputDirectory = outputDirectory;
+        NewProjectScreen.RestoreProjectSetup(project, outputDirectory, template);
         NavigateToPage(NewProjectPage);
         StatusText = "Configuration du projet restaurée. Vérifiez la destination avant toute génération.";
     }
@@ -730,52 +510,6 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsLightThemeSelected));
         OnPropertyChanged(nameof(IsHighContrastThemeSelected));
         OnPropertyChanged(nameof(IsSystemThemeSelected));
-    }
-
-    partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
-    {
-        InvalidatePendingPlan();
-    }
-
-    partial void OnNewProjectNameChanged(string value)
-    {
-        InvalidatePendingPlan();
-    }
-
-    partial void OnOutputDirectoryChanged(string value)
-    {
-        InvalidatePendingPlan();
-    }
-
-    partial void OnAllowNetworkAccessChanged(bool value)
-    {
-        OnPropertyChanged(nameof(CanGenerateProject));
-        GenerateProjectCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnIsPlanReviewedChanged(bool value)
-    {
-        OnPropertyChanged(nameof(CanGenerateProject));
-        GenerateProjectCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnIsGeneratingChanged(bool value)
-    {
-        OnPropertyChanged(nameof(CanPreviewProjectPlan));
-        OnPropertyChanged(nameof(CanGenerateProject));
-        PreviewProjectPlanCommand.NotifyCanExecuteChanged();
-        GenerateProjectCommand.NotifyCanExecuteChanged();
-        CancelGenerationCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnGenerationMessageChanged(string value)
-    {
-        OnPropertyChanged(nameof(HasGenerationMessage));
-    }
-
-    partial void OnGenerationOutputChanged(string value)
-    {
-        OnPropertyChanged(nameof(HasGenerationOutput));
     }
 
     partial void OnSelectedFrameworkChanged(FrameworkCardViewModel? value)
@@ -889,95 +623,4 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private void InvalidatePendingPlan()
-    {
-        pendingPlan = null;
-        PlanPreviewText = string.Empty;
-        IsPlanReviewed = false;
-        OnPropertyChanged(nameof(HasPlanPreview));
-        OnPropertyChanged(nameof(IsNetworkTemplate));
-        OnPropertyChanged(nameof(CanPreviewProjectPlan));
-        OnPropertyChanged(nameof(CanGenerateProject));
-        PreviewProjectPlanCommand.NotifyCanExecuteChanged();
-        GenerateProjectCommand.NotifyCanExecuteChanged();
-    }
-
-    private static string FormatPlan(ProjectGenerationPlan plan)
-    {
-        var lines = new List<string>
-        {
-            $"Modèle : {plan.TemplateId}",
-            $"Destination : {plan.TargetPath}",
-            "Commandes prévues :"
-        };
-        foreach (var command in plan.Commands)
-        {
-            lines.Add($"  {command.Executable} — {command.Purpose}");
-            lines.AddRange(command.Arguments.Select((argument, index) => $"    {index + 1}. {argument}"));
-            if (command.RequiresNetwork)
-            {
-                lines.Add("    Accès réseau requis.");
-            }
-        }
-
-        lines.Add("Fichiers créés ou modifiés :");
-        lines.AddRange(plan.Files.Select(file =>
-            $"  {ProjectPlanLabels.FileAction(file.Action)} : {file.Path} — {file.Purpose}"));
-        lines.Add("Outils requis :");
-        lines.AddRange(plan.Tools.Select(tool =>
-            $"  {ProjectPlanLabels.Tool(tool.Tool)} — {ProjectPlanLabels.ToolStatus(tool.Status)} : {tool.Details}"));
-        lines.Add("Paquets :");
-        lines.AddRange(plan.Packages.Select(package =>
-        {
-            var manager = package.Manager is { } packageManager
-                ? ProjectPlanLabels.PackageManager(packageManager)
-                : "gestionnaire non déclaré";
-            return $"  {package.PackageId}@{package.Version} ({manager}) — {package.Source}";
-        }));
-        lines.Add("Variables déclarées :");
-        lines.AddRange(plan.Variables.Select(variable =>
-        {
-            var definition = variable.Definition;
-            var value = definition.Secret
-                ? "valeur secrète masquée"
-                : variable.IsProvided
-                    ? $"valeur : {variable.Value}"
-                    : "valeur non fournie";
-            return $"  {definition.Id} — {definition.Description}; {(definition.Required ? "obligatoire" : "facultative")}, {(definition.Secret ? "secrète" : "non secrète")}; {value}";
-        }));
-        lines.Add("Accès réseau :");
-        lines.AddRange(plan.NetworkAccesses.Select(access => $"  {access}"));
-        foreach (var module in plan.Modules)
-        {
-            lines.Add($"Module : {module.Definition.Name} — {module.Explanation}");
-        }
-
-        if (plan.BlockingIssues.Count > 0)
-        {
-            lines.Add("Plan bloqué :");
-            lines.AddRange(plan.BlockingIssues.Select(blocker => $"  {blocker.Message}"));
-        }
-
-        lines.Add("Risques et limites :");
-        lines.AddRange(plan.Risks.Select(risk => $"  {risk.Message}"));
-        lines.Add("Le téléchargement des dépendances du projet n'est pas automatique.");
-
-        return string.Join(Environment.NewLine, lines);
-    }
-
-    private static string FormatProcessOutput(string standardOutput, string standardError)
-    {
-        var output = new List<string>();
-        if (!string.IsNullOrWhiteSpace(standardOutput))
-        {
-            output.Add(standardOutput.TrimEnd());
-        }
-
-        if (!string.IsNullOrWhiteSpace(standardError))
-        {
-            output.Add(standardError.TrimEnd());
-        }
-
-        return string.Join(Environment.NewLine, output);
-    }
 }
