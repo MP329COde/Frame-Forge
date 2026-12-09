@@ -123,7 +123,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **CLI-05** `template list|save|export|import`.
 - [x] **CLI-06** `project list|add|remove|run <script>` ; historique SQLite partagé avec le Desktop, scripts prédéfinis et exécutés sans shell (`build|test|run` pour .NET, `build|run` pour Vite).
 - [ ] **CLI-07** `deps check|update <project> [--dry-run]`. **BLOQUÉ :** les sources de versions (NuGet/npm), la politique de mise à jour des versions majeures/préversions et la confirmation avant modification des fichiers de dépendances ne sont pas définies ; choisir une politique implicite risquerait une mise à jour réseau ou des changements incompatibles/sans consentement.
-- [ ] **CLI-08** `tools list|add|update|use`.
+- [ ] **CLI-08** `tools list|add|update|use`. **BLOQUÉ :** les gestionnaires à utiliser, les sources et versions autorisées, le consentement réseau et le périmètre de `use` ne sont pas définis ; installer ou modifier des SDK système sans cette politique n'est pas sûr.
 - [ ] **CLI-09** `services list|up|down|logs`.
 - [ ] **CLI-10** `instance login|status|sync|logout`, clé saisie masquée ou par stdin.
 - [ ] **CLI-11** `config get|set`.
