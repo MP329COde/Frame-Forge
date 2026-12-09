@@ -30,5 +30,6 @@
     <AvaloniaResource Include="../../design/FrameForgeLogoLight.svg" Link="Assets/FrameForgeLogoLight.svg" />
     <AvaloniaResource Include="../../design/FrameForgeMark.svg" Link="Assets/FrameForgeMark.svg" />
     <AvaloniaResource Include="../../design/FrameForgeAppIcon.png" Link="Assets/FrameForgeAppIcon.png" />
+    <EmbeddedResource Include="../../design/tokens.json" LogicalName="FrameForge.Desktop.Design.tokens.json" />
   </ItemGroup>
 </Project>

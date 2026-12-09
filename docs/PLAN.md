@@ -260,7 +260,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 
 ## P2 — Design et accessibilité
 
-- [ ] **DSGN-01** Générer les ressources Avalonia depuis `tokens.json`.
+- [x] **DSGN-01** Générer les ressources Avalonia depuis `tokens.json`, converties au chargement en clés typées avec alias historiques et variantes sombre, claire et contraste élevé.
 - [ ] **DSGN-02** Générer les variables CSS du site depuis `tokens.json`.
 - [ ] **DSGN-03** Embarquer Inter et JetBrains Mono (formats compatibles et licences).
 - [ ] **DSGN-04** Supprimer couleurs et dimensions codées en dur dans les vues.
