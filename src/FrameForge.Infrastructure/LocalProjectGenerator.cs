@@ -59,6 +59,11 @@ public sealed class LocalProjectGenerator
                 "Cette recette nécessite un accès réseau ; passez --allow-network après avoir vérifié le plan.");
         }
 
+        var sensitiveValues = plan.Variables
+            .Where(variable => variable.Definition.Secret)
+            .Select(variable => variable.Value)
+            .OfType<string>()
+            .ToArray();
         var parentDirectory = Path.GetDirectoryName(plan.TargetPath);
         if (parentDirectory is null)
         {
@@ -92,7 +97,11 @@ public sealed class LocalProjectGenerator
                     overwrite: false);
             }
 
-            var (standardOutput, standardError) = await RunTemplateAsync(plan, progress, cancellationToken);
+            var (standardOutput, standardError) = await RunTemplateAsync(
+                plan,
+                sensitiveValues,
+                progress,
+                cancellationToken);
             GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             foreach (var packageStep in plan.RecipeSteps.OfType<AddPackageReferenceRecipeStep>())
             {
@@ -103,6 +112,7 @@ public sealed class LocalProjectGenerator
                     command.Arguments,
                     plan.StagingPath,
                     packageStep.Manager == RecipePackageManager.Npm,
+                    sensitiveValues,
                     progress,
                     cancellationToken);
                 standardOutput += packageOutput.StandardOutput;
@@ -171,6 +181,7 @@ public sealed class LocalProjectGenerator
                     ["init"],
                     plan.StagingPath,
                     requiresNetwork: false,
+                    sensitiveValues,
                     progress,
                     cancellationToken);
                 GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
@@ -205,6 +216,7 @@ public sealed class LocalProjectGenerator
 
     private static async Task<(string StandardOutput, string StandardError)> RunTemplateAsync(
         ProjectGenerationPlan plan,
+        IReadOnlyList<string> sensitiveValues,
         IProgress<ProjectGenerationOutput>? progress,
         CancellationToken cancellationToken)
     {
@@ -237,10 +249,12 @@ public sealed class LocalProjectGenerator
         var standardOutputTask = ReadProcessOutputAsync(
             process.StandardOutput,
             ProjectGenerationOutputStream.StandardOutput,
+            sensitiveValues,
             progress);
         var standardErrorTask = ReadProcessOutputAsync(
             process.StandardError,
             ProjectGenerationOutputStream.StandardError,
+            sensitiveValues,
             progress);
         var processTimeout = plan.RequiresNetwork ? NetworkProcessTimeout : LocalProcessTimeout;
         using var timeoutSource = new CancellationTokenSource(processTimeout);
@@ -290,6 +304,7 @@ public sealed class LocalProjectGenerator
         IReadOnlyList<string> arguments,
         string workingDirectory,
         bool requiresNetwork,
+        IReadOnlyList<string> sensitiveValues,
         IProgress<ProjectGenerationOutput>? progress,
         CancellationToken cancellationToken)
     {
@@ -321,10 +336,12 @@ public sealed class LocalProjectGenerator
         var standardOutputTask = ReadProcessOutputAsync(
             process.StandardOutput,
             ProjectGenerationOutputStream.StandardOutput,
+            sensitiveValues,
             progress);
         var standardErrorTask = ReadProcessOutputAsync(
             process.StandardError,
             ProjectGenerationOutputStream.StandardError,
+            sensitiveValues,
             progress);
         using var timeoutSource = new CancellationTokenSource(
             requiresNetwork ? NetworkProcessTimeout : LocalProcessTimeout);
@@ -374,6 +391,7 @@ public sealed class LocalProjectGenerator
     private static async Task<string> ReadProcessOutputAsync(
         StreamReader reader,
         ProjectGenerationOutputStream outputStream,
+        IReadOnlyList<string> sensitiveValues,
         IProgress<ProjectGenerationOutput>? progress)
     {
         var output = new StringBuilder();
@@ -382,13 +400,14 @@ public sealed class LocalProjectGenerator
 
         while ((line = await reader.ReadLineAsync()) is not null)
         {
+            var safeLine = SensitiveOutputRedactor.Redact(line, sensitiveValues);
             if (!firstLine)
             {
                 output.AppendLine();
             }
 
-            output.Append(line);
-            progress?.Report(new ProjectGenerationOutput(outputStream, line));
+            output.Append(safeLine);
+            progress?.Report(new ProjectGenerationOutput(outputStream, safeLine));
             firstLine = false;
         }
 
