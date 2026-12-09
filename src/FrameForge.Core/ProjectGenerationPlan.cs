@@ -235,6 +235,7 @@ public sealed class ProjectGenerationPlan
 
     public bool HasUnimplementedRecipeSteps =>
         RecipeSteps.Any(step => step is not CopyTemplateRecipeStep
+            and not AddPackageReferenceRecipeStep
             and not SetStructuredValueRecipeStep
             {
                 Format: RecipeFileFormat.Json or RecipeFileFormat.Xml
@@ -511,6 +512,15 @@ public static class ProjectGenerationPlanner
                 step.Arguments,
                 step.RequiresNetwork,
                 $"Étape déclarative « {step.Tool} »")));
+        plannedCommands.AddRange(recipe.Steps.OfType<AddPackageReferenceRecipeStep>().Select(step =>
+        {
+            var command = RecipePackageManagerCommandBuilder.Build(step, projectName);
+            return new PlannedCommand(
+                command.Executable,
+                command.Arguments,
+                step.Manager == RecipePackageManager.Npm,
+                $"Ajout du paquet {step.PackageId}");
+        }));
 
         var toolRequirements = new Dictionary<RecipeTool, List<RecipeVersionRange>>();
         foreach (var requirement in recipe.RequiredTools)
@@ -592,19 +602,20 @@ public static class ProjectGenerationPlanner
             .OfType<RunExecutableRecipeStep>()
             .Where(step => step.RequiresNetwork)
             .Select(step => $"Étape {step.Tool} : accès réseau déclaré."));
-        networkAccesses.AddRange(plannedPackages.Select(package =>
+        RecipePackageManager GetPackageManager(PlannedPackage package) =>
+            package.Manager ?? (recipe.Generator is DotnetTemplateGenerator
+                ? RecipePackageManager.Dotnet
+                : RecipePackageManager.Npm);
+
+        networkAccesses.AddRange(plannedPackages
+            .Where(package => GetPackageManager(package) == RecipePackageManager.Npm)
+            .Select(package =>
         {
-            var manager = package.Manager
-                ?? (recipe.Generator is DotnetTemplateGenerator
-                    ? RecipePackageManager.Dotnet
-                    : RecipePackageManager.Npm);
-            return manager == RecipePackageManager.Dotnet
-                ? $"NuGet : téléchargement du paquet {package.PackageId}@{package.Version}"
-                : $"npm : téléchargement du paquet {package.PackageId}@{package.Version}";
+            return $"npm : résolution du paquet {package.PackageId}@{package.Version}";
         }));
         var requiresNetwork = generatorRequiresNetwork
             || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)
-            || plannedPackages.Length > 0;
+            || plannedPackages.Any(package => GetPackageManager(package) == RecipePackageManager.Npm);
         var plannedRisks = new List<PlannedRisk>();
         if (requiresNetwork)
         {
@@ -632,6 +643,7 @@ public static class ProjectGenerationPlanner
         }
 
         if (recipe.Steps.Any(step => step is not CopyTemplateRecipeStep
+            and not AddPackageReferenceRecipeStep
             and not SetStructuredValueRecipeStep
             {
                 Format: RecipeFileFormat.Json or RecipeFileFormat.Xml
@@ -753,6 +765,14 @@ public static class ProjectGenerationPlanner
                         GetPackageManifestPath(packageStep.Manager, projectName),
                         PlannedFileAction.Modify,
                         $"Référence au paquet {packageStep.PackageId}");
+                    if (packageStep.Manager == RecipePackageManager.Npm)
+                    {
+                        Add(
+                            "package-lock.json",
+                            PlannedFileAction.Create,
+                            "Fichier de verrouillage npm");
+                    }
+
                     break;
             }
         }

@@ -56,7 +56,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **EXEC-03** Étape « modifier un fichier XML ».
 - [x] **EXEC-04** Étape « modifier un fichier YAML ».
 - [x] **EXEC-05** Étape « modifier un fichier TOML ».
-- [ ] **EXEC-06** Étape « ajouter un paquet » via un gestionnaire déclaré.
+- [x] **EXEC-06** Étape « ajouter un paquet » via un gestionnaire déclaré.
 - [ ] **EXEC-07** Étape « initialiser Git ».
 - [ ] **EXEC-08** Écrire dans `frameforge.json` la vraie version de recette, les modules et les variables non secrètes.
 

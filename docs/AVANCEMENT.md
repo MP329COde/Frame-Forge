@@ -22,6 +22,7 @@ Mis à jour le 9 décembre 2026.
 - EXEC-03 est livré : la recette ajoute ou met à jour un élément enfant XML déclaré, après substitution des variables non secrètes. Les noms sont validés, DTD et résolution externe sont désactivés, les liens symboliques sont refusés et une génération CLI réelle a confirmé le document obtenu.
 - EXEC-04 est livré : la recette ajoute ou met à jour une clé YAML scalaire à la racine d'un document YAML unique, au moyen de YamlDotNet 18.1.1 référencé centralement. Une génération CLI réelle a confirmé la valeur écrite.
 - EXEC-05 est livré : la recette ajoute ou met à jour une clé TOML racine à l'aide de Tomlyn 2.11.1 référencé centralement. Une génération CLI réelle a confirmé la valeur écrite et `tomllib` a validé le fichier.
+- EXEC-06 est livré : les étapes NuGet ajoutent une référence avec `dotnet add package --no-restore`; les étapes npm mettent à jour le manifeste et le lock avec scripts, audit et collecte de financement désactivés. Le plan annonce les commandes, les fichiers et le réseau npm; commandes générées testées par xUnit et ajout NuGet vérifié sans restauration. L'exécution npm réelle n'a pas été vérifiée, car elle nécessite un accès réseau explicitement autorisé.
 
 ## Environnement et décisions
 
@@ -37,7 +38,7 @@ Mis à jour le 9 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-restore --verbosity minimal` : réussi, 179 tests (89 Core, 10 infrastructure, 67 desktop, 5 site, 8 serveur).
+- `dotnet test FrameForge.sln --no-restore --verbosity minimal` : réussi, 181 tests (91 Core, 10 infrastructure, 67 desktop, 5 site, 8 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` et les trois fichiers `catalog/recipes/*.json` : syntaxe JSON valide ; les recettes chargées passent les validations du schéma strict.
 - `python3 -m json.tool catalog/schema/module.schema.json` : schéma de module JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
@@ -69,4 +70,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par EXEC-06 ; BUG-01 attend une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par EXEC-07 ; BUG-01 attend une exécution réelle sur Windows.

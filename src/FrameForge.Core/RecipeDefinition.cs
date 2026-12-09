@@ -106,4 +106,48 @@ public sealed record AddPackageReferenceRecipeStep(
     string PackageId,
     string Version) : RecipeStep;
 
+public sealed record RecipePackageManagerCommand(
+    string Executable,
+    IReadOnlyList<string> Arguments);
+
+public static class RecipePackageManagerCommandBuilder
+{
+    public static RecipePackageManagerCommand Build(
+        AddPackageReferenceRecipeStep step,
+        string projectName)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
+        return step.Manager switch
+        {
+            RecipePackageManager.Dotnet => new RecipePackageManagerCommand(
+                "dotnet",
+                Array.AsReadOnly<string>(
+                [
+                    "add",
+                    "package",
+                    step.PackageId,
+                    "--version",
+                    step.Version,
+                    "--no-restore",
+                    "--project",
+                    $"{projectName}.csproj"
+                ])),
+            RecipePackageManager.Npm => new RecipePackageManagerCommand(
+                "npm",
+                Array.AsReadOnly<string>(
+                [
+                    "install",
+                    "--package-lock-only",
+                    "--save-exact",
+                    "--ignore-scripts",
+                    "--no-audit",
+                    "--no-fund",
+                    $"{step.PackageId}@{step.Version}"
+                ])),
+            _ => throw new ArgumentOutOfRangeException(nameof(step), step.Manager, "Gestionnaire de paquets inconnu.")
+        };
+    }
+}
+
 public sealed record InitializeGitRecipeStep() : RecipeStep;

@@ -53,7 +53,7 @@ internal static class Program
         };
         var allowNetworkOption = new Option<bool>("--allow-network")
         {
-            Description = "Autoriser explicitement le téléchargement du générateur React depuis npm."
+            Description = "Autoriser explicitement les accès réseau déclarés par le plan."
         };
         var yesOption = new Option<bool>("--yes")
         {

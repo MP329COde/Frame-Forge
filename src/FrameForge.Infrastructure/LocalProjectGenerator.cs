@@ -56,7 +56,7 @@ public sealed class LocalProjectGenerator
         if (plan.RequiresNetwork && !allowNetwork)
         {
             throw new InvalidOperationException(
-                "Cette recette télécharge un outil depuis Internet ; passez --allow-network après avoir vérifié le plan.");
+                "Cette recette nécessite un accès réseau ; passez --allow-network après avoir vérifié le plan.");
         }
 
         var parentDirectory = Path.GetDirectoryName(plan.TargetPath);
@@ -92,6 +92,19 @@ public sealed class LocalProjectGenerator
             }
 
             var (standardOutput, standardError) = await RunTemplateAsync(plan, progress, cancellationToken);
+            foreach (var packageStep in plan.RecipeSteps.OfType<AddPackageReferenceRecipeStep>())
+            {
+                var command = RecipePackageManagerCommandBuilder.Build(packageStep, plan.ProjectName);
+                var packageOutput = await RunPackageManagerAsync(
+                    command,
+                    plan.StagingPath,
+                    packageStep.Manager == RecipePackageManager.Npm,
+                    progress,
+                    cancellationToken);
+                standardOutput += packageOutput.StandardOutput;
+                standardError += packageOutput.StandardError;
+            }
+
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
             {
                 File.Delete(Path.Combine(plan.StagingPath, "global.json"));
@@ -238,6 +251,91 @@ public sealed class LocalProjectGenerator
         {
             throw new ProjectGenerationException(
                 $"La commande {plan.Executable} a échoué avec le code {process.ExitCode}.",
+                process.ExitCode,
+                standardOutput,
+                standardError);
+        }
+
+        return (standardOutput, standardError);
+    }
+
+    private static async Task<(string StandardOutput, string StandardError)> RunPackageManagerAsync(
+        RecipePackageManagerCommand command,
+        string workingDirectory,
+        bool requiresNetwork,
+        IProgress<ProjectGenerationOutput>? progress,
+        CancellationToken cancellationToken)
+    {
+        var resolvedCommand = ProcessCommandResolver.Resolve(command.Executable, command.Arguments);
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = resolvedCommand.Executable,
+            WorkingDirectory = workingDirectory,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        foreach (var argument in resolvedCommand.Arguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        using var process = new Process { StartInfo = startInfo };
+        if (!process.Start())
+        {
+            throw new ProjectGenerationException(
+                $"Le gestionnaire {command.Executable} n'a pas pu démarrer.",
+                null,
+                "",
+                "");
+        }
+
+        var standardOutputTask = ReadProcessOutputAsync(
+            process.StandardOutput,
+            ProjectGenerationOutputStream.StandardOutput,
+            progress);
+        var standardErrorTask = ReadProcessOutputAsync(
+            process.StandardError,
+            ProjectGenerationOutputStream.StandardError,
+            progress);
+        using var timeoutSource = new CancellationTokenSource(
+            requiresNetwork ? NetworkProcessTimeout : LocalProcessTimeout);
+        using var linkedSource = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            timeoutSource.Token);
+
+        try
+        {
+            await process.WaitForExitAsync(linkedSource.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            await process.WaitForExitAsync(CancellationToken.None);
+            await Task.WhenAll(standardOutputTask, standardErrorTask);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+
+            throw new ProjectGenerationException(
+                $"Le gestionnaire {command.Executable} a dépassé le délai autorisé.",
+                null,
+                "",
+                "");
+        }
+
+        var standardOutput = await standardOutputTask;
+        var standardError = await standardErrorTask;
+        if (process.ExitCode != 0)
+        {
+            throw new ProjectGenerationException(
+                $"Le gestionnaire {command.Executable} a échoué avec le code {process.ExitCode}.",
                 process.ExitCode,
                 standardOutput,
                 standardError);
