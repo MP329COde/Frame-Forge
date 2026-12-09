@@ -44,6 +44,48 @@
         </StackPanel>
       </Border>
 
+      <UniformGrid Columns="3">
+        <Border Classes="card" Margin="0,0,8,0"
+                IsVisible="{Binding HasSelectedFrameworkUseCases}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Idéal pour" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding SelectedFrameworkUseCases}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="4,0"
+                IsVisible="{Binding HasSelectedFrameworkStrengths}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Points forts" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding SelectedFrameworkStrengths}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="8,0,0,0"
+                IsVisible="{Binding HasSelectedFrameworkLimitations}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="À savoir" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding SelectedFrameworkLimitations}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
       <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
         <StackPanel Spacing="16">
           <Border Classes="card">

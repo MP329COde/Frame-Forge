@@ -752,6 +752,10 @@ public sealed class MainWindowViewModelTests
         viewModel.OpenFrameworkDetailsCommand.Execute(react);
         Assert.True(viewModel.IsDetailPage);
         Assert.Equal("React", viewModel.FrameworkDetailScreen.SelectedFrameworkName);
+        Assert.Equal(["Applications web interactives"], viewModel.FrameworkDetailScreen.SelectedFrameworkUseCases);
+        Assert.Equal(["Interface déclarative"], viewModel.FrameworkDetailScreen.SelectedFrameworkStrengths);
+        Assert.Equal(["Nécessite une chaîne JavaScript"], viewModel.FrameworkDetailScreen.SelectedFrameworkLimitations);
+        Assert.True(viewModel.FrameworkDetailScreen.HasSelectedFrameworkUseCases);
     }
 
     [Fact]

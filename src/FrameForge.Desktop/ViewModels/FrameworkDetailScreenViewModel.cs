@@ -17,6 +17,21 @@ public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : 
 
     public string SelectedFrameworkDescription => Shell.SelectedFramework?.Framework.Description ?? string.Empty;
 
+    public IReadOnlyList<string> SelectedFrameworkUseCases =>
+        Shell.SelectedFramework?.Framework.UseCases ?? Array.Empty<string>();
+
+    public IReadOnlyList<string> SelectedFrameworkStrengths =>
+        Shell.SelectedFramework?.Framework.Strengths ?? Array.Empty<string>();
+
+    public IReadOnlyList<string> SelectedFrameworkLimitations =>
+        Shell.SelectedFramework?.Framework.Limitations ?? Array.Empty<string>();
+
+    public bool HasSelectedFrameworkUseCases => SelectedFrameworkUseCases.Count > 0;
+
+    public bool HasSelectedFrameworkStrengths => SelectedFrameworkStrengths.Count > 0;
+
+    public bool HasSelectedFrameworkLimitations => SelectedFrameworkLimitations.Count > 0;
+
     public string SelectedFrameworkSupportLabel => Shell.SelectedFramework?.SupportLabel ?? string.Empty;
 
     public string SelectedFrameworkSupportDescription => Shell.SelectedFramework?.SupportDescription ?? string.Empty;
@@ -31,6 +46,12 @@ public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : 
             OnPropertyChanged(nameof(SelectedFrameworkName));
             OnPropertyChanged(nameof(SelectedFrameworkCategory));
             OnPropertyChanged(nameof(SelectedFrameworkDescription));
+            OnPropertyChanged(nameof(SelectedFrameworkUseCases));
+            OnPropertyChanged(nameof(SelectedFrameworkStrengths));
+            OnPropertyChanged(nameof(SelectedFrameworkLimitations));
+            OnPropertyChanged(nameof(HasSelectedFrameworkUseCases));
+            OnPropertyChanged(nameof(HasSelectedFrameworkStrengths));
+            OnPropertyChanged(nameof(HasSelectedFrameworkLimitations));
             OnPropertyChanged(nameof(SelectedFrameworkSupportLabel));
             OnPropertyChanged(nameof(SelectedFrameworkSupportDescription));
             OnPropertyChanged(nameof(SelectedFrameworkCreationCommand));
