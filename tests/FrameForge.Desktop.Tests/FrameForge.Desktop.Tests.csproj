@@ -28,8 +28,14 @@
     <Content Include="../../design/FrameForgeMark.svg"
              Link="brand-assets/FrameForgeMark.svg"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../design/FrameForgeAppIcon.png"
+             Link="brand-assets/FrameForgeAppIcon.png"
+             CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../src/FrameForge.Desktop/MainWindow.axaml"
              Link="brand-assets/MainWindow.axaml"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/FrameForge.Desktop/MainWindow.axaml.cs"
+             Link="brand-assets/MainWindow.axaml.cs"
              CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../src/FrameForge.Desktop/Views/*.axaml"
              Link="brand-assets/views/%(Filename)%(Extension)"

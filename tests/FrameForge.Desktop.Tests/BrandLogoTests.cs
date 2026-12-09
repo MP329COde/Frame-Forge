@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Xml.Linq;
 
 namespace FrameForge.Desktop.Tests;
@@ -30,6 +31,19 @@ public sealed class BrandLogoTests
         Assert.Contains("Path=\"{DynamicResource FrameForgeLogoPath}\"", window, StringComparison.Ordinal);
         Assert.Contains("/Assets/FrameForgeLogoDark.svg", theme, StringComparison.Ordinal);
         Assert.Contains("/Assets/FrameForgeLogoLight.svg", theme, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MainWindowLoadsAnAppIconRenderedFromTheBrandMark()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "brand-assets", "FrameForgeAppIcon.png");
+        var bytes = File.ReadAllBytes(path);
+        var mainWindow = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "brand-assets", "MainWindow.axaml.cs"));
+
+        Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, bytes[..8]);
+        Assert.Equal(256, BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16, 4)));
+        Assert.Equal(256, BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20, 4)));
+        Assert.Contains("Assets/FrameForgeAppIcon.png", mainWindow, StringComparison.Ordinal);
     }
 
     [Fact]

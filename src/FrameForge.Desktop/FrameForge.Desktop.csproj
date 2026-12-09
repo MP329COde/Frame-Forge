@@ -29,5 +29,6 @@
     <AvaloniaResource Include="../../design/FrameForgeLogoDark.svg" Link="Assets/FrameForgeLogoDark.svg" />
     <AvaloniaResource Include="../../design/FrameForgeLogoLight.svg" Link="Assets/FrameForgeLogoLight.svg" />
     <AvaloniaResource Include="../../design/FrameForgeMark.svg" Link="Assets/FrameForgeMark.svg" />
+    <AvaloniaResource Include="../../design/FrameForgeAppIcon.png" Link="Assets/FrameForgeAppIcon.png" />
   </ItemGroup>
 </Project>

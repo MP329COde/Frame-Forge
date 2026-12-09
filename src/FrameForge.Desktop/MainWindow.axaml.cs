@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using FrameForge.Desktop.Design;
@@ -18,6 +19,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        using var iconStream = AssetLoader.Open(
+            new Uri("avares://FrameForge.Desktop/Assets/FrameForgeAppIcon.png"));
+        Icon = new WindowIcon(iconStream);
         AddHandler(KeyDownEvent, HandleWindowKeyDown, RoutingStrategies.Tunnel);
         AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Tunnel);
     }
