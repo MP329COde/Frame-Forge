@@ -49,6 +49,25 @@ public sealed class ProcessCommandResolverTests
     }
 
     [Theory]
+    [InlineData("store", "--label=FrameForge", "service", "com.frameforge.secrets", "account", "database-password")]
+    [InlineData("lookup", "service", "com.frameforge.secrets", "account", "database-password")]
+    [InlineData("clear", "service", "com.frameforge.secrets", "account", "database-password")]
+    public void AllowsOnlyDeclaredSecretToolVectors(params string[] arguments)
+    {
+        var command = ProcessCommandResolver.Resolve("secret-tool", arguments);
+
+        Assert.Equal("secret-tool", command.Executable);
+        Assert.Equal(arguments, command.Arguments);
+    }
+
+    [Fact]
+    public void RejectsUnrecognizedSecretToolOperations()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ProcessCommandResolver.Resolve("secret-tool", ["lookup", "--all"]));
+    }
+
+    [Theory]
     [InlineData("bash", "-c")]
     [InlineData("node", "-e")]
     [InlineData("dotnet", "exec")]

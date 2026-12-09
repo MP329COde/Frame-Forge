@@ -86,6 +86,7 @@ public static class ProcessCommandResolver
             "git" => arguments.SequenceEqual(["--version"])
                 || arguments.SequenceEqual(["init"]),
             "node" => arguments.SequenceEqual(["--version"]),
+            "secret-tool" => IsAllowedSecretToolCommand(arguments),
             _ => false
         };
         if (!allowed)
@@ -208,6 +209,37 @@ public static class ProcessCommandResolver
 
         return false;
     }
+
+    private static bool IsAllowedSecretToolCommand(IReadOnlyList<string> arguments)
+    {
+        if (arguments.SequenceEqual(["--version"]))
+        {
+            return true;
+        }
+
+        if (arguments.Count == 6
+            && arguments[0] == "store"
+            && arguments[1] == "--label=FrameForge"
+            && arguments[2] == "service"
+            && arguments[3] == "com.frameforge.secrets"
+            && arguments[4] == "account"
+            && IsValidSecretKey(arguments[5]))
+        {
+            return true;
+        }
+
+        return arguments.Count == 5
+            && arguments[0] is "lookup" or "clear"
+            && arguments[1] == "service"
+            && arguments[2] == "com.frameforge.secrets"
+            && arguments[3] == "account"
+            && IsValidSecretKey(arguments[4]);
+    }
+
+    private static bool IsValidSecretKey(string value) =>
+        value.Length is > 0 and <= 240
+        && value.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-');
 
     private static bool IsValidProjectName(string value) =>
         value.Length is > 0 and <= 64

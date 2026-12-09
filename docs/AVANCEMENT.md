@@ -30,6 +30,7 @@ Mis à jour le 9 décembre 2026.
 - SEC-03 est livré : les valeurs déclarées secrètes sont retirées des lignes capturées avant leur diffusion en progression, leur conservation dans les exceptions/résultats ou leur affichage dans le CLI et le desktop ; les secrets multilignes sont masqués segment par segment. Le manifeste exclut déjà ces valeurs.
 - SEC-04 : contrat `ISecretStore` et backend Windows Credential Manager ajoutés, avec validation des clés, limite de taille native, encodage UTF-8 strict et effacement des buffers gérés. Les tests utilisent un adaptateur mémoire ; l’interop réelle n’a pas été exécutée sous Windows et SEC-04 reste bloqué jusqu’à cette validation.
 - SEC-05 : backend macOS Keychain ajouté via les API Security.framework, avec lecture, création, mise à jour et suppression ; les tests vérifient le contrat sur un adaptateur mémoire. Aucun accès au trousseau utilisateur n’a été effectué ; l’interop native reste non vérifiée et SEC-05 est bloqué en attente d’un test isolé.
+- SEC-06 : backend Linux ajouté via `secret-tool`, avec vecteurs d’arguments restreints, secret transmis sur stdin et sortie base64 décodée en mémoire ; toute indisponibilité produit un avertissement explicite sans stockage de repli. Les tests emploient un faux transport ; l’exécution Linux réelle n’a pas été vérifiée et SEC-06 reste bloqué.
 
 ## Environnement et décisions
 
@@ -45,7 +46,7 @@ Mis à jour le 9 décembre 2026.
 
 - `dotnet --list-sdks` : .NET 10.0.404 et 11.0.100 détectés sur macOS arm64.
 - `dotnet restore FrameForge.sln` : réussi.
-- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 204 tests (91 Core, 33 infrastructure, 67 desktop, 5 site, 8 serveur).
+- `dotnet test FrameForge.sln --no-build --no-restore --verbosity minimal` : réussi, 213 tests (91 Core, 42 infrastructure, 67 desktop, 5 site, 8 serveur).
 - `python3 -m json.tool catalog/schema/recipe.schema.json` et les trois fichiers `catalog/recipes/*.json` : syntaxe JSON valide ; les recettes chargées passent les validations du schéma strict.
 - `python3 -m json.tool catalog/schema/module.schema.json` : schéma de module JSON syntaxiquement valide.
 - `dotnet format FrameForge.sln --verify-no-changes --no-restore --verbosity minimal` : réussi.
@@ -77,4 +78,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par SEC-06 ; SEC-04 attend une validation Windows native, SEC-05 un test Keychain isolé, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par SEC-07 ; SEC-04 attend une validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, et BUG-01 une exécution réelle sur Windows.
