@@ -194,7 +194,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **PRJ-03** Onglet Scripts : lancer, arrêter, sortie en direct.
 - [x] **PRJ-04** Onglet Environnement : fichier `.env`, secrets masqués.
 - [x] **PRJ-05** Onglet Git : branche, état, derniers commits.
-- [ ] **PRJ-06** Ouvrir dans l'éditeur choisi.
+- [x] **PRJ-06** Ouvrir dans l'éditeur choisi.
 - [ ] **PRJ-07** Accès aux dépendances du projet.
 
 ### Dépendances

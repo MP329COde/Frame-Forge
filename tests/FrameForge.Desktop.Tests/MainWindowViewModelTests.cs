@@ -12,6 +12,20 @@ namespace FrameForge.Desktop.Tests;
 public sealed class MainWindowViewModelTests
 {
     [Fact]
+    public void EditorActionReportsInvalidSelectionWithoutLaunching()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.ProjectsScreen.SelectedProject = new RecentProject(
+            "Projet", "test", Environment.CurrentDirectory, DateTimeOffset.UtcNow);
+        viewModel.ProjectsScreen.SelectedEditor = new ProjectEditor("unsupported", "Inconnu");
+
+        viewModel.ProjectsScreen.OpenInEditorCommand.Execute(null);
+
+        Assert.Contains("Sélectionnez", viewModel.ProjectsScreen.EditorStatus, StringComparison.Ordinal);
+        Assert.Equal(ToastSeverity.Error, viewModel.ToastSeverity);
+    }
+
+    [Fact]
     public void ProjectSelectionUpdatesEnvironmentWithoutKeepingPreviousKeys()
     {
         var directory = Path.Combine(Environment.CurrentDirectory, $"env-selection-{Guid.NewGuid():N}");

@@ -154,8 +154,8 @@ public sealed partial class ProjectScriptsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanStop))]
     private void Stop()
     {
-        cancellation?.Cancel();
         Status = "Arrêt en cours…";
+        cancellation?.Cancel();
         NotifyCommands();
     }
 

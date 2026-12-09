@@ -53,6 +53,15 @@
                 <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
                 <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
                 <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
+                <TextBlock Text="Ouvrir dans un éditeur" FontWeight="SemiBold"/>
+                <ComboBox ItemsSource="{Binding AvailableEditors}" SelectedItem="{Binding SelectedEditor}"
+                          PlaceholderText="Choisir un éditeur" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="Éditeur du projet"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Command="{Binding OpenInEditorCommand}">Ouvrir dans l’éditeur</Button>
+                  <Button Classes="nav" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
+                </StackPanel>
+                <TextBlock Text="{Binding EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
                 <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
                   Réutiliser la configuration
                 </Button>

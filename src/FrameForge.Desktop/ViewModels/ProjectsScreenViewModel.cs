@@ -16,6 +16,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     private const long MaximumManifestSize = 65_536;
 
     private readonly IProjectHistoryStore? projectHistoryStore;
+    private readonly LocalProjectEditorLauncher editorLauncher;
     private IReadOnlyList<RecentProject>? legacyProjects;
 
     [ObservableProperty]
@@ -30,14 +31,23 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string? projectHistoryError;
 
+    [ObservableProperty]
+    private ProjectEditor? selectedEditor;
+
+    [ObservableProperty]
+    private string editorStatus = string.Empty;
+
     public ProjectsScreenViewModel(
         MainWindowViewModel shell,
         IProjectHistoryStore? projectHistoryStore,
-        IReadOnlyList<RecentProject>? legacyProjects)
+        IReadOnlyList<RecentProject>? legacyProjects,
+        LocalProjectEditorLauncher? editorLauncher = null)
         : base(shell)
     {
         this.projectHistoryStore = projectHistoryStore;
         this.legacyProjects = legacyProjects;
+        this.editorLauncher = editorLauncher ?? new LocalProjectEditorLauncher();
+        RefreshEditors();
     }
 
     public override bool IsActive => Shell.IsProjectsPage;
@@ -47,6 +57,8 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
     public ObservableCollection<RecentProject> FilteredProjects { get; } = new();
 
     public ObservableCollection<string> ProjectTemplateFilters { get; } = new([AllProjectTemplates]);
+
+    public ObservableCollection<ProjectEditor> AvailableEditors { get; } = new();
 
     public ProjectScriptsViewModel Scripts { get; } = new();
 
@@ -110,6 +122,31 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     [RelayCommand]
     private Task RefreshProjectHistoryAsync() => LoadProjectHistoryAsync();
+
+    [RelayCommand]
+    private void RefreshEditors()
+    {
+        var selectedId = SelectedEditor?.Id;
+        AvailableEditors.Clear();
+        foreach (var editor in editorLauncher.GetAvailableEditors())
+        {
+            AvailableEditors.Add(editor);
+        }
+
+        SelectedEditor = AvailableEditors.FirstOrDefault(editor => editor.Id == selectedId);
+        EditorStatus = AvailableEditors.Count == 0
+            ? "Aucun éditeur pris en charge n’a été trouvé. Installez Visual Studio Code ou VSCodium dans un emplacement reconnu, puis actualisez."
+            : "Choisissez un éditeur pour ouvrir le projet.";
+    }
+
+    [RelayCommand]
+    private void OpenInEditor()
+    {
+        var result = editorLauncher.Open(SelectedEditor?.Id, SelectedProject?.ProjectPath);
+        EditorStatus = result.Message;
+        Shell.StatusText = result.Message;
+        Shell.ShowToast(result.Message, result.Succeeded ? ToastSeverity.Success : ToastSeverity.Error);
+    }
 
     [RelayCommand(CanExecute = nameof(CanAddExistingFolder))]
     private async Task AddExistingFolderAsync()
