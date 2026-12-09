@@ -169,7 +169,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **VIEW-01** Filtres catégories et langages sous forme d'étiquettes actives, et pagination avec boutons de page numérotés.
 - [x] **VIEW-02** Monogramme identifiable et couleur d'accent déterministe par framework ; action « Aperçu » sur les cartes.
 - [x] **VIEW-04** Fiche : sections « Idéal pour », « Points forts » et « À savoir » alimentées par les métadonnées disponibles ; les sections absentes sont masquées.
-- [ ] **VIEW-05** Fiche : distinguer commande FrameForge et commande officielle, toutes deux copiables.
+- [x] **VIEW-05** Fiche : commandes FrameForge et officielle distinguées, affichées et copiables séparément.
 - [ ] **VIEW-06** Fiche : structure réellement générée, issue de la recette.
 - [ ] **VIEW-07** Fiche : prérequis avec état détecté sur la machine.
 - [ ] **VIEW-08** Fiche : choix de version limité aux versions déclarées par la recette.

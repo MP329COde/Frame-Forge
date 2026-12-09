@@ -759,6 +759,37 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task FrameworkDetailsExposeAndCopyOfficialAndFrameForgeCommands()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.NavigateToCatalogCommand.Execute(null);
+        var react = viewModel.CatalogScreen.FilteredFrameworks
+            .Single(framework => framework.Framework.Id == "react");
+        viewModel.OpenFrameworkDetailsCommand.Execute(react);
+
+        Assert.Equal("npm create vite", viewModel.FrameworkDetailScreen.SelectedFrameworkCreationCommand);
+        Assert.Equal(
+            "frameforge new MonProjet --template react --dir .",
+            viewModel.FrameworkDetailScreen.SelectedFrameworkFrameForgeCommand);
+        Assert.True(viewModel.FrameworkDetailScreen.HasSelectedFrameworkFrameForgeCommand);
+
+        var copiedCommands = new List<string>();
+        viewModel.ClipboardCopyRequested += text =>
+        {
+            copiedCommands.Add(text);
+            return Task.FromResult(ClipboardCopyResult.Success);
+        };
+        await viewModel.CopyTextCommand.ExecuteAsync(
+            viewModel.FrameworkDetailScreen.SelectedFrameworkCreationCommand);
+        await viewModel.CopyTextCommand.ExecuteAsync(
+            viewModel.FrameworkDetailScreen.SelectedFrameworkFrameForgeCommand);
+
+        Assert.Equal(
+            ["npm create vite", "frameforge new MonProjet --template react --dir ."],
+            copiedCommands);
+    }
+
+    [Fact]
     public async Task FrameworkPreviewPanelIsSharedByCatalogAndDescriptionAndShowsCatalogMetadata()
     {
         var viewModel = CreateViewModel();

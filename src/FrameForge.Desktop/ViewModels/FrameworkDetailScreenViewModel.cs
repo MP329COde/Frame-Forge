@@ -38,6 +38,13 @@ public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : 
 
     public string SelectedFrameworkCreationCommand => Shell.SelectedFramework?.Framework.CreationCommand ?? string.Empty;
 
+    public bool HasSelectedFrameworkFrameForgeCommand => Shell.SelectedFramework?.CanCreate ?? false;
+
+    public string SelectedFrameworkFrameForgeCommand =>
+        Shell.SelectedFramework is { CanCreate: true } framework
+            ? $"frameforge new MonProjet --template {framework.Framework.Id} --dir ."
+            : string.Empty;
+
     protected override void OnShellPropertyChanged(PropertyChangedEventArgs eventArgs)
     {
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.SelectedFramework))
@@ -55,6 +62,8 @@ public sealed class FrameworkDetailScreenViewModel(MainWindowViewModel shell) : 
             OnPropertyChanged(nameof(SelectedFrameworkSupportLabel));
             OnPropertyChanged(nameof(SelectedFrameworkSupportDescription));
             OnPropertyChanged(nameof(SelectedFrameworkCreationCommand));
+            OnPropertyChanged(nameof(HasSelectedFrameworkFrameForgeCommand));
+            OnPropertyChanged(nameof(SelectedFrameworkFrameForgeCommand));
         }
     }
 }
