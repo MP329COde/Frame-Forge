@@ -31,6 +31,7 @@ Mis à jour le 9 décembre 2026.
 - SEC-04 : contrat `ISecretStore` et backend Windows Credential Manager ajoutés, avec validation des clés, limite de taille native, encodage UTF-8 strict et effacement des buffers gérés. Les tests utilisent un adaptateur mémoire ; l’interop réelle n’a pas été exécutée sous Windows et SEC-04 reste bloqué jusqu’à cette validation.
 - SEC-05 : backend macOS Keychain ajouté via les API Security.framework, avec lecture, création, mise à jour et suppression ; les tests vérifient le contrat sur un adaptateur mémoire. Aucun accès au trousseau utilisateur n’a été effectué ; l’interop native reste non vérifiée et SEC-05 est bloqué en attente d’un test isolé.
 - SEC-06 : backend Linux ajouté via `secret-tool`, avec vecteurs d’arguments restreints, secret transmis sur stdin et sortie base64 décodée en mémoire ; toute indisponibilité produit un avertissement explicite sans stockage de repli. Les tests emploient un faux transport ; l’exécution Linux réelle n’a pas été vérifiée et SEC-06 reste bloqué.
+- SEC-07 reste bloqué : le schéma actuel décrit les chemins des gabarits comme ressources intégrées, mais ne spécifie ni leur téléchargement/intégrité ni une origine de confiance pour une recette distante. Sans ce contrat, la confirmation ne pourrait pas présenter un plan complet vérifiable.
 
 ## Environnement et décisions
 
@@ -78,4 +79,4 @@ Mis à jour le 9 décembre 2026.
 
 ## Prochaine tâche
 
-Consulter le [plan détaillé](PLAN.md) : reprendre par SEC-07 ; SEC-04 attend une validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, et BUG-01 une exécution réelle sur Windows.
+Consulter le [plan détaillé](PLAN.md) : reprendre par SEC-08 ; SEC-04 attend une validation Windows native, SEC-05 un test Keychain isolé, SEC-06 une exécution Linux réelle, SEC-07 le contrat de recette distante, et BUG-01 une exécution réelle sur Windows.

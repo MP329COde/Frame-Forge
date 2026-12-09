@@ -68,7 +68,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [ ] **SEC-04** Stockage des secrets : Windows Credential Manager. **BLOQUÉ :** valider l’interop native sur Windows ; le poste courant est macOS.
 - [ ] **SEC-05** Stockage des secrets : macOS Keychain. **BLOQUÉ :** test natif isolé non exécuté, car il modifierait le trousseau utilisateur ; tests d’adaptateur uniquement.
 - [ ] **SEC-06** Stockage des secrets : Linux Secret Service, avec avertissement s'il est indisponible. **BLOQUÉ :** exécution réelle de `secret-tool` non vérifiée faute d’environnement Linux.
-- [ ] **SEC-07** Recettes distantes : plan complet, confirmation, nouvelle confirmation si l'empreinte change.
+- [ ] **SEC-07** Recettes distantes : plan complet, confirmation, nouvelle confirmation si l'empreinte change. **BLOQUÉ :** le schéma ne définit ni transport/intégrité des gabarits distants ni origine de confiance ; l’exécution sans ce contrat ne peut pas produire un plan complet sûr.
 - [ ] **SEC-08** Tests hostiles : traversées, liens symboliques, arguments, journaux, recettes malveillantes.
 
 ## P0 — Modules à fournir
