@@ -452,12 +452,17 @@ public sealed class MainWindowViewModelTests
     {
         var viewModel = CreateViewModel();
 
-        viewModel.CatalogScreen.SelectedCategory = "Web";
+        viewModel.CatalogScreen.CategoryFilters.Single(filter => filter.Label == "Web")
+            .SelectCommand.Execute(null);
 
+        Assert.Equal("Web", viewModel.CatalogScreen.SelectedCategory);
+        Assert.True(viewModel.CatalogScreen.CategoryFilters.Single(filter => filter.Label == "Web").IsSelected);
         Assert.Equal("React", Assert.Single(viewModel.CatalogScreen.FilteredFrameworks).Framework.Name);
 
-        viewModel.CatalogScreen.SelectedLanguage = "C#";
+        viewModel.CatalogScreen.LanguageFilters.Single(filter => filter.Label == "C#")
+            .SelectCommand.Execute(null);
 
+        Assert.True(viewModel.CatalogScreen.LanguageFilters.Single(filter => filter.Label == "C#").IsSelected);
         Assert.Empty(viewModel.CatalogScreen.FilteredFrameworks);
         Assert.True(viewModel.CatalogScreen.HasNoSearchResults);
 
@@ -549,6 +554,11 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(count, viewModel.CatalogScreen.CatalogResultCount);
         Assert.Equal(count, viewModel.CatalogScreen.FilteredFrameworks.Count);
         Assert.Equal(pages, viewModel.CatalogScreen.CatalogPageCount);
+        Assert.Equal(Enumerable.Range(1, pages), viewModel.CatalogScreen.CatalogPages.Select(page => page.PageNumber));
+        if (pages > 0)
+        {
+            Assert.True(viewModel.CatalogScreen.CatalogPages[0].IsCurrent);
+        }
         Assert.Equal(Math.Min(12, count), viewModel.CatalogScreen.PagedFrameworks.Count);
         var seenIds = viewModel.CatalogScreen.PagedFrameworks.Select(card => card.Framework.Id).ToList();
         Assert.False(viewModel.CatalogScreen.PreviousCatalogPageCommand.CanExecute(null));
@@ -572,7 +582,14 @@ public sealed class MainWindowViewModelTests
         {
             viewModel.CatalogScreen.PreviousCatalogPageCommand.Execute(null);
             Assert.Equal(pages - 1, viewModel.CatalogScreen.CatalogPageNumber);
+            Assert.Equal(
+                pages - 1,
+                viewModel.CatalogScreen.CatalogPages.Single(page => page.IsCurrent).PageNumber);
+            Assert.False(viewModel.CatalogScreen.CatalogPages.Single(page => page.PageNumber == pages).IsCurrent);
             Assert.Equal(12, viewModel.CatalogScreen.PagedFrameworks.Count);
+            viewModel.CatalogScreen.GoToCatalogPageCommand.Execute(viewModel.CatalogScreen.CatalogPages[^1]);
+            Assert.Equal(pages, viewModel.CatalogScreen.CatalogPageNumber);
+            Assert.Equal(lastPageSize, viewModel.CatalogScreen.PagedFrameworks.Count);
         }
     }
 

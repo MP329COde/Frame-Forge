@@ -166,7 +166,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DSC-05** « Générer ce projet » ouvre l'assistant avec le framework retenu, les modules explicitement demandés et la description originale ; nom et destination restent à compléter.
 
 ### Catalogue, fiche et comparaison
-- [ ] **VIEW-01** Filtres catégories et langages en étiquettes ; pagination numérotée.
+- [x] **VIEW-01** Filtres catégories et langages sous forme d'étiquettes actives, et pagination avec boutons de page numérotés.
 - [ ] **VIEW-02** Pictogramme et couleur par framework ; action « Aperçu » sur les cartes.
 - [ ] **VIEW-03** Tri « Populaires » : seulement avec une source de données réelle, sinon supprimer la tâche.
 - [ ] **VIEW-04** Fiche : « Idéal pour », points forts, « À savoir ».

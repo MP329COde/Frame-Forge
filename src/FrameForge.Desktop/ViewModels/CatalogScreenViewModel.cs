@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FrameForge.Core;
@@ -47,6 +48,12 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(language => language, StringComparer.CurrentCultureIgnoreCase)
             .ToArray() ?? Array.Empty<string>()).ToArray());
+        CategoryFilters = new ObservableCollection<CatalogFilterOptionViewModel>(
+            CategoryOptions.Select(category =>
+                new CatalogFilterOptionViewModel(category, () => SelectedCategory = category, category == SelectedCategory)));
+        LanguageFilters = new ObservableCollection<CatalogFilterOptionViewModel>(
+            LanguageOptions.Select(language =>
+                new CatalogFilterOptionViewModel(language, () => SelectedLanguage = language, language == SelectedLanguage)));
     }
 
     public override bool IsActive => Shell.IsCatalogPage;
@@ -58,6 +65,10 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
     public IReadOnlyList<string> CategoryOptions { get; }
 
     public IReadOnlyList<string> LanguageOptions { get; }
+
+    public ObservableCollection<CatalogFilterOptionViewModel> CategoryFilters { get; }
+
+    public ObservableCollection<CatalogFilterOptionViewModel> LanguageFilters { get; }
 
     public string? CatalogError => Shell.CatalogError;
 
@@ -75,6 +86,14 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
     public int CatalogPageNumber => pageNumber;
 
     public int CatalogPageCount => (CatalogResultCount + PageSize - 1) / PageSize;
+
+    public IReadOnlyList<CatalogPageButtonViewModel> CatalogPages =>
+        Enumerable.Range(1, CatalogPageCount)
+            .Select(number => new CatalogPageButtonViewModel(
+                number,
+                number == CatalogPageNumber,
+                GoToCatalogPageCommand))
+            .ToArray();
 
     public string CatalogPageStatus => CatalogPageCount == 0
         ? "0 résultat · Page 0 / 0"
@@ -134,6 +153,18 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         RefreshCatalogPage();
     }
 
+    [RelayCommand]
+    private void GoToCatalogPage(CatalogPageButtonViewModel? page)
+    {
+        if (page is null || page.PageNumber < 1 || page.PageNumber > CatalogPageCount)
+        {
+            return;
+        }
+
+        pageNumber = page.PageNumber;
+        RefreshCatalogPage();
+    }
+
     public void RefreshFrameworks(bool resetPage = false)
     {
         FilteredFrameworks.Clear();
@@ -168,9 +199,17 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
     partial void OnSearchQueryChanged(string value) => RefreshFrameworks(resetPage: true);
 
-    partial void OnSelectedCategoryChanged(string value) => RefreshFrameworks(resetPage: true);
+    partial void OnSelectedCategoryChanged(string value)
+    {
+        UpdateFilterSelection(CategoryFilters, value);
+        RefreshFrameworks(resetPage: true);
+    }
 
-    partial void OnSelectedLanguageChanged(string value) => RefreshFrameworks(resetPage: true);
+    partial void OnSelectedLanguageChanged(string value)
+    {
+        UpdateFilterSelection(LanguageFilters, value);
+        RefreshFrameworks(resetPage: true);
+    }
 
     partial void OnShowFavoritesOnlyChanged(bool value) => RefreshFrameworks(resetPage: true);
 
@@ -205,7 +244,44 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
         OnPropertyChanged(nameof(CatalogPageNumber));
         OnPropertyChanged(nameof(CatalogPageStatus));
+        OnPropertyChanged(nameof(CatalogPages));
         PreviousCatalogPageCommand.NotifyCanExecuteChanged();
         NextCatalogPageCommand.NotifyCanExecuteChanged();
     }
+
+    private static void UpdateFilterSelection(
+        IEnumerable<CatalogFilterOptionViewModel> options,
+        string selectedValue)
+    {
+        foreach (var option in options)
+        {
+            option.IsSelected = string.Equals(option.Label, selectedValue, StringComparison.Ordinal);
+        }
+    }
 }
+
+public sealed class CatalogFilterOptionViewModel : ObservableObject
+{
+    private readonly Action select;
+    private bool isSelected;
+
+    public CatalogFilterOptionViewModel(string label, Action select, bool isSelected)
+    {
+        Label = label;
+        this.select = select;
+        this.isSelected = isSelected;
+        SelectCommand = new RelayCommand(this.select);
+    }
+
+    public string Label { get; }
+
+    public bool IsSelected
+    {
+        get => isSelected;
+        set => SetProperty(ref isSelected, value);
+    }
+
+    public ICommand SelectCommand { get; }
+}
+
+public sealed record CatalogPageButtonViewModel(int PageNumber, bool IsCurrent, ICommand Command);

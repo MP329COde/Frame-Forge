@@ -7,16 +7,44 @@
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="12">
       <Border Classes="card" Padding="12">
-        <Grid ColumnDefinitions="220,180,180,Auto,*,Auto" ColumnSpacing="8">
+        <Grid ColumnDefinitions="220,*,Auto,Auto" ColumnSpacing="8">
           <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                    PlaceholderText="Nom, langage, usage…"/>
-          <ComboBox Grid.Column="1" ItemsSource="{Binding CategoryOptions}"
-                    SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
-                    HorizontalAlignment="Stretch"/>
-          <ComboBox Grid.Column="2" ItemsSource="{Binding LanguageOptions}"
-                    SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
-                    HorizontalAlignment="Stretch"/>
-          <Button Grid.Column="3" Classes="nav"
+          <StackPanel Grid.Column="1" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Catégories" Classes="caption muted" VerticalAlignment="Center"/>
+              <ItemsControl ItemsSource="{Binding CategoryFilters}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="4"/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
+                    <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
+                            Padding="8,4" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Langages" Classes="caption muted" VerticalAlignment="Center"/>
+              <ItemsControl ItemsSource="{Binding LanguageFilters}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="4"/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
+                    <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
+                            Padding="8,4" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="nav"
                   Classes.nav-current="{Binding ShowFavoritesOnly}"
                   Command="{Binding ToggleFavoritesOnlyCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -24,7 +52,7 @@
               <TextBlock Text="{Binding FavoriteCount}" Classes="caption"/>
             </StackPanel>
           </Button>
-          <Button Grid.Column="5" Command="{Binding ResetCatalogFiltersCommand}">
+          <Button Grid.Column="3" Command="{Binding ResetCatalogFiltersCommand}">
             Réinitialiser
           </Button>
         </Grid>
@@ -119,6 +147,20 @@
       <StackPanel IsVisible="{Binding HasCatalog}" Orientation="Horizontal"
                   HorizontalAlignment="Center" Spacing="12">
         <Button Command="{Binding PreviousCatalogPageCommand}">Précédent</Button>
+        <ItemsControl ItemsSource="{Binding CatalogPages}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="4"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CatalogPageButtonViewModel">
+              <Button Content="{Binding PageNumber}"
+                      Classes="nav" Classes.nav-current="{Binding IsCurrent}"
+                      Command="{Binding Command}" CommandParameter="{Binding}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <TextBlock Text="{Binding CatalogPageStatus}" VerticalAlignment="Center"/>
         <Button Command="{Binding NextCatalogPageCommand}">Suivant</Button>
       </StackPanel>
