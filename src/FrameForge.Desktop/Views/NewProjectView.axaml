@@ -70,7 +70,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProjectWizardFrameworkOptionViewModel">
-                  <Button Classes="nav" Margin="{StaticResource Space4}"
+                  <Button Classes="secondary" Margin="{StaticResource Space4}"
                           HorizontalContentAlignment="Stretch"
                           Command="{Binding $parent[UserControl].DataContext.SelectFrameworkCommand}"
                           CommandParameter="{Binding}">
@@ -136,7 +136,7 @@
                         IsVisible="{Binding !HasNoAvailableModules}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ProjectWizardModuleOptionViewModel">
-                <Button Classes="nav" Margin="{StaticResource InsetOptionRow}" HorizontalContentAlignment="Stretch"
+                <Button Classes="secondary" Margin="{StaticResource InsetOptionRow}" HorizontalContentAlignment="Stretch"
                         Command="{Binding $parent[UserControl].DataContext.ToggleModuleCommand}"
                         CommandParameter="{Binding}"
                         IsEnabled="{Binding !IsAutomaticallyAdded}">
@@ -194,7 +194,7 @@
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBox Text="{Binding OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="Dossier parent de destination"/>
-            <Button Grid.Column="1" Classes="nav"
+            <Button Grid.Column="1" Classes="secondary"
                     Command="{Binding ChooseOutputDirectoryCommand}"
                     AutomationProperties.Name="Choisir le dossier de sortie">
               Parcourir…
@@ -251,7 +251,7 @@
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande CLI équivalente" Classes="section-title"
                            VerticalAlignment="Center"/>
-                <Button Grid.Column="1" Classes="nav"
+                <Button Grid.Column="1" Classes="secondary"
                         Command="{Binding Shell.CopyTextCommand}"
                         CommandParameter="{Binding EquivalentCliCommand}"
                         AutomationProperties.Name="Copier la commande CLI équivalente">
@@ -266,7 +266,7 @@
                   CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
                   Padding="{StaticResource Space12}">
             <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Gap8}">
-              <Button Classes="nav" HorizontalAlignment="Right"
+              <Button Classes="secondary" HorizontalAlignment="Right"
                       Command="{Binding Shell.CopyTextCommand}"
                       CommandParameter="{Binding PlanPreviewText}"
                       AutomationProperties.Name="Copier le plan de génération">
@@ -312,7 +312,7 @@
                     IsEnabled="{Binding CanGenerateProject}">
               Générer le projet
             </Button>
-            <Button Grid.Column="1" Command="{Binding CancelGenerationCommand}"
+            <Button Classes="secondary" Grid.Column="1" Command="{Binding CancelGenerationCommand}"
                     IsEnabled="{Binding IsGenerating}">
               Annuler
             </Button>
@@ -321,7 +321,7 @@
       </Border>
 
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
-        <Button Grid.Column="1" Classes="nav"
+        <Button Grid.Column="1" Classes="secondary"
                 Command="{Binding GoToPreviousWizardStepCommand}"
                 IsVisible="{Binding CanGoToPreviousWizardStep}"
                 AutomationProperties.Name="Étape précédente">

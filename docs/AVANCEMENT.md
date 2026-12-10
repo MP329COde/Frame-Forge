@@ -269,3 +269,10 @@ Consulter le [plan détaillé](PLAN.md), traiter la première tâche non cochée
 - macOS : un processus lancé depuis le Finder n'a qu'un PATH minimal ; les dossiers Homebrew, Cargo, pnpm, Bun, Deno et Go sont ajoutés à la recherche. Windows : les shims `.cmd` de yarn/pnpm/corepack sont localisés sur le PATH (arguments fixes, sans shell) ; cette résolution est testée par des fichiers factices mais **pas encore exécutée sur un vrai Windows**.
 - Vérifié sur ce Mac : Yarn 4.13.0, pnpm 12.14.0, Corepack 0.36.0, Homebrew 7.0.20, Cargo 1.97.1, Ruby 2.6.10 détectés ; Bun, Deno, winget (Windows seulement), pip, Go, PHP, Composer, Java et Podman absents.
 - Limite : détecter un outil ne l'installe pas ; l'installation de ces gestionnaires reste manuelle.
+
+## Passe visuelle (10 décembre 2026)
+
+- Nouveau style de bouton secondaire conforme au design system (surface relevée, bordure forte, survol orange, état désactivé distinct) appliqué à tous les boutons de contenu, qui ressemblaient à du texte brut. Les filtres du catalogue, les suggestions et les actions des cartes ont maintenant un aspect cliquable.
+- Diagnostic réorganisé en cartes (encart « Tout reste local », Environnement local, Dépendances, Versions publiées) ; « Lancer le diagnostic local » devient l'action principale.
+- Décrire : le bouton « Analyser la description » est dans la carte de saisie, à côté du texte. Projets : état vide en carte.
+- Vérifié par les captures de la suite de tests (rendu Avalonia sur macOS, clair et sombre) ; les 258 tests du bureau passent. Rendu natif Windows/Linux non vérifié visuellement. Les autres écrans n'ont pas encore reçu de retouche individuelle.

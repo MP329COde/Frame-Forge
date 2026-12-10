@@ -7,7 +7,7 @@
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <TextBlock Text="Enregistrez les choix du nouvel assistant et réutilisez-les sans écraser un modèle existant."
                Classes="muted" TextWrapping="Wrap"/>
-    <Button HorizontalAlignment="Left" Click="OnImportClicked" IsEnabled="{Binding HasStore}"
+    <Button Classes="secondary" HorizontalAlignment="Left" Click="OnImportClicked" IsEnabled="{Binding HasStore}"
             AutomationProperties.Name="Importer un modèle depuis un fichier JSON">
       Importer un fichier JSON
     </Button>
@@ -49,34 +49,34 @@
                            Classes="caption muted"/>
               </StackPanel>
               <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
-              <Button
+              <Button Classes="secondary"
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetUpCommand}"
                       CommandParameter="{Binding}"
                       AutomationProperties.Name="Monter le modèle">
                 Monter
               </Button>
-              <Button
+              <Button Classes="secondary"
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetDownCommand}"
                       CommandParameter="{Binding}"
                       AutomationProperties.Name="Descendre le modèle">
                 Descendre
               </Button>
-              <Button
+              <Button Classes="secondary"
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.UsePresetCommand}"
                       CommandParameter="{Binding}">
                 Utiliser
               </Button>
-              <Button
+              <Button Classes="secondary"
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.DuplicatePresetCommand}"
                       CommandParameter="{Binding}">
                 Dupliquer
               </Button>
-              <Button
+              <Button Classes="secondary"
                       Command="{Binding $parent[Window].DataContext.TemplatesScreen.DeletePresetCommand}"
                       CommandParameter="{Binding}">
                 Supprimer
               </Button>
-              <Button Click="OnExportClicked" CommandParameter="{Binding}"
+              <Button Classes="secondary" Click="OnExportClicked" CommandParameter="{Binding}"
                       IsEnabled="{Binding $parent[Window].DataContext.TemplatesScreen.HasStore}"
                       AutomationProperties.Name="Exporter le modèle en JSON">
                 Exporter

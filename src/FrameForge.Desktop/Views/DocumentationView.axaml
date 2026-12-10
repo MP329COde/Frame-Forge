@@ -22,7 +22,7 @@
       <ItemsControl ItemsSource="{Binding SearchResults}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Button Content="{Binding Label}" HorizontalAlignment="Stretch"
+            <Button Classes="secondary" Content="{Binding Label}" HorizontalAlignment="Stretch"
                     Command="{Binding $parent[Window].DataContext.DocumentationScreen.OpenSearchResultCommand}"
                     CommandParameter="{Binding}"/>
           </DataTemplate>
@@ -45,7 +45,7 @@
             <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <Button Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
+        <Button Classes="secondary" Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
           Afficher tout le document
         </Button>
         <TextBlock Text="Texte Markdown en lecture seule" Classes="caption muted"/>

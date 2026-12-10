@@ -7,8 +7,8 @@
     <TextBlock Text="Services du profil local. Seul Mailpit peut être lancé ; ses messages de test sont éphémères et accessibles aux autres utilisateurs locaux."
                Classes="muted" TextWrapping="Wrap"/>
     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-      <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
-      <Button Classes="nav" Command="{Binding CancelCommand}">Annuler</Button>
+      <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
+      <Button Classes="secondary" Command="{Binding CancelCommand}">Annuler</Button>
     </StackPanel>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <ItemsControl ItemsSource="{Binding Services}">
@@ -30,12 +30,12 @@
         <TextBlock Text="Un plan et un consentement réseau seront demandés avant le démarrage. L'arrêt supprime le conteneur, pas les volumes."
                    TextWrapping="Wrap"/>
         <WrapPanel>
-          <Button Command="{Binding StartCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer Mailpit</Button>
-          <Button Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer les services disponibles</Button>
-          <Button Command="{Binding StopCommand}" Margin="{StaticResource SpaceBelow8}">Arrêter Mailpit</Button>
-          <Button Command="{Binding CopyUrlCommand}" Margin="{StaticResource SpaceBelow8}">Copier l’URL</Button>
-          <Button Command="{Binding ReadLogsCommand}" Margin="{StaticResource SpaceBelow8}">Afficher les journaux privés</Button>
-          <Button Command="{Binding ClearLogsCommand}" Margin="{StaticResource SpaceBelow8}">Masquer les journaux</Button>
+          <Button Classes="secondary" Command="{Binding StartCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer Mailpit</Button>
+          <Button Classes="secondary" Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer les services disponibles</Button>
+          <Button Classes="secondary" Command="{Binding StopCommand}" Margin="{StaticResource SpaceBelow8}">Arrêter Mailpit</Button>
+          <Button Classes="secondary" Command="{Binding CopyUrlCommand}" Margin="{StaticResource SpaceBelow8}">Copier l’URL</Button>
+          <Button Classes="secondary" Command="{Binding ReadLogsCommand}" Margin="{StaticResource SpaceBelow8}">Afficher les journaux privés</Button>
+          <Button Classes="secondary" Command="{Binding ClearLogsCommand}" Margin="{StaticResource SpaceBelow8}">Masquer les journaux</Button>
         </WrapPanel>
         <TextBlock IsVisible="{Binding HasLogs}" Text="{Binding Logs}" TextWrapping="Wrap" AutomationProperties.Name="Journaux privés Mailpit"/>
       </StackPanel>

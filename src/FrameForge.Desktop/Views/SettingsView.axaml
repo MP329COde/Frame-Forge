@@ -61,7 +61,7 @@
         <CheckBox Content="Afficher les notifications dans l’application"
                   IsChecked="{Binding Shell.NotificationsEnabled, Mode=TwoWay}"
                   AutomationProperties.Name="Notifications dans l’application"/>
-        <Button Classes="nav" HorizontalAlignment="Left"
+        <Button Classes="secondary" HorizontalAlignment="Left"
                 Command="{Binding ToggleSessionStartupCommand}"
                 IsEnabled="{Binding CanConfigureSessionStartup}">
           Activer ou désactiver le lancement à l’ouverture de session
@@ -86,7 +86,7 @@
         <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}"
                   SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="Éditeur pour Projets"/>
-        <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">
           Actualiser les éditeurs détectés
         </Button>
         <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"
@@ -95,7 +95,7 @@
         <ComboBox ItemsSource="{Binding AvailableTerminals}"
                   SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="Terminal externe pour Projets"/>
-        <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">
           Actualiser les terminaux détectés
         </Button>
         <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"
@@ -117,7 +117,7 @@
         <TextBlock Text="{Binding DependencyWritePolicy}" TextWrapping="Wrap"/>
         <TextBlock Text="Ne transmettez pas de noms ou versions de paquets confidentiels aux sources publiques."
                    Classes="caption muted" TextWrapping="Wrap"/>
-        <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">
           Ouvrir les dépendances
         </Button>
       </StackPanel>
@@ -133,11 +133,11 @@
         <TextBox Text="{Binding InstanceKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’accès"
                  AutomationProperties.Name="Clé d’accès à l’instance"/>
         <WrapPanel>
-          <Button Classes="nav" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
-          <Button Classes="nav" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
-          <Button Classes="nav" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
-          <Button Classes="nav" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
-          <Button Classes="nav" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
+          <Button Classes="secondary" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
+          <Button Classes="secondary" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
+          <Button Classes="secondary" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
+          <Button Classes="secondary" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
+          <Button Classes="secondary" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
         </WrapPanel>
         <TextBlock Text="Opération d’instance en cours…" IsVisible="{Binding IsInstanceBusy}"
                    TextWrapping="Wrap" Classes="caption muted"/>
@@ -153,7 +153,7 @@
         <TextBlock Text="Sécurité" Classes="section-title"/>
         <TextBlock Text="Les confirmations des actions destructives restent obligatoires. Ce réglage ne permet pas de les désactiver."
                    TextWrapping="Wrap"/>
-        <Button Classes="nav" HorizontalAlignment="Left"
+        <Button Classes="secondary" HorizontalAlignment="Left"
                 Command="{Binding ClearActivityJournalCommand}">
           Effacer le journal d’activité…
         </Button>

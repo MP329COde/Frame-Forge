@@ -17,7 +17,7 @@
                MaxWidth="{StaticResource DialogWidth}" VerticalAlignment="Center"/>
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
                 Spacing="{StaticResource Gap8}">
-      <Button x:Name="CancelButton" Classes="nav" IsCancel="True" Click="HandleCancel"
+      <Button x:Name="CancelButton" Classes="secondary" IsCancel="True" Click="HandleCancel"
               AutomationProperties.Name="Annuler">
         Annuler
       </Button>

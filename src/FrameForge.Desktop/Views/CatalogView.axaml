@@ -13,7 +13,7 @@
             <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="Rechercher dans le catalogue"
                      PlaceholderText="Nom, langage, usage…"/>
-            <Button Grid.Column="1" Classes="nav"
+            <Button Grid.Column="1" Classes="secondary"
                     Classes.nav-current="{Binding ShowFavoritesOnly}"
                     Command="{Binding ToggleFavoritesOnlyCommand}">
               <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
@@ -21,7 +21,7 @@
                 <TextBlock Text="{Binding FavoriteCount}" Classes="caption"/>
               </StackPanel>
             </Button>
-            <Button Grid.Column="2" Command="{Binding ResetCatalogFiltersCommand}">
+            <Button Classes="secondary" Grid.Column="2" Command="{Binding ResetCatalogFiltersCommand}">
               Réinitialiser
             </Button>
           </Grid>
@@ -36,7 +36,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
-                  <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
+                  <Button Classes="secondary" Classes.nav-current="{Binding IsSelected}"
                           Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -50,7 +50,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:CatalogFilterOptionViewModel">
-                  <Button Classes="nav" Classes.nav-current="{Binding IsSelected}"
+                  <Button Classes="secondary" Classes.nav-current="{Binding IsSelected}"
                           Padding="{StaticResource InsetCompactButton}" Content="{Binding Label}" Command="{Binding SelectCommand}"/>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -105,7 +105,7 @@
                                TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
                   </StackPanel>
-                <Button Grid.Column="2" Classes="nav" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space4}"
+                <Button Grid.Column="2" Classes="secondary" Width="{StaticResource ControlMedium}" Padding="{StaticResource Space4}"
                           Command="{Binding $parent[Window].DataContext.ToggleFavoriteCommand}"
                           CommandParameter="{Binding}"
                           AutomationProperties.Name="{Binding Framework.Name, StringFormat='Ajouter ou retirer {0} des favoris'}"
@@ -126,17 +126,17 @@
                              Foreground="{DynamicResource InfoBrush}"/>
                 </StackPanel>
                 <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="{StaticResource Gap6}">
-                  <Button Classes="nav"
+                  <Button Classes="secondary"
                           Command="{Binding $parent[Window].DataContext.ShowFrameworkPreviewCommand}"
                           CommandParameter="{Binding}">
                     Aperçu
                   </Button>
-                  <Button Classes="nav"
+                  <Button Classes="secondary"
                           Command="{Binding $parent[Window].DataContext.OpenFrameworkDetailsCommand}"
                           CommandParameter="{Binding}">
                     Fiche
                   </Button>
-                  <Button Classes="nav"
+                  <Button Classes="secondary"
                           Command="{Binding $parent[Window].DataContext.CompareScreen.ToggleComparisonCommand}"
                           CommandParameter="{Binding}">
                     Comparer
@@ -156,7 +156,7 @@
 
       <StackPanel IsVisible="{Binding HasCatalog}" Orientation="Horizontal"
                   HorizontalAlignment="Center" Spacing="{StaticResource Gap12}">
-        <Button Command="{Binding PreviousCatalogPageCommand}">Précédent</Button>
+        <Button Classes="secondary" Command="{Binding PreviousCatalogPageCommand}">Précédent</Button>
         <ItemsControl ItemsSource="{Binding CatalogPages}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -166,13 +166,13 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CatalogPageButtonViewModel">
               <Button Content="{Binding PageNumber}"
-                      Classes="nav" Classes.nav-current="{Binding IsCurrent}"
+                      Classes="secondary" Classes.nav-current="{Binding IsCurrent}"
                       Command="{Binding Command}" CommandParameter="{Binding}"/>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Text="{Binding CatalogPageStatus}" VerticalAlignment="Center"/>
-        <Button Command="{Binding NextCatalogPageCommand}">Suivant</Button>
+        <Button Classes="secondary" Command="{Binding NextCatalogPageCommand}">Suivant</Button>
       </StackPanel>
 
       <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state">

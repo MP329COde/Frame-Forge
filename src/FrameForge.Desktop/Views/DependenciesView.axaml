@@ -20,7 +20,7 @@
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <Button Grid.Column="1" Classes="nav" Command="{Binding RefreshCommand}"
+      <Button Grid.Column="1" Classes="secondary" Command="{Binding RefreshCommand}"
               IsEnabled="{Binding HasSelectedProject}">Actualiser</Button>
     </Grid>
     <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
@@ -84,9 +84,9 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Button Classes="nav" Command="{Binding CheckSelectedDependencyCommand}"
+          <Button Classes="secondary" Command="{Binding CheckSelectedDependencyCommand}"
                   IsEnabled="{Binding CanCheckSelectedDependency}">Vérifier sur les sources publiques</Button>
-          <Button Classes="nav" Command="{Binding CreateUpdatePlanCommand}"
+          <Button Classes="secondary" Command="{Binding CreateUpdatePlanCommand}"
                   IsEnabled="{Binding CanCreateUpdatePlan}">Préparer la mise à jour</Button>
         </StackPanel>
       </Border>
@@ -98,7 +98,7 @@
         <TextBlock Text="{Binding CurrentPlanNotice}" TextWrapping="Wrap"/>
         <TextBlock Text="{Binding CurrentPlanExpectedFingerprint}" Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="{Binding CurrentPlanDiff}" FontFamily="monospace" TextWrapping="Wrap"/>
-        <Button Classes="nav" Command="{Binding ApplyUpdatePlanCommand}"
+        <Button Classes="secondary" Command="{Binding ApplyUpdatePlanCommand}"
                 IsEnabled="{Binding CanApplyCurrentPlan}">Confirmer et appliquer ce diff</Button>
       </StackPanel>
     </Border>

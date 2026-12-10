@@ -14,24 +14,31 @@
                    AutomationProperties.Name="Description du projet"
                    PlaceholderText="Exemple : une application de bureau C# qui fonctionne hors ligne"/>
           <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
-            <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
+            <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
                     Command="{Binding UseExampleCommand}"
                     CommandParameter="Une API C# avec comptes utilisateurs et Docker">
               API C# + Docker
             </Button>
-            <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
+            <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
                     Command="{Binding UseExampleCommand}"
                     CommandParameter="Une application Bureau Avalonia hors ligne">
               Bureau hors ligne
             </Button>
-            <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
+            <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
                     Command="{Binding UseExampleCommand}"
                     CommandParameter="Une interface web React accessible">
               Interface web React
             </Button>
           </WrapPanel>
-          <TextBlock Text="Analyse locale par mots-clés : rien ne quitte votre machine."
-                     Classes="caption muted"/>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+            <TextBlock Text="Analyse locale par mots-clés : rien ne quitte votre machine."
+                       Classes="caption muted" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Classes="primary"
+                    Command="{Binding AnalyzeDescriptionCommand}"
+                    IsEnabled="{Binding CanAnalyze}">
+              Analyser la description
+            </Button>
+          </Grid>
         </StackPanel>
       </Border>
       <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
@@ -67,11 +74,11 @@
                               Command="{Binding ToggleSelectionCommand}">
                         Retenu
                       </Button>
-                      <Button Classes="nav" IsVisible="{Binding !IsSelected}"
+                      <Button Classes="secondary" IsVisible="{Binding !IsSelected}"
                               Command="{Binding ToggleSelectionCommand}">
                         Retenir
                       </Button>
-                    <Button Classes="nav" VerticalAlignment="Center"
+                    <Button Classes="secondary" VerticalAlignment="Center"
                             Command="{Binding $parent[Window].DataContext.ShowFrameworkPreviewCommand}"
                             CommandParameter="{Binding FrameworkCard}">
                       Aperçu
@@ -82,7 +89,7 @@
                             IsVisible="{Binding CanCreateProject}">
                       Générer ce projet
                     </Button>
-                    <Button Classes="nav" VerticalAlignment="Center"
+                    <Button Classes="secondary" VerticalAlignment="Center"
                             Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
                             CommandParameter="{Binding CreationCommand}"
                             IsVisible="{Binding HasCreationCommand}">
@@ -173,11 +180,6 @@
         <TextBlock Text="La proposition s'affiche ici après l'analyse."
                    Classes="muted"/>
       </Border>
-      <Button Classes="primary" HorizontalAlignment="Right"
-              Command="{Binding AnalyzeDescriptionCommand}"
-              IsEnabled="{Binding CanAnalyze}">
-        Analyser la description
-      </Button>
     </StackPanel>
   </Grid>
 </UserControl>

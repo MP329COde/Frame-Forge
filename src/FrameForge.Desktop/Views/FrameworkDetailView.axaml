@@ -7,14 +7,14 @@
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="{StaticResource Gap16}">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap12}">
-        <Button Classes="nav" Command="{Binding Shell.NavigateBackToCatalogCommand}"
+        <Button Classes="secondary" Command="{Binding Shell.NavigateBackToCatalogCommand}"
                 AutomationProperties.Name="Retour au catalogue">
           <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
             <Path Classes="lucide-icon" Data="{StaticResource IconChevronLeftGeometry}"/>
             <TextBlock Text="Retour"/>
           </StackPanel>
         </Button>
-        <Button Grid.Column="1" Classes="nav" HorizontalAlignment="Right"
+        <Button Grid.Column="1" Classes="secondary" HorizontalAlignment="Right"
                 Command="{Binding Shell.ToggleFavoriteCommand}"
                 CommandParameter="{Binding Shell.SelectedFramework}">
           <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
@@ -97,7 +97,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FrameworkCardViewModel">
-                <Button Classes="nav"
+                <Button Classes="secondary"
                         Command="{Binding $parent[UserControl].DataContext.OpenAssociatedFrameworkCommand}"
                         CommandParameter="{Binding}">
                   <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
@@ -123,7 +123,7 @@
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBlock Text="Prérequis" Classes="section-title"
                        VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Classes="nav"
+            <Button Grid.Column="1" Classes="secondary"
                     Command="{Binding CheckSelectedFrameworkPrerequisitesCommand}"
                     IsVisible="{Binding CanCheckSelectedFrameworkPrerequisites}"
                     AutomationProperties.Name="Vérifier les prérequis locaux">
@@ -187,7 +187,7 @@
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande officielle" Classes="section-title"
                            VerticalAlignment="Center"/>
-                <Button Grid.Column="1" Classes="nav"
+                <Button Grid.Column="1" Classes="secondary"
                         Command="{Binding Shell.CopyTextCommand}"
                         CommandParameter="{Binding SelectedFrameworkCreationCommand}"
                         AutomationProperties.Name="Copier la commande officielle">
@@ -206,7 +206,7 @@
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande FrameForge" Classes="section-title"
                            VerticalAlignment="Center"/>
-                <Button Grid.Column="1" Classes="nav"
+                <Button Grid.Column="1" Classes="secondary"
                         Command="{Binding Shell.CopyTextCommand}"
                         CommandParameter="{Binding SelectedFrameworkFrameForgeCommand}"
                         AutomationProperties.Name="Copier la commande FrameForge">
@@ -241,7 +241,7 @@
                     Command="{Binding Shell.OpenDocumentationCommand}">
               Documentation officielle
             </Button>
-            <Button Classes="nav" HorizontalAlignment="Stretch"
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
                     Command="{Binding Shell.CompareScreen.ToggleComparisonCommand}"
                     CommandParameter="{Binding Shell.SelectedFramework}">
               Ajouter à la comparaison

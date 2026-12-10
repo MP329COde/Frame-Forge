@@ -16,7 +16,7 @@
         <Button Grid.Column="1" Classes="primary" VerticalAlignment="Top"
                 Command="{Binding AddExistingFolderCommand}"
                 IsEnabled="{Binding CanAddExistingFolder}">Ajouter un dossier</Button>
-        <Button Grid.Column="2" Classes="nav" VerticalAlignment="Top"
+        <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Top"
                 Command="{Binding RefreshProjectHistoryCommand}" IsEnabled="{Binding !IsHistoryLoading}">Actualiser</Button>
       </Grid>
       <Grid ColumnSpacing="{StaticResource Gap16}">
@@ -30,8 +30,13 @@
           <ComboBox ItemsSource="{Binding ProjectTemplateFilters}"
                     SelectedItem="{Binding SelectedProjectTemplateFilter}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrer par modèle ou type"/>
-          <TextBlock Text="Aucun projet ne correspond. Ajoutez un dossier, générez un projet ou modifiez les filtres."
-                     IsVisible="{Binding HasNoProjectResults}" Classes="muted" TextWrapping="Wrap"/>
+          <Border Classes="empty-state" IsVisible="{Binding HasNoProjectResults}">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <TextBlock Text="Aucun projet à afficher" Classes="section-title"/>
+              <TextBlock Text="Ajoutez un dossier existant, générez un nouveau projet ou modifiez les filtres."
+                         Classes="muted" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
           <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
                    MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Projets locaux">
             <ListBox.ItemTemplate>
@@ -58,7 +63,7 @@
                 <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
                 <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
                 <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
-                <Button Classes="nav" Command="{Binding OpenDependenciesCommand}">
+                <Button Classes="secondary" Command="{Binding OpenDependenciesCommand}">
                   Voir les dépendances
                 </Button>
                 <TextBlock Text="Ouvrir dans un éditeur" FontWeight="SemiBold"/>
@@ -67,18 +72,18 @@
                           AutomationProperties.Name="Éditeur du projet"/>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
                   <Button Classes="primary" Command="{Binding OpenInEditorCommand}">Ouvrir dans l’éditeur</Button>
-                  <Button Classes="nav" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
+                  <Button Classes="secondary" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
                 </StackPanel>
                 <TextBlock Text="{Binding EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
                 <TextBlock Text="Ouvrir le dossier dans le terminal externe sélectionné" FontWeight="SemiBold"/>
-                <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding OpenInTerminalCommand}">
+                <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenInTerminalCommand}">
                   Ouvrir dans le terminal
                 </Button>
                 <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"/>
                 <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
                   Réutiliser la configuration
                 </Button>
-                <Button Classes="nav" Command="{Binding RemoveSelectedProjectCommand}"
+                <Button Classes="secondary" Command="{Binding RemoveSelectedProjectCommand}"
                         IsEnabled="{Binding CanRemoveSelectedProject}"
                         ToolTip.Tip="Retire uniquement l’entrée de l’historique, sans supprimer les fichiers du disque.">
                   Retirer de l’historique
@@ -95,7 +100,7 @@
                 <TextBlock Text="Fichier .env local · lecture seule" FontWeight="SemiBold"/>
                 <TextBlock Text="Toutes les valeurs restent masquées ; elles ne sont ni appliquées ni modifiées."
                            Classes="caption muted" TextWrapping="Wrap"/>
-                <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
+                <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
                 <ScrollViewer MaxHeight="{StaticResource RepositoryListMaxHeight}">
                   <ItemsControl ItemsSource="{Binding Keys}">
@@ -116,7 +121,7 @@
                 <TextBlock Text="Dépôt Git local · lecture seule" FontWeight="SemiBold"/>
                 <TextBlock Text="Aucune modification Git ni synchronisation réseau n’est effectuée."
                            Classes="caption muted" TextWrapping="Wrap"/>
-                <Button Classes="nav" Command="{Binding RefreshCommand}">Actualiser</Button>
+                <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
                 <StackPanel IsVisible="{Binding HasRepository}" Spacing="{StaticResource Gap8}">
                   <TextBlock Text="Branche" Classes="caption muted"/>
@@ -147,7 +152,7 @@
                           HorizontalAlignment="Stretch" AutomationProperties.Name="Commande du projet"/>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
                   <Button Classes="primary" Command="{Binding RunCommand}">Lancer</Button>
-                  <Button Classes="nav" Command="{Binding StopCommand}">Arrêter</Button>
+                  <Button Classes="secondary" Command="{Binding StopCommand}">Arrêter</Button>
                 </StackPanel>
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
                 <TextBlock Text="Sortie en direct (fin du journal conservée)" Classes="caption muted"/>

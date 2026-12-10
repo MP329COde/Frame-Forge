@@ -27,17 +27,17 @@
               </Button>
             </Grid>
             <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
-              <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
+              <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
                       Command="{Binding DescriptionScreen.UseExampleCommand}"
                       CommandParameter="Une API C# avec comptes utilisateurs et Docker">
                 API C# + Docker
               </Button>
-              <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
+              <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
                       Command="{Binding DescriptionScreen.UseExampleCommand}"
                       CommandParameter="Une application Bureau Avalonia hors ligne">
                 Bureau Avalonia hors ligne
               </Button>
-              <Button Classes="nav" Padding="{StaticResource InsetCompactButton}"
+              <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
                       Command="{Binding DescriptionScreen.UseExampleCommand}"
                       CommandParameter="Une interface web React accessible">
                 Interface React
@@ -69,7 +69,7 @@
           <StackPanel Spacing="{StaticResource Gap4}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap4}">
               <TextBlock Text="Outils prêts" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top"/>
-              <Button Grid.Column="1" Classes="nav" Padding="{StaticResource InsetCompactButtonTight}" VerticalAlignment="Top"
+              <Button Grid.Column="1" Classes="secondary" Padding="{StaticResource InsetCompactButtonTight}" VerticalAlignment="Top"
                       IsEnabled="{Binding CanRefreshToolReadiness}"
                       Command="{Binding RefreshToolReadinessCommand}">
                 Vérifier
@@ -87,7 +87,7 @@
           <StackPanel Spacing="{StaticResource Gap4}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap4}">
               <TextBlock Text="Conteneurs du profil" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top"/>
-              <Button Grid.Column="1" Classes="nav" Padding="{StaticResource InsetCompactButtonTight}" VerticalAlignment="Top"
+              <Button Grid.Column="1" Classes="secondary" Padding="{StaticResource InsetCompactButtonTight}" VerticalAlignment="Top"
                       Command="{Binding Shell.ServicesScreen.RefreshCommand}"
                       IsEnabled="{Binding Shell.ServicesScreen.CanOperate}"
                       AutomationProperties.Name="Vérifier les conteneurs du profil">
@@ -110,7 +110,7 @@
               <TextBlock Text="{Binding LocalDiagnosticMessage}" Classes="caption muted"
                          TextWrapping="Wrap"/>
             </StackPanel>
-            <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
+            <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center"
                     IsEnabled="{Binding CanRefreshLocalDiagnostic}"
                     Command="{Binding RefreshLocalDiagnosticCommand}">
               Vérifier
@@ -168,7 +168,7 @@
               <TextBlock Grid.Column="1" Text="À faire"
                          IsVisible="{Binding !HasCompletedLocalDiagnostic}"
                          Classes="caption muted" VerticalAlignment="Center"/>
-              <Button Grid.Column="2" Classes="nav"
+              <Button Grid.Column="2" Classes="secondary"
                       IsEnabled="{Binding CanRefreshLocalDiagnostic}"
                       Command="{Binding RefreshLocalDiagnosticCommand}">
                 Vérifier
@@ -186,7 +186,7 @@
                          Classes="caption" VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding !HasChosenFavorite}"
                          Classes="caption muted" VerticalAlignment="Center"/>
-              <Button Grid.Column="2" Classes="nav" IsEnabled="{Binding CanBrowseCatalog}"
+              <Button Grid.Column="2" Classes="secondary" IsEnabled="{Binding CanBrowseCatalog}"
                       Command="{Binding NavigateToCatalogCommand}">
                 Catalogue
               </Button>
@@ -205,7 +205,7 @@
                          Classes="caption muted" VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1" Text="Non vérifié" IsVisible="{Binding !ProjectsScreen.IsProjectHistoryKnown}"
                          Classes="caption muted" VerticalAlignment="Center"/>
-              <Button Grid.Column="2" Classes="nav" IsEnabled="{Binding CanStartProject}"
+              <Button Grid.Column="2" Classes="secondary" IsEnabled="{Binding CanStartProject}"
                       Command="{Binding NavigateToNewProjectCommand}">
                 Créer
               </Button>
@@ -277,7 +277,7 @@
                     <TextBlock Text="{Binding Framework.Description}" Classes="caption"
                                TextWrapping="Wrap" MaxLines="3"/>
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-                      <Button Classes="nav"
+                      <Button Classes="secondary"
                               Command="{Binding $parent[Window].DataContext.OpenFrameworkDetailsCommand}"
                               CommandParameter="{Binding}">
                         Fiche
@@ -359,15 +359,15 @@
         <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="{StaticResource Gap10}">
             <TextBlock Text="Prise en main" Classes="section-title"/>
-            <Button Classes="nav" HorizontalAlignment="Stretch"
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
                     Command="{Binding NavigateToDescriptionCommand}">
               1. Décrire le projet
             </Button>
-            <Button Classes="nav" HorizontalAlignment="Stretch"
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
                     Command="{Binding NavigateToCatalogCommand}">
               2. Explorer le catalogue
             </Button>
-            <Button Classes="nav" HorizontalAlignment="Stretch"
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
                     Command="{Binding NavigateToNewProjectCommand}">
               3. Préparer la génération
             </Button>
@@ -379,7 +379,7 @@
         <StackPanel Spacing="{StaticResource Gap10}">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="Projets récents" Classes="section-title"/>
-            <Button Grid.Column="1" Classes="nav" Command="{Binding NavigateToProjectsCommand}">
+            <Button Grid.Column="1" Classes="secondary" Command="{Binding NavigateToProjectsCommand}">
               Voir les projets
             </Button>
           </Grid>
@@ -404,13 +404,13 @@
                       <TextBlock Text="{Binding Project.ProjectPath}" Classes="caption muted"
                                  TextWrapping="Wrap"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Classes="nav" VerticalAlignment="Center"
+                    <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center"
                             IsEnabled="{Binding CanOpen}"
                             Command="{Binding OpenProjectFolderCommand}"
                             CommandParameter="{Binding Project.ProjectPath}">
                       Ouvrir
                     </Button>
-                    <Button Grid.Column="2" Classes="nav" VerticalAlignment="Center"
+                    <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Center"
                             Command="{Binding ProjectsScreen.UseRecentProjectSetupCommand}"
                             CommandParameter="{Binding Project}">
                       Réutiliser la configuration
@@ -453,7 +453,7 @@
                             Command="{Binding ToggleSelectionCommand}">
                       Retenu
                     </Button>
-                    <Button Classes="nav" IsVisible="{Binding !IsSelected}"
+                    <Button Classes="secondary" IsVisible="{Binding !IsSelected}"
                             Command="{Binding ToggleSelectionCommand}">
                       Retenir
                     </Button>
@@ -464,7 +464,7 @@
                           IsVisible="{Binding CanCreateProject}">
                     Générer ce projet
                   </Button>
-                  <Button Grid.Column="3" Classes="nav"
+                  <Button Grid.Column="3" Classes="secondary"
                           Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
                           CommandParameter="{Binding CreationCommand}"
                           IsVisible="{Binding HasCreationCommand}">
