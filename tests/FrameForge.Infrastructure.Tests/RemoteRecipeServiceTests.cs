@@ -299,7 +299,7 @@ public sealed class RemoteRecipeServiceTests
         public void Dispose()
         {
             http.Dispose();
-            Directory.Delete(Root, recursive: true);
+            TestCleanup.DeleteDirectory(Root);
             Assert.Equal(0, handler.Calls);
             Assert.Equal(0, secrets.Calls);
         }

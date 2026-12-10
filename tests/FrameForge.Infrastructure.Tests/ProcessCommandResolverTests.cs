@@ -288,6 +288,6 @@ public sealed class ProcessCommandResolverTests
             return path;
         }
 
-        public void Dispose() => Directory.Delete(root, recursive: true);
+        public void Dispose() => TestCleanup.DeleteDirectory(root);
     }
 }

@@ -68,7 +68,7 @@ public sealed class LocalProjectScriptRunnerTests : IDisposable
             new LocalProjectScriptRunner().RunDotnetAsync("run", directory, TextWriter.Null, TextWriter.Null));
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private sealed class ReadyWriter : TextWriter
     {

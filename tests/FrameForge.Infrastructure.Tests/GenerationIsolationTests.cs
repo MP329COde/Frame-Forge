@@ -49,7 +49,7 @@ public sealed class GenerationIsolationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

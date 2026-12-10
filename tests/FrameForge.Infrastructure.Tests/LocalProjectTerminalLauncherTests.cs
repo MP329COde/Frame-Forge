@@ -126,5 +126,5 @@ public sealed class LocalProjectTerminalLauncherTests : IDisposable
         Assert.False(launcher.Open(terminal.Id, directory).Succeeded);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

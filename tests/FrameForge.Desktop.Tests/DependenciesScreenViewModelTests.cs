@@ -251,7 +251,7 @@ public sealed class DependenciesScreenViewModelTests : IDisposable
         Assert.Equal(0, replacements);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private static MainWindowViewModel CreateShell(IProjectHistoryStore? history = null) =>
         new(null, null, new LocalProjectGenerationService(new LocalProjectGenerator("global.json")), projectHistoryStore: history);

@@ -256,7 +256,7 @@ public sealed class DependencyUpdateServiceTests : IDisposable
         Assert.Equal("""{"dependencies":{"alpha":"^1.0.0"}}""", File.ReadAllText(target));
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private DependencyUpdateService CreateService() =>
         new(new PackageRegistryClient(new StubHandler()));

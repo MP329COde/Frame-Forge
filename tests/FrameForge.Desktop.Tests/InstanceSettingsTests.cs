@@ -32,7 +32,7 @@ public sealed class InstanceSettingsTests
             Assert.Null(secrets.Value);
             Assert.Contains("déconnectée", settings.InstanceStatus);
         }
-        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        finally { if (Directory.Exists(directory)) TestCleanup.DeleteDirectory(directory); }
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class InstanceSettingsTests
             Assert.Equal(2, (await client.StatusAsync())!.Cursor);
             Assert.Contains("terminée", settings.InstanceStatus);
         }
-        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        finally { if (Directory.Exists(directory)) TestCleanup.DeleteDirectory(directory); }
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class InstanceSettingsTests
             Assert.Equal(2, secrets.Values.Count);
             Assert.NotNull(await client.StatusAsync(true));
         }
-        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        finally { if (Directory.Exists(directory)) TestCleanup.DeleteDirectory(directory); }
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class InstanceSettingsTests
         {
             handler.Release();
             secrets.DeleteGate?.TrySetResult();
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (Directory.Exists(directory)) TestCleanup.DeleteDirectory(directory);
         }
     }
 

@@ -225,5 +225,5 @@ public sealed class LocalPythonDependencyAnalyzerTests : IDisposable
         Assert.Empty(result.Dependencies);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

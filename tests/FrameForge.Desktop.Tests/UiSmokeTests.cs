@@ -107,7 +107,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         {
             if (Directory.Exists(storageDirectory))
             {
-                Directory.Delete(storageDirectory, recursive: true);
+                TestCleanup.DeleteDirectory(storageDirectory);
             }
         }
     }

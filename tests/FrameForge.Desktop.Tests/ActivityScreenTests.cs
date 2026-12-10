@@ -185,7 +185,7 @@ public sealed class ActivityScreenTests : IDisposable
         }
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private sealed class StubGenerationService(
         Func<ProjectGenerationPlan, bool, CancellationToken, IProgress<ProjectGenerationOutput>?,

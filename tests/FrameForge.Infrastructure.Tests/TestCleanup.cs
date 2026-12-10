@@ -19,6 +19,20 @@ internal static class TestCleanup
             File.SetAttributes(file, FileAttributes.Normal);
         }
 
-        Directory.Delete(path, recursive: true);
+        // Windows peut garder un verrou quelques instants après la fermeture des fenêtres ou connexions.
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Delete(path, recursive: true);
+                return;
+            }
+            catch (IOException) when (attempt < 8)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                Thread.Sleep(250 * attempt);
+            }
+        }
     }
 }

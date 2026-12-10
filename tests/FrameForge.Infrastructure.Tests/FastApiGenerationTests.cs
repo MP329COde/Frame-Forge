@@ -31,7 +31,7 @@ public sealed class FastApiGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -53,7 +53,7 @@ public sealed class FastApiGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 }

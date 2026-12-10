@@ -75,7 +75,7 @@ public sealed class ServerDatabaseBackupTests
         }
         finally
         {
-            Directory.Delete(root, true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -136,7 +136,7 @@ public sealed class ServerDatabaseBackupTests
         }
         finally
         {
-            Directory.Delete(root, true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -166,7 +166,7 @@ public sealed class ServerDatabaseBackupTests
         }
         finally
         {
-            Directory.Delete(root, true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -202,7 +202,7 @@ public sealed class ServerDatabaseBackupTests
         }
         finally
         {
-            Directory.Delete(root, true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 }

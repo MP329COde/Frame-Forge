@@ -456,7 +456,7 @@ public sealed class LocalProjectGeneratorTests
     {
         if (Directory.Exists(path))
         {
-            Directory.Delete(path, recursive: true);
+            TestCleanup.DeleteDirectory(path);
         }
     }
 }

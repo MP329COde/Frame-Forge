@@ -57,7 +57,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -129,7 +129,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -275,7 +275,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -315,7 +315,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -534,7 +534,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -582,7 +582,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -613,7 +613,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -666,14 +666,14 @@ public sealed class MainWindowViewModelTests
             await card.RefreshRepositoryStatusAsync();
             Assert.Equal("Dépôt Git présent", card.StateLabel);
 
-            Directory.Delete(projectPath, recursive: true);
+            TestCleanup.DeleteDirectory(projectPath);
             await card.RefreshRepositoryStatusAsync();
             Assert.Equal("Dossier manquant", card.StateLabel);
             Assert.False(card.CanOpen);
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -723,7 +723,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -1354,7 +1354,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -1385,7 +1385,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -1637,7 +1637,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -1665,7 +1665,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -1836,7 +1836,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(outputDirectory, recursive: true);
+            TestCleanup.DeleteDirectory(outputDirectory);
         }
     }
 
@@ -1877,7 +1877,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(outputDirectory, recursive: true);
+            TestCleanup.DeleteDirectory(outputDirectory);
         }
     }
 
@@ -1974,7 +1974,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2008,7 +2008,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2057,7 +2057,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2094,7 +2094,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2138,7 +2138,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2164,7 +2164,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2209,7 +2209,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -2238,7 +2238,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(outputDirectory, recursive: true);
+            TestCleanup.DeleteDirectory(outputDirectory);
         }
     }
 
@@ -2264,7 +2264,7 @@ public sealed class MainWindowViewModelTests
         }
         finally
         {
-            Directory.Delete(outputDirectory, recursive: true);
+            TestCleanup.DeleteDirectory(outputDirectory);
         }
     }
 

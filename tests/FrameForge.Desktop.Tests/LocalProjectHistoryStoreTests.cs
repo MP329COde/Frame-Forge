@@ -184,5 +184,5 @@ public sealed class LocalProjectHistoryStoreTests : IDisposable
         Path.Combine(directory, $"Project{index}"),
         DateTimeOffset.Parse("2026-12-08T17:00:00Z").AddMinutes(index));
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

@@ -35,7 +35,7 @@ public sealed class ProjectGenerationBlockerTests
         }
         finally
         {
-            Directory.Delete(outputDirectory, recursive: true);
+            TestCleanup.DeleteDirectory(outputDirectory);
         }
     }
 }

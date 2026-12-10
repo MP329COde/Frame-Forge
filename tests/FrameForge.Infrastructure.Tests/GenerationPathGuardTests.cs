@@ -35,8 +35,8 @@ public sealed class GenerationPathGuardTests
         finally
         {
             File.Delete(Path.Combine(root, "linked-directory"));
-            Directory.Delete(root, recursive: true);
-            Directory.Delete(outside, recursive: true);
+            TestCleanup.DeleteDirectory(root);
+            TestCleanup.DeleteDirectory(outside);
         }
     }
 }

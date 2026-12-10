@@ -80,7 +80,7 @@ public sealed class TemplatesScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -136,7 +136,7 @@ public sealed class TemplatesScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

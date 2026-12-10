@@ -92,7 +92,7 @@ public sealed class ProjectScriptsViewModelTests : IDisposable
         Assert.True(model.CanRun);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private static RecentProject Project(string path) => new("Demo", "test", path, DateTimeOffset.UtcNow);
 

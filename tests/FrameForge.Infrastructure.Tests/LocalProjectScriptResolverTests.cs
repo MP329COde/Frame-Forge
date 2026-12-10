@@ -83,5 +83,5 @@ public sealed class LocalProjectScriptResolverTests : IDisposable
             ProcessCommandResolver.ResolveProjectScript("build", "--help.csproj"));
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

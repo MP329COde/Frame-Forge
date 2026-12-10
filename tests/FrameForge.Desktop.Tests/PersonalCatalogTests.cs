@@ -109,7 +109,7 @@ public sealed class PersonalCatalogTests : IDisposable
     private static MainWindowViewModel CreateShell(LocalFrameworkRecipeStore store, CapturingGeneration generator) =>
         new(FrameworkCatalog.LoadEmbedded(), null, generator, frameworkRecipeStore: store);
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private sealed class CapturingGeneration : IProjectGenerationService
     {

@@ -104,5 +104,5 @@ public sealed class LocalProjectEnvironmentReaderTests : IDisposable
         Assert.Equal(ProjectEnvironmentStatus.Unavailable, LocalProjectEnvironmentReader.Read(Path.Combine(link, "child")).Status);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

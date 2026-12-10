@@ -41,7 +41,7 @@ public sealed class TauriGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -63,7 +63,7 @@ public sealed class TauriGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 }

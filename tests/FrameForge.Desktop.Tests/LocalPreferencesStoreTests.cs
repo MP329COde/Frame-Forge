@@ -19,7 +19,7 @@ public sealed class LocalPreferencesStoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -54,7 +54,7 @@ public sealed class LocalPreferencesStoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -73,7 +73,7 @@ public sealed class LocalPreferencesStoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -94,7 +94,7 @@ public sealed class LocalPreferencesStoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -113,7 +113,7 @@ public sealed class LocalPreferencesStoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -132,7 +132,7 @@ public sealed class LocalPreferencesStoreTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 

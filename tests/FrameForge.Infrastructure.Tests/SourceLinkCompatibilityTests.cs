@@ -41,7 +41,7 @@ public sealed class SourceLinkCompatibilityTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

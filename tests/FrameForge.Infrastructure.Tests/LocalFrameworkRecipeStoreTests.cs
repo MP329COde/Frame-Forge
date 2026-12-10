@@ -54,7 +54,7 @@ public sealed class LocalFrameworkRecipeStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -98,7 +98,7 @@ public sealed class LocalFrameworkRecipeStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -120,7 +120,7 @@ public sealed class LocalFrameworkRecipeStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class LocalFrameworkRecipeStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -179,7 +179,7 @@ public sealed class LocalFrameworkRecipeStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

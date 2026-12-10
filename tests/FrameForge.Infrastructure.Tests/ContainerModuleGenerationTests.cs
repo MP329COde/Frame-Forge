@@ -33,7 +33,7 @@ public sealed class ContainerModuleGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -95,7 +95,7 @@ public sealed class ContainerModuleGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

@@ -40,7 +40,7 @@ public sealed class NextJsGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 }

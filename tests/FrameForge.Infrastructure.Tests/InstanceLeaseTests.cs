@@ -32,7 +32,7 @@ public sealed class InstanceLeaseTests
             lease.Dispose();
             Assert.Throws<IOException>(() => InstanceLease.Open(path));
         }
-        finally { Directory.Delete(root, true); }
+        finally { TestCleanup.DeleteDirectory(root); }
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class InstanceLeaseTests
             }
             using var next = InstanceLease.Open(path);
         }
-        finally { Directory.Delete(root, true); }
+        finally { TestCleanup.DeleteDirectory(root); }
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class InstanceLeaseTests
         {
             stop.Set();
             foreach (var worker in workers) worker.Join();
-            Directory.Delete(root, true);
+            TestCleanup.DeleteDirectory(root);
         }
         Assert.Empty(failures);
         Assert.True(launches > 0);

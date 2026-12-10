@@ -35,7 +35,7 @@ public sealed class DataModuleGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed class DataModuleGenerationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

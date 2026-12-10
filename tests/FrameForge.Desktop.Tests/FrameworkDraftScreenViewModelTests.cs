@@ -262,7 +262,7 @@ public sealed class FrameworkDraftScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -315,7 +315,7 @@ public sealed class FrameworkDraftScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -346,7 +346,7 @@ public sealed class FrameworkDraftScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -378,7 +378,7 @@ public sealed class FrameworkDraftScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -408,7 +408,7 @@ public sealed class FrameworkDraftScreenViewModelTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

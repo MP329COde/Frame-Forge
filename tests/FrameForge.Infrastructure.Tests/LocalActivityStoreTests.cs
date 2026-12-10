@@ -103,5 +103,5 @@ public sealed class LocalActivityStoreTests : IDisposable
         Assert.False(File.Exists(databasePath));
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

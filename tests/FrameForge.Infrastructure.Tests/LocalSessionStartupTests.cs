@@ -25,7 +25,7 @@ public sealed class LocalSessionStartupTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -58,7 +58,7 @@ public sealed class LocalSessionStartupTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -74,7 +74,7 @@ public sealed class LocalSessionStartupTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 

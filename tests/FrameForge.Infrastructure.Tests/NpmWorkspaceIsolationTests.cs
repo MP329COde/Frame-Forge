@@ -64,7 +64,7 @@ public sealed class NpmWorkspaceIsolationTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 }

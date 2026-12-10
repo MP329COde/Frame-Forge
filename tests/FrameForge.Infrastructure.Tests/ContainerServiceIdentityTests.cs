@@ -100,7 +100,7 @@ public sealed class ContainerServiceIdentityTests : IDisposable
     {
         if (Directory.Exists(root))
         {
-            Directory.Delete(root, true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

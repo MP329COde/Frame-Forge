@@ -219,7 +219,8 @@ jobs:
           test -x /usr/bin/frameforge-desktop
           test -f /usr/share/applications/frameforge.desktop
           sudo apt-get remove -y frameforge
-          ! command -v frameforge
+          test ! -e /usr/bin/frameforge
+          test ! -e /opt/frameforge/cli/frameforge
 
       - name: Installateur Windows
         if: runner.os == 'Windows'

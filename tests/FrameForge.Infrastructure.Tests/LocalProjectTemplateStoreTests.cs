@@ -18,7 +18,7 @@ public sealed class LocalProjectTemplateStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -44,7 +44,7 @@ public sealed class LocalProjectTemplateStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -75,7 +75,7 @@ public sealed class LocalProjectTemplateStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -92,7 +92,7 @@ public sealed class LocalProjectTemplateStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -115,7 +115,7 @@ public sealed class LocalProjectTemplateStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 
@@ -150,7 +150,7 @@ public sealed class LocalProjectTemplateStoreTests
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            TestCleanup.DeleteDirectory(root);
         }
     }
 

@@ -90,5 +90,5 @@ public sealed class LocalProjectEditorLauncherTests : IDisposable
         Assert.False(launcher.Open("vscode", directory).Succeeded);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 }

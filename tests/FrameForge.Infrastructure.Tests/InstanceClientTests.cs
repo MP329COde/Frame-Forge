@@ -219,7 +219,7 @@ public sealed class InstanceClientTests
             await Assert.ThrowsAsync<IOException>(() => client.StatusAsync());
             Assert.Empty(Directory.EnumerateFileSystemEntries(target));
         }
-        finally { Directory.Delete(root, true); }
+        finally { TestCleanup.DeleteDirectory(root); }
     }
 
     [Theory]
@@ -240,7 +240,7 @@ public sealed class InstanceClientTests
             if (targetExists) Assert.Equal("préservé", await File.ReadAllTextAsync(target));
             else Assert.False(File.Exists(target));
         }
-        finally { Directory.Delete(root, true); }
+        finally { TestCleanup.DeleteDirectory(root); }
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public sealed class InstanceClientTests
             }
             using var reopened = InstanceLease.Open(path);
         }
-        finally { Directory.Delete(root, true); }
+        finally { TestCleanup.DeleteDirectory(root); }
     }
 
     private static HttpResponseMessage Reply(HttpStatusCode status) => new(status);
@@ -271,7 +271,7 @@ public sealed class InstanceClientTests
         public Handler Handler { get; } = new();
         public InstanceClient Client { get; }
         public Fixture() => Client = new InstanceClient(Secrets, new HttpClient(Handler), Path);
-        public void Dispose() { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+        public void Dispose() { if (Directory.Exists(directory)) TestCleanup.DeleteDirectory(directory); }
     }
 
     private sealed class Handler : HttpMessageHandler
