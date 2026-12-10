@@ -36,7 +36,7 @@ dotnet run --project artifacts/examples/mon-api --urls http://127.0.0.1:5080
 
 Les téléchargements de dépendances se font lors de la restauration explicite. Le générateur refuse un dossier cible existant ; choisissez un autre nom si `mon-api` existe déjà. `mkdir -p` est une commande POSIX : sous PowerShell, créez le dossier parent avec `New-Item -ItemType Directory -Force artifacts/examples`.
 
-Pour une installation locale de la CLI en outil .NET ou des binaires autonomes, consultez [la préparation de distribution](docs/DISTRIBUTION.md). Il n’existe pas encore de version publiée, signée ou notariée.
+Des installateurs (`.dmg` macOS, `.deb` Linux, installateur Windows) sont construits et testés par la CI ; ils ne sont pas signés (voir [la distribution](docs/DISTRIBUTION.md#installateurs)). Pour une installation locale de la CLI en outil .NET ou des binaires autonomes, consultez [la préparation de distribution](docs/DISTRIBUTION.md). Il n’existe pas encore de version publiée, signée ou notariée.
 
 ## Aperçu de l’interface
 

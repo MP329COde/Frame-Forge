@@ -33,6 +33,24 @@ compatible ; certaines opérations de génération nécessitent aussi le SDK et 
 outils indiqués par `doctor`. Il inclut ses catalogues et son `global.json`.
 La version provient du projet CLI ; aucune version n'est créée automatiquement.
 
+## Installateurs
+
+Le job **Installateur** de la CI (`.github/workflows/ci.yml`) construit, installe, exécute puis désinstalle un installateur par système, sur une machine réelle de ce système, et conserve le résultat sept jours (artefacts `installateur-*`). Rien n'est publié. Les installateurs ne sont **ni signés ni notariés** : macOS demande une confirmation au premier lancement, Windows SmartScreen affiche un avertissement.
+
+| Système | Script | Contenu | Installation |
+|---|---|---|---|
+| macOS | `tools/distribution/create-macos-dmg.sh` | `FrameForge.app` (icône, version) et lien vers Applications | glisser l'application dans Applications |
+| Linux | `tools/distribution/create-linux-deb.sh` | Desktop et CLI dans `/opt/frameforge`, commandes `frameforge` et `frameforge-desktop`, entrée de menu | `sudo apt install ./frameforge_0.1.0_amd64.deb` |
+| Windows | `tools/distribution/windows/FrameForge.iss` (Inno Setup 6) | Desktop et CLI, raccourcis, ajout facultatif de `frameforge` au PATH utilisateur | double-clic, sans droits administrateur |
+
+Construction locale sur macOS, après `dotnet publish src/FrameForge.Desktop -c Release -r osx-arm64 --self-contained true -o artifacts/desktop-osx` :
+
+```sh
+FRAMEFORGE_VERSION=0.1.0 bash tools/distribution/create-macos-dmg.sh artifacts/desktop-osx artifacts/FrameForge.dmg
+```
+
+La version suit `FRAMEFORGE_VERSION` (forme `X.Y.Z`). Chaque installateur est accompagné d'un fichier `.sha256`. Seules les cibles osx-arm64, linux-x64 et win-x64 sont construites en CI ; les autres architectures utilisent les mêmes scripts mais n'ont pas été exécutées. Les installateurs n'installent ni .NET, ni Node.js, ni Docker : `frameforge doctor` indique les outils manquants.
+
 ## Préparation manuelle
 
 Le workflow **Préparation manuelle de distribution** ne se déclenche que par
