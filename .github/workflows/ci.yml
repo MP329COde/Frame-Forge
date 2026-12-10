@@ -60,6 +60,20 @@ jobs:
           dotnet run --no-build --no-restore --project src/FrameForge.Cli -- doctor --json > doctor.json || true
           node -e "const d=JSON.parse(require('fs').readFileSync('doctor.json','utf8'));let ko=false;for(const n of ['Node.js','npm']){const c=d.checks.find(x=>x.name===n);if(!c||!c.available){console.error(n+' non détecté');ko=true}else{console.log(n+' : '+c.details)}}process.exit(ko?1:0)"
           dotnet run --no-build --no-restore --project src/FrameForge.Cli -- new demo --template react --dry-run
+      - name: Coffre de secrets natif réel (VM jetable)
+        shell: bash
+        env:
+          FRAMEFORGE_NATIVE_SECRET_TESTS: '1'
+        run: |
+          filter="FullyQualifiedName~NativeSecretStoreTests"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update -qq || true
+            sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-tools dbus-x11
+            export FILTER="$filter"
+            dbus-run-session -- bash -c 'printf "\n" | gnome-keyring-daemon --unlock --components=secrets >/dev/null; dotnet test tests/FrameForge.Infrastructure.Tests --no-build --no-restore --filter "$FILTER" --logger "console;verbosity=normal"'
+          else
+            dotnet test tests/FrameForge.Infrastructure.Tests --no-build --no-restore --filter "$filter" --logger "console;verbosity=normal"
+          fi
       - name: Conserver les captures de rendu
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
