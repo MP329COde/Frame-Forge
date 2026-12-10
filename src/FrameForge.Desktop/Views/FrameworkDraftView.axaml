@@ -1,0 +1,208 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.FrameworkDraftView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Brouillon de framework — conservé en mémoire" Classes="section-title"/>
+        <TextBlock Text="Les chemins, contenus et valeurs des variables restent en mémoire. L’enregistrement et l’export ne créent qu’une recette JSON validée ; ils ne génèrent aucun fichier de projet et n’ajoutent rien au catalogue."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Choisissez explicitement une base .NET Web API, Avalonia ou React. Tous les fichiers texte sont conservés dans la recette et créés lors de son exécution, sans écrasement des fichiers de base. Les marqueurs {{nom_variable}} sont remplacés littéralement, sans échappement propre au langage ni exécution."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding RecipeStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Assertive"/>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap8}">
+          <Button Classes="primary" Command="{Binding SaveRecipeCommand}"
+                  AutomationProperties.Name="Valider et enregistrer la recette localement">
+            Valider et enregistrer localement
+          </Button>
+          <Button Classes="secondary" Grid.Column="1" Click="OnExportClicked"
+                  AutomationProperties.Name="Valider et exporter la recette JSON">
+            Valider et exporter…
+          </Button>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Identité du framework" Classes="section-title"/>
+        <TextBlock Text="Générateur de base"/>
+        <ComboBox ItemsSource="{Binding BaseGenerators}"
+                  SelectedItem="{Binding SelectedBaseGeneratorLabel, Mode=TwoWay}"
+                  PlaceholderText="Choisir explicitement une base"
+                  AutomationProperties.Name="Générateur de base"/>
+
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Nom"/>
+          <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumNameLength}"
+                   PlaceholderText="Exemple : Mon framework"
+                   AutomationProperties.Name="Nom du framework"/>
+          <TextBlock Text="{Binding NameError}" Classes="caption muted" IsVisible="{Binding HasNameError}"/>
+        </StackPanel>
+
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Description"/>
+          <TextBox Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   AcceptsReturn="True" TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumDescriptionLength}"
+                   PlaceholderText="À quoi sert ce framework ?"
+                   AutomationProperties.Name="Description du framework"/>
+          <TextBlock Text="{Binding DescriptionError}" Classes="caption muted"
+                     IsVisible="{Binding HasDescriptionError}"/>
+        </StackPanel>
+
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Langage"/>
+          <TextBox Text="{Binding Language, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumLanguageLength}"
+                   PlaceholderText="Exemple : C#, TypeScript, Python"
+                   AutomationProperties.Name="Langage du framework"/>
+          <TextBlock Text="{Binding LanguageError}" Classes="caption muted"
+                     IsVisible="{Binding HasLanguageError}"/>
+        </StackPanel>
+
+        <TextBlock Text="{Binding IdentityStatus}" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Fichiers du brouillon" Classes="section-title"/>
+        <TextBlock Text="Seuls les chemins relatifs validés sont gardés en mémoire. Aucun fichier n’est créé sur le disque."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+          <TextBox Text="{Binding FilePathInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="Exemple : src/app.ts"
+                   AutomationProperties.Name="Chemin relatif du fichier à ajouter"/>
+          <Button Grid.Column="1" Classes="primary" Command="{Binding AddFileCommand}"
+                  AutomationProperties.Name="Ajouter le chemin au brouillon">
+            Ajouter
+          </Button>
+        </Grid>
+        <TextBlock Text="{Binding FilePathError}" Classes="caption muted"
+                   IsVisible="{Binding HasFilePathError}" AutomationProperties.LiveSetting="Assertive"/>
+        <TextBlock Text="{Binding FileStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock IsVisible="{Binding HasNoFiles}"
+                   Text="Aucun chemin de fichier dans ce brouillon."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <ItemsControl ItemsSource="{Binding Files}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+                <StackPanel Spacing="{StaticResource Gap8}">
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap"
+                             AutomationProperties.Name="{Binding}"/>
+                  <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+                  <Button Classes="secondary"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.SelectFileCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Modifier le contenu de ce fichier">
+                    Modifier
+                  </Button>
+                  <Button Classes="secondary"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.MoveFileUpCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Monter ce chemin">
+                    Monter
+                  </Button>
+                  <Button Classes="secondary"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.MoveFileDownCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Descendre ce chemin">
+                    Descendre
+                  </Button>
+                  <Button Classes="secondary"
+                          Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.RemoveFileCommand}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="Retirer ce chemin">
+                    Retirer
+                  </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" IsVisible="{Binding HasSelectedFile}">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Contenu du fichier" Classes="section-title"/>
+        <TextBlock Text="{Binding SelectedFilePath}" Classes="muted" TextWrapping="Wrap"
+                   AutomationProperties.Name="Chemin du fichier sélectionné"/>
+        <TextBlock Text="Modifiez le texte du fichier sélectionné. Les changements restent dans ce brouillon en mémoire."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <TextBox Text="{Binding Content, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 AcceptsReturn="True" TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}"
+                 MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumFileContentLength}"
+                 AutomationProperties.Name="Contenu du fichier sélectionné"/>
+        <TextBlock Text="{Binding ContentError}" Classes="caption muted" IsVisible="{Binding HasContentError}"
+                   AutomationProperties.LiveSetting="Assertive"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Variables déclaratives" Classes="section-title"/>
+        <TextBlock Text="Insérez une variable dans le contenu avec la syntaxe {{nom_variable}}. Les noms commencent par une lettre ASCII ou « _ ». Les définitions peuvent être déclarées dans la recette ; leurs valeurs restent en mémoire et ne sont jamais exportées."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="{StaticResource Gap8}">
+          <TextBox Text="{Binding VariableNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="nom_variable"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumVariableNameLength}"
+                   AutomationProperties.Name="Nom de la variable"/>
+          <TextBox Grid.Column="1"
+                   Text="{Binding VariableValueInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="Valeur de remplacement"
+                   MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumVariableValueLength}"
+                   AutomationProperties.Name="Valeur de la variable"/>
+          <Button Grid.Column="2" Classes="primary" Command="{Binding AddVariableCommand}"
+                  AutomationProperties.Name="Ajouter la variable au brouillon">
+            Ajouter
+          </Button>
+        </Grid>
+        <TextBlock Text="{Binding VariableError}" Classes="caption muted" IsVisible="{Binding HasVariableError}"
+                   AutomationProperties.LiveSetting="Assertive"/>
+        <ItemsControl ItemsSource="{Binding Variables}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap8}"
+                    Margin="{StaticResource SpaceBelow8}">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                           AutomationProperties.Name="Nom de la variable"/>
+                <TextBox Grid.Column="1"
+                         Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="{x:Static vm:FrameworkDraftScreenViewModel.MaximumVariableValueLength}"
+                         AutomationProperties.Name="Valeur de remplacement de la variable"/>
+                <Button Classes="secondary" Grid.Column="2"
+                        Command="{Binding $parent[Window].DataContext.FrameworkDraftScreen.RemoveVariableCommand}"
+                        CommandParameter="{Binding Name}"
+                        AutomationProperties.Name="Retirer la variable">
+                  Retirer
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Aperçu du fichier sélectionné" Classes="section-title"/>
+        <TextBlock Text="L’aperçu est calculé à partir du contenu exact sélectionné et des valeurs actuelles des variables. Aucun code ni script n’est exécuté."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding PreviewError}" Classes="caption muted" IsVisible="{Binding HasPreviewError}"
+                   AutomationProperties.LiveSetting="Assertive"/>
+        <TextBox Text="{Binding PreviewContent}" AcceptsReturn="True" TextWrapping="Wrap"
+                 IsReadOnly="True" Height="{StaticResource ScriptOutputHeight}"
+                 AutomationProperties.Name="Aperçu en lecture seule du fichier sélectionné"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

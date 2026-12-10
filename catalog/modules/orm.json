@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "orm",
+  "name": "ORM et migrations",
+  "description": "Ajoute les outils de conception EF Core et une fabrique de migrations pour le contexte PostgreSQL.",
+  "supportedFrameworkIds": [
+    "asp-net-core"
+  ],
+  "dependencies": [
+    "db"
+  ],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "Microsoft.EntityFrameworkCore.Design",
+      "value": "10.0.16"
+    },
+    {
+      "kind": "createFile",
+      "target": "FrameForge/PostgresDataContextFactory.cs",
+      "value": "using FrameForge.GeneratedData;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Design;\n\nnamespace FrameForge.GeneratedOrm;\n\npublic sealed class PostgresDataContextFactory : IDesignTimeDbContextFactory<PostgresDataContext>\n{\n    public PostgresDataContext CreateDbContext(string[] args) => new(\n        new DbContextOptionsBuilder<PostgresDataContext>().UseNpgsql(\n            Environment.GetEnvironmentVariable(\"ConnectionStrings__Postgres\")\n                ?? throw new InvalidOperationException(\"Configurez ConnectionStrings__Postgres.\")).Options);\n}\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "FrameForge/ORM.md",
+      "value": "# ORM et migrations PostgreSQL\n\nLe contexte `FrameForge.GeneratedData.PostgresDataContext` expose `Notes`. Fournir `ConnectionStrings__Postgres` dans l'environnement, sans enregistrer de secret dans le projet. Installer explicitement l'outil `dotnet-ef` version 10.0.16. Puis créer et appliquer les migrations :\n\n```text\ndotnet ef migrations add PostgresInitial --context PostgresDataContext --output-dir FrameForge/PostgresMigrations\ndotnet ef database update --context PostgresDataContext\n```\n\nLa génération ne crée aucune base, n'exécute aucune migration et ne lance aucun service. Utiliser `dotnet ef migrations script --context PostgresDataContext` pour inspecter le SQL avant application. Le contexte d'identité, s'il est sélectionné, possède ses propres migrations (voir AUTH.md).\n"
+    }
+  ]
+}

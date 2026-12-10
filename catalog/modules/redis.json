@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "redis",
+  "name": "Redis",
+  "description": "Enregistre un client Redis partagé pour les projets ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "StackExchange.Redis",
+      "value": "2.13.1"
+    },
+    {
+      "kind": "createFile",
+      "target": "FrameForge/RedisData.cs",
+      "value": "using Microsoft.AspNetCore.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing StackExchange.Redis;\n\n[assembly: HostingStartup(typeof(FrameForge.GeneratedData.RedisHostingStartup))]\n\nnamespace FrameForge.GeneratedData;\n\n// Fournir ConnectionStrings__Redis sans secret dans les fichiers du projet.\n// La connexion est ouverte à la première résolution du client, pas au démarrage.\npublic sealed class RedisHostingStartup : IHostingStartup\n{\n    public void Configure(IWebHostBuilder builder) => builder.ConfigureServices((context, services) =>\n        services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(\n            context.Configuration.GetConnectionString(\"Redis\")\n                ?? throw new InvalidOperationException(\"Configurez la chaîne de connexion Redis.\"))));\n}\n"
+    }
+  ]
+}

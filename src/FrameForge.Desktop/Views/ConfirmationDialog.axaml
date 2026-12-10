@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FrameForge.Desktop.Views.ConfirmationDialog"
+        x:CompileBindings="False"
+        Title="{Binding Title}"
+        AutomationProperties.Name="{Binding Title}"
+        Width="{StaticResource ConfirmationWindowWidth}"
+        MinWidth="{StaticResource ConfirmationWindowMinWidth}"
+        MaxWidth="{StaticResource ConfirmationWindowMaxWidth}"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource Gap16}" Margin="{StaticResource Space24}">
+    <TextBlock Text="{Binding Title}" Classes="section-title" TextWrapping="Wrap"/>
+    <TextBlock Grid.Row="1" Text="{Binding Message}" TextWrapping="Wrap"
+               MaxWidth="{StaticResource DialogWidth}" VerticalAlignment="Center"/>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                Spacing="{StaticResource Gap8}">
+      <Button x:Name="CancelButton" Classes="secondary" IsCancel="True" Click="HandleCancel"
+              AutomationProperties.Name="Annuler">
+        Annuler
+      </Button>
+      <Button Classes="danger" IsDefault="True" Click="HandleConfirm"
+              AutomationProperties.Name="{Binding ConfirmLabel}">
+        <TextBlock Text="{Binding ConfirmLabel}"/>
+      </Button>
+    </StackPanel>
+  </Grid>
+</Window>

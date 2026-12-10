@@ -1,0 +1,207 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.SettingsView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Préférences locales appliquées à cette installation de FrameForge."
+               Classes="muted" TextWrapping="Wrap"/>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Apparence et navigation" Classes="section-title"/>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap12}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Thème" FontWeight="SemiBold"/>
+            <ComboBox ItemsSource="{Binding ThemeOptions}"
+                      SelectedItem="{Binding Shell.SelectedTheme, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="Thème"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Densité" FontWeight="SemiBold"/>
+            <ComboBox ItemsSource="{Binding DensityOptions}"
+                      SelectedItem="{Binding Shell.Density, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="Densité d’affichage"/>
+          </StackPanel>
+        </Grid>
+        <CheckBox Content="Navigation repliée"
+                  IsChecked="{Binding Shell.SidebarCollapsed, Mode=TwoWay}"
+                  AutomationProperties.Name="Navigation repliée"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Accessibilité" Classes="section-title"/>
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Taille du texte et de l’interface" FontWeight="SemiBold"/>
+          <ComboBox ItemsSource="{Binding TextScaleOptions}"
+                    SelectedItem="{Binding Shell.TextScale, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="Taille du texte"/>
+          <TextBlock Text="Agrandit toute l’interface ; le thème Contraste élevé se choisit dans Apparence."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Content="Réduire les animations"
+                  IsChecked="{Binding Shell.ReduceMotion, Mode=TwoWay}"
+                  AutomationProperties.Name="Réduire les animations"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Comportement" Classes="section-title"/>
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Page d’ouverture" FontWeight="SemiBold"/>
+          <ComboBox ItemsSource="{Binding StartPageOptions}"
+                    SelectedItem="{Binding Shell.StartPage, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="Page d’ouverture"/>
+          <TextBlock Text="Cette page sera ouverte au prochain démarrage."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Content="Afficher les notifications dans l’application"
+                  IsChecked="{Binding Shell.NotificationsEnabled, Mode=TwoWay}"
+                  AutomationProperties.Name="Notifications dans l’application"/>
+        <Button Classes="secondary" HorizontalAlignment="Left"
+                Command="{Binding ToggleSessionStartupCommand}"
+                IsEnabled="{Binding CanConfigureSessionStartup}">
+          Activer ou désactiver le lancement à l’ouverture de session
+        </Button>
+        <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="Linux (autostart XDG), macOS (LaunchAgent) et Windows (entrée de démarrage utilisateur), avec exécutable natif uniquement ; lancement via dotnet non pris en charge."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Le changement s’applique à la prochaine session. Une entrée existante différente, notamment après déplacement de l’application, n’est jamais remplacée ni supprimée."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <CheckBox Content="Afficher une icône dans la barre système"
+                  IsChecked="{Binding Shell.SystemTrayEnabled, Mode=TwoWay}"/>
+        <TextBlock Text="La fermeture de la fenêtre quitte l’application. Sous Linux, l’icône dépend de la prise en charge par l’environnement de bureau."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Éditeur et terminal" Classes="section-title"/>
+        <TextBlock Text="Éditeur pour Projets" FontWeight="SemiBold"/>
+        <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}"
+                  SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Éditeur pour Projets"/>
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">
+          Actualiser les éditeurs détectés
+        </Button>
+        <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="Terminal externe pour les dossiers de Projets" FontWeight="SemiBold"/>
+        <ComboBox ItemsSource="{Binding AvailableTerminals}"
+                  SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Terminal externe pour Projets"/>
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">
+          Actualiser les terminaux détectés
+        </Button>
+        <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="Détection dans des emplacements fixes uniquement : Terminal/iTerm2 sur macOS, GNOME Terminal/Konsole/Xfce Terminal dans /usr/bin sous Linux, Windows Terminal dans l’alias WindowsApps. Aucun autre exécutable n’est recherché."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="L’ouverture transmet uniquement le dossier comme chemin séparé aux options natives du terminal reconnu ; aucune commande, aucun script ni shell n’est exécuté."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Les terminaux Linux listés et l’alias Windows Terminal doivent être installés aux emplacements reconnus ; les autres systèmes ne sont pas pris en charge."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Dépendances et mises à jour" Classes="section-title"/>
+        <TextBlock Text="{Binding DependencyNetworkPolicy}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding DependencyUpdatePolicy}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding DependencyWritePolicy}" TextWrapping="Wrap"/>
+        <TextBlock Text="Ne transmettez pas de noms ou versions de paquets confidentiels aux sources publiques."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">
+          Ouvrir les dépendances
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
+        <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
+                   TextWrapping="Wrap" Classes="caption muted"/>
+        <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"
+                 AutomationProperties.Name="URL de l’instance"/>
+        <TextBox Text="{Binding InstanceKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’accès"
+                 AutomationProperties.Name="Clé d’accès à l’instance"/>
+        <WrapPanel>
+          <Button Classes="secondary" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
+          <Button Classes="secondary" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
+          <Button Classes="secondary" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
+          <Button Classes="secondary" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
+          <Button Classes="secondary" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
+        </WrapPanel>
+        <TextBlock Text="Opération d’instance en cours…" IsVisible="{Binding IsInstanceBusy}"
+                   TextWrapping="Wrap" Classes="caption muted"/>
+        <TextBlock Text="{Binding InstanceStatus}" TextWrapping="Wrap" Classes="caption muted"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="Synchronisation en lecture seule de données déclaratives vers un cache local borné ; aucune recette téléchargée n’est exécutée ni intégrée au générateur."
+                   TextWrapping="Wrap" Classes="caption muted"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Sécurité" Classes="section-title"/>
+        <TextBlock Text="Les confirmations des actions destructives restent obligatoires. Ce réglage ne permet pas de les désactiver."
+                   TextWrapping="Wrap"/>
+        <Button Classes="secondary" HorizontalAlignment="Left"
+                Command="{Binding ClearActivityJournalCommand}">
+          Effacer le journal d’activité…
+        </Button>
+        <TextBlock Text="{Binding JournalActionStatus}"
+                   Classes="caption muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Raccourcis clavier" Classes="section-title"/>
+        <ItemsControl ItemsSource="{Binding Shortcuts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KeyboardShortcutViewModel">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}"
+                    Margin="{StaticResource InsetGridRow}">
+                <TextBlock Text="{Binding Action}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Column="1" Text="{Binding Shortcut}" Classes="caption muted"
+                           VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Langue" Classes="section-title"/>
+        <TextBlock Text="Français"/>
+        <TextBlock Text="Seule l’interface française est disponible actuellement."
+                   Classes="caption muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Configuration locale" Classes="section-title"/>
+        <TextBlock Text="L’export crée un nouveau fichier JSON avec les préférences et favoris. L’historique des projets et les secrets ne sont pas inclus."
+                   TextWrapping="Wrap"/>
+        <Button Classes="primary" HorizontalAlignment="Left"
+                Command="{Binding ExportConfigurationCommand}"
+                IsEnabled="{Binding CanExportConfiguration}">
+          Exporter la configuration…
+        </Button>
+        <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

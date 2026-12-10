@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.DiagnosticsView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <Border Classes="card toast-info toast">
+      <StackPanel Spacing="{StaticResource Gap4}">
+        <TextBlock Text="Tout reste local" FontWeight="SemiBold"/>
+        <TextBlock Text="Les corrections ne sont exécutées qu’après confirmation explicite ; les outils absents restent des actions manuelles. Les registres et avis OSV se consultent par paquet dans Dépendances, après consentement explicite : aucune consultation réseau n’est automatique."
+                   TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Environnement local" Classes="section-title"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanSelectProject}">
+          <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
+                    PlaceholderText="Projet facultatif de l’historique" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Projet à diagnostiquer">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="infrastructure:RecentProject">
+                <StackPanel>
+                  <TextBlock Text="{Binding ProjectName}"/>
+                  <TextBlock Text="{Binding ProjectPath}" Classes="caption muted" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Classes="secondary" Grid.Column="1" Command="{Binding ClearProjectCommand}">Sans projet</Button>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}">
+          <Button Classes="primary" Command="{Binding RefreshCommand}">Lancer le diagnostic local</Button>
+          <TextBlock Text="{Binding Status}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"
+                     AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Dépendances du projet sélectionné" Classes="section-title"/>
+        <TextBlock Text="Synthèse en lecture seule des résultats déjà présents dans Dépendances ; aucune consultation n’est lancée ici."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding DependencySummary}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <Button Classes="secondary" Command="{Binding OpenDependenciesCommand}" HorizontalAlignment="Left">Ouvrir les dépendances du projet sélectionné</Button>
+      </StackPanel>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Versions publiées des outils" Classes="section-title"/>
+        <TextBlock Text="Sources publiques fixes : SDK .NET, Node.js et npm uniquement. Les autres outils ne sont pas couverts par cette consultation ; fnm, uv et rustup ne sont pas comparés aux runtimes. Aucun chemin ou contenu du projet, ni version locale, n’est transmis."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+          <Button Classes="secondary" Command="{Binding CheckVersionsCommand}">Consulter les versions officielles</Button>
+          <Button Classes="secondary" Command="{Binding CheckVersionsCancelCommand}">Annuler la consultation</Button>
+        </StackPanel>
+        <TextBlock Text="{Binding VersionStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+    </Border>
+    <ItemsControl ItemsSource="{Binding OfficialVersions}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:OfficialToolVersionItem">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Local}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Result}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Version.Scope}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Version.Source}" TextWrapping="Wrap" Classes="caption muted"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="Constats" Classes="section-title" IsVisible="{Binding HasReport}"/>
+    <TextBlock Text="Aucun constat pour la portée analysée." IsVisible="{Binding HasNoFindings}" TextWrapping="Wrap"/>
+    <ItemsControl ItemsSource="{Binding Findings}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:DiagnosticFindingItem">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
+              <TextBlock Text="{Binding Finding.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Status}" Classes="caption muted"/>
+              <TextBlock Text="{Binding Finding.Details}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="Corrections déclarées pour l’environnement" Classes="section-title" IsVisible="{Binding HasReport}"/>
+    <TextBlock Text="Aucune commande de correction déclarée pour cet état." IsVisible="{Binding HasNoFixes}" TextWrapping="Wrap"/>
+    <Button Classes="secondary" Command="{Binding ApplyAllFixesCommand}" IsVisible="{Binding HasFixes}"
+            HorizontalAlignment="Left">Tout corriger</Button>
+    <ItemsControl ItemsSource="{Binding Fixes}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="infrastructure:LocalEnvironmentFix">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>
+              <TextBlock Text="Nécessite un accès réseau" IsVisible="{Binding RequiresNetwork}" TextWrapping="Wrap"/>
+              <TextBlock Text="Exécutable" FontWeight="SemiBold"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+                <TextBlock Text="{Binding Executable}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Classes="secondary" Grid.Column="1" Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
+                        CommandParameter="{Binding Executable}" AutomationProperties.Name="Copier l’exécutable">Copier</Button>
+              </Grid>
+              <TextBlock Text="Arguments dans l’ordre (copie individuelle)" FontWeight="SemiBold"/>
+              <ItemsControl ItemsSource="{Binding Arguments}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                      <Button Classes="secondary" Grid.Column="1" Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
+                              CommandParameter="{Binding}" AutomationProperties.Name="Copier cet argument">Copier</Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="secondary" Command="{Binding $parent[Window].DataContext.DiagnosticsScreen.ApplyFixCommand}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="Confirmer et appliquer cette correction">Corriger</Button>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+      <ItemsControl ItemsSource="{Binding FixResults}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="infrastructure:LocalEnvironmentFixResult">
+            <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    <TextBlock Text="Actions manuelles" Classes="section-title" IsVisible="{Binding HasReport}"/>
+    <ItemsControl ItemsSource="{Binding ManualActions}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="{StaticResource SpaceBelow8}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

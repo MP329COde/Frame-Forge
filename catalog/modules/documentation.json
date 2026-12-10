@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "documentation",
+  "name": "Documentation",
+  "description": "Ajoute un guide de démarrage, de contribution et d’architecture en français.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "README.md",
+      "value": "# {{projectName}}\n\nApplication API ASP.NET Core générée par FrameForge.\n\n## Prérequis\n\n- SDK .NET 10\n\n## Démarrage\n\n```sh\ndotnet restore\ndotnet run --project {{projectName}}.csproj\n```\n\nL’URL locale de lancement est affichée par ASP.NET Core. La configuration se trouve dans `appsettings.json` ; placez les valeurs sensibles dans des variables d’environnement et ne les validez pas dans Git.\n\n## Vérifications\n\n```sh\ndotnet build --no-restore\n```\n\nSi le module Tests est activé, exécutez `dotnet test FrameForge.sln`.\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "CONTRIBUTING.md",
+      "value": "# Contribuer\n\n## Environnement\n\nInstallez le SDK .NET 10 et restaurez les dépendances avec `dotnet restore`.\n\n## Développer et vérifier\n\n- Compiler : `dotnet build --no-restore`\n- Tester : `dotnet test FrameForge.sln` lorsque le module Tests est installé.\n- Formater : `dotnet format` lorsque le module Qualité du code est installé.\n\nConservez les changements ciblés, ajoutez des tests pour les comportements modifiés et n’ajoutez jamais de secrets aux commits.\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "docs/ARCHITECTURE.md",
+      "value": "# Architecture\n\nCe projet utilise le modèle ASP.NET Core Web API de .NET 10.\n\n- `Program.cs` configure l’application et ses points de terminaison HTTP.\n- `appsettings.json` contient la configuration non secrète par défaut.\n- `Properties/launchSettings.json` décrit les profils de lancement locaux.\n- `frameforge.json` conserve l’identifiant du modèle, sa version, les modules et les variables non secrètes fournis à FrameForge.\n\nLes secrets et les paramètres propres à l’environnement doivent être injectés à l’exécution, et non enregistrés dans le dépôt.\n"
+    }
+  ]
+}

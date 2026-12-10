@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>FrameForge.Desktop</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Svg.Controls.Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../FrameForge.Core/FrameForge.Core.csproj" />
+    <ProjectReference Include="../FrameForge.Infrastructure/FrameForge.Infrastructure.csproj" />
+    <Content Include="../../catalog/frameworks.json" Link="catalog/frameworks.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../global.json" Link="global.json" CopyToOutputDirectory="PreserveNewest" />
+    <AvaloniaResource Include="../../design/FrameForgeLogoDark.svg" Link="Assets/FrameForgeLogoDark.svg" />
+    <AvaloniaResource Include="../../design/FrameForgeLogoLight.svg" Link="Assets/FrameForgeLogoLight.svg" />
+    <AvaloniaResource Include="../../design/FrameForgeMark.svg" Link="Assets/FrameForgeMark.svg" />
+    <AvaloniaResource Include="../../design/FrameForgeAppIcon.png" Link="Assets/FrameForgeAppIcon.png" />
+    <AvaloniaResource Include="../../design/fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+    <Content Include="../../design/fonts/OFL.txt" Link="Licenses/Fonts-OFL.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../design/tokens.json" LogicalName="FrameForge.Desktop.Design.tokens.json" />
+    <EmbeddedResource Include="../../docs/**/*.md" LogicalName="FrameForge.Desktop.Documentation.%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

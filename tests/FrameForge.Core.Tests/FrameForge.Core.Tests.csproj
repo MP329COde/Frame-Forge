@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/FrameForge.Core/FrameForge.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../../catalog/frameworks.json"
+             Link="catalog/frameworks.json"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../catalog/recipes/*.json"
+             Link="catalog/recipes/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../catalog/modules/*.json"
+             Link="catalog/modules/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

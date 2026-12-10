@@ -1,0 +1,237 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1200,
+      "title": "Prototype complet (macOS)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AccueilClair.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1200,
+      "title": "Accueil · clair",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "CatalogueClair.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1060,
+      "title": "Catalogue · clair",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Catalogue.dc.html",
+      "x": 0,
+      "y": 1440,
+      "w": 1440,
+      "h": 1060,
+      "title": "Catalogue",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Fiche.dc.html",
+      "x": 1520,
+      "y": 1440,
+      "w": 1440,
+      "h": 1360,
+      "title": "Fiche framework",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Nouveau.dc.html",
+      "x": 3040,
+      "y": 1440,
+      "w": 1440,
+      "h": 900,
+      "title": "Nouveau projet",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Projets.dc.html",
+      "x": 0,
+      "y": 2880,
+      "w": 1440,
+      "h": 900,
+      "title": "Projets",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Dependances.dc.html",
+      "x": 1520,
+      "y": 2880,
+      "w": 1440,
+      "h": 900,
+      "title": "Dépendances",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Outils.dc.html",
+      "x": 3040,
+      "y": 2880,
+      "w": 1440,
+      "h": 900,
+      "title": "Outils et versions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Services.dc.html",
+      "x": 0,
+      "y": 4320,
+      "w": 1440,
+      "h": 900,
+      "title": "Services locaux",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Modeles.dc.html",
+      "x": 1520,
+      "y": 4320,
+      "w": 1440,
+      "h": 900,
+      "title": "Modèles",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Terminal.dc.html",
+      "x": 3040,
+      "y": 4320,
+      "w": 1440,
+      "h": 900,
+      "title": "Terminal",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Activite.dc.html",
+      "x": 0,
+      "y": 5760,
+      "w": 1440,
+      "h": 900,
+      "title": "Activité",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Parametres.dc.html",
+      "x": 1520,
+      "y": 5760,
+      "w": 1440,
+      "h": 900,
+      "title": "Paramètres",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ParametresClair.dc.html",
+      "x": 3040,
+      "y": 5760,
+      "w": 1440,
+      "h": 900,
+      "title": "Paramètres · clair",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Windows.dc.html",
+      "x": 0,
+      "y": 7200,
+      "w": 1440,
+      "h": 1200,
+      "title": "Windows",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Linux.dc.html",
+      "x": 1520,
+      "y": 7200,
+      "w": 1440,
+      "h": 1200,
+      "title": "Linux",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Decrire.dc.html",
+      "x": 0,
+      "y": 8640,
+      "w": 1440,
+      "h": 1160,
+      "title": "Décrire un projet",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Comparer.dc.html",
+      "x": 1520,
+      "y": 8640,
+      "w": 1440,
+      "h": 900,
+      "title": "Comparer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Createur.dc.html",
+      "x": 3040,
+      "y": 8640,
+      "w": 1440,
+      "h": 1000,
+      "title": "Nouveau framework",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Documentation.dc.html",
+      "x": 0,
+      "y": 10080,
+      "w": 1440,
+      "h": 900,
+      "title": "Documentation",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DecrireClair.dc.html",
+      "x": 1520,
+      "y": 10080,
+      "w": 1440,
+      "h": 1160,
+      "title": "Décrire · clair",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Diagnostic.dc.html",
+      "x": 3040,
+      "y": 10080,
+      "w": 1440,
+      "h": 900,
+      "title": "Diagnostic",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

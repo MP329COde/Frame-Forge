@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FrameForge.Desktop.Views.FrameworkPreviewView"
+             x:CompileBindings="False">
+  <Border Classes="card framework-preview-panel" IsVisible="{Binding IsOpen}" Width="{StaticResource FrameworkPreviewWidth}" Padding="{StaticResource Space16}">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource Gap12}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Aperçu du framework" Classes="caption muted"/>
+          <TextBlock Text="{Binding FrameworkName}" Classes="section-title"
+                     TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding FrameworkCategory}" Classes="caption muted"/>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="secondary" Command="{Binding ClosePreviewCommand}"
+                AutomationProperties.Name="Fermer l’aperçu">
+          Fermer
+        </Button>
+      </Grid>
+
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <Border Classes="card" Padding="{StaticResource Space12}">
+            <StackPanel Spacing="{StaticResource Gap6}">
+              <TextBlock Text="{Binding SupportLabel}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding SupportDescription}" Classes="caption muted"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding FrameworkDescription}" TextWrapping="Wrap"/>
+
+          <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasUseCases}">
+            <TextBlock Text="Idéal pour" Classes="caption muted"/>
+            <ItemsControl ItemsSource="{Binding UseCases}"/>
+          </StackPanel>
+          <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasStrengths}">
+            <TextBlock Text="Points forts" Classes="caption muted"/>
+            <ItemsControl ItemsSource="{Binding Strengths}"/>
+          </StackPanel>
+          <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasLimitations}">
+            <TextBlock Text="À savoir" Classes="caption muted"/>
+            <ItemsControl ItemsSource="{Binding Limitations}"/>
+          </StackPanel>
+          <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasPrerequisites}">
+            <TextBlock Text="Prérequis" Classes="caption muted"/>
+            <ItemsControl ItemsSource="{Binding Prerequisites}"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap8}">
+        <Button Classes="secondary" Command="{Binding OpenDetailsCommand}">
+          Fiche complète
+        </Button>
+        <Button Grid.Column="1" Classes="primary" Command="{Binding CreateProjectCommand}"
+                IsVisible="{Binding CanCreateProject}">
+          Créer
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "db",
+  "name": "PostgreSQL",
+  "description": "Enregistre un contexte PostgreSQL Entity Framework Core pour les projets ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addPackageReference",
+      "target": "Npgsql.EntityFrameworkCore.PostgreSQL",
+      "value": "10.0.0"
+    },
+    {
+      "kind": "createFile",
+      "target": "FrameForge/PostgresData.cs",
+      "value": "using Microsoft.AspNetCore.Hosting;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.Extensions.DependencyInjection;\n\n[assembly: HostingStartup(typeof(FrameForge.GeneratedData.PostgresHostingStartup))]\n\nnamespace FrameForge.GeneratedData;\n\n// Fournir ConnectionStrings__Postgres sans secret dans les fichiers du projet.\npublic sealed class PostgresHostingStartup : IHostingStartup\n{\n    public void Configure(IWebHostBuilder builder) => builder.ConfigureServices((context, services) =>\n        services.AddDbContext<PostgresDataContext>(options =>\n            options.UseNpgsql(context.Configuration.GetConnectionString(\"Postgres\")\n                ?? throw new InvalidOperationException(\"Configurez la chaîne de connexion Postgres.\"))));\n}\n\n// Créer le schéma avec des migrations EF Core avant d'utiliser Notes.\npublic sealed class PostgresDataContext(DbContextOptions<PostgresDataContext> options) : DbContext(options)\n{\n    public DbSet<PostgresNote> Notes => Set<PostgresNote>();\n}\n\npublic sealed class PostgresNote\n{\n    public int Id { get; set; }\n    public string Text { get; set; } = string.Empty;\n}\n"
+    }
+  ]
+}

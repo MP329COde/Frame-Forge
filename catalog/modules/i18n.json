@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "i18n",
+  "name": "Internationalisation",
+  "description": "Applique la culture des requêtes ASP.NET Core en français ou en anglais.",
+  "supportedFrameworkIds": [
+    "asp-net-core"
+  ],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "FrameForge/Localization.cs",
+      "value": "using System.Globalization;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Localization;\nusing Microsoft.Extensions.DependencyInjection;\n\n[assembly: HostingStartup(typeof(FrameForge.GeneratedLocalization.LocalizationHostingStartup))]\n\nnamespace FrameForge.GeneratedLocalization;\n\npublic sealed class LocalizationHostingStartup : IHostingStartup\n{\n    public void Configure(IWebHostBuilder builder) => builder.ConfigureServices(services =>\n    {\n        services.AddLocalization();\n        services.Configure<RequestLocalizationOptions>(options =>\n        {\n            var cultures = new[] { \"fr\", \"en\" };\n            options.SetDefaultCulture(\"fr\").AddSupportedCultures(cultures).AddSupportedUICultures(cultures);\n            options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];\n        });\n        services.AddTransient<IStartupFilter, LocalizationStartupFilter>();\n    });\n}\n\npublic sealed class LocalizationStartupFilter : IStartupFilter\n{\n    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>\n    {\n        app.UseRequestLocalization();\n        app.UseRouting();\n        app.UseEndpoints(endpoints => endpoints.MapGet(\"/frameforge/culture\", () => new\n        {\n            culture = CultureInfo.CurrentCulture.Name,\n            message = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == \"en\" ? \"Hello\" : \"Bonjour\"\n        }));\n        next(app);\n    };\n}\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "FrameForge/I18N.md",
+      "value": "# Internationalisation\n\nLes requêtes utilisent `Accept-Language` pour choisir entre français et anglais ; le français est la culture par défaut et les cultures non prises en charge sont ignorées. La culture est appliquée au pipeline de l'application. La route `/frameforge/culture` illustre la culture et un message traduit ; ajouter les ressources et traductions propres à l'application pour les autres textes.\n"
+    }
+  ]
+}

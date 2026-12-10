@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "gitlab-ci",
+  "name": "GitLab CI",
+  "description": "Ajoute un pipeline GitLab CI pour les projets .NET et React générés.",
+  "supportedFrameworkIds": ["asp-net-core", "avalonia", "react"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": ".gitlab-ci.yml",
+      "value": "stages:\n  - test\n  - build\n\ndotnet:\n  stage: test\n  image: mcr.microsoft.com/dotnet/sdk:10.0\n  rules:\n    - exists:\n        - \"*.csproj\"\n  script:\n    - dotnet restore\n    - dotnet build --no-restore\n    - dotnet test --no-build --no-restore\n\nnode:\n  stage: build\n  image: node:24\n  rules:\n    - exists:\n        - package-lock.json\n  script:\n    - npm ci\n    - npm run build\n"
+    }
+  ]
+}

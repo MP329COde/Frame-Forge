@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.ProjectsView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel Spacing="{StaticResource Gap16}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Projets générés et dossiers ajoutés à la bibliothèque sur cet appareil." Classes="muted"
+                     TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"
+                     AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="primary" VerticalAlignment="Top"
+                Command="{Binding AddExistingFolderCommand}"
+                IsEnabled="{Binding CanAddExistingFolder}">Ajouter un dossier</Button>
+        <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Top"
+                Command="{Binding RefreshProjectHistoryCommand}" IsEnabled="{Binding !IsHistoryLoading}">Actualiser</Button>
+      </Grid>
+      <Grid ColumnSpacing="{StaticResource Gap16}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{StaticResource GridPanelPrimaryColumn}"/>
+          <ColumnDefinition Width="{StaticResource GridPanelSecondaryColumn}"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <TextBox Text="{Binding ProjectSearchQuery}" PlaceholderText="Filtrer les projets"
+                   AutomationProperties.Name="Filtrer les projets par nom, chemin ou modèle"/>
+          <ComboBox ItemsSource="{Binding ProjectTemplateFilters}"
+                    SelectedItem="{Binding SelectedProjectTemplateFilter}"
+                  HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrer par modèle ou type"/>
+          <Border Classes="empty-state" IsVisible="{Binding HasNoProjectResults}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
+              <Path Classes="lucide-icon" Data="{StaticResource IconFolderGeometry}"
+                    Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
+                    Stroke="{DynamicResource MutedTextBrush}"/>
+              <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+                <TextBlock Text="Aucun projet à afficher" Classes="section-title"/>
+                <TextBlock Text="Ajoutez un dossier existant, générez un nouveau projet ou modifiez les filtres."
+                           Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
+                   MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Projets locaux">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="infrastructure:RecentProject">
+                <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource InsetCompactRow}">
+                  <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding TemplateId}" Classes="caption muted"/>
+                  <TextBlock Text="{Binding ProjectPath}" Classes="caption muted" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="card" VerticalAlignment="Top"
+                IsVisible="{Binding HasSelectedProject}">
+          <TabControl>
+            <TabItem Header="Projet">
+              <StackPanel Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
+                <TextBlock Text="{Binding SelectedProject.ProjectName}" Classes="section-title"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding SelectedProject.ProjectPath}" Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="Modèle ou type" Classes="caption muted"/>
+                <TextBlock Text="{Binding SelectedProject.TemplateId}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding SelectedProjectDateLabel}" Classes="caption muted"/>
+                <TextBlock Text="{Binding SelectedProjectGeneratedAt}"/>
+                <TextBlock Text="Actions disponibles" FontWeight="SemiBold"/>
+                <Button Classes="secondary" Command="{Binding OpenDependenciesCommand}">
+                  Voir les dépendances
+                </Button>
+                <TextBlock Text="Ouvrir dans un éditeur" FontWeight="SemiBold"/>
+                <ComboBox ItemsSource="{Binding AvailableEditors}" SelectedItem="{Binding SelectedEditor}"
+                          PlaceholderText="Choisir un éditeur" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="Éditeur du projet"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                  <Button Classes="primary" Command="{Binding OpenInEditorCommand}">Ouvrir dans l’éditeur</Button>
+                  <Button Classes="secondary" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
+                </StackPanel>
+                <TextBlock Text="{Binding EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+                <TextBlock Text="Ouvrir le dossier dans le terminal externe sélectionné" FontWeight="SemiBold"/>
+                <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenInTerminalCommand}">
+                  Ouvrir dans le terminal
+                </Button>
+                <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+                <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
+                  Réutiliser la configuration
+                </Button>
+                <Button Classes="secondary" Command="{Binding RemoveSelectedProjectCommand}"
+                        IsEnabled="{Binding CanRemoveSelectedProject}"
+                        ToolTip.Tip="Retire uniquement l’entrée de l’historique, sans supprimer les fichiers du disque.">
+                  Retirer de l’historique
+                </Button>
+                <TextBlock IsVisible="{Binding !CanReuseSelectedProject}"
+                           Text="{Binding SelectedProjectUnavailableMessage}"
+                           Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="La réutilisation prépare un nouveau projet ; elle ne modifie pas les fichiers existants."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Environnement">
+              <StackPanel DataContext="{Binding Environment}" Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
+                <TextBlock Text="Fichier .env local · lecture seule" FontWeight="SemiBold"/>
+                <TextBlock Text="Toutes les valeurs restent masquées ; elles ne sont ni appliquées ni modifiées."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+                <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <ScrollViewer MaxHeight="{StaticResource RepositoryListMaxHeight}">
+                  <ItemsControl ItemsSource="{Binding Keys}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}" Margin="{StaticResource InsetGridRow}">
+                          <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                          <TextBlock Grid.Column="1" Text="••••••••" AutomationProperties.Name="Valeur masquée"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Git">
+              <StackPanel DataContext="{Binding Git}" Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
+                <TextBlock Text="Dépôt Git local · lecture seule" FontWeight="SemiBold"/>
+                <TextBlock Text="Aucune modification Git ni synchronisation réseau n’est effectuée."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+                <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <StackPanel IsVisible="{Binding HasRepository}" Spacing="{StaticResource Gap8}">
+                  <TextBlock Text="Branche" Classes="caption muted"/>
+                  <TextBlock Text="{Binding Branch}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding WorkingTree}" TextWrapping="Wrap"/>
+                  <TextBlock Text="Derniers commits" FontWeight="SemiBold"/>
+                  <ScrollViewer MaxHeight="{StaticResource RepositoryListMaxHeight}">
+                    <ItemsControl ItemsSource="{Binding Commits}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="infrastructure:ProjectGitCommit">
+                          <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource InsetScriptRow}">
+                            <TextBlock Text="{Binding ShortHash}" Classes="caption muted"/>
+                            <TextBlock Text="{Binding Subject}" TextWrapping="Wrap"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Scripts">
+              <StackPanel DataContext="{Binding Scripts}" Spacing="{StaticResource Gap12}" Margin="{StaticResource InsetProjectSection}">
+                <TextBlock Text="Commandes prédéfinies" FontWeight="SemiBold"/>
+                <TextBlock Text="Ces commandes peuvent compiler ou exécuter le code et les tâches de build du projet. Utilisez-les uniquement avec des projets fiables."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+                <ComboBox ItemsSource="{Binding AvailableScripts}" SelectedItem="{Binding SelectedScript}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Commande du projet"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                  <Button Classes="primary" Command="{Binding RunCommand}">Lancer</Button>
+                  <Button Classes="secondary" Command="{Binding StopCommand}">Arrêter</Button>
+                </StackPanel>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <TextBlock Text="Sortie en direct (fin du journal conservée)" Classes="caption muted"/>
+                <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                         CaretIndex="{Binding OutputEnd, Mode=OneWay}" TextWrapping="Wrap" Height="{StaticResource ScriptOutputHeight}"
+                         AutomationProperties.Name="Sortie de la commande"/>
+              </StackPanel>
+            </TabItem>
+          </TabControl>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "asp-net-core",
+  "version": "1.0.0",
+  "frameworkId": "asp-net-core",
+  "name": "ASP.NET Core Web API",
+  "supportLevel": "verified",
+  "requiredTools": [
+    {
+      "tool": "dotnet",
+      "versionRanges": [
+        {
+          "minimumVersion": "10.0.100",
+          "maximumVersion": "11.0.0",
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": ["minimal", "controllers"], "licenses": ["MIT"] },
+  "generator": {
+    "kind": "dotnet-template",
+    "templateName": "webapi",
+    "targetFramework": "net10.0",
+    "expectedFiles": [
+      "{projectName}.csproj",
+      "{projectName}.http",
+      "Program.cs",
+      "appsettings.Development.json",
+      "appsettings.json",
+      "Properties/launchSettings.json"
+    ]
+  },
+  "templates": [
+    {
+      "id": "readme",
+      "files": [
+        {
+          "sourcePath": "readme.md",
+          "destinationPath": "README.md"
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "files": [
+        {
+          "sourcePath": "metadata.xml",
+          "destinationPath": "frameforge.xml"
+        }
+      ]
+    },
+    {
+      "id": "metadata-yaml",
+      "files": [
+        {
+          "sourcePath": "metadata.yaml",
+          "destinationPath": "frameforge.yaml"
+        }
+      ]
+    },
+    {
+      "id": "metadata-toml",
+      "files": [
+        {
+          "sourcePath": "metadata.toml",
+          "destinationPath": "frameforge.toml"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "kind": "copy-template",
+      "templateId": "readme",
+      "destinationPath": "docs"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "appsettings.json",
+      "format": "json",
+      "key": "FrameForgeProjectName",
+      "value": "{{projectName}}"
+    },
+    {
+      "kind": "copy-template",
+      "templateId": "metadata",
+      "destinationPath": "config"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "config/frameforge.xml",
+      "format": "xml",
+      "key": "ProjectName",
+      "value": "{{projectName}}"
+    },
+    {
+      "kind": "copy-template",
+      "templateId": "metadata-yaml",
+      "destinationPath": "config"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "config/frameforge.yaml",
+      "format": "yaml",
+      "key": "ProjectName",
+      "value": "{{projectName}}"
+    },
+    {
+      "kind": "copy-template",
+      "templateId": "metadata-toml",
+      "destinationPath": "config"
+    },
+    {
+      "kind": "set-structured-value",
+      "filePath": "config/frameforge.toml",
+      "format": "toml",
+      "key": "ProjectName",
+      "value": "{{projectName}}"
+    }
+  ]
+}

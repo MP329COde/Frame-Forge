@@ -1,0 +1,488 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             xmlns:core="using:FrameForge.Core"
+             x:Class="FrameForge.Desktop.Views.HomeView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel Spacing="{StaticResource Gap16}">
+      <Border Classes="hero" Padding="{StaticResource Space2}">
+        <Border.Background>
+          <Binding Path="Bounds" RelativeSource="{RelativeSource Self}"
+                   Converter="{StaticResource TokenGradientSpectrum}"/>
+        </Border.Background>
+        <Border Classes="card" CornerRadius="{StaticResource RadiusSmallCard}">
+          <StackPanel Spacing="{StaticResource Gap12}">
+            <TextBlock Text="Que voulez-vous construire ?" Classes="section-title"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+              <TextBox Text="{Binding DescriptionScreen.ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       AutomationProperties.Name="Description du projet"
+                       PlaceholderText="Une API en C# avec comptes utilisateurs et Docker"
+                       Height="{StaticResource ControlLarge}"/>
+              <Button Grid.Column="1" Classes="primary" Height="{StaticResource ControlLarge}"
+                      Command="{Binding DescriptionScreen.AnalyzeDescriptionCommand}"
+                      IsEnabled="{Binding DescriptionScreen.CanAnalyze}">
+                Analyser
+              </Button>
+            </Grid>
+            <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
+              <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
+                      Command="{Binding DescriptionScreen.UseExampleCommand}"
+                      CommandParameter="Une API C# avec comptes utilisateurs et Docker">
+                API C# + Docker
+              </Button>
+              <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
+                      Command="{Binding DescriptionScreen.UseExampleCommand}"
+                      CommandParameter="Une application Bureau Avalonia hors ligne">
+                Bureau Avalonia hors ligne
+              </Button>
+              <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
+                      Command="{Binding DescriptionScreen.UseExampleCommand}"
+                      CommandParameter="Une interface web React accessible">
+                Interface React
+              </Button>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </Border>
+
+      <UniformGrid Columns="4">
+        <Border Classes="card" Margin="{StaticResource InsetCardLeading}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Projets" Classes="muted"/>
+            <TextBlock Text="{Binding ProjectCountValue}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="{Binding ProjectCountDescription}" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="{StaticResource InsetCardCenter}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Dépendances en retard" Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding OutdatedDependencyCount}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="{Binding DependencyDiagnosticMessage}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="{StaticResource InsetCardCenter}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap4}">
+              <TextBlock Text="Outils prêts" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top"/>
+              <Button Grid.Column="1" Classes="secondary" Padding="{StaticResource InsetCompactButtonTight}" VerticalAlignment="Top"
+                      IsEnabled="{Binding CanRefreshToolReadiness}"
+                      Command="{Binding RefreshToolReadinessCommand}">
+                Vérifier
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding ToolsReadyValue}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="{Binding ToolReadinessMessage}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <TextBlock IsVisible="{Binding HasToolReadinessError}" Text="{Binding ToolReadinessError}"
+                       Classes="caption muted" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="{StaticResource InsetCardTrailing}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap4}">
+              <TextBlock Text="Conteneurs du profil" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top"/>
+              <Button Grid.Column="1" Classes="secondary" Padding="{StaticResource InsetCompactButtonTight}" VerticalAlignment="Top"
+                      Command="{Binding Shell.ServicesScreen.RefreshCommand}"
+                      IsEnabled="{Binding Shell.ServicesScreen.CanOperate}"
+                      AutomationProperties.Name="Vérifier les conteneurs du profil">
+                Vérifier
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding ActiveContainerValue}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="{Binding ActiveContainerDescription}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
+              <TextBlock Text="Diagnostic local" Classes="section-title"/>
+              <TextBlock Text="{Binding LocalDiagnosticMessage}" Classes="caption muted"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center"
+                    IsEnabled="{Binding CanRefreshLocalDiagnostic}"
+                    Command="{Binding RefreshLocalDiagnosticCommand}">
+              Vérifier
+            </Button>
+          </Grid>
+          <TextBlock IsVisible="{Binding HasLocalDiagnosticError}"
+                     Text="{Binding LocalDiagnosticError}" Classes="caption muted"
+                     TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding LocalDiagnosticChecks}"
+                        IsVisible="{Binding HasLocalDiagnosticChecks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="infrastructure:LocalEnvironmentCheck">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
+                        Padding="{StaticResource SpaceBelow8}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                    <controls:BrandBadge Size="36" IconKey="{Binding Name, Converter={x:Static controls:ToolIconKey.Instance}}"
+                                         Mark="{Binding Name, Converter={x:Static controls:InitialMark.Instance}}"
+                                         FallbackBrush="{DynamicResource RaisedSurfaceBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="{StaticResource Gap3}">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Scope}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Details}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" Classes="pill pill-success" IsVisible="{Binding Available}">
+                      <TextBlock Text="Disponible" Classes="caption"/>
+                    </Border>
+                    <Border Grid.Column="2" Classes="pill" IsVisible="{Binding !Available}">
+                      <TextBlock Text="Indisponible" Classes="caption muted"/>
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding DependencyDiagnosticMessage}" Classes="caption muted"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Prise en main" Classes="section-title"/>
+            <TextBlock Grid.Column="1" Text="{Binding GettingStartedSummary}" Classes="caption muted"
+                       VerticalAlignment="Center"/>
+          </Grid>
+          <Border Classes="card" Padding="{StaticResource Space12}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap12}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="Vérifier les outils locaux" FontWeight="SemiBold"/>
+                <TextBlock Text="Consulter le résultat du diagnostic sur cet appareil."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasCompletedLocalDiagnostic}"
+                         Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="À faire"
+                         IsVisible="{Binding !HasCompletedLocalDiagnostic}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="secondary"
+                      IsEnabled="{Binding CanRefreshLocalDiagnostic}"
+                      Command="{Binding RefreshLocalDiagnosticCommand}">
+                Vérifier
+              </Button>
+            </Grid>
+          </Border>
+          <Border Classes="card" Padding="{StaticResource Space12}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap12}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="Choisir un framework favori" FontWeight="SemiBold"/>
+                <TextBlock Text="Enregistrer un favori depuis le catalogue."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasChosenFavorite}"
+                         Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding !HasChosenFavorite}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="secondary" IsEnabled="{Binding CanBrowseCatalog}"
+                      Command="{Binding NavigateToCatalogCommand}">
+                Catalogue
+              </Button>
+            </Grid>
+          </Border>
+          <Border Classes="card" Padding="{StaticResource Space12}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap12}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="Créer un projet" FontWeight="SemiBold"/>
+                <TextBlock Text="L’historique local confirme les projets déjà générés."
+                           Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Fait" IsVisible="{Binding HasProjectInHistory}"
+                         Classes="caption" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="À faire" IsVisible="{Binding HasNoKnownRecentProjects}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="Non vérifié" IsVisible="{Binding !ProjectsScreen.IsProjectHistoryKnown}"
+                         Classes="caption muted" VerticalAlignment="Center"/>
+              <Button Grid.Column="2" Classes="secondary" IsEnabled="{Binding CanStartProject}"
+                      Command="{Binding NavigateToNewProjectCommand}">
+                Créer
+              </Button>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <TextBlock Text="Démarrage rapide · modèles enregistrés" Classes="section-title"/>
+          <Border IsVisible="{Binding HasSavedProjectTemplateError}" Classes="error-card">
+            <TextBlock Text="{Binding SavedProjectTemplateError}" TextWrapping="Wrap"/>
+          </Border>
+          <TextBlock IsVisible="{Binding !Shell.HasTemplateStore}"
+                     Text="Stockage local des modèles indisponible." Classes="muted" TextWrapping="Wrap"/>
+          <TextBlock IsVisible="{Binding HasNoSavedProjectTemplates}"
+                     Text="Aucun modèle local enregistré. Les modèles enregistrés apparaîtront ici."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding SavedProjectTemplates}"
+                        IsVisible="{Binding HasSavedProjectTemplates}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="core:ProjectTemplatePreset">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
+                        Padding="{StaticResource SpaceBelow8}">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                    <StackPanel Spacing="{StaticResource Gap4}">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap6}">
+                        <TextBlock Text="{Binding RecipeId}" Classes="caption muted"/>
+                        <TextBlock Text="·" Classes="caption muted"/>
+                        <TextBlock Text="{Binding ModuleIds.Count}" Classes="caption muted"/>
+                        <TextBlock Text="modules" Classes="caption muted"/>
+                      </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center"
+                            Command="{Binding $parent[Window].DataContext.UseSavedProjectTemplateCommand}"
+                            CommandParameter="{Binding}">
+                      Utiliser
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <TextBlock Text="Favoris" Classes="section-title"/>
+          <TextBlock IsVisible="{Binding !HasFavoriteFrameworks}"
+                     Text="Aucun framework favori. Ajoutez-en depuis le catalogue."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding FavoriteFrameworks}"
+                        IsVisible="{Binding HasFavoriteFrameworks}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="3"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                <Border Classes="card" Margin="{StaticResource Space4}">
+                  <StackPanel Spacing="{StaticResource Gap8}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                      <controls:BrandBadge Size="36" IconKey="{Binding IconKey}" Mark="{Binding VisualMark}"
+                                           FallbackBrush="{Binding AccentBrush}"/>
+                      <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"
+                                 TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
+                    <TextBlock Text="{Binding Framework.Description}" Classes="caption"
+                               TextWrapping="Wrap" MaxLines="3"/>
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                      <Button Classes="secondary"
+                              Command="{Binding $parent[Window].DataContext.OpenFrameworkDetailsCommand}"
+                              CommandParameter="{Binding}">
+                        Fiche
+                      </Button>
+                      <Button Classes="primary" IsVisible="{Binding CanCreate}"
+                              Command="{Binding $parent[Window].DataContext.UseFrameworkForProjectCommand}"
+                              CommandParameter="{Binding Framework.Id}">
+                        Créer
+                      </Button>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <UniformGrid Columns="3">
+        <Border Classes="card" Margin="{StaticResource InsetCardLeading}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Frameworks" Classes="muted"/>
+            <TextBlock Text="{Binding FrameworkCount}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="Dans le catalogue local" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="{StaticResource InsetCardCenter}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Favoris" Classes="muted"/>
+            <TextBlock Text="{Binding FavoriteCount}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="Enregistrés sur cet appareil" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="{StaticResource InsetCardTrailing}">
+          <StackPanel Spacing="{StaticResource Gap4}">
+            <TextBlock Text="Générables" Classes="muted"/>
+            <TextBlock Text="{Binding GenerationTemplateCount}" FontSize="{StaticResource FontSize24}"
+                       FontWeight="{StaticResource FontWeightSemiBold}"/>
+            <TextBlock Text="Modèles disponibles hors référence" Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <Grid ColumnSpacing="{StaticResource Gap16}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="{StaticResource GridActionColumn}"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="{StaticResource Gap12}">
+            <TextBlock Text="Modèles disponibles" Classes="section-title"/>
+            <ItemsControl ItemsSource="{Binding AvailableTemplates}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
+                          Padding="{StaticResource SpaceBelow8}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="primary"
+                              Command="{Binding $parent[UserControl].DataContext.UseFrameworkForProjectCommand}"
+                              CommandParameter="{Binding Framework.Id}">
+                        Créer
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Seuls les modèles générables sont proposés."
+                       Classes="caption muted"/>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="{StaticResource Gap10}">
+            <TextBlock Text="Prise en main" Classes="section-title"/>
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateToDescriptionCommand}">
+              1. Décrire le projet
+            </Button>
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateToCatalogCommand}">
+              2. Explorer le catalogue
+            </Button>
+            <Button Classes="secondary" HorizontalAlignment="Stretch"
+                    Command="{Binding NavigateToNewProjectCommand}">
+              3. Préparer la génération
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap10}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Projets récents" Classes="section-title"/>
+            <Button Grid.Column="1" Classes="secondary" Command="{Binding NavigateToProjectsCommand}">
+              Voir les projets
+            </Button>
+          </Grid>
+          <TextBlock IsVisible="{Binding HasNoKnownRecentProjects}"
+                     Text="Les projets générés apparaîtront ici sur cet appareil."
+                     Classes="muted"/>
+          <TextBlock IsVisible="{Binding !ProjectsScreen.IsProjectHistoryKnown}"
+                     Text="{Binding ProjectsScreen.ProjectHistorySummary}" Classes="muted" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding RecentProjectCards}"
+                        IsVisible="{Binding HasProjectInHistory}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecentProjectCardViewModel">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
+                        Padding="{StaticResource SpaceBelow8}">
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
+                    <StackPanel Spacing="{StaticResource Gap3}">
+                      <TextBlock Text="{Binding Project.ProjectName}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding StackLabel}" Classes="caption"/>
+                      <TextBlock Text="{Binding BranchLabel}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding GeneratedAtLabel}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding StateLabel}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Project.ProjectPath}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center"
+                            IsEnabled="{Binding CanOpen}"
+                            Command="{Binding OpenProjectFolderCommand}"
+                            CommandParameter="{Binding Project.ProjectPath}">
+                      Ouvrir
+                    </Button>
+                    <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Center"
+                            Command="{Binding ProjectsScreen.UseRecentProjectSetupCommand}"
+                            CommandParameter="{Binding Project}">
+                      Réutiliser la configuration
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
+        <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
+      </Border>
+      <Border IsVisible="{Binding DescriptionScreen.HasAnalysisMessage}" Classes="card">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <TextBlock Text="{Binding DescriptionScreen.AnalysisMessage}" TextWrapping="Wrap"/>
+          <ItemsControl ItemsSource="{Binding DescriptionScreen.DescriptionRecommendations}"
+                        IsVisible="{Binding DescriptionScreen.HasDescriptionRecommendations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="{StaticResource InsetGridRow}" ColumnSpacing="{StaticResource Gap8}">
+                  <StackPanel Spacing="{StaticResource Gap4}">
+                    <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                    <TextBlock Text="{Binding Reason}" Classes="caption" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap4}"
+                                IsVisible="{Binding HasAlternatives}">
+                      <TextBlock Text="Alternatives :" Classes="caption muted"/>
+                      <TextBlock Text="{Binding AlternativesSummary}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding CreationCommand}" FontFamily="{StaticResource CodeFontFamily}"
+                               Classes="caption muted" TextWrapping="Wrap"
+                               IsVisible="{Binding HasCreationCommand}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+                    <Button Classes="primary" IsVisible="{Binding IsSelected}"
+                            Command="{Binding ToggleSelectionCommand}">
+                      Retenu
+                    </Button>
+                    <Button Classes="secondary" IsVisible="{Binding !IsSelected}"
+                            Command="{Binding ToggleSelectionCommand}">
+                      Retenir
+                    </Button>
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="primary"
+                          Command="{Binding $parent[Window].DataContext.GenerateFromDescriptionCommand}"
+                          CommandParameter="{Binding}"
+                          IsVisible="{Binding CanCreateProject}">
+                    Générer ce projet
+                  </Button>
+                  <Button Grid.Column="3" Classes="secondary"
+                          Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
+                          CommandParameter="{Binding CreationCommand}"
+                          IsVisible="{Binding HasCreationCommand}">
+                    Copier la commande
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

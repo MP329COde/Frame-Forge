@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "react",
+  "version": "1.0.0",
+  "frameworkId": "react",
+  "name": "Application React et TypeScript",
+  "supportLevel": "verified",
+  "requiredTools": [
+    {
+      "tool": "npm",
+      "versionRanges": [
+        {
+          "minimumVersion": "10.0.0",
+          "maximumVersion": null,
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    },
+    {
+      "tool": "node",
+      "versionRanges": [
+        {
+          "minimumVersion": "20.19.0",
+          "maximumVersion": "21.0.0",
+          "includeMinimum": true,
+          "includeMaximum": false
+        },
+        {
+          "minimumVersion": "22.12.0",
+          "maximumVersion": null,
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": [], "licenses": ["MIT"] },
+  "generator": {
+    "kind": "create-vite",
+    "packageVersion": "9.4.0",
+    "templateName": "react-ts",
+    "expectedFiles": [
+      ".gitignore",
+      ".oxlintrc.json",
+      "README.md",
+      "index.html",
+      "package.json",
+      "public/favicon.svg",
+      "public/icons.svg",
+      "src/App.css",
+      "src/App.tsx",
+      "src/assets/hero.png",
+      "src/assets/react.svg",
+      "src/assets/vite.svg",
+      "src/index.css",
+      "src/main.tsx",
+      "tsconfig.app.json",
+      "tsconfig.json",
+      "tsconfig.node.json",
+      "vite.config.ts"
+    ]
+  },
+  "templates": [],
+  "steps": []
+}

@@ -1,0 +1,36 @@
+services:
+  server:
+    image: frameforge-server:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      FrameForge__RequireApiKey: "true"
+    volumes:
+      - server-data:/data
+    ports:
+      - "${FRAMEFORGE_BIND_ADDRESS:?Définir l'adresse d'écoute}:${FRAMEFORGE_TLS_PORT:-443}:8443"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [private]
+  proxy:
+    image: nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+    user: "101:101"
+    network_mode: service:server
+    depends_on: [server]
+    command: [nginx, -c, /etc/nginx/frameforge.conf, -g, "daemon off;"]
+    volumes:
+      - ./nginx-tls.conf:/etc/nginx/frameforge.conf:ro
+      - ${FRAMEFORGE_TLS_DIRECTORY:?Définir le répertoire TLS}:/run/frameforge-tls:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  server-data:
+networks:
+  private: {}

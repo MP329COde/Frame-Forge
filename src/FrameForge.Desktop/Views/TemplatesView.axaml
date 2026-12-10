@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:core="using:FrameForge.Core"
+             x:Class="FrameForge.Desktop.Views.TemplatesView"
+             x:CompileBindings="False">
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
+    <TextBlock Text="Enregistrez les choix du nouvel assistant et réutilisez-les sans écraser un modèle existant."
+               Classes="muted" TextWrapping="Wrap"/>
+    <Button Classes="secondary" HorizontalAlignment="Left" Click="OnImportClicked" IsEnabled="{Binding HasStore}"
+            AutomationProperties.Name="Importer un modèle depuis un fichier JSON">
+      Importer un fichier JSON
+    </Button>
+    <Border IsVisible="{Binding !HasStore}" Classes="error-card">
+      <TextBlock Text="Le stockage local des modèles n’est pas disponible." TextWrapping="Wrap"/>
+    </Border>
+    <Border IsVisible="{Binding Shell.HasSavedProjectTemplateError}" Classes="error-card">
+      <TextBlock Text="{Binding Shell.SavedProjectTemplateError}" TextWrapping="Wrap"
+                 AutomationProperties.LiveSetting="Assertive"/>
+    </Border>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Enregistrer la sélection actuelle" Classes="section-title"/>
+        <TextBlock Text="Le framework et les modules sélectionnés dans Nouveau projet seront conservés."
+                   Classes="muted" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+          <TextBox Text="{Binding TemplateName, Mode=TwoWay}" MaxLength="100"
+                   PlaceholderText="Nom du modèle" AutomationProperties.Name="Nom du modèle à enregistrer"/>
+          <Button Grid.Column="1" Classes="primary" Command="{Binding SaveCurrentSelectionCommand}">
+            Enregistrer
+          </Button>
+        </Grid>
+      </StackPanel>
+    </Border>
+    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
+    <Border IsVisible="{Binding HasNoPresets}" Classes="empty-state">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
+        <Path Classes="lucide-icon" Data="{StaticResource IconTemplatesGeometry}"
+              Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
+              Stroke="{DynamicResource MutedTextBrush}"/>
+        <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+          <TextBlock Text="Aucun modèle local" Classes="section-title"/>
+          <TextBlock Text="Enregistrez les choix de l’assistant « Nouveau projet » pour les retrouver et les réutiliser ici."
+                     Classes="muted" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <ItemsControl ItemsSource="{Binding Presets}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="core:ProjectTemplatePreset">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap8}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding RecipeId}" Classes="caption muted"/>
+                <TextBlock Text="{Binding ModuleIds.Count, StringFormat='Modules : {0}'}"
+                           Classes="caption muted"/>
+              </StackPanel>
+              <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+              <Button Classes="secondary"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetUpCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Monter le modèle">
+                Monter
+              </Button>
+              <Button Classes="secondary"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.MovePresetDownCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Descendre le modèle">
+                Descendre
+              </Button>
+              <Button Classes="secondary"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.UsePresetCommand}"
+                      CommandParameter="{Binding}">
+                Utiliser
+              </Button>
+              <Button Classes="secondary"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.DuplicatePresetCommand}"
+                      CommandParameter="{Binding}">
+                Dupliquer
+              </Button>
+              <Button Classes="secondary"
+                      Command="{Binding $parent[Window].DataContext.TemplatesScreen.DeletePresetCommand}"
+                      CommandParameter="{Binding}">
+                Supprimer
+              </Button>
+              <Button Classes="secondary" Click="OnExportClicked" CommandParameter="{Binding}"
+                      IsEnabled="{Binding $parent[Window].DataContext.TemplatesScreen.HasStore}"
+                      AutomationProperties.Name="Exporter le modèle en JSON">
+                Exporter
+              </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

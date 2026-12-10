@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.CompareView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel Spacing="{StaticResource Gap12}">
+      <Border Classes="card">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Comparez jusqu’à trois frameworks côte à côte."
+                     Classes="muted"/>
+          <Button Classes="primary" HorizontalAlignment="Left"
+                  Command="{Binding Shell.NavigateToCatalogCommand}">
+            Ajouter depuis le catalogue
+          </Button>
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding ComparedFrameworks}"
+                    IsVisible="{Binding !HasNoComparisons}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding CompareColumnCount}"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FrameworkCardViewModel">
+            <Border Classes="card framework-card" Margin="{StaticResource Space4}">
+              <StackPanel Spacing="{StaticResource Gap10}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}">
+                  <controls:BrandBadge Size="44" IconKey="{Binding IconKey}" Mark="{Binding VisualMark}"
+                                       FallbackBrush="{Binding AccentBrush}"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Framework.Name}" Classes="section-title" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{Binding Framework.Category}"/>
+                <TextBlock Text="{Binding Framework.Description}" TextWrapping="Wrap"
+                           Classes="muted"/>
+                <TextBlock Text="{Binding SupportLabel}" FontSize="{StaticResource FontSize12}"
+                           Foreground="{DynamicResource InfoBrush}"/>
+                <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasUseCases}">
+                  <TextBlock Text="Idéal pour" Classes="caption"/>
+                  <ItemsControl ItemsSource="{Binding Framework.UseCases}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Classes="muted"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasStrengths}">
+                  <TextBlock Text="Points forts" Classes="caption"/>
+                  <ItemsControl ItemsSource="{Binding Framework.Strengths}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Classes="muted"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="{StaticResource Gap4}" IsVisible="{Binding HasLimitations}">
+                  <TextBlock Text="À savoir" Classes="caption"/>
+                  <ItemsControl ItemsSource="{Binding Framework.Limitations}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Classes="muted"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap6}">
+                  <Button Classes="secondary"
+                          Command="{Binding $parent[UserControl].DataContext.ToggleComparisonCommand}"
+                          CommandParameter="{Binding}">
+                    Retirer
+                  </Button>
+                  <Button Classes="primary"
+                          Command="{Binding $parent[Window].DataContext.UseFrameworkForProjectCommand}"
+                          CommandParameter="{Binding Framework.Id}"
+                          IsVisible="{Binding CanCreate}">
+                    Créer
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border IsVisible="{Binding HasNoComparisons}" Classes="card empty-state">
+        <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Aucun framework à comparer" Classes="section-title"
+                     HorizontalAlignment="Center"/>
+          <TextBlock Text="Ajoutez-en depuis le catalogue pour comparer leurs usages et leur niveau de support."
+                     Classes="muted" TextWrapping="Wrap"/>
+          <Button Classes="primary" HorizontalAlignment="Center"
+                  Command="{Binding Shell.NavigateToCatalogCommand}">
+            Ouvrir le catalogue
+          </Button>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,11 @@
+[package]
+name = "frameforge-tauri-app"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+serde_json = "=1.0.157"
+tauri-build = "=2.8.0"
+
+[dependencies]
+tauri = "=2.13.0"

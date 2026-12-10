@@ -1,0 +1,54 @@
+name: Signaler un problème
+description: Décrire un défaut reproductible de FrameForge.
+title: "[Défaut] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de ne joindre aucun secret, jeton, chemin privé ou contenu de projet confidentiel. Réduisez le cas à un exemple public et anonymisez les journaux et captures.
+  - type: input
+    id: version
+    attributes:
+      label: Version ou commit
+      description: Sortie de `frameforge --version` ou identifiant du commit local.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Système
+      options:
+        - macOS ARM64
+        - macOS x64
+        - Windows ARM64
+        - Windows x64
+        - Linux ARM64
+        - Linux x64
+        - Autre (préciser dans la description)
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes de reproduction
+      description: Commande et arguments séparés, ou écran et actions effectuées ; prérequis minimaux.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Résultat observé
+      description: Message exact, journaux anonymisés et éventuelle capture limitée à FrameForge.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Informations complémentaires
+      description: Versions pertinentes des outils et résultat anonymisé de `frameforge doctor`, si utile.
