@@ -251,7 +251,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [ ] **SVC-09** Démarrage authentifié de Redis depuis l’écran/CLI. **BLOQUÉ :** mêmes prérequis de confidentialité/stockage que SVC-08 ; la définition BSD maintenue n’autorise pas à exposer implicitement une base non authentifiée.
 
 ### Diagnostic
-- [ ] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités. **Partiellement implémenté, bloqué :** le service Infrastructure et l’écran Desktop affichent les outils absents, les plages de versions incompatibles et les lacunes d’inventaire ; l’état « en retard » et les alertes exigent des sources et une politique réseau non configurées.
+- [x] **DIAG-01** Outils absents ou en retard, dépendances et incompatibilités : le diagnostic local relève les outils absents, les plages incompatibles et les lacunes d'inventaire ; après confirmation distincte, `doctor versions --allow-network` et l'écran Diagnostic comparent .NET SDK, Node.js et npm à leurs sources officielles fixes (vérifié en réel le 10 décembre 2026) ; les avis OSV et mises à jour de paquets viennent de l'écran Dépendances, par paquet et avec consentement. Les gestionnaires fnm, uv et rustup ne sont pas comparés.
 - [x] **DIAG-02** Commandes visibles et copiables avant action : l’écran présente l’exécutable et chaque argument séparément, avec une commande de copie par valeur ; aucune correction n’est lancée.
 - [x] **DIAG-03** Correction unitaire et « Tout corriger » après confirmation explicite ; chaque commande est revérifiée contre le plan déclaré, et l’absence du SDK .NET reste une action manuelle.
 

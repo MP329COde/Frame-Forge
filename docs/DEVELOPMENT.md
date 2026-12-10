@@ -13,6 +13,8 @@ dotnet format FrameForge.sln --verify-no-changes
 
 Pour enchaîner toutes les vérifications de la CI en une commande (restauration, compilation, tests .NET, format, génération du site, tests JavaScript et liens du catalogue) : `scripts/verify.sh`. La vérification des liens interroge les sites de documentation et nécessite donc un accès réseau.
 
+Les tests Avalonia.Headless écrivent leurs captures PNG dans `ui-captures/` à côté des binaires de test, ou dans le dossier donné par la variable `FRAMEFORGE_UI_CAPTURE_DIRECTORY`. La CI exécute cette étape sous Ubuntu, macOS et Windows et conserve sept jours les captures de chaque système (artefacts `ui-captures-*`) pour la revue visuelle (DSGN-11). Ce rendu Skia Headless ne remplace pas une vérification native.
+
 Le bureau nécessite un environnement graphique. Lancer les tests de ViewModels ne vérifie pas le rendu Avalonia, le fonctionnement des sélecteurs natifs ou les autres systèmes d’exploitation.
 
 ## Lancer les produits locaux

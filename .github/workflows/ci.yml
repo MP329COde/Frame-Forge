@@ -39,7 +39,18 @@ jobs:
           node-version: '24'
       - run: dotnet restore FrameForge.sln
       - run: dotnet build FrameForge.sln --no-restore
-      - run: dotnet test FrameForge.sln --no-build --no-restore
+      - name: Tester la solution et capturer le rendu Headless
+        env:
+          FRAMEFORGE_UI_CAPTURE_DIRECTORY: ${{ github.workspace }}/artifacts/ui-captures
+        run: dotnet test FrameForge.sln --no-build --no-restore
+      - name: Conserver les captures de rendu
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-captures-${{ matrix.os }}
+          path: artifacts/ui-captures
+          retention-days: 7
+          if-no-files-found: warn
       - run: dotnet format FrameForge.sln --verify-no-changes --no-restore
       - name: Générer le site sans publication
         run: dotnet run --no-build --no-restore --project src/FrameForge.Site -- --output artifacts/site
