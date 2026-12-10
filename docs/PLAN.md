@@ -94,7 +94,7 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **SEC-03** Masquer les secrets dans les journaux, exceptions, interface et sorties de processus.
 - [x] **SEC-04** Stockage des secrets : Windows Credential Manager. Test aller-retour réel (écriture, lecture, remplacement, suppression, valeur Unicode) réussi sur windows-latest le 10 décembre 2026, uniquement dans la VM CI (`FRAMEFORGE_NATIVE_SECRET_TESTS=1`).
 - [x] **SEC-05** Stockage des secrets : macOS Keychain. Même test aller-retour réel réussi sur macos-latest (arm64) dans la VM CI ; jamais exécuté sur le trousseau d'un poste personnel.
-- [ ] **SEC-06** Stockage des secrets : Linux Secret Service, avec avertissement s'il est indisponible. **BLOQUÉ :** exécution réelle de `secret-tool` non vérifiée faute d’environnement Linux.
+- [x] **SEC-06** Stockage des secrets : Linux Secret Service, avec avertissement s'il est indisponible. Test aller-retour réel sur ubuntu-latest (gnome-keyring + `secret-tool` dans une session D-Bus jetable) réussi le 10 décembre 2026 ; la suppression d'un secret absent est idempotente ; l'indisponibilité du service produit un avertissement sans stockage de repli.
 - [ ] **SEC-07** Recettes distantes : plan complet, confirmation, nouvelle confirmation si l'empreinte change. **BLOQUÉ :** le schéma ne définit ni transport/intégrité des gabarits distants ni origine de confiance ; l’exécution sans ce contrat ne peut pas produire un plan complet sûr.
 - [x] **SEC-08** Tests hostiles : traversées, liens symboliques, arguments, journaux, recettes malveillantes.
 
