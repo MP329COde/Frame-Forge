@@ -212,7 +212,8 @@ jobs:
         run: |
           bash tools/distribution/create-linux-deb.sh "$RUNNER_TEMP/desktop" "$RUNNER_TEMP/cli" "${{ matrix.deb_arch }}" "$RUNNER_TEMP/dist/frameforge_${FRAMEFORGE_VERSION}_${{ matrix.deb_arch }}.deb"
           dpkg-deb --info "$RUNNER_TEMP/dist/frameforge_${FRAMEFORGE_VERSION}_${{ matrix.deb_arch }}.deb"
-          sudo apt-get update -qq
+          # Un dépôt tiers du runner peut répondre 403 : la mise à jour de l'index n'est pas bloquante.
+          sudo apt-get update -qq || true
           sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP/dist/frameforge_${FRAMEFORGE_VERSION}_${{ matrix.deb_arch }}.deb"
           frameforge --version
           frameforge catalog show asp-net-core

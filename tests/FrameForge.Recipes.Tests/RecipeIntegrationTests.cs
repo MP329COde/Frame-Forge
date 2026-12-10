@@ -322,6 +322,6 @@ internal sealed class Sandbox : IDisposable
             Environment.SetEnvironmentVariable(key, value);
         }
 
-        Directory.Delete(Root, recursive: true);
+        SandboxCleanup.DeleteBestEffort(Root);
     }
 }
