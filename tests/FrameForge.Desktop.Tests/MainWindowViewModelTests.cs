@@ -413,31 +413,23 @@ public sealed class MainWindowViewModelTests
 
         await viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
 
-        Assert.Equal(11, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
-        Assert.All(viewModel.HomeScreen.LocalDiagnosticChecks, check => Assert.True(check.Available));
+        Assert.Equal(25, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
+        Assert.All(
+            viewModel.HomeScreen.LocalDiagnosticChecks.Where(check => !check.Details.Contains("introuvable", StringComparison.Ordinal)),
+            check => Assert.True(check.Available));
+        Assert.Contains(viewModel.HomeScreen.LocalDiagnosticChecks, check => check.Name == "Yarn" && !check.Available);
         Assert.Contains("10.0.100", viewModel.HomeScreen.LocalDiagnosticChecks[0].Details, StringComparison.Ordinal);
         Assert.Contains("3.13.2", viewModel.HomeScreen.LocalDiagnosticChecks.Single(check => check.Name == "Python").Details);
         Assert.Equal(
             "Aucun projet sélectionné dans Dépendances ; registres non consultés.",
             viewModel.HomeScreen.DependencyDiagnosticMessage);
         Assert.Equal(
-            [
-                "dotnet --list-sdks",
-                "dotnet new list avalonia",
-                "node --version",
-                "npm --version",
-                "python3 --version",
-                "git --version",
-                "docker --version",
-                "podman --version",
-                "fnm --version",
-                "fnm list",
-                "uv --version",
-                "uv python list --only-installed --no-python-downloads",
-                "rustup --version",
-                "rustup toolchain list"
-            ],
-            runner.Commands);
+            ["dotnet --list-sdks", "dotnet new list avalonia", "node --version", "npm --version",
+                "python3 --version", "git --version", "docker --version", "podman --version"],
+            runner.Commands.Take(8));
+        Assert.Contains("yarn --version", runner.Commands);
+        Assert.Contains("brew --version", runner.Commands);
+        Assert.All(runner.Commands, command => Assert.DoesNotMatch(@"(^| )(install|add|remove|uninstall|update)( |$)", command));
     }
 
     [Fact]
@@ -472,7 +464,7 @@ public sealed class MainWindowViewModelTests
         Assert.Contains("22.1.0, 20.1.0", viewModel.ToolsScreen.Checks.Single(check => check.Name == "fnm").Details);
         Assert.Contains("introuvable", viewModel.ToolsScreen.Checks.Single(check => check.Name == "uv").Details);
         Assert.DoesNotContain(viewModel.ToolsScreen.Checks, check => check.Name == "Modèle Avalonia");
-        Assert.Equal(12, runner.Commands.Count);
+        Assert.Equal(27, runner.Commands.Count);
         Assert.DoesNotContain(runner.Commands, command => command.Contains("install", StringComparison.Ordinal));
         viewModel.NavigateBackCommand.Execute(null);
         Assert.False(viewModel.ToolsScreen.IsActive);
@@ -2395,7 +2387,9 @@ public sealed class MainWindowViewModelTests
             cancellationToken.ThrowIfCancellationRequested();
             var command = $"{executable} {string.Join(" ", arguments)}";
             Commands.Add(command);
-            return Task.FromResult(responses[command]);
+            return Task.FromResult(responses.TryGetValue(command, out var result)
+                ? result
+                : new DiagnosticCommandResult(false, null, string.Empty, string.Empty, executable + " introuvable"));
         }
     }
 

@@ -82,6 +82,24 @@ public sealed class LocalEnvironmentDoctor
         RegexOptions.CultureInvariant,
         VersionPatternTimeout);
 
+    private static readonly (string Name, string Executable, string[] Arguments, string Scope)[] ExtraTools =
+    [
+        ("Yarn", "yarn", ["--version"], "Gestionnaire de paquets JavaScript"),
+        ("pnpm", "pnpm", ["--version"], "Gestionnaire de paquets JavaScript"),
+        ("Corepack", "corepack", ["--version"], "Gestionnaire de paquets JavaScript"),
+        ("Bun", "bun", ["--version"], "Environnement JavaScript"),
+        ("Deno", "deno", ["--version"], "Environnement JavaScript"),
+        ("Homebrew", "brew", ["--version"], "Gestionnaire de paquets système"),
+        ("winget", "winget", ["--version"], "Gestionnaire de paquets système"),
+        ("pip", "pip", ["--version"], "Gestionnaire de paquets Python"),
+        ("Cargo", "cargo", ["--version"], "Outil Rust"),
+        ("Go", "go", ["version"], "Outil local"),
+        ("PHP", "php", ["--version"], "Outil local"),
+        ("Composer", "composer", ["--version"], "Gestionnaire de paquets PHP"),
+        ("Ruby", "ruby", ["--version"], "Outil local"),
+        ("Java", "java", ["--version"], "Outil local")
+    ];
+
     private readonly ILocalDiagnosticCommandRunner commandRunner;
 
     public LocalEnvironmentDoctor()
@@ -190,6 +208,17 @@ public sealed class LocalEnvironmentDoctor
 
         var podman = await commandRunner.RunAsync("podman", ["--version"], cancellationToken);
         checks.Add(CreateVersionCheck("Podman", "Conteneurisation locale", podman));
+
+        foreach (var (name, executable, arguments, scope) in ExtraTools)
+        {
+            var result = await commandRunner.RunAsync(executable, arguments, cancellationToken);
+            if (executable == "pip" && !TryGetVersion(result, out _))
+            {
+                result = await commandRunner.RunAsync("pip3", arguments, cancellationToken);
+            }
+
+            checks.Add(CreateVersionCheck(name, scope, result));
+        }
 
         checks.Add(await CheckManagerAsync(
             "fnm",

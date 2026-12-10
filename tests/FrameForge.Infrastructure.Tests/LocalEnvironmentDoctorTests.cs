@@ -16,6 +16,12 @@ public sealed class LocalEnvironmentDoctorTests
             ("git --version", new DiagnosticCommandResult(true, 0, "git version 2.50.1.windows.1", string.Empty, string.Empty)),
             ("docker --version", new DiagnosticCommandResult(true, 0, "Docker version 28.3.3, build abc123", string.Empty, string.Empty)),
             ("podman --version", new DiagnosticCommandResult(true, 0, "podman version 5.5.2", string.Empty, string.Empty)),
+            ("yarn --version", new DiagnosticCommandResult(true, 0, "4.13.0", string.Empty, string.Empty)),
+            ("pnpm --version", new DiagnosticCommandResult(true, 0, "12.14.0", string.Empty, string.Empty)),
+            ("corepack --version", new DiagnosticCommandResult(true, 0, "0.36.0", string.Empty, string.Empty)),
+            ("brew --version", new DiagnosticCommandResult(true, 0, "Homebrew 7.0.20", string.Empty, string.Empty)),
+            ("pip3 --version", new DiagnosticCommandResult(true, 0, "pip 25.3 from /x (python 3.15)", string.Empty, string.Empty)),
+            ("go version", new DiagnosticCommandResult(true, 0, "go version go1.26.1 darwin/arm64", string.Empty, string.Empty)),
             ("fnm --version", new DiagnosticCommandResult(true, 0, "fnm 1.38.1", string.Empty, string.Empty)),
             ("fnm list", new DiagnosticCommandResult(true, 0, "* v22.11.0 default\n  v20.18.1", string.Empty, string.Empty)),
             ("uv --version", new DiagnosticCommandResult(true, 0, "uv 0.11.28 (ebf0f43d)", string.Empty, string.Empty)),
@@ -44,6 +50,13 @@ public sealed class LocalEnvironmentDoctorTests
         AssertCheck("Git", true, false, "2.50.1.windows.1");
         AssertCheck("Docker", true, false, "28.3.3");
         AssertCheck("Podman", true, false, "5.5.2");
+        AssertCheck("Yarn", true, false, "4.13.0");
+        AssertCheck("pnpm", true, false, "12.14.0");
+        AssertCheck("Corepack", true, false, "0.36.0");
+        AssertCheck("Homebrew", true, false, "7.0.20");
+        AssertCheck("pip", true, false, "25.3");
+        AssertCheck("Go", true, false, "1.26.1");
+        AssertCheck("winget", false, false, "introuvable");
         AssertCheck("fnm", true, false, "22.11.0, 20.18.1");
         Assert.DoesNotContain("active", diagnostic.Checks.Single(check => check.Name == "fnm").Details);
         AssertCheck("uv", true, false, "3.13.18, 3.12.16");
@@ -63,6 +76,21 @@ public sealed class LocalEnvironmentDoctorTests
                 "git --version",
                 "docker --version",
                 "podman --version",
+                "yarn --version",
+                "pnpm --version",
+                "corepack --version",
+                "bun --version",
+                "deno --version",
+                "brew --version",
+                "winget --version",
+                "pip --version",
+                "pip3 --version",
+                "cargo --version",
+                "go version",
+                "php --version",
+                "composer --version",
+                "ruby --version",
+                "java --version",
                 "fnm --version",
                 "fnm list",
                 "uv --version",
@@ -284,7 +312,9 @@ public sealed class LocalEnvironmentDoctorTests
             var command = string.Join(' ', new[] { executable }.Concat(arguments));
             commands.Add(command);
             commandVectors.Add((executable, arguments));
-            return Task.FromResult(responses[command]);
+            return Task.FromResult(responses.TryGetValue(command, out var result)
+                ? result
+                : new DiagnosticCommandResult(false, null, string.Empty, string.Empty, executable + " introuvable"));
         }
     }
 }

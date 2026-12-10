@@ -261,3 +261,11 @@ Mis à jour le 9 décembre 2026.
 ## Prochaine tâche
 
 Consulter le [plan détaillé](PLAN.md), traiter la première tâche non cochée/non bloquée par priorité et réévaluer les blocages devenus obsolètes. Les API d’instance existent désormais, mais leur client reste à implémenter ; l’exclusion du Cloud n’interdit pas une instance auto-hébergée. Les vérifications natives ou ressources externes non disponibles restent explicitement non validées. Aucun niveau `verified` multiplateforme n’est attribué.
+
+## Détection élargie des outils locaux (10 décembre 2026)
+
+- Le diagnostic (`doctor`, écrans Accueil, Outils et Diagnostic) sonde désormais en lecture seule : Yarn, pnpm, Corepack, Bun, Deno, Homebrew, winget, pip (repli `pip3`), Cargo, Go, PHP, Composer, Ruby et Java, en plus de .NET, Node.js, npm, Python, Git, Docker, Podman, fnm, uv et rustup.
+- Seules les sondes fixes `--version` (`go version` pour Go) sont autorisées : aucune installation, mise à jour ni accès réseau. Un outil absent est signalé « introuvable » sans erreur.
+- macOS : un processus lancé depuis le Finder n'a qu'un PATH minimal ; les dossiers Homebrew, Cargo, pnpm, Bun, Deno et Go sont ajoutés à la recherche. Windows : les shims `.cmd` de yarn/pnpm/corepack sont localisés sur le PATH (arguments fixes, sans shell) ; cette résolution est testée par des fichiers factices mais **pas encore exécutée sur un vrai Windows**.
+- Vérifié sur ce Mac : Yarn 4.13.0, pnpm 12.14.0, Corepack 0.36.0, Homebrew 7.0.20, Cargo 1.97.1, Ruby 2.6.10 détectés ; Bun, Deno, winget (Windows seulement), pip, Go, PHP, Composer, Java et Podman absents.
+- Limite : détecter un outil ne l'installe pas ; l'installation de ces gestionnaires reste manuelle.

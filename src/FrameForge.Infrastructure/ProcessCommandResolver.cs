@@ -6,6 +6,12 @@ public sealed record ProcessCommand(string Executable, IReadOnlyList<string> Arg
 
 public static class ProcessCommandResolver
 {
+    /// <summary>Outils dont seule la sonde `--version` (lecture seule) est autorisée.</summary>
+    internal static readonly IReadOnlySet<string> VersionProbeTools = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "yarn", "pnpm", "corepack", "bun", "deno", "brew", "winget", "pip", "pip3", "cargo", "php", "composer", "ruby", "java"
+    };
+
     private const int MaximumArgumentCount = 128;
     private const int MaximumArgumentLength = 4096;
 
@@ -23,7 +29,35 @@ public static class ProcessCommandResolver
             return ResolveWindowsNpm(searchDirectories, arguments);
         }
 
+        if (OperatingSystem.IsWindows() && VersionProbeTools.Contains(executable))
+        {
+            // yarn, pnpm et corepack sont des shims .cmd sous Windows : on les localise sur le PATH.
+            // Les arguments sont limités à la sonde fixe `--version`, donc sans risque d'injection.
+            var found = ResolveWindowsShim(
+                executable,
+                (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
+                    .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
+            return new ProcessCommand(found ?? executable, Array.AsReadOnly(arguments.ToArray()));
+        }
+
         return ResolveInstalledRuntime(new ProcessCommand(executable, Array.AsReadOnly(arguments.ToArray())));
+    }
+
+    internal static string? ResolveWindowsShim(string executable, IEnumerable<string> searchDirectories)
+    {
+        var directories = searchDirectories.Where(Path.IsPathFullyQualified)
+            .Select(TryGetFullPath).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        foreach (var extension in new[] { ".exe", ".cmd", ".bat" })
+        {
+            var candidate = directories.Select(directory => Path.Combine(directory, executable + extension))
+                .FirstOrDefault(File.Exists);
+            if (candidate is not null)
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     public static ProcessCommand ResolveProjectScript(string script, string projectFileName)
@@ -63,7 +97,10 @@ public static class ProcessCommandResolver
 
     private static ProcessCommand ResolveInstalledRuntime(ProcessCommand command)
     {
-        if (!OperatingSystem.IsMacOS() || command.Executable is not ("dotnet" or "node" or "npm"))
+        if (!OperatingSystem.IsMacOS()
+            || (command.Executable is not ("dotnet" or "node" or "npm")
+                && !VersionProbeTools.Contains(command.Executable)
+                && command.Executable != "go"))
         {
             return command;
         }
@@ -73,7 +110,9 @@ public static class ProcessCommandResolver
             (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
                 .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries),
             ["/opt/homebrew/bin", "/usr/local/bin", "/usr/local/share/dotnet",
-                Path.Combine(home, ".dotnet")]);
+                Path.Combine(home, ".dotnet"), Path.Combine(home, ".cargo", "bin"),
+                Path.Combine(home, "Library", "pnpm"), Path.Combine(home, ".bun", "bin"),
+                Path.Combine(home, ".deno", "bin"), "/usr/local/go/bin"]);
     }
 
     internal static ProcessCommand ResolveMacRuntime(
@@ -180,6 +219,8 @@ public static class ProcessCommandResolver
             "node" => arguments.SequenceEqual(["--version"]),
             "python" or "python3" => arguments.SequenceEqual(["--version"]),
             "docker" or "podman" => arguments.SequenceEqual(["--version"]),
+            "go" => arguments.SequenceEqual(["version"]),
+            _ when VersionProbeTools.Contains(executable) => arguments.SequenceEqual(["--version"]),
             "fnm" => arguments.SequenceEqual(["--version"])
                 || arguments.SequenceEqual(["list"])
                 || arguments.SequenceEqual(["current"]),
