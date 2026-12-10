@@ -175,6 +175,7 @@ public static class ProcessCommandResolver
             "npm" => IsAllowedNpmCommand(arguments),
             "git" => arguments.SequenceEqual(["--version"])
                 || arguments.SequenceEqual(["init"])
+                || arguments.SequenceEqual(["init", "--template="])
                 || IsReadOnlyProjectBranchCommand(arguments),
             "node" => arguments.SequenceEqual(["--version"]),
             "python" or "python3" => arguments.SequenceEqual(["--version"]),
@@ -239,6 +240,16 @@ public static class ProcessCommandResolver
             if (option == "--no-restore")
             {
                 if (!seenOptions.Add(option))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (option == "--use-controllers")
+            {
+                if (arguments[1] != "webapi" || !seenOptions.Add(option))
                 {
                     return false;
                 }

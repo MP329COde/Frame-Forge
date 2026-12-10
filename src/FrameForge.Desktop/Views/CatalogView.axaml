@@ -96,7 +96,7 @@
                         CornerRadius="{StaticResource RadiusFull}"
                         Background="{Binding AccentBrush}"
                         AutomationProperties.Name="{Binding Framework.Name}">
-                  <TextBlock Text="{Binding VisualMark}" Foreground="{DynamicResource AccentTextBrush}"
+                  <TextBlock Text="{Binding VisualMark}" Foreground="{DynamicResource OnFrameworkBrush}"
                              FontWeight="Bold" HorizontalAlignment="Center"
                              VerticalAlignment="Center"/>
                 </Border>

@@ -239,6 +239,12 @@ Mis à jour le 9 décembre 2026.
 - Les tests d'intégration génèrent un vrai projet Web API sans restauration, vérifient `frameforge.json`, refusent une cible existante, testent l'annulation et bloquent les téléchargements sans consentement.
 - Plateforme testée : environnement de développement macOS arm64 uniquement ; CI multiplateforme non exécutée.
 
+- Session du 10 décembre 2026 : `scripts/verify.sh` exécute localement toute la chaîne de la CI (build sans avertissement, 628 tests .NET dont 252 Desktop, format, site, tests JavaScript, 65 liens) ; réussi sur macOS arm64. Correctifs d'interface : libellés et boutons « Vérifier » des indicateurs de l'accueil (retour à la ligne, alignement), filtre de langage du catalogue Desktop scindé en langages uniques (test ajouté), lien Phaser du catalogue corrigé (404). Rendu vérifié en Headless uniquement, pas nativement.
+
+- Session du 10 décembre 2026 (suite) : réglages d'accessibilité persistants (taille du texte 100 à 150 %, réduction des animations) appliqués à la fenêtre et testés sur le rendu Headless ; rendu des 18 écrans à cinq tailles de 900×600 à 1440×900 ; messages d'outils absents ou invalides francisés (plus de texte système anglais) ; sous-titre de page masqué quand il répète le titre ; captures du README rafraîchies. BUG-32, BUG-33, WIZ-07, DOC-06, DSGN-05, DSGN-08, REL-01 et REL-05 sont cochés dans le plan avec leurs limites. Restent ouverts et non vérifiables ici : tâches Windows/Linux natives (BUG-01, SEC-04 à 06, DSGN-11, REC-05), décisions produit ou licence (SEC-07, SITE-02, SVC-05, SVC-08, SVC-09), et couverture partielle de DSGN-06, DSGN-07, DIAG-01, TOOL-03 et SET-03.
+
+- Dialogue de confirmation : le focus initial est sur « Annuler » (le bouton destructif reste la valeur par défaut de Entrée), la fenêtre et les deux boutons exposent un nom accessible ; un test Headless le vérifie. DSGN-07 reste ouvert : l'ordre complet de tabulation et les lecteurs d'écran réels ne sont pas audités.
+
 ## Travail restant
 
 - Implémenter les commandes restantes et leurs clients Desktop avec des sources, politiques réseau et confirmations explicites ; ne pas assimiler l’instance auto-hébergée à une offre Cloud.

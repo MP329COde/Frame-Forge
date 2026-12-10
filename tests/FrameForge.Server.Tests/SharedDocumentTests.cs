@@ -504,9 +504,11 @@ public sealed class SharedDocumentTests
         await app.StartAsync();
         using var client = ServerTestDirectory.CreateClient(app);
         var marker = Path.Combine(data.DirectoryPath, "must-not-exist");
-        var recipe = RecipeCatalog.LoadEmbedded().FindById("asp-net-core")! with
+        var baseRecipe = RecipeCatalog.LoadEmbedded().FindById("asp-net-core")!;
+        var recipe = baseRecipe with
         {
             Id = "inert",
+            RequiredTools = [.. baseRecipe.RequiredTools, new RecipeToolRequirement(RecipeTool.Git, [])],
             Steps =
             [
                 new CreateFileRecipeStep("must-not-exist.txt", "Aucun fichier créé"),

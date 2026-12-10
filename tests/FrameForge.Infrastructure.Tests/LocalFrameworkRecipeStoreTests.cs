@@ -1,10 +1,63 @@
 using FrameForge.Core;
 using FrameForge.Infrastructure;
+using System.Text.Json.Nodes;
 
 namespace FrameForge.Infrastructure.Tests;
 
 public sealed class LocalFrameworkRecipeStoreTests
 {
+    [Fact]
+    public async Task LegacySavedRecipeRequiresExplicitGitAndRemainsUnchanged()
+    {
+        var root = CreateDirectory();
+        try
+        {
+            var draft = FrameworkRecipeBuilder.Build("Ancienne recette", "Recette v1", "C#",
+                FrameworkRecipeBase.DotnetWebApi, [new("hello.txt", "Bonjour {{projectName}}")], []);
+            var legacy = draft with
+            {
+                Generator = new DeclarativeFilesGenerator(),
+                RequiredTools = [new RecipeToolRequirement(RecipeTool.Git, [])],
+                Steps = [.. draft.Steps, new InitializeGitRecipeStep()]
+            };
+            var recipesDirectory = Path.Combine(root, "recipes");
+            Directory.CreateDirectory(recipesDirectory);
+            var savedPath = Path.Combine(recipesDirectory, $"{legacy.Id}.json");
+            var document = JsonNode.Parse(RecipeLoader.Serialize(legacy))!.AsObject();
+            Assert.True(document.Remove("options"));
+            var savedJson = document.ToJsonString();
+            await File.WriteAllTextAsync(savedPath, savedJson);
+            var stored = new LocalFrameworkRecipeStore(recipesDirectory).FindById(legacy.Id)!;
+            Assert.Null(stored.Options);
+            Assert.Contains(stored.Steps, step => step is InitializeGitRecipeStep);
+            Assert.True(ProjectGenerationPlanner.AllowsOptionalGit(stored));
+
+            var defaultPlan = ProjectGenerationPlanner.CreatePlan(stored, "LegacyDefault", root);
+            Assert.Contains(defaultPlan.Risks, risk => risk.Message.Contains("Ancienne étape Git", StringComparison.Ordinal));
+            Assert.DoesNotContain(defaultPlan.Commands, command => command.Executable == "git");
+            Assert.DoesNotContain(defaultPlan.Tools, tool => tool.Tool == RecipeTool.Git);
+            var defaultResult = await CreateGenerator().GenerateAsync(defaultPlan);
+            Assert.False(Directory.Exists(Path.Combine(defaultResult.ProjectPath, ".git")));
+            Assert.Equal("Bonjour LegacyDefault", await File.ReadAllTextAsync(Path.Combine(defaultResult.ProjectPath, "hello.txt")));
+            var defaultManifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(defaultResult.ProjectPath, "frameforge.json")))!;
+            Assert.False(defaultManifest["options"]!["initializeGit"]!.GetValue<bool>());
+
+            var gitPlan = ProjectGenerationPlanner.CreatePlan(stored, "LegacyGit", root, options: new(InitializeGit: true));
+            Assert.Single(gitPlan.Commands, command => command.Executable == "git");
+            Assert.Contains(gitPlan.Tools, tool => tool.Tool == RecipeTool.Git);
+            var gitResult = await CreateGenerator().GenerateAsync(gitPlan);
+            Assert.True(Directory.Exists(Path.Combine(gitResult.ProjectPath, ".git")));
+            Assert.Equal("Bonjour LegacyGit", await File.ReadAllTextAsync(Path.Combine(gitResult.ProjectPath, "hello.txt")));
+            var gitManifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(gitResult.ProjectPath, "frameforge.json")))!;
+            Assert.True(gitManifest["options"]!["initializeGit"]!.GetValue<bool>());
+            Assert.Equal(savedJson, await File.ReadAllTextAsync(savedPath));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task SavedAndExportedInlineFilesGenerateRealProjectFilesWithoutShellExpansion()
     {

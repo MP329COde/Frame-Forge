@@ -130,6 +130,32 @@ public sealed class SettingsScreenViewModelTests
     }
 
     [Fact]
+    public async Task AccessibilityPreferencesPersistAndRestore()
+    {
+        var directory = CreateTestDirectory();
+        try
+        {
+            var store = new LocalPreferencesStore(Path.Combine(directory, "preferences.json"));
+            var viewModel = CreateViewModel(store);
+            Assert.Equal(1.0, viewModel.TextScaleFactor);
+            viewModel.TextScale = "130 %";
+            viewModel.ReduceMotion = true;
+            Assert.Equal(1.3, viewModel.TextScaleFactor);
+            await viewModel.SelectThemeCommand.ExecuteAsync("Contraste élevé");
+
+            var restored = CreateViewModel(store, await store.LoadAsync());
+
+            Assert.Equal("130 %", restored.TextScale);
+            Assert.Equal(1.3, restored.TextScaleFactor);
+            Assert.True(restored.ReduceMotion);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SettingsAreAvailableFromNavigationAndCommandPalette()
     {
         var viewModel = CreateViewModel();

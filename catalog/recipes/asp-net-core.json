@@ -16,10 +16,6 @@
           "includeMaximum": false
         }
       ]
-    },
-    {
-      "tool": "git",
-      "versionRanges": []
     }
   ],
   "variables": [
@@ -31,6 +27,7 @@
     }
   ],
   "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": ["minimal", "controllers"], "licenses": ["MIT"] },
   "generator": {
     "kind": "dotnet-template",
     "templateName": "webapi",
@@ -130,9 +127,6 @@
       "format": "toml",
       "key": "ProjectName",
       "value": "{{projectName}}"
-    },
-    {
-      "kind": "initialize-git"
     }
   ]
 }

@@ -255,6 +255,7 @@ public sealed class ProjectGenerationPlannerTests
             "<Compile Remove=\"tests/**/*.cs\" />",
             Assert.IsType<string>(buildTargets.Content),
             StringComparison.Ordinal);
+        Assert.Contains("FrameForgeGuardSha256SourceLink", buildTargets.Content, StringComparison.Ordinal);
         Assert.Contains("Version=\"2.9.3\"", Assert.IsType<string>(testProject.Content), StringComparison.Ordinal);
         Assert.Contains("TestDemo", Assert.IsType<string>(testSource.Content), StringComparison.Ordinal);
         Assert.DoesNotContain(plan.BlockingIssues, issue => issue.Code == "module-operations-unavailable");

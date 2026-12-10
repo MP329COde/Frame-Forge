@@ -182,7 +182,8 @@ public sealed class ProjectGenerationPlan
         IReadOnlyList<string> networkAccesses,
         IReadOnlyList<PlannedRisk> risks,
         IReadOnlyList<RecipeStep> recipeSteps,
-        RecipeDefinition recipe)
+        RecipeDefinition recipe,
+        ProjectGenerationOptions options)
     {
         TemplateId = templateId;
         RecipeVersion = recipeVersion;
@@ -203,10 +204,13 @@ public sealed class ProjectGenerationPlan
         NetworkAccesses = networkAccesses;
         Risks = risks;
         RecipeSteps = recipeSteps;
+        Options = options;
         recipeJson = RecipeLoader.Serialize(recipe);
     }
 
     public string TemplateId { get; }
+
+    public ProjectGenerationOptions Options { get; }
 
     public string RecipeVersion { get; }
 
@@ -390,7 +394,8 @@ public sealed class ProjectGenerationPlan
             NetworkAccesses,
             Array.AsReadOnly(risks),
             RecipeSteps,
-            Recipe);
+            Recipe,
+            Options);
     }
 
     private static bool IsVersionInRange(string value, RecipeVersionRange range)
@@ -429,13 +434,20 @@ public static class ProjectGenerationPlanner
     public static IReadOnlyList<PlannedFile> DotnetIsolationFiles { get; } = Array.AsReadOnly<PlannedFile>(
     [
         new("Directory.Build.props", PlannedFileAction.Create, "Isoler les propriétés MSBuild du dossier parent", "<Project />\n"),
-        new("Directory.Build.targets", PlannedFileAction.Create, "Isoler les cibles MSBuild du dossier parent", "<Project />\n"),
+        new("Directory.Build.targets", PlannedFileAction.Create, "Isoler les cibles MSBuild du dossier parent et gérer la compatibilité SourceLink SHA-256", SourceLinkCompatibility.DefaultBuildTargets),
         new("Directory.Packages.props", PlannedFileAction.Create, "Conserver les versions NuGet dans le projet généré",
             "<Project><PropertyGroup><ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally></PropertyGroup></Project>\n")
     ]);
 
     private static readonly Lazy<RecipeCatalog> EmbeddedRecipes = new(RecipeCatalog.LoadEmbedded);
     private static readonly Lazy<ModuleCatalog> EmbeddedModules = new(ModuleCatalog.LoadEmbedded);
+
+    public static bool AllowsOptionalGit(RecipeDefinition recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return recipe.Options?.AllowInitializeGit
+            ?? recipe.Steps.Any(step => step is InitializeGitRecipeStep);
+    }
 
     public static ProjectGenerationPlan CreatePlan(
         string templateId,
@@ -465,11 +477,57 @@ public static class ProjectGenerationPlanner
         string outputDirectory,
         ModuleCatalog? moduleCatalog = null,
         IEnumerable<string>? requestedModuleIds = null,
-        IReadOnlyDictionary<string, string>? variableValues = null)
+        IReadOnlyDictionary<string, string>? variableValues = null,
+        ProjectGenerationOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         using var stream = new MemoryStream(RecipeLoader.Serialize(recipe), writable: false);
         recipe = RecipeLoader.Load(stream);
+        options ??= new ProjectGenerationOptions();
+        var architectures = recipe.Options?.Architectures ?? [];
+        if (options.Architecture is not null && !architectures.Contains(options.Architecture, StringComparer.Ordinal))
+        {
+            throw new ArgumentException("L'architecture demandée n'est pas déclarée par la recette.", nameof(options));
+        }
+        options = options with { Architecture = options.Architecture ?? architectures.FirstOrDefault() };
+        if (options.License is not null
+            && !(recipe.Options?.Licenses.Contains(options.License, StringComparer.Ordinal) ?? false))
+        {
+            throw new ArgumentException("La licence demandée n'est pas déclarée par la recette.", nameof(options));
+        }
+        if (options.License is null && (options.CopyrightHolder is not null || options.CopyrightYear is not null)
+            || options.License is not null
+                && (string.IsNullOrWhiteSpace(options.CopyrightHolder)
+                    || options.CopyrightHolder.Length > 200
+                    || options.CopyrightHolder != options.CopyrightHolder.Trim()
+                    || options.CopyrightHolder.Any(char.IsControl)
+                    || options.CopyrightHolder.Contains("{{", StringComparison.Ordinal)
+                    || options.CopyrightYear is null
+                    || options.CopyrightYear.Length != 4
+                    || options.CopyrightYear.Any(character => character is < '0' or > '9')
+                    || options.CopyrightYear == "0000"))
+        {
+            throw new ArgumentException("La licence exige un titulaire et une année explicites valides.", nameof(options));
+        }
+        if (options.InitializeGit && !AllowsOptionalGit(recipe))
+        {
+            throw new ArgumentException("La recette n'autorise pas l'initialisation Git optionnelle.", nameof(options));
+        }
+        var hasLegacyGitStep = recipe.Steps.Any(step => step is InitializeGitRecipeStep);
+        var sourceRecipe = recipe;
+        if (hasLegacyGitStep || options.InitializeGit || options.License is not null)
+        {
+            var steps = recipe.Steps.Where(step => step is not InitializeGitRecipeStep).ToList();
+            if (options.License == "MIT")
+            {
+                steps.Add(new CreateFileRecipeStep("LICENSE", MitLicense.Create(options.CopyrightYear!, options.CopyrightHolder!)));
+            }
+            if (options.InitializeGit)
+            {
+                steps.Add(new InitializeGitRecipeStep());
+            }
+            recipe = recipe with { Steps = Array.AsReadOnly(steps.ToArray()) };
+        }
         moduleCatalog ??= EmbeddedModules.Value;
         if (variableValues is not null && variableValues.Any(pair =>
                 !recipe.Variables.Any(variable => variable.Id == pair.Key && !variable.Secret)
@@ -566,6 +624,12 @@ public static class ProjectGenerationPlanner
             DeclarativeFilesGenerator => ("", Array.Empty<string>(), Array.Empty<string>(), false),
             _ => throw new NotSupportedException($"Le générateur de « {recipe.Id} » n'est pas pris en charge.")
         };
+        if (options.Architecture == "controllers")
+        {
+            arguments = [.. arguments, "--use-controllers"];
+            expectedFiles = Array.AsReadOnly(expectedFiles.Concat(
+                ["Controllers/WeatherForecastController.cs", "WeatherForecast.cs"]).ToArray());
+        }
 
         var modulePackageManager = recipe.Generator is DotnetTemplateGenerator
             ? RecipePackageManager.Dotnet
@@ -616,13 +680,18 @@ public static class ProjectGenerationPlanner
         plannedCommands.AddRange(recipe.Steps.OfType<InitializeGitRecipeStep>().Select(_ =>
             new PlannedCommand(
                 "git",
-                Array.AsReadOnly<string>(["init"]),
+                Array.AsReadOnly<string>(["init", "--template="]),
                 RequiresNetwork: false,
                 "Initialisation du dépôt Git local")));
 
         var toolRequirements = new Dictionary<RecipeTool, List<RecipeVersionRange>>();
         foreach (var requirement in recipe.RequiredTools)
         {
+            if (hasLegacyGitStep && !options.InitializeGit && requirement.Tool == RecipeTool.Git
+                && !recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.Tool == RecipeTool.Git))
+            {
+                continue;
+            }
             AddToolRequirement(toolRequirements, requirement.Tool, requirement.VersionRanges);
         }
 
@@ -732,6 +801,14 @@ public static class ProjectGenerationPlanner
             || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)
             || plannedPackages.Any(package => GetPackageManager(package) == RecipePackageManager.Npm);
         var plannedRisks = new List<PlannedRisk>();
+        if (hasLegacyGitStep)
+        {
+            plannedRisks.Add(new PlannedRisk("Ancienne étape Git : l'initialisation exige désormais une demande explicite. Pour migrer la recette, supprimez l'étape et déclarez l'option Git."));
+        }
+        if (options.InitializeGit)
+        {
+            plannedRisks.Add(new PlannedRisk("Git crée le dossier .git et ses fichiers internes, variables selon la version de Git."));
+        }
         if (requiresNetwork)
         {
             plannedRisks.Add(new PlannedRisk("La génération nécessite un accès réseau déclaré dans le plan."));
@@ -785,7 +862,8 @@ public static class ProjectGenerationPlanner
             Array.AsReadOnly(networkAccesses.ToArray()),
             Array.AsReadOnly(plannedRisks.ToArray()),
             recipe.Steps,
-            recipe);
+            sourceRecipe,
+            options);
     }
 
     private static IReadOnlyList<PlannedFile> BuildPlannedFiles(
@@ -952,6 +1030,20 @@ public static class ProjectGenerationPlanner
                         $"Fichier du module {module.Definition.Name}",
                         RecipeVariableSubstitutor.Substitute(operation.Value, variables));
                 }
+            }
+        }
+
+        if (recipe.Generator is DotnetTemplateGenerator
+            && positions.TryGetValue("Directory.Build.targets", out var targetsIndex))
+        {
+            var targets = files[targetsIndex];
+            if (targets.Content is not null && targets.Content != SourceLinkCompatibility.DefaultBuildTargets)
+            {
+                files[targetsIndex] = targets with
+                {
+                    Purpose = $"{targets.Purpose}; compatibilité SourceLink SHA-256",
+                    Content = SourceLinkCompatibility.AddToBuildTargets(targets.Content)
+                };
             }
         }
 

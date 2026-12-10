@@ -93,6 +93,7 @@ public partial class MainWindow : Window
         viewModel.ExistingProjectFolderSelectionRequested += SelectExistingProjectFolderAsync;
         viewModel.ConfigurationExportPathSelectionRequested += SelectConfigurationExportPathAsync;
         ApplyTheme(viewModel.SelectedTheme);
+        ApplyTextScale(viewModel.TextScaleFactor);
         UpdateTrayIcon(viewModel.SystemTrayEnabled);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
@@ -293,9 +294,17 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ApplyTextScale(double factor) =>
+        ScaleHost.LayoutTransform = factor == 1.0 ? null : new Avalonia.Media.ScaleTransform(factor, factor);
+
     private void HandleViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
-        if (eventArgs.PropertyName == nameof(MainWindowViewModel.SystemTrayEnabled)
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.TextScaleFactor)
+            && DataContext is MainWindowViewModel scaleViewModel)
+        {
+            ApplyTextScale(scaleViewModel.TextScaleFactor);
+        }
+        else if (eventArgs.PropertyName == nameof(MainWindowViewModel.SystemTrayEnabled)
             && DataContext is MainWindowViewModel trayViewModel)
         {
             UpdateTrayIcon(trayViewModel.SystemTrayEnabled);

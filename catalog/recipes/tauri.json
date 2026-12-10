@@ -15,6 +15,7 @@
     }
   ],
   "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": [], "licenses": ["MIT"] },
   "generator": { "kind": "declarative-files" },
   "templates": [
     {

@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using FrameForge.Core;
 using FrameForge.Desktop.Design;
+using FrameForge.Desktop.ViewModels;
 
 namespace FrameForge.Desktop.Tests;
 
@@ -39,6 +41,26 @@ public sealed class FrameForgeThemeTests
     }
 
     [Fact]
+    public void FrameworkMarksAreReadableOnActualCatalogColorsInEveryTheme()
+    {
+        var app = new App();
+        app.Initialize();
+        var cards = FrameworkCatalog.LoadEmbedded().Frameworks.Select(FrameworkCardViewModel.From).ToArray();
+        Assert.NotEmpty(cards);
+        foreach (var variant in new[] { ThemeVariant.Dark, ThemeVariant.Light, FrameForgeThemeVariants.HighContrast })
+        {
+            Assert.True(app.Resources.TryGetResource("OnFrameworkBrush", variant, out var value));
+            var text = Luminance(Assert.IsType<SolidColorBrush>(value).Color);
+            foreach (var card in cards)
+            {
+                var background = Luminance(card.AccentColor);
+                var contrast = (Math.Max(text, background) + 0.05) / (Math.Min(text, background) + 0.05);
+                Assert.True(contrast >= 4.5, $"{card.Framework.Name} ({variant}) : {contrast:F2}:1");
+            }
+        }
+    }
+
+    [Fact]
     public void NavigationAndPrimaryTextColorsMeetAaOnTheirBackgrounds()
     {
         var app = new App();
@@ -52,6 +74,26 @@ public sealed class FrameForgeThemeTests
             AssertContrast(app, variant, "InfoBrush", "RaisedSurfaceBrush");
             AssertContrast(app, variant, "StrongBorderBrush", "RaisedSurfaceBrush", 3);
             AssertContrast(app, variant, "FocusRingBrush", "RaisedSurfaceBrush", 3);
+            foreach (var background in new[] { "BackgroundBrush", "SurfaceBrush", "RaisedSurfaceBrush" })
+            {
+                AssertContrast(app, variant, "TextBrush", background);
+                AssertContrast(app, variant, "MutedTextBrush", background);
+                AssertContrast(app, variant, "FocusRingBrush", background, 3);
+            }
+
+            foreach (var background in new[]
+            {
+                "SuccessBackgroundBrush", "InfoBackgroundBrush", "WarningBackgroundBrush", "DangerBackgroundBrush"
+            })
+            {
+                AssertContrast(app, variant, "TextBrush", background);
+                AssertContrast(app, variant, "MutedTextBrush", background);
+            }
+
+            AssertContrast(app, variant, "AccentTextBrush", "AccentHoverBrush");
+            AssertContrast(app, variant, "AccentTextBrush", "AccentActiveBrush");
+            AssertContrast(app, variant, "OnDangerBrush", "DangerBrush");
+            AssertContrast(app, variant, "OnDangerBrush", "DangerTextBrush");
         }
     }
 
@@ -60,8 +102,12 @@ public sealed class FrameForgeThemeTests
     {
         Assert.True(app.Resources.TryGetResource(foreground, variant, out var foregroundValue));
         Assert.True(app.Resources.TryGetResource(background, variant, out var backgroundValue));
-        var first = Luminance(Assert.IsType<SolidColorBrush>(foregroundValue).Color);
-        var second = Luminance(Assert.IsType<SolidColorBrush>(backgroundValue).Color);
+        var foregroundBrush = Assert.IsType<SolidColorBrush>(foregroundValue);
+        var backgroundBrush = Assert.IsType<SolidColorBrush>(backgroundValue);
+        Assert.Equal(1, foregroundBrush.Opacity);
+        Assert.Equal(1, backgroundBrush.Opacity);
+        var first = Luminance(foregroundBrush.Color);
+        var second = Luminance(backgroundBrush.Color);
         Assert.True((Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05) >= minimum,
             $"{foreground} sur {background} ({variant})");
     }

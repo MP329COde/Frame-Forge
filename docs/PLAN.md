@@ -56,8 +56,8 @@ Six recettes v1 strictes consommées par le planificateur ; catalogue de modules
 - [x] **BUG-29** Services : annoncer la demande d’annulation avant son signal pour ne pas écraser le statut final d’une opération terminant simultanément.
 - [x] **BUG-30** Complétion Bash : proposer aussi les commandes quand le premier mot est déjà partiellement saisi ; nouveaux groupes réellement raccordés et testés.
 - [x] **BUG-31** Premier lancement du SDK : désactiver explicitement la création automatique du certificat ASP.NET et la modification du PATH/profil par les processus enfants .NET ; politique vérifiée dans un véritable script .NET exécuté, deux tests ciblés réussis.
-- [ ] **BUG-32** Projets .NET sans Git local : gérer explicitement la limite SourceLink du SDK 10.0.404 avec un dépôt ancêtre SHA-256, sans désactiver les métadonnées Git ni masquer les tests par un drapeau externe.
-- [ ] **BUG-33** Conserver la lecture des recettes personnelles v1 contenant l’ancienne étape Git, tout en exigeant désormais un opt-in explicite et sans contourner la politique des recettes distantes.
+- [x] **BUG-32** Projets .NET sans Git local : gérer explicitement la limite SourceLink du SDK 10.0.404 avec un dépôt ancêtre SHA-256, sans désactiver les métadonnées Git ni masquer les tests par un drapeau externe.
+- [x] **BUG-33** Conserver la lecture des recettes personnelles v1 contenant l’ancienne étape Git, tout en exigeant désormais un opt-in explicite et sans contourner la politique des recettes distantes.
 
 ## P0 — Dépôt et références
 
@@ -211,7 +211,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **WIZ-04** Étape 3 : sélecteur natif du dossier et affichage du gestionnaire imposé par la recette ; masquer les choix non déclarés.
 - [x] **WIZ-05** Étape 4 : récapitulatif du plan, commande CLI équivalente copiable, journal horodaté et annulation.
 - [x] **WIZ-06** Proposer « Ouvrir le projet » après succès, en réutilisant l'ouverture native du dossier et son retour d'erreur.
-- [ ] **WIZ-07** Déclarer dans les recettes les choix d'architecture, licence et initialisation Git, puis les appliquer aux générateurs. **BLOQUÉ :** aucune option n'est définie par les recettes actuelles ; la licence implique un choix de politique produit et aucun de ces paramètres n'est consommé par les générateurs déclarés.
+- [x] **WIZ-07** Les recettes déclarent `options` (`allowInitializeGit`, `architectures`, `licenses`) ; les générateurs les appliquent (architecture `minimal`/`controllers` pour ASP.NET Core, licence MIT avec titulaire et année, `git init` explicite). Voir `OPTIONS-RECETTES.md`.
 
 ## P2 — Desktop : écrans manquants
 
@@ -292,10 +292,10 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DSGN-02** Générer les variables CSS du site depuis les tokens embarqués, y compris les thèmes sombre, clair, contraste et styles typographiques, avec un test anti-dérive.
 - [x] **DSGN-03** Inter et JetBrains Mono embarquées et réellement résolues dans le rendu ; OFL, provenance et empreintes documentées dans `FONTS.md`, familles de repli des jetons conservées.
 - [x] **DSGN-04** Supprimer couleurs et dimensions codées en dur dans les vues ; les couleurs et valeurs numériques de mise en page de `MainWindow.axaml` et `Views/*.axaml` utilisent maintenant les ressources typées générées depuis les jetons.
-- [ ] **DSGN-05** Barre latérale réduite et mise en page correcte de 900 × 600 à 1440 × 900.
+- [x] **DSGN-05** Barre latérale réduite et mise en page correcte de 900 × 600 à 1440 × 900 : les 18 écrans sont rendus en Headless à 900×600, 1099×700, 1100×700, 1280×800 et 1440×900 (seuil de repli à 1100 px), sans débordement mesuré. Aucun rendu natif Windows/Linux.
 - [ ] **DSGN-06** États vide, chargement, erreur et hors ligne sur chaque écran.
 - [ ] **DSGN-07** Navigation clavier complète et noms accessibles.
-- [ ] **DSGN-08** Contrastes WCAG 2.2 AA et réduction des animations.
+- [x] **DSGN-08** Contrastes WCAG 2.2 AA vérifiés sur les paires réellement employées dans les trois thèmes, et réduction des animations : aucune animation applicative, et le réglage Accessibilité > « Réduire les animations » supprime aussi les transitions du thème. La taille du texte (100 à 150 %) est réglable. La préférence système d'animation n'est pas lue.
 - [x] **DSGN-09** Avalonia.Headless avec rendu Skia : 17 écrans/états × deux thèmes × deux tailles, 68 captures, erreurs de liaison, glyphes embarqués, raccourcis et régressions de mise en page. Ne remplace pas une vérification native.
 - [x] **DSGN-10** Comparaison des 23 planches aux 18 écrans/états réels, sombre et clair (72 captures Headless) consignée dans `DESIGN-REVIEW.md`, variantes absentes et écarts explicites. Ce bilan n’est ni une équivalence parfaite ni une validation native (DSGN-11).
 - [ ] **DSGN-11** Vérifier le rendu sous Windows et Linux (planches dédiées).
@@ -347,17 +347,17 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **CI-05** Workflow de génération du site configuré, sans publication.
 - [x] **CI-06** Préparation manuelle des archives et sommes, sans tag, publication ni déploiement.
 - [x] **CI-07** Matrice manuelle opt-in de génération/compilation/exercice des six recettes sur les trois systèmes, Python/Rust sélectionnés et prérequis Tauri Linux ; YAML validé localement, aucune exécution distante ni statut `verified` déduit.
-- [ ] **REL-01** Binaires autonomes pour les six RID.
+- [x] **REL-01** Binaires autonomes pour les six RID : `dotnet publish --self-contained` de la CLI et du Desktop réussit pour linux-x64/arm64, osx-x64/arm64 et win-x64/arm64 (publication croisée depuis macOS arm64, 82 à 223 Mo) ; le workflow `prepare-release.yml` produit les mêmes artefacts temporaires. Seuls les binaires macOS arm64 ont été exécutés ; ni signature, ni notarisation, ni publication.
 - [x] **REL-02** CLI empaquetée en outil .NET `frameforge`, paquet local produit et exécution vérifiée.
 - [x] **REL-03** Sommes SHA-256 produites et vérifiées pour les archives autonomes CLI préparées ; régénérer les artefacts après tout changement de source.
 - [x] **REL-04** Signature et notarisation documentées, non effectuées et conditionnées aux identités/certificats externes.
-- [ ] **REL-05** Vérifier que l'application empaquetée trouve `dotnet` et `npm` quand elle est lancée hors terminal.
+- [x] **REL-05** Application empaquetée hors terminal : sur macOS arm64, la CLI autonome lancée avec `env -i PATH=/usr/bin:/bin` retrouve .NET, Node.js, npm, Python et Git, et le Desktop autonome démarre et reste actif dans le même environnement. Non vérifié sous Windows et Linux.
 - [x] **DOC-01** Architecture, flux et responsabilités, avec limites réelles de génération, stockage et accès serveur.
 - [x] **DOC-02** Guide de développement avec commandes, architecture, données locales, sécurité et limites de vérification.
 - [x] **DOC-03** Guide d'écriture et de validation des recettes v1, fichiers déclaratifs, variables et blocages explicites.
 - [x] **DOC-04** Guide CLI confronté aux commandes réelles, avec résolution personnelle et limites de saisie.
 - [x] **DOC-05** Hébergement, profils TLS locaux/proxy, limites PostgreSQL et procédures de sauvegarde/restauration réelles documentés dans `HOSTING.md`.
-- [ ] **DOC-06** README : installation, démarrage en cinq minutes, captures réelles.
+- [x] **DOC-06** README : installation, démarrage en cinq minutes, captures réelles.
 - [x] **DOC-07** `CHANGELOG.md` mis à jour avec les fonctionnalités intégrées et limites de publication.
 - [x] **DOC-08** Formulaires français de bug/demande fonctionnelle et modèle de Pull Request.
 - [x] **DOC-09** Inventaire traçable des graphes NuGet, polices, SVG et ressources dans `DEPENDENCIES.md` ; dépendances des projets générés et outils distingués. Outillage Debug sans licence déclarée retiré. Notices transitives/provenance graphique et variantes de distribution restent des exceptions explicites à lever avant toute redistribution.

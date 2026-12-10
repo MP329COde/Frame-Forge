@@ -12,8 +12,9 @@ La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Pr
 | `catalog modules list [--json]` | Liste les modules déclaratifs du catalogue local. |
 | `catalog modules show <id> [--json]` | Affiche la déclaration d’un module et ses opérations. |
 | `describe <description> [--json]` | Analyse localement une description par mots-clés et présente recommandations, types, langages, intentions et termes reconnus. Ce n’est ni une génération ni un service distant. |
-| `new <name> --template <id[@version]> [options]` | Prépare un plan et génère une recette intégrée, une recette personnelle du catalogue local ou un préréglage local validé. Options : `--dir <parent>` (par défaut, dossier courant), `--with <id,id>`, `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. |
+| `new <name> --template <id[@version]> [options]` | Prépare puis génère une recette intégrée/personnelle ou un préréglage validé. Options : `--dir <parent>`, `--with <id,id>`, `--architecture <id>`, `--license MIT`, `--copyright-holder <nom>`, `--copyright-year <année>`, `--init-git`, `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. Les choix non déclarés par la recette sont refusés ; aucun Git ni licence implicites. |
 | `doctor [--json] [--fix [--dry-run] [--yes]]` | Vérifie les outils locaux des recettes. Sans `--fix`, lecture seule ; `--fix` affiche les corrections, `--fix --dry-run` simule, et `--fix --yes` les applique avec consentement explicite, y compris pour le réseau. |
+| `doctor versions --allow-network [--json]` | Consulte les sources publiques fixes .NET SDK, Node et npm ; aucun chemin, contenu ou version locale transmis. Compare numériquement les versions détectées, sans installation ni garantie de compatibilité/support. Autres outils non couverts. |
 | `template list [--json]` | Liste les recettes intégrées et les préréglages locaux enregistrés. |
 | `template save <id> --template <recipe[@version]> [--name <nom>] [--with <id,id>]` | Enregistre localement un préréglage à partir d’une recette intégrée et de modules validés. |
 | `template export <id> --output <fichier.json>` | Exporte un préréglage. Le fichier cible doit être nouveau. |
@@ -37,6 +38,9 @@ La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Pr
 | `instance status [--test] [--json]` | État du cache local ; `--test` vérifie réellement la connexion. |
 | `instance sync [--json]` | Synchronisation incrémentale bornée vers le cache local, sans import ni exécution des recettes reçues. |
 | `instance logout` | Retire le secret du trousseau natif et le cache de connexion. Voir [Instance](INSTANCE.md). |
+| `instance recipes plan <id> --version <version> --name <nom> [--output <parent>]` | Plan JSON complet d’une recette inline du cache de l’instance configurée, origine/empreintes et contenus finaux compris ; aucune requête réseau. |
+| `instance recipes import <id> --version <version> --name <nom> [--output <parent>] [--dry-run] [--yes --expect-sha256 <empreinte>]` | Import Personnel explicitement confirmé dans un pin immuable, aucune adoption automatique après synchronisation. |
+| `instance recipes generate <pin> --name <nom> [--output <parent>] [--dry-run] [--yes --expect-sha256 <empreinte>]` | Nouvelle confirmation et revérification de la provenance/cache avant génération transactionnelle sans processus/réseau. Voir [Recettes distantes](REMOTE-RECIPES.md). |
 | `completion <bash\|zsh\|fish>` | Écrit le script de complétion sur stdout ; ne l’installe pas. |
 
 Exemples locaux non destructifs :
@@ -61,11 +65,14 @@ La CLI affiche avant exécution l’outil et ses arguments, les fichiers, module
 
 La recette React utilise `npm` et télécharge `create-vite` ; les paquets npm déclarés peuvent aussi nécessiter le réseau. Le plan l’indique et la génération requiert `--allow-network`. Le générateur .NET n’effectue pas de restauration automatique ; après création, la CLI indique `dotnet restore` ou `npm install` selon le générateur. FastAPI (`fastapi`), Next.js (`nextjs`) et Tauri (`tauri`) écrivent leurs fichiers sans processus ni accès réseau pendant la génération ; leurs README décrivent l’installation et l’exécution ultérieures. `--non-interactive` interdit toute invite et exige `--yes` pour une vraie génération. Une annulation par Ctrl+C tente d’arrêter les processus et de nettoyer le dossier temporaire.
 
-`doctor --fix` n’installe rien sans confirmation explicite : utilisez `--fix --dry-run` pour afficher le plan sans action, ou `--fix --yes` pour l’appliquer. Certaines corrections peuvent nécessiter le réseau. Le diagnostic indique que Node.js et npm ne sont requis que pour React.
+`doctor --fix` n’installe rien sans confirmation explicite : utilisez `--fix --dry-run` pour afficher le plan sans action, ou `--fix --yes` pour l’appliquer. Certaines corrections peuvent nécessiter le réseau. Les prérequis sont ceux des recettes disponibles ; Next.js et Tauri décrivent aussi leurs outils requis, même si leurs fichiers sont créés hors ligne.
 
 `project run` n’exécute pas les scripts arbitraires de `package.json` ou de shell. Toutefois, les commandes de build/test/run .NET exécutent le code et les cibles du projet ; n’utilisez que des projets de confiance. Pour Vite, FrameForge appelle directement Node et le script local Vite, pas `npm run`.
 
-Les commandes de lecture qui acceptent `--json` sont : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `template list`, `project list`, `config get`, `deps check`, `tools list`, `services list` et `instance status`. `instance sync --json` écrit néanmoins le cache local ; `deps update --dry-run --json` n’écrit pas de manifeste. `new --dry-run` et `project run --dry-run` affichent un plan lisible, pas du JSON.
+Les commandes de lecture qui acceptent `--json` sont : `catalog list|search|show`, `catalog modules list|show`, `describe`, `doctor`, `doctor versions`, `template list`, `project list`, `config get`, `deps check`, `tools list`, `services list` et `instance status`. `instance sync --json` écrit néanmoins le cache local ; `deps update --dry-run --json` n’écrit pas de manifeste. `new --dry-run` et `project run --dry-run` affichent un plan lisible, pas du JSON.
+
+`instance recipes plan` et les `--dry-run` d’import/génération affichent toujours
+un plan JSON échappé ; ils n’ont pas besoin d’une option `--json`.
 
 ## Codes de sortie
 

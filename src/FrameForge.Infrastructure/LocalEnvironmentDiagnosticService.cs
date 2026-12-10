@@ -454,7 +454,7 @@ public sealed class LocalEnvironmentDiagnosticService
                 LocalDiagnosticFindingKind.DependencyFreshness,
                 LocalDiagnosticFindingStatus.Unverified,
                 "Fraîcheur des dépendances",
-                "Non vérifiée : aucune source de versions récente ni politique réseau n’est configurée."));
+                "Non vérifiée par le diagnostic local. Consultez chaque paquet dans Dépendances après consentement."));
         }
 
         if (!findings.Any(finding => finding.Kind == LocalDiagnosticFindingKind.SecurityAdvisoryCoverage))
@@ -463,7 +463,7 @@ public sealed class LocalEnvironmentDiagnosticService
                 LocalDiagnosticFindingKind.SecurityAdvisoryCoverage,
                 LocalDiagnosticFindingStatus.Unverified,
                 "Alertes de sécurité",
-                "Non vérifiées : aucune source d’avis de sécurité ni politique n’est configurée."));
+                "Non vérifiées par le diagnostic local. Consultez chaque paquet dans Dépendances après consentement."));
         }
     }
 }

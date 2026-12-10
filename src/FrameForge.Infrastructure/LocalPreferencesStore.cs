@@ -14,8 +14,11 @@ public sealed record LocalPreferences
         bool notificationsEnabled = true,
         bool systemTrayEnabled = false,
         string? editorId = null,
-        string? terminalId = null)
+        string? terminalId = null,
+        string textScale = "100 %",
+        bool reduceMotion = false)
     {
+        ArgumentNullException.ThrowIfNull(textScale);
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(favoriteFrameworkIds);
         ArgumentNullException.ThrowIfNull(density);
@@ -41,6 +44,8 @@ public sealed record LocalPreferences
         SystemTrayEnabled = systemTrayEnabled;
         EditorId = editorId;
         TerminalId = terminalId;
+        TextScale = textScale;
+        ReduceMotion = reduceMotion;
     }
 
     public string Theme { get; }
@@ -62,6 +67,10 @@ public sealed record LocalPreferences
     public string? EditorId { get; }
 
     public string? TerminalId { get; }
+
+    public string TextScale { get; }
+
+    public bool ReduceMotion { get; }
 }
 
 public sealed class LocalPreferencesStore
@@ -124,7 +133,9 @@ public sealed class LocalPreferencesStore
                 storedPreferences.NotificationsEnabled ?? true,
                 storedPreferences.SystemTrayEnabled ?? false,
                 storedPreferences.EditorId,
-                storedPreferences.TerminalId);
+                storedPreferences.TerminalId,
+                storedPreferences.TextScale ?? "100 %",
+                storedPreferences.ReduceMotion ?? false);
         }
     }
 
@@ -165,6 +176,8 @@ public sealed class LocalPreferencesStore
                     SystemTrayEnabled = preferences.SystemTrayEnabled ? (bool?)true : null,
                     preferences.EditorId,
                     preferences.TerminalId,
+                    TextScale = preferences.TextScale == "100 %" ? null : preferences.TextScale,
+                    ReduceMotion = preferences.ReduceMotion ? (bool?)true : null,
                     RecentProjects = preferences.RecentProjects.Count > 0 ? preferences.RecentProjects : null
                 };
                 await JsonSerializer.SerializeAsync(stream, storedPreferences, JsonOptions, cancellationToken);
@@ -230,6 +243,8 @@ public sealed class LocalPreferencesStore
             preferences.SystemTrayEnabled,
             preferences.EditorId,
             preferences.TerminalId,
+            preferences.TextScale,
+            preferences.ReduceMotion,
             preferences.FavoriteFrameworkIds
         };
         cancellationToken.ThrowIfCancellationRequested();
@@ -279,5 +294,9 @@ public sealed class LocalPreferencesStore
         public string? EditorId { get; init; }
 
         public string? TerminalId { get; init; }
+
+        public string? TextScale { get; init; }
+
+        public bool? ReduceMotion { get; init; }
     }
 }

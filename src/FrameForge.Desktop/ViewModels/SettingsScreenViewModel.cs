@@ -14,6 +14,9 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     public static IReadOnlyList<string> DensityChoices { get; } = Array.AsReadOnly(
         new[] { "Confortable", "Compacte" });
 
+    public static IReadOnlyList<string> TextScaleChoices { get; } = Array.AsReadOnly(
+        new[] { "100 %", "115 %", "130 %", "150 %" });
+
     public static IReadOnlyList<string> StartPageChoices { get; } = Array.AsReadOnly(
         new[] { "Accueil", "Projets", "Activité" });
 
@@ -65,6 +68,8 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     public IReadOnlyList<string> ThemeOptions => Shell.ThemeOptions;
 
     public IReadOnlyList<string> DensityOptions => DensityChoices;
+
+    public IReadOnlyList<string> TextScaleOptions => TextScaleChoices;
 
     public IReadOnlyList<string> StartPageOptions => StartPageChoices;
 

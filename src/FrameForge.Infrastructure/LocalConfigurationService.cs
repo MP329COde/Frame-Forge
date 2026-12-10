@@ -22,7 +22,8 @@ public static class LocalConfigurationService
 
         return new LocalPreferences(theme, preferences.FavoriteFrameworkIds, preferences.RecentProjects,
             preferences.Density, preferences.SidebarCollapsed, preferences.StartPage, preferences.NotificationsEnabled,
-            preferences.SystemTrayEnabled, preferences.EditorId, preferences.TerminalId);
+            preferences.SystemTrayEnabled, preferences.EditorId, preferences.TerminalId,
+            preferences.TextScale, preferences.ReduceMotion);
     }
 
     public static LocalPreferences SetFavoriteFrameworks(
@@ -60,6 +61,7 @@ public static class LocalConfigurationService
             Array.AsReadOnly(canonicalIds.ToArray()),
             preferences.RecentProjects,
             preferences.Density, preferences.SidebarCollapsed, preferences.StartPage, preferences.NotificationsEnabled,
-            preferences.SystemTrayEnabled, preferences.EditorId, preferences.TerminalId);
+            preferences.SystemTrayEnabled, preferences.EditorId, preferences.TerminalId,
+            preferences.TextScale, preferences.ReduceMotion);
     }
 }

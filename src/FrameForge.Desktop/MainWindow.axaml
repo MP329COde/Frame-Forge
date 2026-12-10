@@ -7,6 +7,7 @@
         x:DataType="vm:MainWindowViewModel"
         x:CompileBindings="True"
         Classes.compact="{Binding IsCompactDensity}"
+        Classes.reduce-motion="{Binding ReduceMotion}"
         Title="FrameForge"
         Width="{DynamicResource DefaultWindowWidth}"
         Height="{DynamicResource DefaultWindowHeight}"
@@ -14,6 +15,7 @@
         MinHeight="{DynamicResource MinimumWindowHeight}"
         SizeChanged="HandleSizeChanged">
 
+  <LayoutTransformControl x:Name="ScaleHost">
   <Grid>
   <Grid IsEnabled="{Binding !IsPaletteOpen}">
     <Grid.RowDefinitions>
@@ -263,7 +265,7 @@
             <StackPanel Spacing="{StaticResource Gap4}">
               <TextBlock Text="{Binding CurrentPageSection}" Classes="caption muted"/>
               <TextBlock Text="{Binding CurrentPageTitle}" Classes="page-title"/>
-              <TextBlock Text="{Binding StatusText}" Classes="muted"/>
+              <TextBlock Text="{Binding StatusText}" Classes="muted" IsVisible="{Binding IsPageStatusVisible}"/>
             </StackPanel>
             <Button Grid.Column="1" Classes="primary" Height="{StaticResource ControlLarge}"
                     IsVisible="{Binding CanStartProjectFromHeader}"
@@ -382,6 +384,7 @@
       </Border>
     </Border>
   </Grid>
+  </LayoutTransformControl>
   <Window.Styles>
     <Style Selector="Window.compact Border.card">
       <Setter Property="Padding" Value="{StaticResource Space12}"/>

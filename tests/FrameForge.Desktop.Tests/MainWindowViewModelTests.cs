@@ -995,6 +995,25 @@ public sealed class MainWindowViewModelTests
             viewModel.CatalogScreen.FilteredFrameworks.Select(card => card.Framework.Id));
     }
 
+    [Fact]
+    public void CatalogLanguageFilterSplitsCombinedLanguagesIntoUniqueOptions()
+    {
+        const string json = """
+            [
+              {"id":"a","name":"A","language":"Python, JavaScript","category":"Web","description":"a","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"},
+              {"id":"b","name":"B","language":"JavaScript","category":"Web","description":"b","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"},
+              {"id":"c","name":"C","language":"Rust","category":"CLI","description":"c","documentationUrl":"https://example.com/","creationCommand":"example","supportLevel":"reference"}
+            ]
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        var viewModel = new MainWindowViewModel(
+            FrameworkCatalog.Load(stream), null, new FakeProjectGenerationService());
+
+        Assert.Equal(["Tous", "JavaScript", "Python", "Rust"], viewModel.CatalogScreen.LanguageOptions);
+        viewModel.CatalogScreen.SelectedLanguage = "JavaScript";
+        Assert.Equal(["a", "b"], viewModel.CatalogScreen.FilteredFrameworks.Select(card => card.Framework.Id));
+    }
+
     [Theory]
     [InlineData(0, 0, 0)]
     [InlineData(12, 1, 12)]
@@ -1326,12 +1345,43 @@ public sealed class MainWindowViewModelTests
 
             Assert.True(wizard.HasEquivalentCliCommand);
             Assert.Equal(
-                $"frameforge new WizardCommand --template asp-net-core --dir '{outputDirectory}' --with db --yes",
+                $"frameforge new WizardCommand --template asp-net-core --dir '{outputDirectory}' --with db --architecture minimal --yes",
                 wizard.EquivalentCliCommand);
 
             wizard.NewProjectName = "ChangedCommand";
 
             Assert.False(wizard.HasEquivalentCliCommand);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task NewProjectWizardOptionsInvalidateReviewedPlanAndMatchCli()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var wizard = CreateViewModel().NewProjectScreen;
+            wizard.NewProjectName = "WizardOptions";
+            wizard.OutputDirectory = directory;
+            wizard.SelectedArchitecture = wizard.ArchitectureOptions.Single(option => option.Id == "controllers");
+            wizard.InitializeGit = true;
+            wizard.IncludeMitLicense = true;
+            wizard.CopyrightHolder = "Équipe Exemple";
+            wizard.CopyrightYear = "2026";
+            await wizard.PreviewProjectPlanCommand.ExecuteAsync(null);
+
+            Assert.True(wizard.HasPlanPreview);
+            Assert.Contains("--architecture controllers", wizard.EquivalentCliCommand, StringComparison.Ordinal);
+            Assert.Contains("--license MIT", wizard.EquivalentCliCommand, StringComparison.Ordinal);
+            Assert.Contains("--init-git", wizard.EquivalentCliCommand, StringComparison.Ordinal);
+            wizard.IsPlanReviewed = true;
+            wizard.CopyrightYear = "2027";
+            Assert.False(wizard.HasPlanPreview);
+            Assert.False(wizard.IsPlanReviewed);
         }
         finally
         {

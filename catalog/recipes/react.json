@@ -33,10 +33,6 @@
           "includeMaximum": false
         }
       ]
-    },
-    {
-      "tool": "git",
-      "versionRanges": []
     }
   ],
   "variables": [
@@ -48,6 +44,7 @@
     }
   ],
   "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": [], "licenses": ["MIT"] },
   "generator": {
     "kind": "create-vite",
     "packageVersion": "9.4.0",

@@ -572,7 +572,7 @@ internal sealed class LocalDiagnosticCommandRunner : ILocalDiagnosticCommandRunn
                 null,
                 string.Empty,
                 string.Empty,
-                $"Impossible de démarrer {executable} : {exception.Message}");
+                $"Impossible de démarrer {executable} : exécutable introuvable ou non exécutable.");
         }
 
         using var timeoutSource = new CancellationTokenSource(commandTimeout);

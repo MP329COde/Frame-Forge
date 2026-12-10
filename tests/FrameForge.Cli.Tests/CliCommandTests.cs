@@ -7,6 +7,40 @@ public sealed class CliCommandTests
 {
     private static readonly string CliAssemblyPath = Path.Combine(AppContext.BaseDirectory, "frameforge.dll");
 
+    [Fact]
+    public async Task NewAppliesDeclaredOptionsAndRejectsIncompatibleArchitecture()
+    {
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-options-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var profile = Path.Combine(root, "profile");
+            var result = await RunCliAsync(
+                ["new", "CliOptions", "--template", "fastapi", "--dir", root, "--license", "MIT",
+                    "--copyright-holder", "Jane Doe", "--copyright-year", "2026", "--init-git", "--yes", "--non-interactive"],
+                profile,
+                Path.Combine(root, "redirected-git"));
+            Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
+            Assert.True(Directory.Exists(Path.Combine(root, "CliOptions", ".git")));
+            Assert.False(Directory.Exists(Path.Combine(root, "redirected-git")));
+            Assert.Contains("Copyright (c) 2026 Jane Doe",
+                await File.ReadAllTextAsync(Path.Combine(root, "CliOptions", "LICENSE")), StringComparison.Ordinal);
+            using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root, "CliOptions", "frameforge.json")));
+            Assert.True(manifest.RootElement.GetProperty("options").GetProperty("initializeGit").GetBoolean());
+            Assert.Equal("MIT", manifest.RootElement.GetProperty("options").GetProperty("license").GetString());
+
+            var rejected = await RunCliAsync(
+                ["new", "Rejected", "--template", "fastapi", "--dir", root, "--architecture", "controllers", "--yes", "--non-interactive"],
+                profile);
+            Assert.Equal(2, rejected.ExitCode);
+            Assert.False(Directory.Exists(Path.Combine(root, "Rejected")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("bash", "_frameforge_complete")]
     [InlineData("zsh", "#compdef frameforge")]
@@ -88,12 +122,33 @@ public sealed class CliCommandTests
     [InlineData("tools", "use")]
     [InlineData("services", "logs")]
     [InlineData("instance", "sync")]
+    [InlineData("doctor", "versions")]
     public async Task AdvancedCommandGroupsAreReachableFromTheExecutable(string command, string subcommand)
     {
         var result = await RunCliAsync(command, "--help");
 
         Assert.Equal(0, result.ExitCode);
         Assert.Contains(subcommand, result.StandardOutput, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DoctorVersionsRequiresExplicitNetworkConsent()
+    {
+        var result = await RunCliAsync("doctor", "versions", "--json");
+
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains("--allow-network", result.StandardError, StringComparison.Ordinal);
+        Assert.DoesNotContain("publishedVersion", result.StandardOutput, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task InstanceRecipeCommandsAreReachableWithoutSecretStoreAccess()
+    {
+        var result = await RunCliAsync("instance", "recipes", "--help");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("import", result.StandardOutput, StringComparison.Ordinal);
+        Assert.Contains("generate", result.StandardOutput, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -123,7 +178,7 @@ public sealed class CliCommandTests
 
     private static Task<CliResult> RunCliAsync(params string[] arguments) => RunCliAsync(arguments, null);
 
-    private static async Task<CliResult> RunCliAsync(string[] arguments, string? profileDirectory)
+    private static async Task<CliResult> RunCliAsync(string[] arguments, string? profileDirectory, string? gitDirectory = null)
     {
         var startInfo = new ProcessStartInfo("dotnet")
         {
@@ -138,6 +193,10 @@ public sealed class CliCommandTests
             foreach (var variable in new[] { "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "DOTNET_CLI_HOME" })
             {
                 startInfo.Environment[variable] = profileDirectory;
+            }
+            if (gitDirectory is not null)
+            {
+                startInfo.Environment["GIT_DIR"] = gitDirectory;
             }
         }
         startInfo.ArgumentList.Add(CliAssemblyPath);

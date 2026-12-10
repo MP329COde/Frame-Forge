@@ -21,6 +21,22 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     private string? appliedPresetRecipeId;
     private IReadOnlyList<string> selectedModuleIds = Array.Empty<string>();
     private int currentWizardStep = 1;
+    private int planRevision;
+
+    [ObservableProperty]
+    private ProjectWizardArchitectureOption? selectedArchitecture;
+
+    [ObservableProperty]
+    private bool initializeGit;
+
+    [ObservableProperty]
+    private bool includeMitLicense;
+
+    [ObservableProperty]
+    private string copyrightHolder = string.Empty;
+
+    [ObservableProperty]
+    private string copyrightYear = string.Empty;
 
     [ObservableProperty]
     private FrameworkCardViewModel? selectedTemplate;
@@ -90,6 +106,26 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     public ObservableCollection<ProjectVariableViewModel> RecipeVariables { get; } = [];
 
     public bool HasRecipeVariables => RecipeVariables.Count > 0;
+
+    private RecipeOptions? SelectedRecipeOptions => SelectedTemplate is null
+        ? null
+        : Shell.ResolveRecipe(SelectedTemplate.Framework.Id).Options;
+
+    public IReadOnlyList<ProjectWizardArchitectureOption> ArchitectureOptions =>
+        (SelectedRecipeOptions?.Architectures ?? [])
+        .Select(id => new ProjectWizardArchitectureOption(id, id switch
+        {
+            "minimal" => "API minimale",
+            "controllers" => "API avec contrôleurs",
+            _ => id
+        })).ToArray();
+
+    public bool HasArchitectureOptions => ArchitectureOptions.Count > 1;
+
+    public bool CanInitializeGit => SelectedTemplate is not null
+        && ProjectGenerationPlanner.AllowsOptionalGit(Shell.ResolveRecipe(SelectedTemplate.Framework.Id));
+
+    public bool CanIncludeMitLicense => SelectedRecipeOptions?.Licenses.Contains("MIT", StringComparer.Ordinal) == true;
 
     public void ReplaceTemplates(IReadOnlyList<FrameworkCardViewModel> templates)
     {
@@ -279,6 +315,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
     [RelayCommand(CanExecute = nameof(CanPreviewProjectPlan))]
     private async Task PreviewProjectPlanAsync(CancellationToken cancellationToken)
     {
+        var revision = planRevision;
         pendingPlan = null;
         GeneratedProjectPath = null;
         IsPlanReviewed = false;
@@ -299,8 +336,15 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                 NewProjectName,
                 OutputDirectory,
                 requestedModuleIds: SelectedModuleIds,
-                variableValues: RecipeVariables.ToDictionary(variable => variable.Name, variable => variable.Value));
+                variableValues: RecipeVariables.ToDictionary(variable => variable.Name, variable => variable.Value),
+                options: new ProjectGenerationOptions(
+                    InitializeGit, SelectedArchitecture?.Id, IncludeMitLicense ? "MIT" : null,
+                    IncludeMitLicense ? CopyrightHolder : null, IncludeMitLicense ? CopyrightYear : null));
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
+            if (revision != planRevision)
+            {
+                return;
+            }
             plan = plan.WithToolChecks(toolChecks);
             if (!Directory.Exists(OutputDirectory))
             {
@@ -557,6 +601,15 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
     {
+        SelectedArchitecture = ArchitectureOptions.FirstOrDefault();
+        InitializeGit = false;
+        IncludeMitLicense = false;
+        CopyrightHolder = string.Empty;
+        CopyrightYear = string.Empty;
+        OnPropertyChanged(nameof(ArchitectureOptions));
+        OnPropertyChanged(nameof(HasArchitectureOptions));
+        OnPropertyChanged(nameof(CanInitializeGit));
+        OnPropertyChanged(nameof(CanIncludeMitLicense));
         foreach (var variable in RecipeVariables)
         {
             variable.PropertyChanged -= HandleVariableChanged;
@@ -631,6 +684,16 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         RefreshWizardNavigation();
     }
 
+    partial void OnSelectedArchitectureChanged(ProjectWizardArchitectureOption? value) => InvalidatePendingPlan();
+
+    partial void OnInitializeGitChanged(bool value) => InvalidatePendingPlan();
+
+    partial void OnIncludeMitLicenseChanged(bool value) => InvalidatePendingPlan();
+
+    partial void OnCopyrightHolderChanged(string value) => InvalidatePendingPlan();
+
+    partial void OnCopyrightYearChanged(string value) => InvalidatePendingPlan();
+
     partial void OnAllowNetworkAccessChanged(bool value)
     {
         OnPropertyChanged(nameof(CanGenerateProject));
@@ -677,6 +740,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     private void InvalidatePendingPlan()
     {
+        planRevision++;
         pendingPlan = null;
         GeneratedProjectPath = null;
         PlanPreviewText = string.Empty;
@@ -735,6 +799,10 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         {
             $"Modèle : {plan.TemplateId}",
             $"Destination : {plan.TargetPath}",
+            $"Architecture : {plan.Options.Architecture ?? "non déclarée"}",
+            $"Licence : {plan.Options.License ?? "aucune"}",
+            $"Copyright : {(plan.Options.License is null ? "sans objet" : $"{plan.Options.CopyrightYear} {plan.Options.CopyrightHolder}")}",
+            $"Initialisation Git : {(plan.Options.InitializeGit ? "oui" : "non")}",
             "Modules :"
         };
         if (plan.Modules.Count == 0)
@@ -825,6 +893,21 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             arguments.Add(string.Join(",", requestedModuleIds));
         }
 
+        if (plan.Options.Architecture is not null)
+        {
+            arguments.Add("--architecture");
+            arguments.Add(plan.Options.Architecture);
+        }
+        if (plan.Options.License is not null)
+        {
+            arguments.AddRange(["--license", plan.Options.License, "--copyright-holder",
+                plan.Options.CopyrightHolder!, "--copyright-year", plan.Options.CopyrightYear!]);
+        }
+        if (plan.Options.InitializeGit)
+        {
+            arguments.Add("--init-git");
+        }
+
         if (plan.RequiresNetwork && allowNetworkAccess)
         {
             arguments.Add("--allow-network");
@@ -869,6 +952,8 @@ public sealed record ProjectWizardStepViewModel(
     string Title,
     bool IsCurrent,
     bool IsComplete);
+
+public sealed record ProjectWizardArchitectureOption(string Id, string Label);
 
 public sealed record ProjectWizardFrameworkOptionViewModel(
     FrameworkCardViewModel Framework,

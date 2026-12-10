@@ -13,7 +13,7 @@ internal static class InstanceLease
         return OpenUnix(path);
     }
 
-    private static FileStream OpenUnix(string path)
+    private static IDisposable OpenUnix(string path)
     {
         var mac = OperatingSystem.IsMacOS();
         var noFollow = mac ? 0x100 : 0x20000;
@@ -53,16 +53,16 @@ internal static class InstanceLease
                 var created = new FileStream(path, options);
                 try
                 {
-                    if (Flock(created.SafeFileHandle, 2 | 4) != 0) throw new IOException("Instance déjà utilisée ou verrou inaccessible.");
-                    return created;
+                    ChangeLock(created.SafeFileHandle, 2 | 4);
+                    return new UnixLease(created);
                 }
                 catch { created.Dispose(); throw; }
             }
             var handle = new SafeFileHandle((IntPtr)descriptor, ownsHandle: true);
             try
             {
-                if (Flock(handle, 2 | 4) != 0) throw new IOException("Instance déjà utilisée ou verrou inaccessible.");
-                return new FileStream(handle, FileAccess.ReadWrite);
+                ChangeLock(handle, 2 | 4);
+                return new UnixLease(new FileStream(handle, FileAccess.ReadWrite));
             }
             catch
             {
@@ -71,6 +71,47 @@ internal static class InstanceLease
             }
         }
         finally { directoryHandle?.Dispose(); }
+    }
+
+    private static void ChangeLock(SafeFileHandle handle, int operation)
+    {
+        var error = RetryInterruptedFlock(() =>
+        {
+            var result = Flock(handle, operation);
+            return (result, result == 0 ? 0 : Marshal.GetLastPInvokeError());
+        });
+        if (error == 0) return;
+        if (error == (OperatingSystem.IsMacOS() ? 35 : 11))
+            throw new IOException("Instance déjà utilisée (verrou occupé).");
+        throw new IOException($"Verrou d’instance inaccessible (errno {error}).");
+    }
+
+    internal static int RetryInterruptedFlock(Func<(int Result, int Error)> attempt)
+    {
+        for (var retries = 0; retries < 16; retries++)
+        {
+            var (result, error) = attempt();
+            if (result == 0) return 0;
+            if (error != 4) return error == 0 ? -1 : error;
+        }
+        return 4;
+    }
+
+    internal sealed class UnixLease(FileStream stream) : IDisposable
+    {
+        private FileStream? stream = stream;
+
+        public void Dispose()
+        {
+            var owned = Interlocked.Exchange(ref stream, null);
+            if (owned is null) return;
+            try
+            {
+                // A forked child can hold the open file description until exec despite O_CLOEXEC.
+                ChangeLock(owned.SafeFileHandle, 8);
+            }
+            finally { owned.Dispose(); }
+        }
     }
 
     private static FileStream OpenWindows(string path)
@@ -93,7 +134,7 @@ internal static class InstanceLease
     private static extern int OpenNative([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
     [DllImport("libc", EntryPoint = "openat", ExactSpelling = true)]
     private static extern int OpenAt(SafeFileHandle directory, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
-    [DllImport("libc", EntryPoint = "flock", ExactSpelling = true)]
+    [DllImport("libc", EntryPoint = "flock", ExactSpelling = true, SetLastError = true)]
     private static extern int Flock(SafeFileHandle handle, int operation);
 
     [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]

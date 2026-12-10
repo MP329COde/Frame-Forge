@@ -86,7 +86,7 @@ public static partial class RecipeToolAvailabilityProbe
         {
             return new RecipeToolCheckResult(
                 Array.Empty<string>(),
-                $"Impossible de démarrer « {executable} » : {exception.Message}",
+                $"Impossible de démarrer « {executable} » : exécutable introuvable ou non exécutable.",
                 IsExecutableMissing(exception));
         }
 

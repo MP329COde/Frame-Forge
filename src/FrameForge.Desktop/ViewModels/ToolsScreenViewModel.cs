@@ -69,7 +69,14 @@ public sealed partial class ToolsScreenViewModel : ScreenViewModel
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
             {
-                return $"Opération indisponible : {exception.Message}";
+                if (string.IsNullOrWhiteSpace(Version))
+                {
+                    return "Opération indisponible : saisissez une version exacte pour préparer l’opération.";
+                }
+
+                var reason = System.Text.RegularExpressions.Regex.Replace(
+                    exception.Message, @"\s*\([^()]*'[^']*'\)\s*$", string.Empty);
+                return $"Opération indisponible : {reason}";
             }
         }
     }

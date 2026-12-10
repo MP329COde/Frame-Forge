@@ -7,7 +7,7 @@
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <TextBlock Text="Diagnostic local. Les corrections ne sont exécutées qu’après confirmation explicite ; les outils absents restent des actions manuelles."
                Classes="muted" TextWrapping="Wrap"/>
-    <TextBlock Text="Les registres et avis OSV se consultent dans Dépendances après consentement explicite. Ce diagnostic local ne les interroge pas ; il n’établit pas non plus la dernière version publiée des outils."
+    <TextBlock Text="Les registres et avis OSV se consultent par paquet dans Dépendances après consentement explicite. Aucune consultation réseau n’est automatique."
                TextWrapping="Wrap"/>
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanSelectProject}">
       <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
@@ -26,6 +26,34 @@
     </Grid>
     <Button Classes="nav" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">Lancer le diagnostic local</Button>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock Text="Dépendances du projet sélectionné" Classes="section-title"/>
+    <TextBlock Text="Synthèse en lecture seule des résultats déjà présents dans Dépendances ; aucune consultation n’est lancée ici."
+               TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding DependencySummary}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <Button Command="{Binding OpenDependenciesCommand}" HorizontalAlignment="Left">Ouvrir les dépendances du projet sélectionné</Button>
+    <TextBlock Text="Versions publiées des outils" Classes="section-title"/>
+    <TextBlock Text="Sources publiques fixes : SDK .NET, Node.js et npm uniquement. Les autres outils ne sont pas couverts par cette consultation ; fnm, uv et rustup ne sont pas comparés aux runtimes. Aucun chemin ou contenu du projet, ni version locale, n’est transmis."
+               TextWrapping="Wrap"/>
+    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+      <Button Command="{Binding CheckVersionsCommand}">Consulter les versions officielles</Button>
+      <Button Command="{Binding CheckVersionsCancelCommand}">Annuler la consultation</Button>
+    </StackPanel>
+    <TextBlock Text="{Binding VersionStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <ItemsControl ItemsSource="{Binding OfficialVersions}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:OfficialToolVersionItem">
+          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <StackPanel Spacing="{StaticResource Gap4}">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Local}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Result}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Version.Scope}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Version.Source}" TextWrapping="Wrap" Classes="caption muted"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
     <TextBlock Text="Constats" Classes="section-title" IsVisible="{Binding HasReport}"/>
     <TextBlock Text="Aucun constat pour la portée analysée." IsVisible="{Binding HasNoFindings}" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Findings}">

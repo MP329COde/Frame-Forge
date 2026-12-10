@@ -3,6 +3,7 @@
         x:Class="FrameForge.Desktop.Views.ConfirmationDialog"
         x:CompileBindings="False"
         Title="{Binding Title}"
+        AutomationProperties.Name="{Binding Title}"
         Width="{StaticResource ConfirmationWindowWidth}"
         MinWidth="{StaticResource ConfirmationWindowMinWidth}"
         MaxWidth="{StaticResource ConfirmationWindowMaxWidth}"
@@ -16,7 +17,8 @@
                MaxWidth="{StaticResource DialogWidth}" VerticalAlignment="Center"/>
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
                 Spacing="{StaticResource Gap8}">
-      <Button Classes="nav" IsCancel="True" Click="HandleCancel">
+      <Button x:Name="CancelButton" Classes="nav" IsCancel="True" Click="HandleCancel"
+              AutomationProperties.Name="Annuler">
         Annuler
       </Button>
       <Button Classes="danger" IsDefault="True" Click="HandleConfirm"

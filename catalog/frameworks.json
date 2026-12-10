@@ -1696,7 +1696,7 @@
     "language": "JavaScript, TypeScript",
     "category": "Jeu",
     "description": "Framework HTML5 pour créer des jeux 2D qui s’exécutent dans les navigateurs et sur appareils mobiles.",
-    "documentationUrl": "https://phaser.io/tutorials/create-game-app",
+    "documentationUrl": "https://docs.phaser.io/phaser/getting-started/set-up-dev-environment",
     "creationCommand": "npm create @phaserjs/game@latest my-game",
     "supportLevel": "reference",
     "useCases": [

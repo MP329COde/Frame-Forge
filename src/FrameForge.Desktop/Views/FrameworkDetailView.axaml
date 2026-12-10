@@ -103,7 +103,7 @@
                   <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
                     <Border Width="{StaticResource ControlSmall}" Height="{StaticResource ControlSmall}" CornerRadius="{StaticResource RadiusFrameworkMark}"
                             Background="{Binding AccentBrush}">
-                      <TextBlock Text="{Binding VisualMark}" HorizontalAlignment="Center"
+                      <TextBlock Text="{Binding VisualMark}" Foreground="{DynamicResource OnFrameworkBrush}" HorizontalAlignment="Center"
                                  VerticalAlignment="Center" FontWeight="Bold"/>
                     </Border>
                     <StackPanel Spacing="{StaticResource Gap2}">

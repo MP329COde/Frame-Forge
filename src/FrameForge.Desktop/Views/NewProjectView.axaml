@@ -79,7 +79,7 @@
                               Background="{Binding Framework.AccentBrush}">
                         <TextBlock Text="{Binding Framework.VisualMark}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontWeight="Bold"/>
+                                   Foreground="{DynamicResource OnFrameworkBrush}" FontWeight="Bold"/>
                       </Border>
                       <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
                         <TextBlock Text="{Binding Framework.Framework.Name}" FontWeight="SemiBold"/>
@@ -202,8 +202,35 @@
           </Grid>
           <TextBlock Text="{Binding SelectedTemplateManagerDescription}" Classes="muted"
                      TextWrapping="Wrap"/>
-          <TextBlock Text="La recette actuelle ne définit pas de choix d’architecture, de licence ou d’initialisation Git."
-                     Classes="caption muted" TextWrapping="Wrap"/>
+          <StackPanel Spacing="{StaticResource Gap8}" IsVisible="{Binding HasArchitectureOptions}">
+            <TextBlock Text="Architecture"/>
+            <ComboBox ItemsSource="{Binding ArchitectureOptions}"
+                      SelectedItem="{Binding SelectedArchitecture, Mode=TwoWay}"
+                      IsEnabled="{Binding !IsGenerating}"
+                      AutomationProperties.Name="Architecture du projet">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectWizardArchitectureOption">
+                  <TextBlock Text="{Binding Label}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <CheckBox IsVisible="{Binding CanInitializeGit}" IsChecked="{Binding InitializeGit, Mode=TwoWay}"
+                    IsEnabled="{Binding !IsGenerating}">
+            Initialiser un dépôt Git local
+          </CheckBox>
+          <CheckBox IsVisible="{Binding CanIncludeMitLicense}" IsChecked="{Binding IncludeMitLicense, Mode=TwoWay}"
+                    IsEnabled="{Binding !IsGenerating}">
+            Ajouter une licence MIT
+          </CheckBox>
+          <StackPanel Spacing="{StaticResource Gap8}" IsVisible="{Binding IncludeMitLicense}">
+            <TextBlock Text="Titulaire exact du copyright"/>
+            <TextBox Text="{Binding CopyrightHolder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding !IsGenerating}" AutomationProperties.Name="Titulaire du copyright"/>
+            <TextBlock Text="Année du copyright"/>
+            <TextBox Text="{Binding CopyrightYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding !IsGenerating}" AutomationProperties.Name="Année du copyright"/>
+          </StackPanel>
         </StackPanel>
       </Border>
 

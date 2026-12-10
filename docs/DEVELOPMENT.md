@@ -11,6 +11,8 @@ dotnet test FrameForge.sln --no-build
 dotnet format FrameForge.sln --verify-no-changes
 ```
 
+Pour enchaîner toutes les vérifications de la CI en une commande (restauration, compilation, tests .NET, format, génération du site, tests JavaScript et liens du catalogue) : `scripts/verify.sh`. La vérification des liens interroge les sites de documentation et nécessite donc un accès réseau.
+
 Le bureau nécessite un environnement graphique. Lancer les tests de ViewModels ne vérifie pas le rendu Avalonia, le fonctionnement des sélecteurs natifs ou les autres systèmes d’exploitation.
 
 ## Lancer les produits locaux

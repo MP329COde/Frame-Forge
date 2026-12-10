@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using FrameForge.Core;
 
@@ -114,6 +115,37 @@ public sealed class InstanceClient
             await VerifyAsync(ValidateUrl(state.Url), key, cancellationToken);
         }
         return new(state.Url, state.Cursor, state.Documents.Count);
+    }
+
+    public Task<RemoteRecipeCache> ReadRecipeCacheAsync(CancellationToken cancellationToken = default) =>
+        WithRecipeCacheAsync(cache => Task.FromResult(cache), cancellationToken);
+
+    internal async Task<T> WithRecipeCacheAsync<T>(
+        Func<RemoteRecipeCache, Task<T>> action, CancellationToken cancellationToken = default)
+    {
+        using var lease = AcquireLease();
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw InvalidResponse();
+        await using var stream = SafeLocalFile.OpenRead(path);
+        if (stream.Length is <= 0 or > MaxCacheBytes) throw InvalidResponse();
+        var bytes = new byte[(int)stream.Length];
+        await stream.ReadExactlyAsync(bytes, cancellationToken);
+        if (stream.ReadByte() != -1) throw InvalidResponse();
+        using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 32 });
+        RemoteRecipePolicy.RejectDuplicateProperties(document.RootElement);
+        var state = document.Deserialize<InstanceState>(new JsonSerializerOptions(JsonOptions)
+        {
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+        }) ?? throw InvalidResponse();
+        if (state.Url is null || ValidateUrl(state.Url).AbsoluteUri != state.Url || state.Cursor < 0
+            || state.SecretId is null || !Regex.IsMatch(state.SecretId, "\\Ainstance-[a-f0-9]{32}\\z")
+            || state.Documents is null || state.Documents.Count > MaxDocuments
+            || state.Documents.Any(item => item is null || item.Kind is not ("recipes" or "templates")
+                || !IsIdentifier(item.Id) || string.IsNullOrWhiteSpace(item.Version) || item.Version.Length > 64
+                || item.Revision <= 0 || item.Document.ValueKind != JsonValueKind.Object)
+            || state.Documents.Select(item => (item.Kind, item.Id)).Distinct().Count() != state.Documents.Count)
+            throw InvalidResponse();
+        return await action(new RemoteRecipeCache(state.Url, state.Cursor, RemoteRecipePolicy.Hash(bytes),
+            state.Documents.Select(item => item with { Document = item.Document.Clone() }).ToArray()));
     }
 
     public async Task<InstanceStatus> SyncAsync(CancellationToken cancellationToken = default)

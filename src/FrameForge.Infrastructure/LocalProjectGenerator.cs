@@ -215,7 +215,7 @@ public sealed class LocalProjectGenerator
                 GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
                 await RunDeclaredCommandAsync(
                     "git",
-                    ["init"],
+                    ["init", "--template="],
                     plan.StagingPath,
                     requiresNetwork: false,
                     sensitiveValues,
@@ -357,6 +357,14 @@ public sealed class LocalProjectGenerator
             CreateNoWindow = true
         };
         ChildProcessEnvironment.Apply(startInfo);
+        if (executable == "git")
+        {
+            foreach (var key in startInfo.Environment.Keys
+                .Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray())
+            {
+                startInfo.Environment.Remove(key);
+            }
+        }
         foreach (var argument in resolvedCommand.Arguments)
         {
             startInfo.ArgumentList.Add(argument);
@@ -475,7 +483,8 @@ public sealed class LocalProjectGenerator
                     variable => variable.Value
                         ?? throw new InvalidOperationException(
                             $"La variable « {variable.Definition.Id} » n'a pas de valeur fournie."),
-                    StringComparer.Ordinal));
+                    StringComparer.Ordinal),
+            Options: plan.Options);
         var manifestPath = Path.Combine(plan.StagingPath, "frameforge.json");
 
         await using var stream = new FileStream(
@@ -983,7 +992,8 @@ public sealed class LocalProjectGenerator
             plan.ProjectName,
             parentDirectory,
             variableValues: plan.Variables.Where(variable => variable.IsProvided && variable.Value is not null)
-                .ToDictionary(variable => variable.Definition.Id, variable => variable.Value!, StringComparer.Ordinal));
+                .ToDictionary(variable => variable.Definition.Id, variable => variable.Value!, StringComparer.Ordinal),
+            options: plan.Options);
         var pathComparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;

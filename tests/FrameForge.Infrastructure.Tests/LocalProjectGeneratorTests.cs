@@ -70,7 +70,8 @@ public sealed class LocalProjectGeneratorTests
             Assert.True(File.Exists(projectFilePath));
             Assert.True(File.Exists(sourceFilePath));
             Assert.True(File.Exists(manifestPath));
-            Assert.True(Directory.Exists(Path.Combine(result.ProjectPath, ".git")));
+            Assert.False(Directory.Exists(Path.Combine(result.ProjectPath, ".git")));
+            Assert.False(File.Exists(Path.Combine(result.ProjectPath, "LICENSE")));
             var actualFiles = Directory.EnumerateFiles(result.ProjectPath, "*", SearchOption.AllDirectories)
                 .Where(path => !Path.GetRelativePath(result.ProjectPath, path)
                     .Replace(Path.DirectorySeparatorChar, '/')
@@ -102,6 +103,34 @@ public sealed class LocalProjectGeneratorTests
             Assert.DoesNotContain(
                 Directory.GetDirectories(root),
                 path => Path.GetFileName(path).StartsWith(".DemoApi.frameforge-", StringComparison.Ordinal));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task GenerateAsync_AppliesExplicitOptionsAndPersistsThem()
+    {
+        var root = CreateTemporaryDirectory();
+        try
+        {
+            var recipe = RecipeCatalog.LoadEmbedded().FindById("asp-net-core")!;
+            var options = new ProjectGenerationOptions(true, "controllers", "MIT", "Équipe Exemple", "2026");
+            var plan = ProjectGenerationPlanner.CreatePlan(recipe, "DemoOptions", root, options: options);
+            var result = await CreateGenerator().GenerateAsync(plan);
+
+            Assert.True(Directory.Exists(Path.Combine(result.ProjectPath, ".git")));
+            Assert.True(File.Exists(Path.Combine(result.ProjectPath, "Controllers", "WeatherForecastController.cs")));
+            Assert.Contains("MapControllers()", await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "Program.cs")));
+            var license = await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "LICENSE"));
+            Assert.Equal(Assert.Single(plan.Files, file => file.Path == "LICENSE").Content, license);
+            Assert.StartsWith("MIT License\n\nCopyright (c) 2026 Équipe Exemple\n\n", license);
+            var manifest = JsonSerializer.Deserialize<FrameForgeProjectManifest>(
+                await File.ReadAllTextAsync(Path.Combine(result.ProjectPath, "frameforge.json")),
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            Assert.Equal(options, manifest?.Options);
         }
         finally
         {

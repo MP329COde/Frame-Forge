@@ -155,6 +155,12 @@ public partial class MainWindowViewModel : ObservableObject
     private string? preferredEditorId;
     private string? preferredTerminalId;
 
+    [ObservableProperty]
+    private string textScale = "100 %";
+
+    [ObservableProperty]
+    private bool reduceMotion;
+
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);
 
@@ -332,6 +338,16 @@ public partial class MainWindowViewModel : ObservableObject
                 PreferencesError ??= "La page d’ouverture enregistrée n’est pas reconnue. Choisissez une page valide pour la remplacer.";
             }
 
+            if (SettingsScreenViewModel.TextScaleChoices.Contains(preferences.TextScale, StringComparer.Ordinal))
+            {
+                TextScale = preferences.TextScale;
+            }
+            else
+            {
+                PreferencesError ??= "La taille de texte enregistrée n’est pas reconnue. Choisissez une taille valide pour la remplacer.";
+            }
+
+            ReduceMotion = preferences.ReduceMotion;
             NotificationsEnabled = preferences.NotificationsEnabled;
             SystemTrayEnabled = preferences.SystemTrayEnabled;
             preferredEditorId = preferences.EditorId;
@@ -641,9 +657,10 @@ public partial class MainWindowViewModel : ObservableObject
     internal ProjectGenerationPlan CreateProjectPlan(
         string id, string projectName, string outputDirectory,
         IEnumerable<string>? requestedModuleIds = null,
-        IReadOnlyDictionary<string, string>? variableValues = null) =>
+        IReadOnlyDictionary<string, string>? variableValues = null,
+        ProjectGenerationOptions? options = null) =>
         ProjectGenerationPlanner.CreatePlan(ResolveRecipe(id), projectName, outputDirectory,
-            requestedModuleIds: requestedModuleIds, variableValues: variableValues);
+            requestedModuleIds: requestedModuleIds, variableValues: variableValues, options: options);
 
     internal void AddSavedPersonalRecipe(RecipeDefinition recipe)
     {
@@ -1252,8 +1269,15 @@ public partial class MainWindowViewModel : ObservableObject
         StatusText = "Configuration du projet restaurée. Vérifiez la destination avant toute génération.";
     }
 
+    public bool IsPageStatusVisible =>
+        !string.IsNullOrWhiteSpace(StatusText)
+        && !string.Equals(StatusText, CurrentPageTitle, StringComparison.CurrentCultureIgnoreCase);
+
+    partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(IsPageStatusVisible));
+
     partial void OnCurrentPageChanged(string value)
     {
+        OnPropertyChanged(nameof(IsPageStatusVisible));
         OnPropertyChanged(nameof(IsHomePage));
         OnPropertyChanged(nameof(IsProjectsPage));
         OnPropertyChanged(nameof(IsDependenciesPage));
@@ -1290,6 +1314,31 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsHighContrastThemeSelected));
         OnPropertyChanged(nameof(IsSystemThemeSelected));
         if (!isApplyingPreferences && !isSelectingThemeFromCommand)
+        {
+            _ = SavePreferencesAsync();
+        }
+    }
+
+    public double TextScaleFactor => TextScale switch
+    {
+        "115 %" => 1.15,
+        "130 %" => 1.3,
+        "150 %" => 1.5,
+        _ => 1.0
+    };
+
+    partial void OnTextScaleChanged(string value)
+    {
+        OnPropertyChanged(nameof(TextScaleFactor));
+        if (!isApplyingPreferences)
+        {
+            _ = SavePreferencesAsync();
+        }
+    }
+
+    partial void OnReduceMotionChanged(bool value)
+    {
+        if (!isApplyingPreferences)
         {
             _ = SavePreferencesAsync();
         }
@@ -1483,6 +1532,8 @@ public partial class MainWindowViewModel : ObservableObject
         NotificationsEnabled,
         SystemTrayEnabled,
         preferredEditorId,
-        preferredTerminalId);
+        preferredTerminalId,
+        TextScale,
+        ReduceMotion);
 
 }

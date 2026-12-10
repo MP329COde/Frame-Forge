@@ -51,7 +51,7 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
             .OrderBy(category => category, StringComparer.CurrentCultureIgnoreCase)
             .ToArray() ?? Array.Empty<string>()).ToArray());
         LanguageOptions = Array.AsReadOnly(new[] { "Tous" }.Concat(catalog?.Frameworks
-            .Select(framework => framework.Language)
+            .SelectMany(framework => SplitLanguages(framework.Language))
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(language => language, StringComparer.CurrentCultureIgnoreCase)
             .ToArray() ?? Array.Empty<string>()).ToArray());
@@ -200,7 +200,7 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
                 .Where(framework => SelectedCategory == "Toutes"
                     || string.Equals(framework.Category, SelectedCategory, StringComparison.CurrentCultureIgnoreCase))
                 .Where(framework => SelectedLanguage == "Tous"
-                    || string.Equals(framework.Language, SelectedLanguage, StringComparison.CurrentCultureIgnoreCase))
+                    || SplitLanguages(framework.Language).Contains(SelectedLanguage, StringComparer.CurrentCultureIgnoreCase))
                 .Where(framework => !ShowFavoritesOnly || Shell.IsFrameworkFavorite(framework.Id));
 
             matches = SelectedCatalogSort switch
@@ -230,6 +230,9 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         UpdateFilterSelection(CategoryFilters, value);
         RefreshFrameworks(resetPage: true);
     }
+
+    private static string[] SplitLanguages(string languages) =>
+        languages.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     partial void OnSelectedLanguageChanged(string value)
     {

@@ -37,7 +37,17 @@ public sealed record RecipeDefinition(
     RecipeGenerator Generator,
     IReadOnlyList<RecipeTemplate> Templates,
     IReadOnlyList<RecipeStep> Steps,
-    RecipeMetadata? Metadata = null);
+    RecipeMetadata? Metadata = null,
+    RecipeOptions? Options = null);
+
+public sealed record RecipeOptions(bool AllowInitializeGit, IReadOnlyList<string> Architectures, IReadOnlyList<string> Licenses);
+
+public sealed record ProjectGenerationOptions(
+    bool InitializeGit = false,
+    string? Architecture = null,
+    string? License = null,
+    string? CopyrightHolder = null,
+    string? CopyrightYear = null);
 
 public sealed record RecipeMetadata(string Description, string Language);
 

@@ -111,6 +111,26 @@ internal static class Program
         {
             Description = "Identifiants des modules à inclure, séparés par des virgules."
         };
+        var architectureOption = new Option<string?>("--architecture")
+        {
+            Description = "Architecture déclarée par la recette."
+        };
+        var licenseOption = new Option<string?>("--license")
+        {
+            Description = "Licence déclarée par la recette (MIT), avec titulaire et année explicites."
+        };
+        var copyrightHolderOption = new Option<string?>("--copyright-holder")
+        {
+            Description = "Titulaire exact du copyright pour la licence."
+        };
+        var copyrightYearOption = new Option<string?>("--copyright-year")
+        {
+            Description = "Année du copyright pour la licence."
+        };
+        var initializeGitOption = new Option<bool>("--init-git")
+        {
+            Description = "Initialiser explicitement un dépôt Git local si la recette l'autorise."
+        };
         var listJsonOption = new Option<bool>("--json")
         {
             Description = "Afficher les résultats au format JSON."
@@ -206,6 +226,11 @@ internal static class Program
         newCommand.Options.Add(yesOption);
         newCommand.Options.Add(nonInteractiveOption);
         newCommand.Options.Add(modulesOption);
+        newCommand.Options.Add(architectureOption);
+        newCommand.Options.Add(licenseOption);
+        newCommand.Options.Add(copyrightHolderOption);
+        newCommand.Options.Add(copyrightYearOption);
+        newCommand.Options.Add(initializeGitOption);
         doctorCommand.Options.Add(doctorJsonOption);
         doctorCommand.Options.Add(doctorFixOption);
         doctorCommand.Options.Add(doctorDryRunOption);
@@ -480,9 +505,16 @@ internal static class Program
                 parseResult.GetValue(allowNetworkOption),
                 parseResult.GetValue(yesOption),
                 parseResult.GetValue(nonInteractiveOption),
-                moduleIds);
+                moduleIds,
+                new ProjectGenerationOptions(
+                    parseResult.GetValue(initializeGitOption),
+                    parseResult.GetValue(architectureOption),
+                    parseResult.GetValue(licenseOption),
+                    parseResult.GetValue(copyrightHolderOption),
+                    parseResult.GetValue(copyrightYearOption)));
         });
 
+        doctorCommand.Subcommands.Add(OfficialToolVersionCommands.Create());
         doctorCommand.SetAction(parseResult =>
             RunDoctorAsync(
                 parseResult.GetValue(doctorJsonOption),
@@ -535,6 +567,7 @@ internal static class Program
         instanceCommand.Subcommands.Add(instanceStatusCommand);
         instanceCommand.Subcommands.Add(instanceSyncCommand);
         instanceCommand.Subcommands.Add(instanceLogoutCommand);
+        instanceCommand.Subcommands.Add(RemoteRecipeCommands.Create());
 
         catalogCommand.Subcommands.Add(listCommand);
         catalogCommand.Subcommands.Add(searchCommand);
@@ -1162,13 +1195,18 @@ internal static class Program
               elif [[ "$subcommand" == "down" ]]; then suggestions="--dry-run --yes"
               else suggestions="--dry-run"; fi ;;
             instance)
-              if (( COMP_CWORD <= 2 )); then suggestions="login status sync logout"
+              if (( COMP_CWORD <= 2 )); then suggestions="login status sync logout recipes"
+              elif [[ "$subcommand" == "recipes" ]]; then
+                if (( COMP_CWORD == 3 )); then suggestions="plan import generate"
+                else suggestions="--version --name --output --dry-run --yes --expect-sha256"; fi
               elif [[ "$subcommand" == "login" ]]; then suggestions="--stdin"
               elif [[ "$subcommand" == "status" ]]; then suggestions="--json --test"
               elif [[ "$subcommand" == "sync" ]]; then suggestions="--json"; fi ;;
             completion) suggestions="bash zsh fish" ;;
-            new) suggestions="--template --dir --with --dry-run --allow-network --yes --non-interactive" ;;
-            doctor) suggestions="--json --fix --dry-run --yes" ;;
+            new) suggestions="--template --dir --with --architecture --license --copyright-holder --copyright-year --init-git --dry-run --allow-network --yes --non-interactive" ;;
+            doctor)
+              if [[ "$subcommand" == "versions" ]]; then suggestions="--allow-network --json"
+              else suggestions="versions --json --fix --dry-run --yes"; fi ;;
           esac; fi
           COMPREPLY=( $(compgen -W "$suggestions" -- "$current") )
         }
@@ -1205,11 +1243,16 @@ internal static class Program
                 if (( CURRENT == 3 )); then suggestions=(list up down logs)
                 else suggestions=(mailpit --json --dry-run --allow-network --yes); fi ;;
               instance)
-                if (( CURRENT == 3 )); then suggestions=(login status sync logout)
+                if (( CURRENT == 3 )); then suggestions=(login status sync logout recipes)
+                elif [[ $words[3] == recipes ]]; then
+                  if (( CURRENT == 4 )); then suggestions=(plan import generate)
+                  else suggestions=(--version --name --output --dry-run --yes --expect-sha256); fi
                 else suggestions=(--stdin --json --test); fi ;;
               completion) suggestions=(bash zsh fish) ;;
-              new) suggestions=(--template --dir --with --dry-run --allow-network --yes --non-interactive) ;;
-              doctor) suggestions=(--json --fix --dry-run --yes) ;;
+              new) suggestions=(--template --dir --with --architecture --license --copyright-holder --copyright-year --init-git --dry-run --allow-network --yes --non-interactive) ;;
+              doctor)
+                if [[ $words[3] == versions ]]; then suggestions=(--allow-network --json)
+                else suggestions=(versions --json --fix --dry-run --yes); fi ;;
             esac
           fi
           compadd -- $suggestions
@@ -1226,7 +1269,10 @@ internal static class Program
         complete -c frameforge -f -n "__fish_seen_subcommand_from tools" -a "list add update use"
         complete -c frameforge -f -n "__fish_seen_subcommand_from deps dependencies" -a "check update"
         complete -c frameforge -f -n "__fish_seen_subcommand_from services" -a "list up down logs"
-        complete -c frameforge -f -n "__fish_seen_subcommand_from instance" -a "login status sync logout"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from instance" -a "login status sync logout recipes"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from instance; and __fish_seen_subcommand_from recipes" -a "plan import generate"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from doctor" -a "versions"
+        complete -c frameforge -n "__fish_seen_subcommand_from doctor; and __fish_seen_subcommand_from versions" -l allow-network
         complete -c frameforge -f -n "__fish_seen_subcommand_from completion" -a "bash zsh fish"
         complete -c frameforge -f -n "__fish_seen_subcommand_from run" -a "build test run"
         complete -c frameforge -l json
@@ -1621,7 +1667,8 @@ internal static class Program
         bool allowNetwork,
         bool yes,
         bool nonInteractive,
-        IReadOnlyList<string> moduleIds)
+        IReadOnlyList<string> moduleIds,
+        ProjectGenerationOptions options)
     {
         var catalog = LoadCatalog();
         if (catalog is null)
@@ -1711,9 +1758,10 @@ internal static class Program
         ProjectGenerationPlan plan;
         try
         {
-            plan = recipe is null
-                ? ProjectGenerationPlanner.CreatePlan(templateId, projectName, outputDirectory, moduleIds)
-                : ProjectGenerationPlanner.CreatePlan(recipe, projectName, outputDirectory, requestedModuleIds: moduleIds);
+            recipe ??= RecipeCatalog.LoadEmbedded().FindById(templateId)
+                ?? throw new NotSupportedException($"La recette « {templateId} » n'est pas disponible.");
+            plan = ProjectGenerationPlanner.CreatePlan(recipe, projectName, outputDirectory,
+                requestedModuleIds: moduleIds, options: options);
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools);
             plan = plan.WithToolChecks(toolChecks);
         }
@@ -1911,6 +1959,13 @@ internal static class Program
         AnsiConsole.MarkupLine(
             $"Modèle : [bold]{Markup.Escape(plan.TemplateId)}[/] ({Markup.Escape(FormatSupport(supportLevel))})");
         AnsiConsole.MarkupLine($"Destination : {Markup.Escape(plan.TargetPath)}");
+        AnsiConsole.MarkupLine($"Architecture : {Markup.Escape(plan.Options.Architecture ?? "non déclarée")}");
+        AnsiConsole.MarkupLine($"Licence : {Markup.Escape(plan.Options.License ?? "aucune")}");
+        if (plan.Options.License is not null)
+        {
+            AnsiConsole.MarkupLine($"Copyright : {Markup.Escape(plan.Options.CopyrightYear!)} {Markup.Escape(plan.Options.CopyrightHolder!)}");
+        }
+        AnsiConsole.MarkupLine($"Initialisation Git : {(plan.Options.InitializeGit ? "oui" : "non")}");
         AnsiConsole.MarkupLine(
             plan.RequiresNetwork
                 ? "Ce plan demande un accès réseau déclaré ; consultez l'inventaire ci-dessous."

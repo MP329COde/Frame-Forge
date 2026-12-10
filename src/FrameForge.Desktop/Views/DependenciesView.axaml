@@ -23,13 +23,14 @@
       <Button Grid.Column="1" Classes="nav" Command="{Binding RefreshCommand}"
               IsEnabled="{Binding HasSelectedProject}">Actualiser</Button>
     </Grid>
-    <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap"/>
-    <CheckBox IsChecked="{Binding NetworkConsentGranted}" AutomationProperties.Name="Autoriser les consultations réseau">
+    <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <CheckBox IsChecked="{Binding NetworkConsentGranted}" AutomationProperties.Name="Autoriser les consultations réseau"
+              AutomationProperties.HelpText="Le nom et la version du paquet sélectionné seront envoyés au registre officiel et à OSV.">
       Autoriser une consultation publique pour le paquet sélectionné. Son nom et sa version seront envoyés au registre officiel et à OSV ; aucune source ni aucun fichier du projet ne sera transmis.
     </CheckBox>
     <TextBlock Text="Les registres officiels HTTPS et OSV sont consultés uniquement après ce consentement. Les avis restent non vérifiés si la source ne répond pas ou si une version locale unique manque."
                Classes="caption muted" TextWrapping="Wrap"/>
-    <TextBlock Text="{Binding UpdateStatusMessage}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding UpdateStatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <ItemsControl ItemsSource="{Binding Notices}">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
@@ -71,7 +72,7 @@
           <TextBlock Text="{Binding SelectedDependency.Resolution}" TextWrapping="Wrap"/>
           <TextBlock Text="Mises à jour et avis" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding SelectedDependency.UpdateAssessment.Check.Update.Message}" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding SelectedDependency.AdvisoryStatusText}" Classes="caption muted"/>
+          <TextBlock Text="{Binding SelectedDependency.AdvisoryStatusText}" Classes="caption muted" TextWrapping="Wrap"/>
           <ItemsControl ItemsSource="{Binding SelectedDependency.UpdateAssessment.Check.Advisories}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>

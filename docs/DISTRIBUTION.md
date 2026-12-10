@@ -4,17 +4,26 @@ Ce guide décrit une préparation locale ou des artefacts temporaires de workflo
 pas une publication. Aucune release GitHub, aucun tag, dépôt NuGet ou déploiement
 Pages n'est créé. Les artefacts de workflow expirent après sept jours.
 
+Ces sorties ne sont **pas prêtes à être redistribuées** : les licences et
+notices des dépendances transitives ne sont pas toutes copiées. L'audit et le
+travail restant sont décrits dans [DEPENDENCIES.md](DEPENDENCIES.md).
+
 ## Outil .NET
 
 Avec le SDK .NET 10 du dépôt, depuis sa racine :
 
 ```sh
-dotnet pack src/FrameForge.Cli/FrameForge.Cli.csproj --configuration Release --output artifacts/tool
+dotnet pack src/FrameForge.Cli/FrameForge.Cli.csproj --configuration Release \
+  --artifacts-path "$PWD/artifacts/distribution-build" --output artifacts/tool
 dotnet tool install FrameForge.Cli --tool-path artifacts/tool-bin --source "$PWD/artifacts/tool"
 artifacts/tool-bin/frameforge --version
 artifacts/tool-bin/frameforge catalog show asp-net-core
 artifacts/tool-bin/frameforge catalog modules show db
 ```
+
+Le répertoire `artifacts/distribution-build` isole les restaurations et les
+sorties intermédiaires des `obj` et `bin` communs ; utilisez un répertoire
+distinct pour chaque préparation concurrente.
 
 Le dossier de sortie et le chemin d'installation doivent être propres : ne
 réutilisez pas un ancien paquet de même version. `--source` limite l'installation
@@ -28,19 +37,22 @@ La version provient du projet CLI ; aucune version n'est créée automatiquement
 
 Le workflow **Préparation manuelle de distribution** ne se déclenche que par
 `workflow_dispatch`, depuis le commit/branche sélectionné dans GitHub Actions.
-Il crée le paquet outil et compile la CLI autonome pour `linux-x64`,
+Il crée le paquet outil et compile la CLI et Desktop autonomes pour `linux-x64`,
 `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` et `win-arm64` sur Linux.
-Chaque cible est fournie dans une archive `tar.gz` avec son fichier
-`SHA256SUMS`, séparément du paquet outil. Il ne construit pas l'application
-Desktop, le serveur ou le site. Une compilation croisée ne prouve pas le
-fonctionnement sur l'OS et l'architecture cibles : seul Linux x64 est exécuté
-par le workflow. Le workflow n'a pas encore été exécuté à distance.
+Chaque produit et cible est fourni dans une archive `tar.gz` avec son fichier
+`SHA256SUMS`, séparément du paquet outil. Les archives Desktop contiennent les
+fichiers de publication bruts, pas d'installateur ni de bundle `.app`. Le
+workflow ne construit pas le serveur ou le site. Une compilation croisée ne
+prouve pas le fonctionnement sur l'OS et l'architecture cibles : seule la CLI
+Linux x64 est exécutée par le workflow ; Desktop ne l'est pas. Le workflow n'a
+pas encore été exécuté à distance.
 
 Pour préparer une cible localement, dans un dossier de sortie inexistant :
 
 ```sh
 dotnet publish src/FrameForge.Cli/FrameForge.Cli.csproj --configuration Release \
-  --runtime osx-arm64 --self-contained true --output artifacts/cli-osx-arm64
+  --runtime osx-arm64 --self-contained true \
+  --artifacts-path "$PWD/artifacts/distribution-build" --output artifacts/cli-osx-arm64
 ```
 
 Remplacez le RID par l'une des six valeurs ci-dessus. La restauration peut
@@ -49,12 +61,103 @@ son dossier doivent rester ensemble ; il ne remplace pas le SDK nécessaire à
 certaines opérations. Vérifiez le contenu et exécutez les tests sur chaque
 plateforme avant toute distribution. La matrice ne signe aucun fichier.
 
-Les six variantes CLI ont été produites localement sur macOS ARM64 ; seule
-la variante macOS ARM64 y a été exécutée. Linux, Windows et les autres
-architectures restent à vérifier en conditions réelles. Ceci ne valide pas
-les binaires autonomes Desktop ni REL-05. Les archives locales et le paquet
-outil de cette vérification se trouvent sous `artifacts/prepared/`, avec leurs
-sommes vérifiées ; ce sont des sorties non versionnées, pas une release.
+Les anciennes archives CLI et le paquet outil dans `artifacts/prepared/`
+précèdent le commit `f7ee7a7` : leurs sommes ne garantissent pas qu'ils
+correspondent aux sources actuelles. Il faut les régénérer avant utilisation.
+Un paquet CLI rafraîchi depuis l'arbre de travail est disponible dans
+`artifacts/distribution-final/tool/` : somme vérifiée, installation locale,
+version et lecture d'un module vérifiées sur macOS ARM64. Les anciennes
+archives CLI n'ont pas été régénérées.
+
+### Desktop autonome local
+
+Exemple depuis la racine sur macOS, dans un répertoire **inexistant** ; la
+restauration peut télécharger les packs nécessaires :
+
+```sh
+set -e
+mkdir artifacts/desktop-preparation
+for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64 win-arm64; do
+  dotnet publish src/FrameForge.Desktop/FrameForge.Desktop.csproj \
+    --configuration Release --runtime "$rid" --self-contained true \
+    --artifacts-path "$PWD/artifacts/distribution-build" \
+    --output "artifacts/desktop-preparation/publish/$rid"
+  mkdir "artifacts/desktop-preparation/$rid"
+  tar -czf "artifacts/desktop-preparation/$rid/frameforge-desktop-$rid.tar.gz" \
+    -C "artifacts/desktop-preparation/publish/$rid" .
+  (cd "artifacts/desktop-preparation/$rid" && \
+    shasum -a 256 "frameforge-desktop-$rid.tar.gz" > SHA256SUMS && \
+    shasum -a 256 -c SHA256SUMS)
+done
+```
+
+Arrêtez la préparation si une commande échoue ; pour reprendre, choisissez un
+nouveau répertoire. Sous Linux, `sha256sum` remplace `shasum -a 256`. Sous
+Windows, extrayez les archives avec un outil conservant les fichiers ensemble.
+Ces archives ne comprennent pas le SDK .NET ni npm : la génération de projets
+peut nécessiter des outils externes. Leurs exécutables et dépendances doivent
+rester dans leur dossier ; aucune signature de distribution n'est appliquée.
+
+Pour préparer, sur Mac, un bundle local non signé avec une publication macOS
+correspondant à l'architecture de la machine :
+
+```sh
+bash tools/distribution/create-macos-bundle.sh \
+  artifacts/desktop-preparation/publish/osx-arm64 \
+  artifacts/desktop-preparation/FrameForge.app
+plutil -lint artifacts/desktop-preparation/FrameForge.app/Contents/Info.plist
+```
+
+Le script refuse une destination existante. Il copie toute la publication
+dans `Contents/MacOS`, à côté de l'exécutable, pour conserver catalogue,
+ressources et bibliothèques. Ce bundle de préparation, sans icône ni signature
+Developer ID ni notarisation, n'est pas un installateur prêt à distribuer.
+Ses métadonnées de version sont fixes et ne constituent pas une version de
+release. Les archives du workflow ne contiennent pas ce bundle.
+
+Les six publications et archives Desktop ont été préparées localement sur
+macOS ARM64 dans `artifacts/distribution-final/`, avec sommes SHA-256
+vérifiées. Seule la variante macOS ARM64 a fait l'objet du lancement confiné
+décrit ci-dessous ; aucune exécution native Linux, Windows ou macOS x64 n'est
+revendiquée. Ces sorties locales ignorées par Git ne sont pas une release.
+
+### Limite REL-05
+
+Un lancement par Finder ou Launch Services peut recevoir un `PATH` différent
+du terminal. Les diagnostics et la génération recherchent notamment `dotnet`
+et `npm` dans l'environnement du processus ; un outil disponible uniquement
+dans le profil du shell peut donc rester introuvable. Ne pas modifier le `PATH`
+global ni déduire leur disponibilité de la compilation. Vérifier séparément
+le démarrage, le diagnostic et une génération sur chaque environnement cible.
+
+Sur macOS ARM64, un bundle de test local basé sur la publication Desktop a
+été lancé par `open -n -g` et son processus est resté actif pendant dix
+secondes, puis a été arrêté. Pour éviter l'accès aux données FrameForge réelles,
+un lanceur de test utilise `sandbox-exec` : écritures autorisées uniquement
+sous `artifacts/distribution-final`, lecture de
+`~/Library/Application Support/FrameForge` refusée, `HOME` et `TMPDIR` de test.
+La fenêtre et ses interactions n'ont pas été vérifiées, sans capture ni accès
+aux autorisations d'accessibilité. Ce test n'est pas une validation Finder :
+`open` a hérité du `PATH` du terminal.
+
+Un second lancement identique avec `PATH=/usr/bin:/bin:/usr/sbin:/sbin` imposé
+a également maintenu le processus actif, puis l’a arrêté. Depuis, le résolveur
+macOS recherche les installations standard .NET/Node/npm sans profil shell ;
+npm utilise Node absolu en repli. Les tests de résolution et deux générations
+CLI autonomes réelles (Web API et React) ont réussi avec ce PATH restreint et
+un profil isolé. Ce n’est ni une mesure du PATH réel de Finder ni une
+vérification visuelle du diagnostic Desktop.
+
+Un bundle autonome supplémentaire, compilé depuis le snapshot Git immuable
+`b9ac332`, a démarré depuis
+`artifacts/live-b9ac332/FrameForge.app` avec le même PATH restreint.
+Son processus natif est resté actif, sans erreur dans le journal initial.
+Son profil et toutes ses écritures sont confinés dans
+`artifacts/live-b9ac332/profile` ; la lecture du profil FrameForge réel est
+refusée. Il est donc volontairement distinct des données normales du poste.
+Aucune interaction visuelle ni inspection du bureau partagé n’a été effectuée.
+Ce snapshot ne contient pas les développements ultérieurs. REL-05 reste
+ouvert : diagnostic et génération à confirmer depuis un vrai lancement Finder.
 
 ## Vérification SHA-256
 

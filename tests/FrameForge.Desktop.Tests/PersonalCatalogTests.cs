@@ -12,6 +12,37 @@ public sealed class PersonalCatalogTests : IDisposable
     public PersonalCatalogTests() => Directory.CreateDirectory(directory);
 
     [Fact]
+    public async Task LegacyRecipeOffersGitOnlyAsExplicitChoice()
+    {
+        var store = new LocalFrameworkRecipeStore(Path.Combine(directory, "recipes"));
+        var draft = FrameworkRecipeBuilder.Build("Ancien projet", "Recette v1", "C#",
+            FrameworkRecipeBase.DotnetWebApi, [new("hello.txt", "Bonjour")], []);
+        var legacy = draft with
+        {
+            RequiredTools = [.. draft.RequiredTools, new RecipeToolRequirement(RecipeTool.Git, [])],
+            Steps = [.. draft.Steps, new InitializeGitRecipeStep()]
+        };
+        store.Save(legacy);
+        var shell = CreateShell(store, new CapturingGeneration());
+        shell.UseFrameworkForProjectCommand.Execute(legacy.Id);
+        var wizard = shell.NewProjectScreen;
+        wizard.NewProjectName = "AncienProjet";
+        wizard.OutputDirectory = directory;
+        Assert.True(wizard.CanInitializeGit);
+        Assert.False(wizard.InitializeGit);
+
+        await wizard.PreviewProjectPlanCommand.ExecuteAsync(null);
+        Assert.True(wizard.HasPlanPreview, wizard.GenerationMessage);
+        Assert.Contains("Ancienne étape Git", wizard.PlanPreviewText, StringComparison.Ordinal);
+        Assert.DoesNotContain("--init-git", wizard.EquivalentCliCommand, StringComparison.Ordinal);
+        wizard.InitializeGit = true;
+        Assert.False(wizard.HasPlanPreview);
+        await wizard.PreviewProjectPlanCommand.ExecuteAsync(null);
+        Assert.True(wizard.HasPlanPreview, wizard.GenerationMessage);
+        Assert.Contains("--init-git", wizard.EquivalentCliCommand, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SavedRecipeAppearsImmediatelyAndCanGenerateWithVariablesAfterRestart()
     {
         var store = new LocalFrameworkRecipeStore(Path.Combine(directory, "recipes"));

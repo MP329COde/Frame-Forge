@@ -32,6 +32,23 @@
 
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap12}">
+        <TextBlock Text="Accessibilité" Classes="section-title"/>
+        <StackPanel Spacing="{StaticResource Gap4}">
+          <TextBlock Text="Taille du texte et de l’interface" FontWeight="SemiBold"/>
+          <ComboBox ItemsSource="{Binding TextScaleOptions}"
+                    SelectedItem="{Binding Shell.TextScale, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch" AutomationProperties.Name="Taille du texte"/>
+          <TextBlock Text="Agrandit toute l’interface ; le thème Contraste élevé se choisit dans Apparence."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+        </StackPanel>
+        <CheckBox Content="Réduire les animations"
+                  IsChecked="{Binding Shell.ReduceMotion, Mode=TwoWay}"
+                  AutomationProperties.Name="Réduire les animations"/>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap12}">
         <TextBlock Text="Comportement" Classes="section-title"/>
         <StackPanel Spacing="{StaticResource Gap4}">
           <TextBlock Text="Page d’ouverture" FontWeight="SemiBold"/>
@@ -49,7 +66,8 @@
                 IsEnabled="{Binding CanConfigureSessionStartup}">
           Activer ou désactiver le lancement à l’ouverture de session
         </Button>
-        <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
         <TextBlock Text="Linux (autostart XDG), macOS (LaunchAgent) et Windows (entrée de démarrage utilisateur), avec exécutable natif uniquement ; lancement via dotnet non pris en charge."
                    Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="Le changement s’applique à la prochaine session. Une entrée existante différente, notamment après déplacement de l’application, n’est jamais remplacée ni supprimée."
@@ -71,7 +89,8 @@
         <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">
           Actualiser les éditeurs détectés
         </Button>
-        <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
         <TextBlock Text="Terminal externe pour les dossiers de Projets" FontWeight="SemiBold"/>
         <ComboBox ItemsSource="{Binding AvailableTerminals}"
                   SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}"
@@ -79,7 +98,8 @@
         <Button Classes="nav" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">
           Actualiser les terminaux détectés
         </Button>
-        <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
         <TextBlock Text="Détection dans des emplacements fixes uniquement : Terminal/iTerm2 sur macOS, GNOME Terminal/Konsole/Xfce Terminal dans /usr/bin sous Linux, Windows Terminal dans l’alias WindowsApps. Aucun autre exécutable n’est recherché."
                    Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="L’ouverture transmet uniquement le dossier comme chemin séparé aux options natives du terminal reconnu ; aucune commande, aucun script ni shell n’est exécuté."
@@ -138,7 +158,7 @@
           Effacer le journal d’activité…
         </Button>
         <TextBlock Text="{Binding JournalActionStatus}"
-                   Classes="caption muted" TextWrapping="Wrap"/>
+                   Classes="caption muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
       </StackPanel>
     </Border>
 
@@ -179,7 +199,8 @@
                 IsEnabled="{Binding CanExportConfiguration}">
           Exporter la configuration…
         </Button>
-        <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
       </StackPanel>
     </Border>
   </StackPanel>

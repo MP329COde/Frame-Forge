@@ -71,6 +71,12 @@ public static class RecipeLoader
         {
             EnsureRequiredProperties(metadata, "description", "language");
         }
+        if (root.TryGetProperty("options", out var options) && options.ValueKind != JsonValueKind.Null)
+        {
+            EnsureRequiredProperties(options, "allowInitializeGit", "architectures", "licenses");
+            EnsureStringArray(options.GetProperty("architectures"), "architectures");
+            EnsureStringArray(options.GetProperty("licenses"), "licenses");
+        }
 
         var recipe = JsonSerializer.Deserialize<RecipeDefinition>(json, SerializerOptions)
             ?? throw new JsonException("La recette est vide.");
@@ -334,6 +340,21 @@ public static class RecipeLoader
         }
 
         ValidateGenerator(recipe);
+        if (recipe.Options is { } options
+            && (options.Architectures is null
+                || options.Architectures.Distinct(StringComparer.Ordinal).Count() != options.Architectures.Count
+                || options.Architectures.Any(value => value is not ("minimal" or "controllers"))
+                || (options.Architectures.Count > 0
+                    && (recipe.Generator is not DotnetTemplateGenerator { TemplateName: "webapi" }
+                        || options.Architectures.Count != 2
+                        || options.Architectures[0] != "minimal"
+                        || options.Architectures[1] != "controllers"))
+                || options.Licenses is null
+                || options.Licenses.Distinct(StringComparer.Ordinal).Count() != options.Licenses.Count
+                || options.Licenses.Any(value => value != "MIT")))
+        {
+            throw new JsonException("Les architectures déclarées sont invalides ou incompatibles avec le générateur.");
+        }
         ValidateTemplates(recipe);
         ValidateSteps(recipe);
     }

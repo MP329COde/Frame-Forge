@@ -9,6 +9,7 @@ public partial class ConfirmationDialog : Window
     public ConfirmationDialog()
     {
         InitializeComponent();
+        Opened += (_, _) => CancelButton.Focus();
     }
 
     public ConfirmationDialog(ConfirmationRequest request) : this()

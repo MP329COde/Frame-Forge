@@ -5,4 +5,5 @@ public sealed record FrameForgeProjectManifest(
     string TemplateId,
     string RecipeVersion,
     IReadOnlyList<string> Modules,
-    IReadOnlyDictionary<string, string> Variables);
+    IReadOnlyDictionary<string, string> Variables,
+    ProjectGenerationOptions? Options = null);

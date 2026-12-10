@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -86,6 +87,35 @@ public sealed class DesignTokenGenerationTests
         Assert.DoesNotMatch(
             new Regex("\\b(?:Width|Height|MinWidth|MaxWidth|MinHeight|MaxHeight|CornerRadius|FontSize|FontWeight|LineHeight|StrokeThickness|BorderThickness|Margin|Padding|Spacing|ColumnSpacing|RowSpacing|ItemSpacing|LineSpacing|ColumnDefinitions|RowDefinitions)=\"(?!\\{)[^\"]*\\d[^\"]*\""),
             markup);
+    }
+
+    [Fact]
+    public void DesktopMarkupDoesNotIntroduceAppDefinedMotionOrIndeterminateProgress()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "design", "tokens.json")))
+        {
+            directory = directory.Parent;
+        }
+
+        Assert.NotNull(directory);
+        var desktop = Path.Combine(directory.FullName, "src", "FrameForge.Desktop");
+        var files = Directory.GetFiles(desktop, "*.axaml", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
+        foreach (var file in files)
+        {
+            var document = XDocument.Load(file);
+            Assert.DoesNotContain(document.Descendants(), element =>
+                element.Name.LocalName.Contains("Animation", StringComparison.Ordinal)
+                || element.Name.LocalName.Contains("Transition", StringComparison.Ordinal)
+                || element.Attributes().Any(attribute => attribute.Name.LocalName == "Transitions")
+                || (element.Name.LocalName == "Setter"
+                    && element.Attribute("Property")?.Value.EndsWith("Transitions", StringComparison.Ordinal) == true
+                    && element.Attribute("Value")?.Value != "{x:Null}")
+                || (element.Name.LocalName == "ProgressBar"
+                    && element.Attribute("IsIndeterminate") is { Value: not "False" and not "false" }));
+        }
     }
 
     [Fact]
