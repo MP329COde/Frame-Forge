@@ -31,7 +31,9 @@ jobs:
         with:
           node-version: '24'
       - name: Générer le site
-        run: dotnet run --configuration Release --project src/FrameForge.Site -- --output artifacts/site
+        run: |
+          mkdir -p artifacts
+          dotnet run --configuration Release --project src/FrameForge.Site -- --output artifacts/site
       - name: Tester le site généré
         run: |
           node tests/FrameForge.Site.Tests/catalogue.test.js artifacts/site/assets/site.js

@@ -11,7 +11,7 @@ public sealed class ProjectGenerationPlannerTests
 
         Assert.Equal("dotnet", plan.Executable);
         Assert.Equal("Demo", plan.ProjectName);
-        Assert.Equal(Path.Combine("/tmp/frameforge-output", "Demo"), plan.TargetPath);
+        Assert.Equal(Path.Combine(Path.GetFullPath("/tmp/frameforge-output"), "Demo"), plan.TargetPath);
         Assert.Equal(
             [
                 "new",
