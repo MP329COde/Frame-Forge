@@ -512,7 +512,7 @@ public static class StaticSiteGenerator
           <h2>Créer un projet</h2>
           <p>La CLI affiche un plan avant toute génération. Les recettes React demandent l'option <code>--allow-network</code>. Les dépendances du projet ne sont pas restaurées automatiquement.</p>
           <h2>Limites</h2>
-          <p>Les recettes actuellement disponibles sont marquées expérimentales. Consultez le fichier <code>docs/AVANCEMENT.md</code> du dépôt pour connaître leur état de vérification.</p>
+          <p>Les six recettes disponibles (ASP.NET Core, Avalonia, React, Next.js, FastAPI et Tauri) sont marquées vérifiées : la CI les génère, les compile et les exerce sur Windows, macOS et Linux (architectures x64, et arm64 pour macOS). Les autres fiches du catalogue sont des références sans génération. Consultez <code>docs/AVANCEMENT.md</code> pour les limites.</p>
         </section>
         """;
 

@@ -7,7 +7,7 @@
     "description": "Framework multiplateforme .NET pour créer des applications web et des API.",
     "documentationUrl": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore-10.0",
     "creationCommand": "dotnet new webapi",
-    "supportLevel": "experimental",
+    "supportLevel": "verified",
     "useCases": [
       "Créer des API HTTP et des applications web",
       "Développer des applications temps réel avec SignalR"
@@ -39,7 +39,7 @@
     "description": "Framework d'interface utilisateur .NET multiplateforme pour les applications de bureau.",
     "documentationUrl": "https://docs.avaloniaui.net/docs/get-started/install-avalonia",
     "creationCommand": "dotnet new avalonia.app -o TestApp",
-    "supportLevel": "experimental",
+    "supportLevel": "verified",
     "useCases": [
       "Créer des applications de bureau pour Windows, macOS et Linux"
     ],
@@ -67,7 +67,7 @@
     "description": "Bibliothèque JavaScript pour construire des interfaces utilisateur web.",
     "documentationUrl": "https://react.dev/learn/build-a-react-app-from-scratch",
     "creationCommand": "npm create vite@latest my-app -- --template react-ts",
-    "supportLevel": "experimental",
+    "supportLevel": "verified",
     "useCases": [
       "Créer des interfaces web interactives",
       "Composer des interfaces à partir de composants réutilisables"
@@ -98,7 +98,7 @@
     "description": "Framework React pour créer des applications web avec routage, rendu serveur et génération statique.",
     "documentationUrl": "https://nextjs.org/docs/app/getting-started/installation",
     "creationCommand": "npx create-next-app@latest my-app",
-    "supportLevel": "experimental",
+    "supportLevel": "verified",
     "useCases": [
       "Créer des applications web React avec rendu serveur ou statique",
       "Construire des sites avec routage intégré"
@@ -577,7 +577,7 @@
     "description": "Framework Python pour créer des API avec validation des données et documentation OpenAPI générée.",
     "documentationUrl": "https://fastapi.tiangolo.com/tutorial/",
     "creationCommand": "uv init my-app --bare && cd my-app && uv add \"fastapi[standard]\"",
-    "supportLevel": "experimental",
+    "supportLevel": "verified",
     "useCases": [
       "Développer des API HTTP en Python",
       "Créer des services asynchrones avec documentation OpenAPI"
@@ -1069,7 +1069,7 @@
     "description": "Framework pour créer des applications de bureau à partir d’un frontend web et d’un backend Rust.",
     "documentationUrl": "https://v2.tauri.app/start/create-project/",
     "creationCommand": "npm create tauri-app@latest my-tauri-app",
-    "supportLevel": "experimental",
+    "supportLevel": "verified",
     "useCases": [
       "Créer des applications de bureau multiplateformes avec une interface web",
       "Associer un frontend JavaScript ou TypeScript à des commandes natives Rust"

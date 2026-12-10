@@ -247,6 +247,8 @@ Mis à jour le 9 décembre 2026.
 
 - CI sur la PR n°2 (10 décembre 2026) : Ubuntu, macOS, Windows, PostgreSQL réel, audit et génération du site réussis. Le premier passage a révélé des défauts réels corrigés : dépôt SHA-256 non récupérable par `actions/checkout`, fins de ligne CRLF sous Windows (ajout de `.gitattributes`), séparateurs de chemin, nettoyage de fichiers Git en lecture seule et de bases SQLite ouvertes, encodage de la sortie MSBuild. DSGN-11 est coché avec les limites indiquées dans le plan.
 
+- Validation CI du 10 décembre 2026 (PR n°2, tous les jobs verts) : tests .NET, JavaScript, format, site et PostgreSQL réel sur Ubuntu, macOS et Windows ; **six recettes réelles générées, compilées et exercées sur les trois systèmes** (8 tests réussis, aucun ignoré) ; installateurs `.dmg`, `.deb` et Windows installés et désinstallés. Les six recettes et leurs frameworks passent donc en niveau « Vérifié » ; la vérification couvre macOS arm64, Linux x64 et Windows x64 uniquement, et pas les autres architectures. BUG-01, REC-05 et REL-06 sont cochés. Un test d'instance (`InstanceLeaseTests`) reste sensible à la charge machine : il passe isolément.
+
 ## Travail restant
 
 - Implémenter les commandes restantes et leurs clients Desktop avec des sources, politiques réseau et confirmations explicites ; ne pas assimiler l’instance auto-hébergée à une offre Cloud.

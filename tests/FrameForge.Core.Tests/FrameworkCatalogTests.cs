@@ -208,7 +208,7 @@ public sealed class FrameworkCatalogTests
 
             if (framework.RecipeIds.Count > 0)
             {
-                Assert.Equal(FrameworkSupportLevel.Experimental, framework.SupportLevel);
+                Assert.Equal(FrameworkSupportLevel.Verified, framework.SupportLevel);
                 Assert.All(framework.RecipeIds, recipeId =>
                     Assert.Equal(framework.Id, Assert.IsType<RecipeDefinition>(recipes.FindById(recipeId)).FrameworkId));
                 continue;

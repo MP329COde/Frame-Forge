@@ -25,7 +25,7 @@ Six recettes v1 strictes consommées par le planificateur ; catalogue de modules
 
 ## P0 — Défauts constatés à la lecture du code
 
-- [ ] **BUG-01** Exécuter le générateur et `doctor` sous Windows pour vérifier le lancement de `npm` sans shell. Le résolveur `node.exe` + `npm-cli.js` est implémenté et testé avec des chemins simulés. **BLOQUÉ :** l’environnement disponible est macOS et aucun runner Windows n’est disponible pour cette validation réelle.
+- [x] **BUG-01** Le résolveur `node.exe` + `npm-cli.js` est exécuté sous Windows réel par la CI (windows-latest) : les recettes React et Next.js génèrent et compilent via `npm` sans shell, et `doctor` détecte Node.js et npm sur chaque système.
 - [x] **BUG-02** La barre latérale est réinitialisée à chaque redimensionnement (`MainWindow.axaml.cs`) : conserver le choix manuel de l'utilisateur.
 - [x] **BUG-03** Longueur du nom de projet : 50 caractères dans le compositeur du site, 64 dans le Core. Utiliser la même règle.
 - [x] **BUG-04** Le message d'échec de démarrage du générateur cite toujours `dotnet`, même pour `npm`.
@@ -335,7 +335,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **REC-02** Next.js : génération déclarative hors ligne, lanceur désactivant la télémétrie, installation npm confinée, compilation de production et HTTP réellement vérifiés sur macOS ; verrou produit à l’installation.
 - [x] **REC-03** Tauri : interface HTML/CSS locale sans Node, versions Rust directes/transitives verrouillées ; compilations debug/release et test Rust réussis sur macOS ARM64. Lancement graphique et autres plateformes non vérifiés.
 - [x] **REC-04** `FrameForge.Recipes.Tests` : six recettes générées/compilées/exercées réellement sur macOS ARM64, opt-in réseau explicite, profils et gabarits isolés sous `bin/`, deux régressions du lanceur npm Windows sans shell. Huit tests réussis ; interfaces graphiques et Windows/Linux natifs non vérifiés.
-- [ ] **REC-05** Passer en `verified` les seules recettes validées sur Windows, macOS et Linux.
+- [x] **REC-05** Les six recettes (ASP.NET Core, Avalonia, React, Next.js, FastAPI, Tauri) sont passées en `verified` : la CI les génère, les restaure, les compile et les exerce sur ubuntu-latest, macos-latest (arm64) et windows-latest (x64) — 8 tests réussis sur chaque système le 10 décembre 2026. Les architectures linux-arm64, osx-x64 et win-arm64 ne sont pas exécutées.
 - [x] **REC-06** `new demo --template asp-net-core --with db,docker,tests` : génération, restauration, compilation, tests puis image Docker locale non-root vérifiés ; aucune connexion PostgreSQL externe.
 
 ## P3 — CI, distribution et documentation
@@ -351,6 +351,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **REL-02** CLI empaquetée en outil .NET `frameforge`, paquet local produit et exécution vérifiée.
 - [x] **REL-03** Sommes SHA-256 produites et vérifiées pour les archives autonomes CLI préparées ; régénérer les artefacts après tout changement de source.
 - [x] **REL-04** Signature et notarisation documentées, non effectuées et conditionnées aux identités/certificats externes.
+- [x] **REL-06** Installateurs : `.dmg` macOS, `.deb` Linux et installateur Windows (Inno Setup) construits, installés, exécutés (CLI) et désinstallés par la CI sur macOS arm64, Ubuntu x64 et Windows x64 ; non signés ni notariés (REL-04). Voir `DISTRIBUTION.md`.
 - [x] **REL-05** Application empaquetée hors terminal : sur macOS arm64, la CLI autonome lancée avec `env -i PATH=/usr/bin:/bin` retrouve .NET, Node.js, npm, Python et Git, et le Desktop autonome démarre et reste actif dans le même environnement. Non vérifié sous Windows et Linux.
 - [x] **DOC-01** Architecture, flux et responsabilités, avec limites réelles de génération, stockage et accès serveur.
 - [x] **DOC-02** Guide de développement avec commandes, architecture, données locales, sécurité et limites de vérification.

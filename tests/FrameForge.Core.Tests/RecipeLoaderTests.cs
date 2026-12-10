@@ -21,7 +21,7 @@ public sealed class RecipeLoaderTests
         Assert.All(recipes, recipe =>
         {
             Assert.Equal(RecipeLoader.CurrentSchemaVersion, recipe.SchemaVersion);
-            Assert.Equal(FrameworkSupportLevel.Experimental, recipe.SupportLevel);
+            Assert.Equal(FrameworkSupportLevel.Verified, recipe.SupportLevel);
             Assert.Empty(recipe.Modules);
             Assert.All(recipe.Steps, step =>
                 Assert.True(step is CopyTemplateRecipeStep

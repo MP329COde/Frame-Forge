@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "frameworkId": "asp-net-core",
   "name": "ASP.NET Core Web API",
-  "supportLevel": "experimental",
+  "supportLevel": "verified",
   "requiredTools": [
     {
       "tool": "dotnet",
