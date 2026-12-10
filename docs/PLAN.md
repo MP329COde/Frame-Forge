@@ -298,7 +298,7 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DSGN-08** Contrastes WCAG 2.2 AA vérifiés sur les paires réellement employées dans les trois thèmes, et réduction des animations : aucune animation applicative, et le réglage Accessibilité > « Réduire les animations » supprime aussi les transitions du thème. La taille du texte (100 à 150 %) est réglable. La préférence système d'animation n'est pas lue.
 - [x] **DSGN-09** Avalonia.Headless avec rendu Skia : 17 écrans/états × deux thèmes × deux tailles, 68 captures, erreurs de liaison, glyphes embarqués, raccourcis et régressions de mise en page. Ne remplace pas une vérification native.
 - [x] **DSGN-10** Comparaison des 23 planches aux 18 écrans/états réels, sombre et clair (72 captures Headless) consignée dans `DESIGN-REVIEW.md`, variantes absentes et écarts explicites. Ce bilan n’est ni une équivalence parfaite ni une validation native (DSGN-11).
-- [ ] **DSGN-11** Vérifier le rendu sous Windows et Linux (planches dédiées).
+- [x] **DSGN-11** Rendu Windows et Linux : la CI exécute les tests Avalonia.Headless/Skia sur windows-latest et ubuntu-latest (18 écrans, cinq tailles, deux thèmes) et publie les captures (`ui-captures-*`) ; elles ont été comparées à macOS le 10 décembre 2026 (mise en page, polices embarquées, thèmes identiques, système affiché correctement dans la barre d'état). Ce rendu Headless ne couvre ni la décoration native des fenêtres, ni les sélecteurs de fichiers, ni la barre système.
 
 ## P2 — Serveur
 

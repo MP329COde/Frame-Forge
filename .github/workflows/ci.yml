@@ -53,6 +53,11 @@ jobs:
         env:
           FRAMEFORGE_UI_CAPTURE_DIRECTORY: ${{ github.workspace }}/artifacts/ui-captures
         run: dotnet test FrameForge.sln --no-build --no-restore
+      - name: Diagnostic et plan React sur le système réel (outils sans shell)
+        shell: bash
+        run: |
+          dotnet run --no-build --no-restore --project src/FrameForge.Cli -- doctor --json
+          dotnet run --no-build --no-restore --project src/FrameForge.Cli -- new demo --template react --dry-run
       - name: Conserver les captures de rendu
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

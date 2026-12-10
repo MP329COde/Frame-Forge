@@ -245,6 +245,8 @@ Mis à jour le 9 décembre 2026.
 
 - Dialogue de confirmation : le focus initial est sur « Annuler » (le bouton destructif reste la valeur par défaut de Entrée), la fenêtre et les deux boutons exposent un nom accessible ; un test Headless le vérifie. DSGN-07 reste ouvert : l'ordre complet de tabulation et les lecteurs d'écran réels ne sont pas audités.
 
+- CI sur la PR n°2 (10 décembre 2026) : Ubuntu, macOS, Windows, PostgreSQL réel, audit et génération du site réussis. Le premier passage a révélé des défauts réels corrigés : dépôt SHA-256 non récupérable par `actions/checkout`, fins de ligne CRLF sous Windows (ajout de `.gitattributes`), séparateurs de chemin, nettoyage de fichiers Git en lecture seule et de bases SQLite ouvertes, encodage de la sortie MSBuild. DSGN-11 est coché avec les limites indiquées dans le plan.
+
 ## Travail restant
 
 - Implémenter les commandes restantes et leurs clients Desktop avec des sources, politiques réseau et confirmations explicites ; ne pas assimiler l’instance auto-hébergée à une offre Cloud.
