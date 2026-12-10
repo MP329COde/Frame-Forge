@@ -126,20 +126,22 @@
               <DataTemplate x:DataType="infrastructure:LocalEnvironmentCheck">
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
                         Padding="{StaticResource SpaceBelow8}">
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
-                    <StackPanel Spacing="{StaticResource Gap3}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                    <controls:BrandBadge Size="36" IconKey="{Binding Name, Converter={x:Static controls:ToolIconKey.Instance}}"
+                                         Mark="{Binding Name, Converter={x:Static controls:InitialMark.Instance}}"
+                                         FallbackBrush="{DynamicResource RaisedSurfaceBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="{StaticResource Gap3}">
                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                       <TextBlock Text="{Binding Scope}" Classes="caption muted"/>
                       <TextBlock Text="{Binding Details}" Classes="caption muted"
                                  TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Gap6}"
-                                VerticalAlignment="Center">
-                      <TextBlock Text="Disponible" IsVisible="{Binding Available}"
-                                 Classes="caption"/>
-                      <TextBlock Text="Indisponible" IsVisible="{Binding !Available}"
-                                 Classes="caption muted"/>
-                    </StackPanel>
+                    <Border Grid.Column="2" Classes="pill pill-success" IsVisible="{Binding Available}">
+                      <TextBlock Text="Disponible" Classes="caption"/>
+                    </Border>
+                    <Border Grid.Column="2" Classes="pill" IsVisible="{Binding !Available}">
+                      <TextBlock Text="Indisponible" Classes="caption muted"/>
+                    </Border>
                   </Grid>
                 </Border>
               </DataTemplate>

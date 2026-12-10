@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.ServicesView"
              x:CompileBindings="False">
@@ -15,11 +16,18 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">
           <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
-            <StackPanel Spacing="{StaticResource Gap4}">
-              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-              <TextBlock Text="{Binding State}" TextWrapping="Wrap"/>
-              <TextBlock Text="{Binding Image}" Classes="caption muted" TextWrapping="Wrap"/>
-            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <controls:BrandBadge Size="48" IconKey="{Binding Id, Converter={x:Static controls:ToolIconKey.Instance}}"
+                                   Mark="{Binding Name, Converter={x:Static controls:InitialMark.Instance}}"
+                                   FallbackBrush="{DynamicResource AccentBackgroundBrush}"/>
+              <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Image}" Classes="caption muted mono" TextWrapping="Wrap"/>
+              </StackPanel>
+              <Border Grid.Column="2" Classes="pill" MaxWidth="{StaticResource ServicePillMaxWidth}">
+                <TextBlock Text="{Binding State}" Classes="caption" TextWrapping="Wrap"/>
+              </Border>
+            </Grid>
           </Border>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

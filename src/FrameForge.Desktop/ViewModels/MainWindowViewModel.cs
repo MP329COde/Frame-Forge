@@ -635,6 +635,38 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int SystemNavigationCount => 6;
 
+    public Geometry? CurrentPageIcon
+    {
+        get
+        {
+            var name = CurrentPage switch
+            {
+                HomePage => "IconHouseGeometry",
+                DescriptionPage => "IconPencilGeometry",
+                NewProjectPage => "IconPlusGeometry",
+                FrameworkDraftPage => "IconFrameworkGeometry",
+                CatalogPage or DetailPage => "IconGridGeometry",
+                ComparePage => "IconCompareGeometry",
+                ProjectsPage => "IconFolderGeometry",
+                DependenciesPage => "IconPackageGeometry",
+                TemplatesPage => "IconTemplatesGeometry",
+                ServicesScreenViewModel.PageName => "IconServicesGeometry",
+                ToolsPage => "IconToolsGeometry",
+                DiagnosticsPage => "IconActivityPulseGeometry",
+                DocumentationPage => "IconBookGeometry",
+                TerminalPage => "IconTerminalGeometry",
+                ActivityPage => "IconHistoryGeometry",
+                SettingsPage => "IconSettingsGeometry",
+                _ => null
+            };
+            return name is not null
+                && Avalonia.Application.Current is { } application
+                && application.TryGetResource(name, null, out var resource)
+                ? resource as Geometry
+                : null;
+        }
+    }
+
     public string CurrentPageSection => CurrentPage switch
     {
         HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
@@ -1301,6 +1333,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCatalogNavigationActive));
         OnPropertyChanged(nameof(CurrentPageTitle));
         OnPropertyChanged(nameof(CurrentPageSection));
+        OnPropertyChanged(nameof(CurrentPageIcon));
         StatusText = value;
     }
 

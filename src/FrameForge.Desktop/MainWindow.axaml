@@ -262,10 +262,21 @@
         <StackPanel Margin="{StaticResource InsetPageContent}" Spacing="{StaticResource Gap20}">
 
           <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetPageHeadingBottom}">
-            <StackPanel Spacing="{StaticResource Gap4}">
-              <TextBlock Text="{Binding CurrentPageSection}" Classes="caption muted"/>
-              <TextBlock Text="{Binding CurrentPageTitle}" Classes="page-title"/>
-              <TextBlock Text="{Binding StatusText}" Classes="muted" IsVisible="{Binding IsPageStatusVisible}"/>
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap16}">
+              <Border Width="{StaticResource PageIconTile}" Height="{StaticResource PageIconTile}"
+                      CornerRadius="{StaticResource RadiusPageIcon}" VerticalAlignment="Center"
+                      Background="{DynamicResource AccentBackgroundBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderThickness1}"
+                      IsVisible="{Binding CurrentPageIcon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Path Data="{Binding CurrentPageIcon}" Classes="lucide-icon" Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
+                      Stroke="{DynamicResource BrandTextBrush}" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" Stretch="Uniform"/>
+              </Border>
+              <StackPanel Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentPageSection}" Classes="caption muted"/>
+                <TextBlock Text="{Binding CurrentPageTitle}" Classes="page-title"/>
+                <TextBlock Text="{Binding StatusText}" Classes="muted" IsVisible="{Binding IsPageStatusVisible}"/>
+              </StackPanel>
             </StackPanel>
             <Button Grid.Column="1" Classes="primary" Height="{StaticResource ControlLarge}"
                     IsVisible="{Binding CanStartProjectFromHeader}"

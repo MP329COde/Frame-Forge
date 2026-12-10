@@ -97,6 +97,31 @@
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
     <Setter Property="Padding" Value="{StaticResource Space16}" />
   </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusFull}" />
+    <Setter Property="Padding" Value="{StaticResource InsetSupportBadge}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.pill-success">
+    <Setter Property="Background" Value="{DynamicResource SuccessBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Border.pill-success TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}" />
+  </Style>
+  <Style Selector="Border.pill-warning">
+    <Setter Property="Background" Value="{DynamicResource WarningBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+  </Style>
+  <Style Selector="Border.pill-warning TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
+  </Style>
   <Style Selector="Border.toast">
     <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />

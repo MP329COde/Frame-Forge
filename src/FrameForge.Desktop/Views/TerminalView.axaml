@@ -16,9 +16,14 @@
       </TextBox.KeyBindings>
     </TextBox>
     <ItemsControl ItemsSource="{Binding Suggestions}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel Orientation="Horizontal"/>
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <Button Classes="secondary" Content="{Binding}" HorizontalAlignment="Left"
+          <Button Classes="secondary" Content="{Binding}" Margin="{StaticResource InsetCardTrailing}"
                   Command="{Binding $parent[Window].DataContext.TerminalScreen.UseSuggestionCommand}"
                   CommandParameter="{Binding}"/>
         </DataTemplate>
