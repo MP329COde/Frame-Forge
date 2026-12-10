@@ -52,8 +52,12 @@ public sealed class SourceLinkCompatibilityTests
             WorkingDirectory = workingDirectory,
             UseShellExecute = false,
             RedirectStandardOutput = true,
-            RedirectStandardError = true
+            RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8
         };
+        // Sous Windows, la sortie redirigée suit sinon la page de code OEM et abîme les accents.
+        startInfo.Environment["DOTNET_CLI_FORCE_UTF8_ENCODING"] = "true";
         foreach (var argument in arguments)
         {
             startInfo.ArgumentList.Add(argument);

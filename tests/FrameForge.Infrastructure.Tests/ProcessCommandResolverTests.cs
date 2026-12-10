@@ -50,8 +50,8 @@ public sealed class ProcessCommandResolverTests
 
         var resolved = ProcessCommandResolver.ResolveMacRuntime(command, [], [Path.GetDirectoryName(node)!]);
 
-        Assert.Equal(node, resolved.Executable);
-        Assert.Equal(new[] { cli }.Concat(command.Arguments), resolved.Arguments);
+        Assert.Equal(Path.GetFullPath(node), resolved.Executable);
+        Assert.Equal(new[] { Path.GetFullPath(cli) }.Concat(command.Arguments), resolved.Arguments);
     }
 
     [Fact]
@@ -109,8 +109,9 @@ public sealed class ProcessCommandResolverTests
                 "react-ts"
             ]);
 
-        Assert.Equal("npm", command.Executable);
-        Assert.Equal(8, command.Arguments.Count);
+        var (executable, arguments) = NormalizeNpm(command);
+        Assert.Equal("npm", executable);
+        Assert.Equal(8, arguments.Count);
     }
 
     [Theory]
@@ -260,8 +261,17 @@ public sealed class ProcessCommandResolverTests
             packageCommand.Executable,
             packageCommand.Arguments);
 
-        Assert.Equal(packageCommand.Arguments, command.Arguments);
+        Assert.Equal(packageCommand.Arguments, NormalizeNpm(command).Arguments);
     }
+
+    // Sous Windows, npm est lancé sans shell via node.exe et son npm-cli.js (BUG-01) :
+    // le test compare alors la commande npm logique.
+    private static (string Executable, IReadOnlyList<string> Arguments) NormalizeNpm(ProcessCommand command) =>
+        command.Executable != "npm"
+        && command.Arguments.Count > 0
+        && command.Arguments[0].EndsWith("npm-cli.js", StringComparison.OrdinalIgnoreCase)
+            ? ("npm", command.Arguments.Skip(1).ToArray())
+            : (command.Executable, command.Arguments);
 
     private sealed class RuntimeFixture : IDisposable
     {

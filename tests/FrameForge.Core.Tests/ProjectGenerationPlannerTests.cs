@@ -68,7 +68,8 @@ public sealed class ProjectGenerationPlannerTests
 
         Assert.Equal(generator.TemplateName, plan.Arguments[1]);
         Assert.Equal(
-            generator.ExpectedFiles.Select(file => file.Replace("{projectName}", "Demo", StringComparison.Ordinal)),
+            generator.ExpectedFiles.Select(file => file.Replace("{projectName}", "Demo", StringComparison.Ordinal)
+                .Replace('/', Path.DirectorySeparatorChar)),
             plan.ExpectedFiles);
     }
 
@@ -224,7 +225,7 @@ public sealed class ProjectGenerationPlannerTests
             "PipelineDemo",
             "/tmp",
             ["github-actions"]);
-        var workflow = Assert.Single(plan.Files, file => file.Path == ".github/workflows/ci.yml");
+        var workflow = Assert.Single(plan.Files, file => file.Path.Replace('\\', '/') == ".github/workflows/ci.yml");
         var workflowContent = Assert.IsType<string>(workflow.Content);
 
         Assert.Equal(PlannedFileAction.Create, workflow.Action);
@@ -244,11 +245,11 @@ public sealed class ProjectGenerationPlannerTests
         var solution = Assert.Single(plan.Files, file => file.Path == "FrameForge.sln");
         var testProject = Assert.Single(
             plan.Files,
-            file => file.Path == "tests/FrameForge.Tests/FrameForge.Tests.csproj");
+            file => file.Path.Replace('\\', '/') == "tests/FrameForge.Tests/FrameForge.Tests.csproj");
         var buildTargets = Assert.Single(plan.Files, file => file.Path == "Directory.Build.targets");
         var testSource = Assert.Single(
             plan.Files,
-            file => file.Path == "tests/FrameForge.Tests/GeneratedProjectTests.cs");
+            file => file.Path.Replace('\\', '/') == "tests/FrameForge.Tests/GeneratedProjectTests.cs");
 
         Assert.Contains("TestDemo.csproj", Assert.IsType<string>(solution.Content), StringComparison.Ordinal);
         Assert.Contains(
@@ -290,7 +291,7 @@ public sealed class ProjectGenerationPlannerTests
             ["documentation"]);
         var readme = Assert.Single(plan.Files, file => file.Path == "README.md");
         var readmeContent = Assert.IsType<string>(readme.Content);
-        var architecture = Assert.Single(plan.Files, file => file.Path == "docs/ARCHITECTURE.md");
+        var architecture = Assert.Single(plan.Files, file => file.Path.Replace('\\', '/') == "docs/ARCHITECTURE.md");
 
         Assert.Contains("# DocumentationDemo", readmeContent, StringComparison.Ordinal);
         Assert.Contains("Prérequis", readmeContent, StringComparison.Ordinal);

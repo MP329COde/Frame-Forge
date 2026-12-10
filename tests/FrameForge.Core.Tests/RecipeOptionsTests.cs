@@ -18,7 +18,7 @@ public sealed class RecipeOptionsTests
         var selected = ProjectGenerationPlanner.CreatePlan(recipe, "Demo", ".", options:
             new ProjectGenerationOptions(true, "controllers", "MIT", "Jane Doe", "2026"));
         Assert.Contains("--use-controllers", selected.Arguments);
-        Assert.Contains(selected.Files, file => file.Path == "Controllers/WeatherForecastController.cs");
+        Assert.Contains(selected.Files, file => file.Path.Replace('\\', '/') == "Controllers/WeatherForecastController.cs");
         Assert.Contains(selected.Files, file => file.Path == "LICENSE" && file.Content!.Contains("Copyright (c) 2026 Jane Doe", StringComparison.Ordinal));
         var license = Assert.Single(selected.Files, file => file.Path == "LICENSE").Content;
         Assert.Equal("""

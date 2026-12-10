@@ -4,7 +4,7 @@ namespace FrameForge.Infrastructure.Tests;
 
 public sealed class LocalSessionStartupTests
 {
-    [Theory]
+    [UnixOnlyTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void StartupCreatesAndRemovesOnlyItsOwnConfiguration(bool macOS)
@@ -29,7 +29,7 @@ public sealed class LocalSessionStartupTests
         }
     }
 
-    [Fact]
+    [UnixOnlyFact]
     public void ForeignConfigurationAndLinksAreNeverOverwrittenOrRemoved()
     {
         var directory = CreateDirectory();

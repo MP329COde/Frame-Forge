@@ -64,7 +64,7 @@ public sealed class ProjectGitViewModelTests : IDisposable
         Assert.Contains("Sélectionnez", model.Status, StringComparison.Ordinal);
     }
 
-    public void Dispose() => Directory.Delete(directory, recursive: true);
+    public void Dispose() => TestCleanup.DeleteDirectory(directory);
 
     private static RecentProject Project(string path) => new("Demo", "test", path, DateTimeOffset.UtcNow);
 

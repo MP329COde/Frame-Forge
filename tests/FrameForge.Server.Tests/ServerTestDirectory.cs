@@ -29,9 +29,6 @@ internal sealed class ServerTestDirectory : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(DirectoryPath))
-        {
-            Directory.Delete(DirectoryPath, recursive: true);
-        }
+        TestCleanup.DeleteDirectory(DirectoryPath);
     }
 }

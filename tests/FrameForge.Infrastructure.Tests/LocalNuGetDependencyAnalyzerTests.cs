@@ -46,14 +46,14 @@ public sealed class LocalNuGetDependencyAnalyzerTests : IDisposable
             """);
         var child = Path.Combine(directory, "child");
         Directory.CreateDirectory(child);
-        var central = Write("child/Directory.Packages.props", """
+        var central = Write(Path.Combine("child", "Directory.Packages.props"), """
             <Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup>
             <ItemGroup>
               <PackageVersion Include="first"><Version>1.2.3</Version></PackageVersion>
               <PackageVersion Include="Second" Version="2.0" />
             </ItemGroup></Project>
             """);
-        var project = Write("child/App.fsproj", """
+        var project = Write(Path.Combine("child", "App.fsproj"), """
             <Project><ItemGroup>
               <PackageReference Include="First" />
               <PackageReference Include="Second" VersionOverride="3.0" />

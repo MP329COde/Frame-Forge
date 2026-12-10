@@ -395,7 +395,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -469,7 +469,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -521,7 +521,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -576,7 +576,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -638,7 +638,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -716,7 +716,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -765,7 +765,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 
@@ -848,7 +848,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            TestCleanup.DeleteDirectory(directory);
         }
     }
 

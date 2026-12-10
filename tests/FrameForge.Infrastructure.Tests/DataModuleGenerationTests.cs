@@ -18,7 +18,7 @@ public sealed class DataModuleGenerationTests
         {
             await DisableCentralPackageManagementAsync(root);
             var plan = ProjectGenerationPlanner.CreatePlan("asp-net-core", "ExampleApi", root, [module]);
-            var relativePath = $"FrameForge/{file}";
+            var relativePath = Path.Combine("FrameForge", file);
             var planned = Assert.Single(plan.Files, item => item.Path == relativePath);
             Assert.Equal(PlannedFileAction.Create, planned.Action);
             Assert.NotNull(planned.Content);
