@@ -133,6 +133,13 @@ public sealed class LinuxSecretServiceSecretStore : ISecretStore
         var result = await runner.RunAsync(arguments, input: null, cancellationToken);
         try
         {
+            // `secret-tool clear` renvoie 1 sans aucune sortie quand rien ne correspond : la suppression
+            // reste idempotente, comme sous macOS et Windows. Un service indisponible écrit une erreur.
+            if (result.ExitCode != 0 && !result.HasStandardError && result.StandardOutput.Length == 0)
+            {
+                return;
+            }
+
             EnsureSuccess(result, "suppression");
         }
         finally

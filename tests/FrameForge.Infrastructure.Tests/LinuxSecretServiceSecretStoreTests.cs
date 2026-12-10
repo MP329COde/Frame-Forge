@@ -22,6 +22,26 @@ public sealed class LinuxSecretServiceSecretStoreTests
     }
 
     [Fact]
+    public async Task DeleteIsIdempotentWhenNothingMatches()
+    {
+        var store = new LinuxSecretServiceSecretStore(new MemorySecretToolRunner());
+        await store.SetAsync("database-password", "valeur");
+
+        await store.DeleteAsync("database-password");
+        await store.DeleteAsync("database-password");
+
+        Assert.Null(await store.GetAsync("database-password"));
+    }
+
+    [Fact]
+    public async Task DeleteWarnsWhenSecretServiceIsUnavailable()
+    {
+        var store = new LinuxSecretServiceSecretStore(new MemorySecretToolRunner { ReturnServiceFailure = true });
+
+        await Assert.ThrowsAsync<SecretStoreUnavailableException>(() => store.DeleteAsync("database-password"));
+    }
+
+    [Fact]
     public async Task StoreReturnsNullOnlyForMissingSecretWithoutServiceDiagnostics()
     {
         var runner = new MemorySecretToolRunner
@@ -112,11 +132,13 @@ public sealed class LinuxSecretServiceSecretStoreTests
                     var output = Encoding.ASCII.GetBytes(Convert.ToBase64String(value) + "\n");
                     return Task.FromResult(new SecretToolResult(0, output, HasStandardError: false));
                 case "clear":
-                    if (credentials.Remove(account, out var removed))
+                    if (!credentials.Remove(account, out var removed))
                     {
-                        CryptographicOperations.ZeroMemory(removed);
+                        // Comportement réel de `secret-tool clear` sans correspondance : code 1, aucune sortie.
+                        return Task.FromResult(new SecretToolResult(1, [], HasStandardError: false));
                     }
 
+                    CryptographicOperations.ZeroMemory(removed);
                     return Task.FromResult(new SecretToolResult(0, [], HasStandardError: false));
                 default:
                     throw new InvalidOperationException("Commande de test inconnue.");

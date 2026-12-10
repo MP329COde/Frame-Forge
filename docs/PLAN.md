@@ -92,8 +92,8 @@ Ordre : RCP-01 à 04, puis PLAN, puis EXEC.
 - [x] **SEC-01** Liste centrale des exécutables autorisés et validation des arguments.
 - [x] **SEC-02** Bloquer les liens symboliques dangereux et les sorties du dossier cible pour toutes les étapes.
 - [x] **SEC-03** Masquer les secrets dans les journaux, exceptions, interface et sorties de processus.
-- [ ] **SEC-04** Stockage des secrets : Windows Credential Manager. **BLOQUÉ :** valider l’interop native sur Windows ; le poste courant est macOS.
-- [ ] **SEC-05** Stockage des secrets : macOS Keychain. **BLOQUÉ :** test natif isolé non exécuté, car il modifierait le trousseau utilisateur ; tests d’adaptateur uniquement.
+- [x] **SEC-04** Stockage des secrets : Windows Credential Manager. Test aller-retour réel (écriture, lecture, remplacement, suppression, valeur Unicode) réussi sur windows-latest le 10 décembre 2026, uniquement dans la VM CI (`FRAMEFORGE_NATIVE_SECRET_TESTS=1`).
+- [x] **SEC-05** Stockage des secrets : macOS Keychain. Même test aller-retour réel réussi sur macos-latest (arm64) dans la VM CI ; jamais exécuté sur le trousseau d'un poste personnel.
 - [ ] **SEC-06** Stockage des secrets : Linux Secret Service, avec avertissement s'il est indisponible. **BLOQUÉ :** exécution réelle de `secret-tool` non vérifiée faute d’environnement Linux.
 - [ ] **SEC-07** Recettes distantes : plan complet, confirmation, nouvelle confirmation si l'empreinte change. **BLOQUÉ :** le schéma ne définit ni transport/intégrité des gabarits distants ni origine de confiance ; l’exécution sans ce contrat ne peut pas produire un plan complet sûr.
 - [x] **SEC-08** Tests hostiles : traversées, liens symboliques, arguments, journaux, recettes malveillantes.
