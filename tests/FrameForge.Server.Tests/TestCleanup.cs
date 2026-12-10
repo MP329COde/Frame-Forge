@@ -14,9 +14,22 @@ internal static class TestCleanup
         }
 
         SqliteConnection.ClearAllPools();
-        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        var options = new EnumerationOptions
         {
-            File.SetAttributes(file, FileAttributes.Normal);
+            RecurseSubdirectories = true,
+            AttributesToSkip = FileAttributes.ReparsePoint,
+            IgnoreInaccessible = true
+        };
+        foreach (var file in Directory.EnumerateFiles(path, "*", options))
+        {
+            try
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Le fichier sera traité par la suppression elle-même.
+            }
         }
 
         // Windows peut garder un verrou quelques instants après la fermeture des fenêtres ou connexions.
