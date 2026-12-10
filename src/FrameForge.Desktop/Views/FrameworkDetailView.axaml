@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.FrameworkDetailView"
@@ -32,8 +33,15 @@
 
       <Border Classes="card">
         <StackPanel Spacing="{StaticResource Gap10}">
-          <TextBlock Text="{Binding SelectedFrameworkName}" Classes="page-title"/>
-          <TextBlock Text="{Binding SelectedFrameworkCategory}" Classes="muted"/>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap16}">
+            <controls:BrandBadge Size="64" IconKey="{Binding Shell.SelectedFramework.IconKey}"
+                                 Mark="{Binding Shell.SelectedFramework.VisualMark}"
+                                 FallbackBrush="{Binding Shell.SelectedFramework.AccentBrush}"/>
+            <StackPanel VerticalAlignment="Center" Spacing="{StaticResource Gap2}">
+              <TextBlock Text="{Binding SelectedFrameworkName}" Classes="page-title"/>
+              <TextBlock Text="{Binding SelectedFrameworkCategory}" Classes="muted"/>
+            </StackPanel>
+          </StackPanel>
           <TextBlock Text="{Binding SelectedFrameworkDescription}" TextWrapping="Wrap"/>
           <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
             <Border CornerRadius="{StaticResource RadiusFull}" Background="{DynamicResource RaisedSurfaceBrush}"
@@ -101,11 +109,8 @@
                         Command="{Binding $parent[UserControl].DataContext.OpenAssociatedFrameworkCommand}"
                         CommandParameter="{Binding}">
                   <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-                    <Border Width="{StaticResource ControlSmall}" Height="{StaticResource ControlSmall}" CornerRadius="{StaticResource RadiusFrameworkMark}"
-                            Background="{Binding AccentBrush}">
-                      <TextBlock Text="{Binding VisualMark}" Foreground="{DynamicResource OnFrameworkBrush}" HorizontalAlignment="Center"
-                                 VerticalAlignment="Center" FontWeight="Bold"/>
-                    </Border>
+                    <controls:BrandBadge Size="28" IconKey="{Binding IconKey}" Mark="{Binding VisualMark}"
+                                         FallbackBrush="{Binding AccentBrush}"/>
                     <StackPanel Spacing="{StaticResource Gap2}">
                       <TextBlock Text="{Binding Framework.Name}"/>
                       <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>

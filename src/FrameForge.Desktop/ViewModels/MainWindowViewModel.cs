@@ -27,6 +27,8 @@ public sealed record FrameworkCardViewModel(
 
     public bool HasLimitations => Framework.Limitations.Count > 0;
 
+    public string IconKey => Framework.Id;
+
     public string VisualMark => FrameworkVisualIdentity.Mark(Framework.Name);
 
     public Color AccentColor => FrameworkVisualIdentity.Accent(Framework.Id);

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              xmlns:core="using:FrameForge.Core"
@@ -271,8 +272,12 @@
               <DataTemplate x:DataType="vm:FrameworkCardViewModel">
                 <Border Classes="card" Margin="{StaticResource Space4}">
                   <StackPanel Spacing="{StaticResource Gap8}">
-                    <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"
-                               TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                      <controls:BrandBadge Size="36" IconKey="{Binding IconKey}" Mark="{Binding VisualMark}"
+                                           FallbackBrush="{Binding AccentBrush}"/>
+                      <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"
+                                 TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
                     <TextBlock Text="{Binding Framework.Category}" Classes="caption muted"/>
                     <TextBlock Text="{Binding Framework.Description}" Classes="caption"
                                TextWrapping="Wrap" MaxLines="3"/>

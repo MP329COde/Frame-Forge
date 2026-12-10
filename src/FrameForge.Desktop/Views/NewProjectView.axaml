@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.NewProjectView"
@@ -75,12 +76,8 @@
                           Command="{Binding $parent[UserControl].DataContext.SelectFrameworkCommand}"
                           CommandParameter="{Binding}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap10}">
-                      <Border Width="{StaticResource FrameworkPresetMark}" Height="{StaticResource FrameworkPresetMark}" CornerRadius="{StaticResource RadiusPresetMark}"
-                              Background="{Binding Framework.AccentBrush}">
-                        <TextBlock Text="{Binding Framework.VisualMark}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource OnFrameworkBrush}" FontWeight="Bold"/>
-                      </Border>
+                      <controls:BrandBadge Size="36" IconKey="{Binding Framework.IconKey}" Mark="{Binding Framework.VisualMark}"
+                                           FallbackBrush="{Binding Framework.AccentBrush}"/>
                       <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
                         <TextBlock Text="{Binding Framework.Framework.Name}" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding Framework.Framework.Language}"

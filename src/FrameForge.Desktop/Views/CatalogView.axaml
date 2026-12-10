@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.CatalogView"
@@ -92,14 +93,8 @@
                     MinHeight="{Binding $parent[Window].DataContext.CatalogScreen.CatalogCardMinHeight}">
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource Gap10}">
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
-                <Border Width="{StaticResource ControlLarge}" Height="{StaticResource ControlLarge}"
-                        CornerRadius="{StaticResource RadiusFull}"
-                        Background="{Binding AccentBrush}"
-                        AutomationProperties.Name="{Binding Framework.Name}">
-                  <TextBlock Text="{Binding VisualMark}" Foreground="{DynamicResource OnFrameworkBrush}"
-                             FontWeight="Bold" HorizontalAlignment="Center"
-                             VerticalAlignment="Center"/>
-                </Border>
+                <controls:BrandBadge Size="44" IconKey="{Binding IconKey}" Mark="{Binding VisualMark}"
+                                     FallbackBrush="{Binding AccentBrush}"/>
                 <StackPanel Grid.Column="1">
                     <TextBlock Text="{Binding Framework.Name}" Classes="section-title"
                                TextTrimming="CharacterEllipsis"/>
