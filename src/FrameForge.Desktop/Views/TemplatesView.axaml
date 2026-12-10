@@ -34,9 +34,18 @@
     </Border>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
-    <TextBlock IsVisible="{Binding HasNoPresets}"
-               Text="Aucun modèle local. Enregistrez les choix de l’assistant pour les retrouver ici."
-               Classes="muted" TextWrapping="Wrap"/>
+    <Border IsVisible="{Binding HasNoPresets}" Classes="empty-state">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
+        <Path Classes="lucide-icon" Data="{StaticResource IconTemplatesGeometry}"
+              Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
+              Stroke="{DynamicResource MutedTextBrush}"/>
+        <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+          <TextBlock Text="Aucun modèle local" Classes="section-title"/>
+          <TextBlock Text="Enregistrez les choix de l’assistant « Nouveau projet » pour les retrouver et les réutiliser ici."
+                     Classes="muted" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Grid>
+    </Border>
     <ItemsControl ItemsSource="{Binding Presets}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="core:ProjectTemplatePreset">

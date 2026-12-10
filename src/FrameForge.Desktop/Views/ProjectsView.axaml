@@ -31,11 +31,16 @@
                     SelectedItem="{Binding SelectedProjectTemplateFilter}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrer par modèle ou type"/>
           <Border Classes="empty-state" IsVisible="{Binding HasNoProjectResults}">
-            <StackPanel Spacing="{StaticResource Gap8}">
-              <TextBlock Text="Aucun projet à afficher" Classes="section-title"/>
-              <TextBlock Text="Ajoutez un dossier existant, générez un nouveau projet ou modifiez les filtres."
-                         Classes="muted" TextWrapping="Wrap"/>
-            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
+              <Path Classes="lucide-icon" Data="{StaticResource IconFolderGeometry}"
+                    Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
+                    Stroke="{DynamicResource MutedTextBrush}"/>
+              <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+                <TextBlock Text="Aucun projet à afficher" Classes="section-title"/>
+                <TextBlock Text="Ajoutez un dossier existant, générez un nouveau projet ou modifiez les filtres."
+                           Classes="muted" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Grid>
           </Border>
           <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
                    MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Projets locaux">

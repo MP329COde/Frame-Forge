@@ -122,6 +122,33 @@
   <Style Selector="TextBlock.mono">
     <Setter Property="FontFamily" Value="Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
   </Style>
+  <Style Selector="Border.step-number">
+    <Setter Property="Width" Value="{StaticResource ControlSmall}" />
+    <Setter Property="Height" Value="{StaticResource ControlSmall}" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusFull}" />
+    <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
+  </Style>
+  <Style Selector="Border.step-current">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBackgroundBrush}" />
+  </Style>
+  <Style Selector="Border.step-current Border.step-number">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Border.step-current TextBlock.step-number-text">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
+  </Style>
+  <Style Selector="Border.step-complete Border.step-number">
+    <Setter Property="Background" Value="{DynamicResource SuccessBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="Border.step-complete TextBlock.step-number-text">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}" />
+  </Style>
   <Style Selector="Border.toast">
     <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />

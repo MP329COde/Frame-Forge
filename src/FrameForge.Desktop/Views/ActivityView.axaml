@@ -16,8 +16,17 @@
     </Grid>
     <TextBlock Text="{Binding ActivityStatus}" TextWrapping="Wrap"
                AutomationProperties.LiveSetting="Polite"/>
-    <Border IsVisible="{Binding HasNoActivities}" Classes="card">
-      <TextBlock Text="Aucune activité à afficher." Classes="muted"/>
+    <Border IsVisible="{Binding HasNoActivities}" Classes="empty-state">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
+        <Path Classes="lucide-icon" Data="{StaticResource IconHistoryGeometry}"
+              Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
+              Stroke="{DynamicResource MutedTextBrush}"/>
+        <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
+          <TextBlock Text="Aucune activité à afficher" Classes="section-title"/>
+          <TextBlock Text="Les générations de projets apparaîtront ici, avec leur date et leur type." Classes="muted"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+      </Grid>
     </Border>
     <ListBox ItemsSource="{Binding Activities}" MaxHeight="{StaticResource ContentListMaxHeight}"
              AutomationProperties.Name="Événements de génération">

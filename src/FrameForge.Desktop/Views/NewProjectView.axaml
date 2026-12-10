@@ -15,15 +15,20 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ProjectWizardStepViewModel">
-            <Border Classes="card" Margin="{StaticResource Space4}" Padding="{StaticResource Space10}">
-              <StackPanel Spacing="{StaticResource Gap4}">
-                <TextBlock Text="{Binding Number}" Classes="caption muted"/>
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                <TextBlock Text="En cours" IsVisible="{Binding IsCurrent}"
-                           Classes="caption muted"/>
-                <TextBlock Text="Terminé" IsVisible="{Binding IsComplete}"
-                           Classes="caption muted"/>
-              </StackPanel>
+            <Border Classes="card step" Classes.step-current="{Binding IsCurrent}"
+                    Classes.step-complete="{Binding IsComplete}"
+                    Margin="{StaticResource Space4}" Padding="{StaticResource Space10}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap10}">
+                <Border Classes="step-number" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Number}" Classes="step-number-text"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                  <TextBlock Text="En cours" IsVisible="{Binding IsCurrent}" Classes="caption"/>
+                  <TextBlock Text="Terminé" IsVisible="{Binding IsComplete}" Classes="caption"/>
+                </StackPanel>
+              </Grid>
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
