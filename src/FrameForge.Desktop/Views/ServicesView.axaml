@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:motion="using:FrameForge.Desktop.Design"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
@@ -21,7 +22,7 @@
     <controls:StateNotice IsVisible="{Binding HasNoServices}" Kind="Empty" Title="Aucun service à afficher"
                           Message="L’inventaire local n’a retourné aucun service. Vérifiez que Docker est disponible, puis actualisez."
                           Icon="{StaticResource IconServicesGeometry}"/>
-    <ItemsControl ItemsSource="{Binding Services}">
+    <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Services}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">
           <Border Classes="card" Margin="{StaticResource SpaceBelow8}">

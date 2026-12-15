@@ -160,6 +160,7 @@ public sealed class TokenResources : ResourceDictionary
                     "lineheight" => "LineHeight" + name["lh-".Length..],
                     "weight" => "FontWeight" + Pascal(name["fw-".Length..]).Replace("Semibold", "SemiBold", StringComparison.Ordinal),
                     "opacity" => Pascal(name["opacity-".Length..]) + "Opacity",
+                    "duration" or "easing" => Pascal(name),
                     _ => null
                 };
                 if (alias is not null)
