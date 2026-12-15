@@ -58,6 +58,8 @@ Un fragment d’étape valide ne suffit pas à rendre une recette générable : 
 - `supportLevel` décrit le niveau de validation annoncé (`verified`, `experimental`, `reference`) ; il ne rend pas une recette incompatible disponible. Le catalogue doit référencer un framework existant, et le plan vérifie les modules, outils, fichiers et opérations.
 - Les paquets npm et le générateur Vite peuvent nécessiter le réseau. Le plan les signale ; la génération CLI exige `--allow-network` pour les exécuter. Les paquets ne sont pas restaurés automatiquement après génération.
 
+Les modules disposent aussi de `addDevPackageReference` (dépendance de développement npm, nom npm éventuellement à portée, version exacte `x.y.z[-préversion]`, recettes `create-vite` uniquement) et `addPackageReference` accepte désormais un nom npm à portée. Le module `storybook` (React) les combine avec `setConfigurationValue` (`scripts:storybook`, `scripts:build-storybook`) et `createFile` (`.storybook/main.ts`, `.storybook/preview.ts`, une story d’exemple) sans exécuter `storybook init`.
+
 Les opérations `createFile` des **modules** sont un autre contrat : elles se trouvent dans `catalog/modules/*.json` sous `operations`, avec `target` et `value`, et sont validées par [`ModuleLoader`](../src/FrameForge.Core/ModuleLoader.cs). Ne confondez pas cette forme avec l’étape recette `create-file`, dont les clés sont `filePath` et `content`.
 
 ## Validation locale

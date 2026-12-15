@@ -1,6 +1,6 @@
 # Services locaux
 
-Le socle `ContainerServiceLifecycle` et la commande `frameforge services` sont disponibles. L'écran `ServicesScreenViewModel`/`ServicesView` reste à raccorder au shell.
+Le socle `ContainerServiceLifecycle`, la commande `frameforge services` et l’écran Services du bureau sont disponibles. L’écran ne pilote que Mailpit ; PostgreSQL et Redis se démarrent avec la CLI.
 
 ```text
 frameforge services list [--json]
@@ -25,9 +25,9 @@ Le nom, les labels d'appartenance, l'image, les montages et les ports sont véri
 - **Redis OSS** : `redis:7.2.17-bookworm` épinglé par digest, démarrage authentifié disponible via la CLI. Redis OSS 7.2 est en support Extended jusqu'au 1 décembre 2029 selon la [politique officielle](https://redis.io/docs/latest/operate/oss_and_stack/install/version-mgmt/) ; voir la [version 7.2.17](https://github.com/redis/redis/releases/tag/7.2.17), son [COPYING BSD-3-Clause](https://github.com/redis/redis/blob/83937c51afb53e1c69661c8e1533e0e19b896fe1/COPYING) et le [registre officiel](https://hub.docker.com/v2/repositories/library/redis/tags/7.2.17-bookworm). Linux : amd64, arm/v7, arm64/v8, 386 et ppc64le selon cet index. La licence Redis ne couvre pas automatiquement les composants système Debian de l'image : leurs notices et licences propres restent à vérifier avant redistribution.
 - **MinIO** : aucune image historique n'est utilisée.
 
-## Raccordement de l'écran
+## Écran du bureau
 
-Le shell peut exposer `new ServicesScreenViewModel(this)` et afficher `ServicesView` avec ce view-model comme `DataContext`. La navigation doit sélectionner `ServicesScreenViewModel.PageName` (`Services`) ; l'activation déclenche une actualisation. L'écran utilise les callbacks de confirmation et de presse-papiers existants du shell, ainsi que l'annulation des opérations en cours.
+L’écran « Services » est raccordé au shell (page `ServicesScreenViewModel.PageName`) ; son activation déclenche une actualisation. Il utilise les callbacks de confirmation et de presse-papiers du shell, ainsi que l’annulation des opérations en cours. Pour un guide de dépannage (Docker arrêté, port occupé), voir [Dépannage](DEPANNAGE.md).
 
 Validation réelle réalisée sur Docker Desktop macOS avec moteur Linux : téléchargement Mailpit durci, démarrage, inspection, HTTP et journaux, puis suppression du conteneur isolé et de la référence d'image créée pour le test. Le test optionnel `FRAMEFORGE_SERVICE_SMOKE=1 dotnet test tests/FrameForge.Infrastructure.Tests/FrameForge.Infrastructure.Tests.csproj --filter FullyQualifiedName~OptionalDockerSmokeUsesAndCleansAnIsolatedInstance` télécharge l'image et utilise les ports fixes 1025 et 8025 ; il nettoie son conteneur mais conserve l'image. Il ne faut l'exécuter qu'avec consentement réseau et ports libres. Les autres plateformes et Podman n'ont pas été validés.
 

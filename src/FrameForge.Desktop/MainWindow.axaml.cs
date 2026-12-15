@@ -7,6 +7,8 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Avalonia.LogicalTree;
 using FrameForge.Desktop.Design;
 using FrameForge.Desktop.ViewModels;
 using FrameForge.Desktop.Views;
@@ -42,6 +44,8 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, HandleWindowKeyDown, RoutingStrategies.Tunnel);
         AddHandler(GotFocusEvent, HandleGotFocus, RoutingStrategies.Bubble);
         Opened += HandleWindowOpened;
+        Opened += (_, _) => ScheduleNavIndicatorUpdate();
+        SidebarScroll.ScrollChanged += (_, _) => ScheduleNavIndicatorUpdate();
         Closing += HandleWindowClosing;
     }
 
@@ -98,16 +102,79 @@ public partial class MainWindow : Window
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
     }
 
+    private bool navIndicatorUpdateScheduled;
+
+    private void ScheduleNavIndicatorUpdate()
+    {
+        if (navIndicatorUpdateScheduled)
+        {
+            return;
+        }
+
+        navIndicatorUpdateScheduled = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            navIndicatorUpdateScheduled = false;
+            UpdateNavIndicator();
+        }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>
+    /// Place l'indicateur de la barre latérale en face du bouton de navigation actif. Les transitions de
+    /// <c>Canvas.Top</c> et de <c>Height</c> (FrameForgeMotion.axaml) le font glisser d'une entrée à l'autre ;
+    /// quand les animations sont réduites il saute directement à sa place.
+    /// </summary>
+    private void UpdateNavIndicator()
+    {
+        var current = SidebarScroll.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(button => button.Classes.Contains("nav-current") && button.IsEffectivelyVisible);
+        if (current is null || current.TranslatePoint(new Point(0, 0), SidebarHost) is not { } origin
+            || current.Bounds.Height <= 0)
+        {
+            NavIndicator.Opacity = 0;
+            return;
+        }
+
+        var top = Math.Max(0, origin.Y);
+        var bottom = Math.Min(SidebarHost.Bounds.Height, origin.Y + current.Bounds.Height);
+        if (bottom <= top)
+        {
+            NavIndicator.Opacity = 0;
+            return;
+        }
+
+        // Le premier placement ne doit pas glisser depuis le haut : on le fait sans transition.
+        var firstPlacement = NavIndicator.Opacity == 0;
+        var transitions = NavIndicator.Transitions;
+        if (firstPlacement)
+        {
+            NavIndicator.Transitions = null;
+        }
+
+        Canvas.SetTop(NavIndicator, top);
+        NavIndicator.Height = bottom - top;
+        NavIndicator.Opacity = 1;
+        if (firstPlacement)
+        {
+            NavIndicator.Transitions = transitions;
+        }
+    }
+
     private void HandleSizeChanged(object? sender, SizeChangedEventArgs eventArgs)
     {
+        ScheduleNavIndicatorUpdate();
         if (DataContext is MainWindowViewModel viewModel)
         {
             viewModel.ApplyResponsiveSidebarState(eventArgs.NewSize.Width >= SidebarCollapseWidth);
         }
     }
 
-    private Task<bool> ConfirmActionAsync(ConfirmationRequest request) =>
-        new ConfirmationDialog(request).ShowDialog<bool>(this);
+    private Task<bool> ConfirmActionAsync(ConfirmationRequest request)
+    {
+        var dialog = new ConfirmationDialog(request);
+        dialog.Classes.Set(Motion.ReduceMotionClass, Classes.Contains(Motion.ReduceMotionClass));
+        return dialog.ShowDialog<bool>(this);
+    }
 
     private async Task<string?> SelectOutputDirectoryAsync()
         => await SelectLocalFolderAsync("Choisir le dossier de sortie");
@@ -313,6 +380,17 @@ public partial class MainWindow : Window
             && DataContext is MainWindowViewModel viewModel)
         {
             ApplyTheme(viewModel.SelectedTheme);
+        }
+        else if (eventArgs.PropertyName is { } name
+            && (name.EndsWith("Page", StringComparison.Ordinal)
+                || name.EndsWith("NavigationActive", StringComparison.Ordinal)
+                || name is nameof(MainWindowViewModel.IsSidebarExpanded) or nameof(MainWindowViewModel.HasCatalog)))
+        {
+            ScheduleNavIndicatorUpdate();
+            if (name == nameof(MainWindowViewModel.CurrentPage))
+            {
+                Dispatcher.UIThread.Post(() => ContentScrollViewer.Offset = new Vector(0, 0));
+            }
         }
         else if (eventArgs.PropertyName == nameof(MainWindowViewModel.CurrentPage))
         {

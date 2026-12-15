@@ -1,5 +1,21 @@
 # Guide de développement
 
+## Premier lancement en 10 minutes
+
+1. **Prérequis** (2 min) : le SDK .NET indiqué dans `global.json` (`dotnet --version` doit répondre). Git. Un environnement graphique pour lancer le bureau. Node.js n’est nécessaire que pour les tests du site et les recettes React.
+2. **Restaurer et compiler** (3 min) : `dotnet restore FrameForge.sln` puis `dotnet build FrameForge.sln --no-restore`. Le build doit finir à 0 avertissement : ils sont traités comme des erreurs.
+3. **Lancer le bureau** (1 min) : `dotnet run --no-build --project src/FrameForge.Desktop`. Ouvrez l’écran Documentation pour parcourir le produit.
+4. **Essayer la CLI** (1 min) : `dotnet run --no-build --project src/FrameForge.Cli -- catalog list`, puis `new demo --template asp-net-core --dry-run` pour voir un plan sans rien écrire.
+5. **Lancer les tests** (3 min) : `dotnet test FrameForge.sln --no-build`, puis `dotnet format FrameForge.sln --verify-no-changes`.
+
+Où regarder ensuite : [l’architecture](ARCHITECTURE.md) pour les projets et le flux de génération, [l’avancement](AVANCEMENT.md) pour savoir ce qui est réellement livré, [AGENTS.md](../AGENTS.md) pour les règles de contribution.
+
+## Documentation intégrée et aide contextuelle
+
+Tout fichier `docs/**/*.md` est embarqué dans le bureau (voir `FrameForge.Desktop.csproj`) et apparaît dans l’écran Documentation : il n’y a rien à dupliquer. Les guides du parcours de lecture sont listés dans `DocumentationScreenViewModel.GuidePaths`. Chaque `## Titre` devient une section ; une ancre de lien est le titre en minuscules, espaces en tirets (`GLOSSAIRE.md#plan-de-génération`).
+
+Pour ajouter une icône d’aide **?** à un écran : ajoutez la notion à `Services/HelpTopics.cs` (clé, titre, résumé court, document et titre de section existants) puis placez `<controls:HelpHint Topic="clé"/>` dans la vue. Un test vérifie que la section ciblée existe. Les captures de contrôle de lisibilité sont décrites dans [LISIBILITE.md](LISIBILITE.md).
+
 ## Préparer l’environnement
 
 Installez le SDK .NET indiqué dans `global.json`. Les versions NuGet sont centralisées dans `Directory.Packages.props` ; les projets ne doivent pas déclarer de version de paquet individuellement. Les avertissements de compilation sont traités comme des erreurs.
@@ -13,7 +29,7 @@ dotnet format FrameForge.sln --verify-no-changes
 
 Pour enchaîner toutes les vérifications de la CI en une commande (restauration, compilation, tests .NET, format, génération du site, tests JavaScript et liens du catalogue) : `scripts/verify.sh`. La vérification des liens interroge les sites de documentation et nécessite donc un accès réseau.
 
-Les tests Avalonia.Headless écrivent leurs captures PNG dans `ui-captures/` à côté des binaires de test, ou dans le dossier donné par la variable `FRAMEFORGE_UI_CAPTURE_DIRECTORY`. La CI exécute cette étape sous Ubuntu, macOS et Windows et conserve sept jours les captures de chaque système (artefacts `ui-captures-*`) pour la revue visuelle (DSGN-11). Ce rendu Skia Headless ne remplace pas une vérification native.
+Les tests Avalonia.Headless écrivent leurs captures PNG dans `ui-captures/` à côté des binaires de test, ou dans le dossier donné par la variable `FRAMEFORGE_UI_CAPTURE_DIRECTORY`. La CI exécute cette étape sous Ubuntu, macOS et Windows et conserve sept jours les captures de chaque système (artefacts `ui-captures-*`) pour la revue visuelle (DSGN-11). Pour les produire en local : `FRAMEFORGE_UI_CAPTURE_DIRECTORY=/chemin/captures dotnet test tests/FrameForge.Desktop.Tests --no-build --filter FullyQualifiedName~UiSmokeTests` ; chaque taille et thème crée un sous-dossier avec une image par écran. Ce rendu Skia Headless ne remplace pas une vérification native.
 
 Le bureau nécessite un environnement graphique. Lancer les tests de ViewModels ne vérifie pas le rendu Avalonia, le fonctionnement des sélecteurs natifs ou les autres systèmes d’exploitation.
 

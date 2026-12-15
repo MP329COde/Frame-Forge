@@ -161,7 +161,18 @@ public partial class MainWindowViewModel : ObservableObject
     private string textScale = "100 %";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion))]
     private bool reduceMotion;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion))]
+    private bool systemReducesMotion;
+
+    /// <summary>
+    /// Vrai quand le réglage « Réduire les animations » est actif ou quand le système d'exploitation
+    /// demande la même chose. Seul le réglage de l'utilisateur est enregistré.
+    /// </summary>
+    public bool EffectiveReduceMotion => ReduceMotion || SystemReducesMotion;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);
@@ -233,7 +244,8 @@ public partial class MainWindowViewModel : ObservableObject
         IActivityStore? activityStore = null,
         ISessionStartup? sessionStartup = null,
         LocalProjectTerminalLauncher? projectTerminalLauncher = null,
-        IContainerServiceLifecycle? containerServiceLifecycle = null)
+        IContainerServiceLifecycle? containerServiceLifecycle = null,
+        AiService? aiService = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -309,7 +321,8 @@ public partial class MainWindowViewModel : ObservableObject
         TerminalScreen = new TerminalScreenViewModel(this, new FrameForgeReadOnlyTerminal(
             catalog, localEnvironmentDoctor ?? new LocalEnvironmentDoctor()));
         ActivityScreen = new ActivityScreenViewModel(this, activityStore);
-        SettingsScreen = new SettingsScreenViewModel(this, sessionStartup);
+        SettingsScreen = new SettingsScreenViewModel(this, sessionStartup, aiService: aiService);
+        SettingsScreen.Ai.PropertyChanged += (_, _) => DescriptionScreen.NotifyAiAvailabilityChanged();
         if (preferences is not null)
         {
             isApplyingPreferences = true;

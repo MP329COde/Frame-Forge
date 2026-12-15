@@ -7,7 +7,7 @@
         x:DataType="vm:MainWindowViewModel"
         x:CompileBindings="True"
         Classes.compact="{Binding IsCompactDensity}"
-        Classes.reduce-motion="{Binding ReduceMotion}"
+        Classes.reduce-motion="{Binding EffectiveReduceMotion}"
         Title="FrameForge"
         Width="{DynamicResource DefaultWindowWidth}"
         Height="{DynamicResource DefaultWindowHeight}"
@@ -77,7 +77,8 @@
 
     <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
       <Border Grid.Column="0" Classes="sidebar" Classes.sidebar-collapsed="{Binding !IsSidebarExpanded}" Width="{Binding SidebarWidth}">
-        <ScrollViewer>
+        <Grid x:Name="SidebarHost">
+        <ScrollViewer x:Name="SidebarScroll">
           <StackPanel Margin="{StaticResource InsetSidebarStack}" Spacing="{StaticResource Gap14}">
             <StackPanel Spacing="{StaticResource Gap2}">
               <Grid ColumnDefinitions="*,Auto" Margin="{StaticResource InsetSidebarSection}"
@@ -255,6 +256,11 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        <Canvas IsHitTestVisible="False" ClipToBounds="True">
+          <Border x:Name="NavIndicator" Classes="nav-indicator" Width="{StaticResource NavIndicatorWidth}" Opacity="0"
+                  Background="{DynamicResource AccentBrush}" CornerRadius="{StaticResource RadiusFull}"/>
+        </Canvas>
+        </Grid>
       </Border>
 
       <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
@@ -292,39 +298,39 @@
             <TextBlock Text="{Binding ProjectsScreen.ProjectHistoryError}" TextWrapping="Wrap"/>
           </Border>
 
-          <views:ProjectsView DataContext="{Binding ProjectsScreen}" IsVisible="{Binding IsActive}"/>
+          <views:ProjectsView Classes="screen" DataContext="{Binding ProjectsScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DependenciesView DataContext="{Binding DependenciesScreen}" IsVisible="{Binding IsActive}"/>
+          <views:DependenciesView Classes="screen" DataContext="{Binding DependenciesScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:ServicesView DataContext="{Binding ServicesScreen}" IsVisible="{Binding IsActive}"/>
+          <views:ServicesView Classes="screen" DataContext="{Binding ServicesScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:ToolsView DataContext="{Binding ToolsScreen}" IsVisible="{Binding IsActive}"/>
+          <views:ToolsView Classes="screen" DataContext="{Binding ToolsScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DiagnosticsView DataContext="{Binding DiagnosticsScreen}" IsVisible="{Binding IsActive}"/>
+          <views:DiagnosticsView Classes="screen" DataContext="{Binding DiagnosticsScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:TemplatesView DataContext="{Binding TemplatesScreen}" IsVisible="{Binding IsActive}"/>
+          <views:TemplatesView Classes="screen" DataContext="{Binding TemplatesScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:HomeView DataContext="{Binding HomeScreen}" IsVisible="{Binding IsActive}"/>
+          <views:HomeView Classes="screen" DataContext="{Binding HomeScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:CatalogView DataContext="{Binding CatalogScreen}" IsVisible="{Binding IsActive}"/>
+          <views:CatalogView Classes="screen" DataContext="{Binding CatalogScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:CompareView DataContext="{Binding CompareScreen}" IsVisible="{Binding IsActive}"/>
+          <views:CompareView Classes="screen" DataContext="{Binding CompareScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:FrameworkDetailView DataContext="{Binding FrameworkDetailScreen}" IsVisible="{Binding IsActive}"/>
+          <views:FrameworkDetailView Classes="screen" DataContext="{Binding FrameworkDetailScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DescriptionView DataContext="{Binding DescriptionScreen}" IsVisible="{Binding IsActive}"/>
+          <views:DescriptionView Classes="screen" DataContext="{Binding DescriptionScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:NewProjectView DataContext="{Binding NewProjectScreen}" IsVisible="{Binding IsActive}"/>
+          <views:NewProjectView Classes="screen" DataContext="{Binding NewProjectScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:FrameworkDraftView DataContext="{Binding FrameworkDraftScreen}" IsVisible="{Binding IsActive}"/>
+          <views:FrameworkDraftView Classes="screen" DataContext="{Binding FrameworkDraftScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DocumentationView DataContext="{Binding DocumentationScreen}" IsVisible="{Binding IsActive}"/>
+          <views:DocumentationView Classes="screen" DataContext="{Binding DocumentationScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:TerminalView DataContext="{Binding TerminalScreen}" IsVisible="{Binding IsActive}"/>
+          <views:TerminalView Classes="screen" DataContext="{Binding TerminalScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:ActivityView DataContext="{Binding ActivityScreen}" IsVisible="{Binding IsActive}"/>
+          <views:ActivityView Classes="screen" DataContext="{Binding ActivityScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:SettingsView DataContext="{Binding SettingsScreen}" IsVisible="{Binding IsActive}"/>
+          <views:SettingsView Classes="screen" DataContext="{Binding SettingsScreen}" IsVisible="{Binding IsActive}"/>
 
         </StackPanel>
       </ScrollViewer>

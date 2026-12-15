@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:motion="using:FrameForge.Desktop.Design"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
@@ -228,7 +229,7 @@
           <TextBlock IsVisible="{Binding HasNoSavedProjectTemplates}"
                      Text="Aucun modèle local enregistré. Les modèles enregistrés apparaîtront ici."
                      Classes="muted" TextWrapping="Wrap"/>
-          <ItemsControl ItemsSource="{Binding SavedProjectTemplates}"
+          <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding SavedProjectTemplates}"
                         IsVisible="{Binding HasSavedProjectTemplates}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="core:ProjectTemplatePreset">
@@ -263,7 +264,7 @@
           <TextBlock IsVisible="{Binding !HasFavoriteFrameworks}"
                      Text="Aucun framework favori. Ajoutez-en depuis le catalogue."
                      Classes="muted" TextWrapping="Wrap"/>
-          <ItemsControl ItemsSource="{Binding FavoriteFrameworks}"
+          <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding FavoriteFrameworks}"
                         IsVisible="{Binding HasFavoriteFrameworks}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -395,7 +396,7 @@
                      Classes="muted"/>
           <TextBlock IsVisible="{Binding !ProjectsScreen.IsProjectHistoryKnown}"
                      Text="{Binding ProjectsScreen.ProjectHistorySummary}" Classes="muted" TextWrapping="Wrap"/>
-          <ItemsControl ItemsSource="{Binding RecentProjectCards}"
+          <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding RecentProjectCards}"
                         IsVisible="{Binding HasProjectInHistory}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:RecentProjectCardViewModel">

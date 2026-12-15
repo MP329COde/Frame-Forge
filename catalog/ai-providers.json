@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "providers": [
+    {
+      "id": "ollama",
+      "name": "Ollama (local)",
+      "connection": "local",
+      "protocol": "openai",
+      "defaultEndpoint": "http://localhost:11434/v1/",
+      "allowedHost": null,
+      "requiresKey": false,
+      "policy": "Modèle exécuté sur votre machine : la description n'est envoyée qu'à l'interface locale d'Ollama, sans clé. Le point de terminaison doit rester en boucle locale.",
+      "policyUrl": "https://docs.ollama.com/api/openai-compatibility",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "lm-studio",
+      "name": "LM Studio (local)",
+      "connection": "local",
+      "protocol": "openai",
+      "defaultEndpoint": "http://localhost:1234/v1/",
+      "allowedHost": null,
+      "requiresKey": false,
+      "policy": "Serveur local de LM Studio compatible OpenAI : la description reste sur votre machine. Le point de terminaison doit rester en boucle locale.",
+      "policyUrl": "https://lmstudio.ai/docs/developer/openai-compat",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp llama-server (local)",
+      "connection": "local",
+      "protocol": "openai",
+      "defaultEndpoint": "http://127.0.0.1:9931/v1/",
+      "allowedHost": null,
+      "requiresKey": false,
+      "policy": "llama-server écoute par défaut sur 127.0.0.1:9931 (selon sa documentation ; ajustez le port si besoin). La description reste sur votre machine.",
+      "policyUrl": "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI (clé d'API)",
+      "connection": "apiKey",
+      "protocol": "openai",
+      "defaultEndpoint": "https://api.openai.com/v1/",
+      "allowedHost": "api.openai.com",
+      "requiresKey": true,
+      "policy": "Clé d'API de la plateforme OpenAI, facturée à l'usage. L'usage d'un forfait ChatGPT dans d'autres applications est réservé aux partenaires « Sign in with ChatGPT » : FrameForge ne lit ni ne réutilise aucun jeton de forfait.",
+      "policyUrl": "https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic Claude (clé d'API)",
+      "connection": "apiKey",
+      "protocol": "anthropic",
+      "defaultEndpoint": "https://api.anthropic.com/v1/",
+      "allowedHost": "api.anthropic.com",
+      "requiresKey": true,
+      "policy": "Clé d'API de la Claude Console, facturée au jeton. Anthropic n'autorise pas les applications tierces à utiliser les identifiants des forfaits Free, Pro, Max ou Ultra.",
+      "policyUrl": "https://code.claude.com/docs/en/legal-and-compliance",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini (clé d'API)",
+      "connection": "apiKey",
+      "protocol": "openai",
+      "defaultEndpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "allowedHost": "generativelanguage.googleapis.com",
+      "requiresKey": true,
+      "policy": "Clé d'API Gemini Developer API via le point de compatibilité OpenAI. La réutilisation des jetons OAuth de Gemini CLI dans un logiciel tiers est interdite par Google.",
+      "policyUrl": "https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "custom",
+      "name": "Point de terminaison compatible OpenAI (personnalisé)",
+      "connection": "custom",
+      "protocol": "openai",
+      "defaultEndpoint": null,
+      "allowedHost": null,
+      "requiresKey": false,
+      "policy": "Autorisé uniquement en boucle locale (http ou https) ou en HTTPS explicitement saisi. Vous êtes responsable des conditions du service choisi : la description lui sera envoyée.",
+      "policyUrl": "https://docs.ollama.com/api/openai-compatibility",
+      "verifiedOn": "2026-12-15"
+    }
+  ],
+  "unsupportedRoutes": [
+    {
+      "id": "claude-subscription",
+      "name": "Forfait Claude (Free, Pro, Max, Ultra)",
+      "reason": "Non pris en charge : l'éditeur ne l'autorise pas pour les applications tierces. Anthropic n'autorise pas à « route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users » ni à collecter ou intermédier des identifiants Claude.ai. Utilisez une clé d'API.",
+      "sourceUrl": "https://code.claude.com/docs/en/legal-and-compliance",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "chatgpt-subscription",
+      "name": "Forfait ChatGPT (Go, Plus, Pro, Business)",
+      "reason": "Non pris en charge : l'usage du forfait ChatGPT dans d'autres applications est limité à des partenaires « Sign in with ChatGPT » (« We've launched with a limited set of partners ») et FrameForge n'en fait pas partie. Aucune autorisation explicite ne couvre le pilotage de la CLI Codex par une application tierce. Utilisez une clé d'API ou un modèle local.",
+      "sourceUrl": "https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites",
+      "verifiedOn": "2026-12-15"
+    },
+    {
+      "id": "gemini-subscription",
+      "name": "Abonnement Google (Gemini CLI, Antigravity)",
+      "reason": "Non pris en charge : Google considère l'accès aux services de Gemini CLI via un logiciel tiers (exemple : OAuth de Gemini CLI) comme une violation de ses conditions. Utilisez une clé d'API Gemini.",
+      "sourceUrl": "https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md",
+      "verifiedOn": "2026-12-15"
+    }
+  ]
+}

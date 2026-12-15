@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:motion="using:FrameForge.Desktop.Design"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
@@ -48,7 +49,7 @@
               </StackPanel>
             </Grid>
           </Border>
-          <ListBox ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
+          <ListBox motion:Motion.Stagger="True" ItemsSource="{Binding FilteredProjects}" SelectedItem="{Binding SelectedProject}"
                    MaxHeight="{StaticResource ContentListMaxHeight}" AutomationProperties.Name="Projets locaux">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="infrastructure:RecentProject">

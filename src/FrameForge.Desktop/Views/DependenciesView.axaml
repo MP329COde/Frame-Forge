@@ -29,6 +29,7 @@
               AutomationProperties.HelpText="Le nom et la version du paquet sélectionné seront envoyés au registre officiel et à OSV.">
       Autoriser une consultation publique pour le paquet sélectionné. Son nom et sa version seront envoyés au registre officiel et à OSV ; aucune source ni aucun fichier du projet ne sera transmis.
     </CheckBox>
+    <controls:HelpHint Topic="network-consent"/>
     <TextBlock Text="Les registres officiels HTTPS et OSV sont consultés uniquement après ce consentement. Les avis restent non vérifiés si la source ne répond pas ou si une version locale unique manque."
                Classes="caption muted" TextWrapping="Wrap"/>
     <TextBlock Text="{Binding UpdateStatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

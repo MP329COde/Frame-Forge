@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:motion="using:FrameForge.Desktop.Design"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
@@ -9,7 +10,9 @@
                Classes="muted" TextWrapping="Wrap"/>
     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
       <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
-      <Button Classes="secondary" Command="{Binding CancelCommand}">Annuler</Button>
+      <Button Classes="secondary" Command="{Binding CancelCommand}"
+              ToolTip.Tip="Interrompt l’opération en cours. Grisé quand aucune opération n’est en cours.">Annuler</Button>
+      <controls:HelpHint Topic="local-services"/>
     </StackPanel>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <controls:StateNotice IsVisible="{Binding IsLoading}" Kind="Loading" Title="Opération locale en cours"
@@ -21,7 +24,7 @@
     <controls:StateNotice IsVisible="{Binding HasNoServices}" Kind="Empty" Title="Aucun service à afficher"
                           Message="L’inventaire local n’a retourné aucun service. Vérifiez que Docker est disponible, puis actualisez."
                           Icon="{StaticResource IconServicesGeometry}"/>
-    <ItemsControl ItemsSource="{Binding Services}">
+    <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Services}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">
           <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
@@ -48,7 +51,8 @@
                    TextWrapping="Wrap"/>
         <WrapPanel>
           <Button Classes="secondary" Command="{Binding StartCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer Mailpit</Button>
-          <Button Classes="secondary" Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer les services disponibles</Button>
+          <Button Classes="secondary" Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}"
+                  ToolTip.Tip="Aujourd’hui, seul Mailpit est pilotable depuis cet écran ; PostgreSQL et Redis se lancent avec la commande frameforge services.">Démarrer les services disponibles</Button>
           <Button Classes="secondary" Command="{Binding StopCommand}" Margin="{StaticResource SpaceBelow8}">Arrêter Mailpit</Button>
           <Button Classes="secondary" Command="{Binding CopyUrlCommand}" Margin="{StaticResource SpaceBelow8}">Copier l’URL</Button>
           <Button Classes="secondary" Command="{Binding ReadLogsCommand}" Margin="{StaticResource SpaceBelow8}">Afficher les journaux privés</Button>

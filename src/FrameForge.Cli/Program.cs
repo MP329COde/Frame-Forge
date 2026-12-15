@@ -131,6 +131,16 @@ internal static class Program
         {
             Description = "Initialiser explicitement un dépôt Git local si la recette l'autorise."
         };
+        var packageOption = new Option<string[]>("--package")
+        {
+            Description = "Paquet supplémentaire id[@version] (NuGet ou npm selon la recette), répétable. Sans version, --allow-network résout la dernière version stable du registre officiel.",
+            AllowMultipleArgumentsPerToken = false
+        };
+        var devPackageOption = new Option<string[]>("--dev-package")
+        {
+            Description = "Paquet npm de développement id[@version], répétable (recettes npm uniquement).",
+            AllowMultipleArgumentsPerToken = false
+        };
         var listJsonOption = new Option<bool>("--json")
         {
             Description = "Afficher les résultats au format JSON."
@@ -216,6 +226,16 @@ internal static class Program
         modulesListCommand.Options.Add(modulesListJsonOption);
         modulesShowCommand.Arguments.Add(moduleIdArgument);
         modulesShowCommand.Options.Add(modulesShowJsonOption);
+        var describeAiOption = new Option<string?>("--ai")
+        {
+            Description = "Affiner avec le fournisseur d'IA configuré (voir « ai providers »). Désactivé par défaut."
+        };
+        var describeConfirmSendOption = new Option<bool>("--confirm-send")
+        {
+            Description = "Confirmer l'envoi de la description à un service distant après avoir vu le texte exact."
+        };
+        describeCommand.Options.Add(describeAiOption);
+        describeCommand.Options.Add(describeConfirmSendOption);
         describeCommand.Arguments.Add(descriptionArgument);
         describeCommand.Options.Add(describeJsonOption);
         newCommand.Arguments.Add(projectNameArgument);
@@ -231,6 +251,8 @@ internal static class Program
         newCommand.Options.Add(copyrightHolderOption);
         newCommand.Options.Add(copyrightYearOption);
         newCommand.Options.Add(initializeGitOption);
+        newCommand.Options.Add(packageOption);
+        newCommand.Options.Add(devPackageOption);
         doctorCommand.Options.Add(doctorJsonOption);
         doctorCommand.Options.Add(doctorFixOption);
         doctorCommand.Options.Add(doctorDryRunOption);
@@ -373,7 +395,7 @@ internal static class Program
             return 0;
         });
 
-        describeCommand.SetAction(parseResult =>
+        describeCommand.SetAction(async (parseResult, cancellationToken) =>
         {
             var description = parseResult.GetValue(descriptionArgument);
             if (string.IsNullOrWhiteSpace(description))
@@ -407,10 +429,26 @@ internal static class Program
                 }
             }
 
+            AiSuggestion? aiSuggestion = null;
+            var aiProvider = parseResult.GetValue(describeAiOption);
+            if (!string.IsNullOrWhiteSpace(aiProvider))
+            {
+                var (aiExit, suggestion) = await AiCommands.RefineAsync(
+                    AiService.CreateDefault(), aiProvider, description, catalog,
+                    parseResult.GetValue(describeConfirmSendOption), cancellationToken);
+                if (aiExit != 0)
+                {
+                    return aiExit;
+                }
+
+                aiSuggestion = suggestion;
+            }
+
             if (parseResult.GetValue(describeJsonOption))
             {
                 Console.WriteLine(JsonSerializer.Serialize(new
                 {
+                    Ai = aiSuggestion,
                     Recommendations = recommendations.Select(recommendation => new
                     {
                         recommendation.Framework,
@@ -480,6 +518,11 @@ internal static class Program
 
             AnsiConsole.MarkupLine($"Docker : {Markup.Escape(FormatDockerIntent(analysis.DockerIntent))}");
             AnsiConsole.MarkupLine("Analyse locale par mots-clés ; les recommandations ne génèrent aucun projet.");
+            if (aiSuggestion is not null)
+            {
+                AiCommands.PrintSuggestion(aiSuggestion);
+            }
+
             return 0;
         });
 
@@ -511,7 +554,9 @@ internal static class Program
                     parseResult.GetValue(architectureOption),
                     parseResult.GetValue(licenseOption),
                     parseResult.GetValue(copyrightHolderOption),
-                    parseResult.GetValue(copyrightYearOption)));
+                    parseResult.GetValue(copyrightYearOption)),
+                parseResult.GetValue(packageOption) ?? [],
+                parseResult.GetValue(devPackageOption) ?? []);
         });
 
         doctorCommand.Subcommands.Add(OfficialToolVersionCommands.Create());
@@ -587,6 +632,7 @@ internal static class Program
         configCommand.Subcommands.Add(configSetCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
+        rootCommand.Subcommands.Add(AiCommands.Create());
         rootCommand.Subcommands.Add(newCommand);
         rootCommand.Subcommands.Add(doctorCommand);
         rootCommand.Subcommands.Add(templateCommand);
@@ -601,9 +647,10 @@ internal static class Program
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]setup[/], [bold]services[/], [bold]instance[/] et [bold]completion[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]setup[/], [bold]services[/], [bold]instance[/], [bold]ai[/] et [bold]completion[/]."));
 
-        return rootCommand.Parse(args).InvokeAsync();
+        // Les paquets npm à portée (@scope/nom) ne doivent pas être lus comme des fichiers de réponse.
+        return rootCommand.Parse(args, new ParserConfiguration { ResponseFileTokenReplacer = null }).InvokeAsync();
     }
 
     private static async Task<int> RunInstanceAsync(string action, string? url, bool stdin, bool json, bool test)
@@ -1158,7 +1205,7 @@ internal static class Program
           local subcommand="${COMP_WORDS[2]-}"
           local suggestions=""
           if (( COMP_CWORD == 1 )); then
-            suggestions="catalog describe new doctor template project config deps tools setup services instance completion"
+            suggestions="catalog describe new doctor template project config deps tools setup services instance ai completion"
           else case "$command" in
             catalog)
               if (( COMP_CWORD <= 2 )); then suggestions="list search show modules"
@@ -1207,7 +1254,7 @@ internal static class Program
               elif [[ "$subcommand" == "status" ]]; then suggestions="--json --test"
               elif [[ "$subcommand" == "sync" ]]; then suggestions="--json"; fi ;;
             completion) suggestions="bash zsh fish" ;;
-            new) suggestions="--template --dir --with --architecture --license --copyright-holder --copyright-year --init-git --dry-run --allow-network --yes --non-interactive" ;;
+            new) suggestions="--template --dir --with --architecture --license --copyright-holder --copyright-year --init-git --package --dev-package --dry-run --allow-network --yes --non-interactive" ;;
             doctor)
               if [[ "$subcommand" == "versions" ]]; then suggestions="--allow-network --json"
               else suggestions="versions --json --fix --dry-run --yes"; fi ;;
@@ -1222,7 +1269,7 @@ internal static class Program
         _frameforge() {
           local -a suggestions
           if (( CURRENT == 2 )); then
-            suggestions=(catalog describe new doctor template project config deps tools setup services instance completion)
+            suggestions=(catalog describe new doctor template project config deps tools setup services instance ai completion)
           else
             case $words[2] in
               catalog)
@@ -1256,7 +1303,7 @@ internal static class Program
                   else suggestions=(--version --name --output --dry-run --yes --expect-sha256); fi
                 else suggestions=(--stdin --json --test); fi ;;
               completion) suggestions=(bash zsh fish) ;;
-              new) suggestions=(--template --dir --with --architecture --license --copyright-holder --copyright-year --init-git --dry-run --allow-network --yes --non-interactive) ;;
+              new) suggestions=(--template --dir --with --architecture --license --copyright-holder --copyright-year --init-git --package --dev-package --dry-run --allow-network --yes --non-interactive) ;;
               doctor)
                 if [[ $words[3] == versions ]]; then suggestions=(--allow-network --json)
                 else suggestions=(versions --json --fix --dry-run --yes); fi ;;
@@ -1268,7 +1315,7 @@ internal static class Program
         """;
 
     private const string FishCompletion = """
-        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config deps tools setup services instance completion"
+        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config deps tools setup services instance ai completion"
         complete -c frameforge -f -n "__fish_seen_subcommand_from catalog" -a "list search show modules"
         complete -c frameforge -f -n "__fish_seen_subcommand_from template" -a "list save export import"
         complete -c frameforge -f -n "__fish_seen_subcommand_from project" -a "list add remove run"
@@ -1676,7 +1723,9 @@ internal static class Program
         bool yes,
         bool nonInteractive,
         IReadOnlyList<string> moduleIds,
-        ProjectGenerationOptions options)
+        ProjectGenerationOptions options,
+        IReadOnlyList<string> packageReferences,
+        IReadOnlyList<string> developmentPackageReferences)
     {
         var catalog = LoadCatalog();
         if (catalog is null)
@@ -1768,6 +1817,15 @@ internal static class Program
         {
             recipe ??= RecipeCatalog.LoadEmbedded().FindById(templateId)
                 ?? throw new NotSupportedException($"La recette « {templateId} » n'est pas disponible.");
+            if (packageReferences.Count + developmentPackageReferences.Count > 0)
+            {
+                options = options with
+                {
+                    Packages = await ResolveUserPackagesAsync(
+                        recipe, packageReferences, developmentPackageReferences, allowNetwork)
+                };
+            }
+
             plan = ProjectGenerationPlanner.CreatePlan(recipe, projectName, outputDirectory,
                 requestedModuleIds: moduleIds, options: options);
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools);
@@ -1959,6 +2017,59 @@ internal static class Program
         {
             Console.CancelKeyPress -= cancelHandler;
         }
+    }
+
+    private static async Task<IReadOnlyList<UserPackageRequest>> ResolveUserPackagesAsync(
+        RecipeDefinition recipe,
+        IReadOnlyList<string> packageReferences,
+        IReadOnlyList<string> developmentPackageReferences,
+        bool allowNetwork)
+    {
+        var ecosystem = UserPackagePolicy.GetEcosystem(recipe)
+            ?? throw new ArgumentException(UserPackagePolicy.UnsupportedMessage(recipe));
+        if (developmentPackageReferences.Count > 0 && ecosystem != PackageEcosystem.Npm)
+        {
+            throw new ArgumentException("--dev-package ne concerne que les recettes npm ; NuGet n'a pas de dépendance de développement.");
+        }
+
+        var requests = new List<UserPackageRequest>();
+        UserPackageVersionResolver? resolver = null;
+        foreach (var (reference, isDevelopment) in packageReferences.Select(item => (item, false))
+            .Concat(developmentPackageReferences.Select(item => (item, true))))
+        {
+            var (id, version) = UserPackagePolicy.ParseReference(reference, ecosystem);
+            var nameError = UserPackagePolicy.ValidateName(ecosystem, id);
+            if (nameError is not null)
+            {
+                throw new ArgumentException($"Paquet « {reference} » : {nameError}");
+            }
+
+            if (string.IsNullOrEmpty(version))
+            {
+                if (!allowNetwork)
+                {
+                    throw new ArgumentException(
+                        $"Paquet « {id} » : indiquez une version exacte (id@1.2.3) ou ajoutez --allow-network pour résoudre la dernière version stable auprès du registre officiel.");
+                }
+
+                resolver ??= new UserPackageVersionResolver(new PackageRegistryClient());
+                try
+                {
+                    version = await resolver.ResolveLatestStableAsync(ecosystem, id);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    throw new ArgumentException($"Paquet « {id} » : {exception.Message}");
+                }
+
+                AnsiConsole.MarkupLine(
+                    $"Version résolue auprès du registre officiel : {Markup.Escape(id)}@{Markup.Escape(version)}");
+            }
+
+            requests.Add(new UserPackageRequest(id, version, isDevelopment));
+        }
+
+        return requests;
     }
 
     private static void DisplayPlan(ProjectGenerationPlan plan, FrameworkSupportLevel supportLevel)

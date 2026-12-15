@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Net.Http;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,6 +26,21 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     [ObservableProperty]
     private ProjectWizardArchitectureOption? selectedArchitecture;
+
+    [ObservableProperty]
+    private string newPackageName = string.Empty;
+
+    [ObservableProperty]
+    private string newPackageVersion = string.Empty;
+
+    [ObservableProperty]
+    private bool newPackageIsDevelopment;
+
+    [ObservableProperty]
+    private string packageErrorMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool isResolvingPackageVersion;
 
     [ObservableProperty]
     private bool initializeGit;
@@ -121,6 +137,179 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         })).ToArray();
 
     public bool HasArchitectureOptions => ArchitectureOptions.Count > 1;
+
+    public ObservableCollection<UserPackageItemViewModel> ExtraPackages { get; } = [];
+
+    /// <summary>Résolution de la dernière version stable ; remplaçable pour les tests.</summary>
+    public Func<PackageEcosystem, string, CancellationToken, Task<string>> PackageVersionResolver { get; set; } =
+        async (ecosystem, id, token) =>
+        {
+            using var client = new PackageRegistryClient();
+            return await new UserPackageVersionResolver(client).ResolveLatestStableAsync(ecosystem, id, token);
+        };
+
+    private PackageEcosystem? ExtraPackageEcosystem => SelectedTemplate is null
+        ? null
+        : UserPackagePolicy.GetEcosystem(Shell.ResolveRecipe(SelectedTemplate.Framework.Id));
+
+    public bool SupportsExtraPackages => ExtraPackageEcosystem is not null;
+
+    public bool DoesNotSupportExtraPackages => !SupportsExtraPackages;
+
+    public bool CanAddDevelopmentPackage => ExtraPackageEcosystem == PackageEcosystem.Npm;
+
+    public bool HasExtraPackages => ExtraPackages.Count > 0;
+
+    public bool HasPackageError => !string.IsNullOrWhiteSpace(PackageErrorMessage);
+
+    public string ExtraPackagesDescription => ExtraPackageEcosystem switch
+    {
+        PackageEcosystem.NuGet => "Ajoutez des paquets NuGet au projet (référence ajoutée sans restauration). Une version exacte est obligatoire, ou résolvez la dernière version stable auprès de nuget.org.",
+        PackageEcosystem.Npm => "Ajoutez des paquets npm (par exemple Storybook). Une version exacte est obligatoire, ou résolvez la dernière version stable auprès de registry.npmjs.org. Aucun script d'installation n'est exécuté et un fichier package-lock.json est créé.",
+        _ => "Cette recette ne prend pas en charge les paquets supplémentaires : seules les recettes .NET (NuGet) et Vite (npm) les acceptent."
+    };
+
+    public bool CanAddPackage => !IsGenerating && !IsResolvingPackageVersion && SupportsExtraPackages;
+
+    [RelayCommand(CanExecute = nameof(CanAddPackage))]
+    private async Task AddPackageAsync(CancellationToken cancellationToken)
+    {
+        PackageErrorMessage = string.Empty;
+        if (ExtraPackageEcosystem is not { } ecosystem || SelectedTemplate is null)
+        {
+            PackageErrorMessage = "Cette recette ne prend pas en charge les paquets supplémentaires.";
+            return;
+        }
+
+        var name = NewPackageName.Trim();
+        var version = NewPackageVersion.Trim();
+        var error = UserPackagePolicy.ValidateName(ecosystem, name)
+            ?? UserPackagePolicy.ValidateExactVersion(ecosystem, version);
+        if (error is null && NewPackageIsDevelopment && ecosystem != PackageEcosystem.Npm)
+        {
+            error = "NuGet n'a pas de dépendance de développement.";
+        }
+
+        if (error is null)
+        {
+            var candidate = ExtraPackages.Select(item => item.Request)
+                .Append(new UserPackageRequest(name, version, NewPackageIsDevelopment)).ToArray();
+            try
+            {
+                UserPackagePolicy.Validate(
+                    Shell.ResolveRecipe(SelectedTemplate.Framework.Id), candidate, ReservedPackageIds());
+            }
+            catch (ArgumentException exception)
+            {
+                error = exception.Message;
+            }
+        }
+
+        if (error is not null)
+        {
+            PackageErrorMessage = error;
+            return;
+        }
+
+        ExtraPackages.Add(new UserPackageItemViewModel(
+            new UserPackageRequest(name, version, NewPackageIsDevelopment), ecosystem));
+        NewPackageName = string.Empty;
+        NewPackageVersion = string.Empty;
+        NewPackageIsDevelopment = false;
+        OnExtraPackagesChanged();
+        await Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAddPackage))]
+    private async Task ResolvePackageVersionAsync(CancellationToken cancellationToken)
+    {
+        PackageErrorMessage = string.Empty;
+        if (ExtraPackageEcosystem is not { } ecosystem)
+        {
+            return;
+        }
+
+        var name = NewPackageName.Trim();
+        var nameError = UserPackagePolicy.ValidateName(ecosystem, name);
+        if (nameError is not null)
+        {
+            PackageErrorMessage = nameError;
+            return;
+        }
+
+        IsResolvingPackageVersion = true;
+        try
+        {
+            NewPackageVersion = await PackageVersionResolver(ecosystem, name, cancellationToken);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException
+            or HttpRequestException or IOException)
+        {
+            PackageErrorMessage = exception.Message;
+        }
+        finally
+        {
+            IsResolvingPackageVersion = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RemovePackage(UserPackageItemViewModel? item)
+    {
+        if (item is not null && ExtraPackages.Remove(item))
+        {
+            PackageErrorMessage = string.Empty;
+            OnExtraPackagesChanged();
+        }
+    }
+
+    private IEnumerable<string> ReservedPackageIds()
+    {
+        if (SelectedTemplate is null)
+        {
+            return [];
+        }
+
+        var recipe = Shell.ResolveRecipe(SelectedTemplate.Framework.Id);
+        var resolved = ModuleDependencyResolver.Resolve(
+            moduleCatalog.Modules, recipe.FrameworkId, recipe.Modules.Concat(SelectedModuleIds));
+        return recipe.Steps.OfType<AddPackageReferenceRecipeStep>().Select(step => step.PackageId)
+            .Concat(resolved.ResolvedModules
+                .Select(module => moduleCatalog.FindById(module.Id))
+                .OfType<ModuleDefinition>()
+                .SelectMany(module => module.Operations.Where(ProjectGenerationPlanner.IsPackageOperation))
+                .Select(operation => operation.Target));
+    }
+
+    private void OnExtraPackagesChanged()
+    {
+        OnPropertyChanged(nameof(HasExtraPackages));
+        InvalidatePendingPlan();
+    }
+
+    private void ResetExtraPackages()
+    {
+        ExtraPackages.Clear();
+        NewPackageName = string.Empty;
+        NewPackageVersion = string.Empty;
+        NewPackageIsDevelopment = false;
+        PackageErrorMessage = string.Empty;
+        OnPropertyChanged(nameof(HasExtraPackages));
+        OnPropertyChanged(nameof(SupportsExtraPackages));
+        OnPropertyChanged(nameof(DoesNotSupportExtraPackages));
+        OnPropertyChanged(nameof(CanAddDevelopmentPackage));
+        OnPropertyChanged(nameof(ExtraPackagesDescription));
+        OnPropertyChanged(nameof(CanAddPackage));
+    }
+
+    partial void OnPackageErrorMessageChanged(string value) => OnPropertyChanged(nameof(HasPackageError));
+
+    partial void OnIsResolvingPackageVersionChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanAddPackage));
+        AddPackageCommand.NotifyCanExecuteChanged();
+        ResolvePackageVersionCommand.NotifyCanExecuteChanged();
+    }
 
     public bool CanInitializeGit => SelectedTemplate is not null
         && ProjectGenerationPlanner.AllowsOptionalGit(Shell.ResolveRecipe(SelectedTemplate.Framework.Id));
@@ -339,7 +528,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                 variableValues: RecipeVariables.ToDictionary(variable => variable.Name, variable => variable.Value),
                 options: new ProjectGenerationOptions(
                     InitializeGit, SelectedArchitecture?.Id, IncludeMitLicense ? "MIT" : null,
-                    IncludeMitLicense ? CopyrightHolder : null, IncludeMitLicense ? CopyrightYear : null));
+                    IncludeMitLicense ? CopyrightHolder : null, IncludeMitLicense ? CopyrightYear : null,
+                    ExtraPackages.Count == 0 ? null : ExtraPackages.Select(item => item.Request).ToArray()));
             var toolChecks = await RecipeToolAvailabilityProbe.CheckAsync(plan.Tools, cancellationToken);
             if (revision != planRevision)
             {
@@ -601,6 +791,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
     {
+        ResetExtraPackages();
         SelectedArchitecture = ArchitectureOptions.FirstOrDefault();
         InitializeGit = false;
         IncludeMitLicense = false;
@@ -709,6 +900,9 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     partial void OnIsGeneratingChanged(bool value)
     {
+        OnPropertyChanged(nameof(CanAddPackage));
+        AddPackageCommand.NotifyCanExecuteChanged();
+        ResolvePackageVersionCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanPreviewProjectPlan));
         OnPropertyChanged(nameof(CanGenerateProject));
         PreviewProjectPlanCommand.NotifyCanExecuteChanged();
@@ -908,6 +1102,12 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
             arguments.Add("--init-git");
         }
 
+        foreach (var package in plan.Options.Packages ?? [])
+        {
+            arguments.Add(package.IsDevelopment ? "--dev-package" : "--package");
+            arguments.Add($"{package.Id}@{package.Version}");
+        }
+
         if (plan.RequiresNetwork && allowNetworkAccess)
         {
             arguments.Add("--allow-network");
@@ -954,6 +1154,18 @@ public sealed record ProjectWizardStepViewModel(
     bool IsComplete);
 
 public sealed record ProjectWizardArchitectureOption(string Id, string Label);
+
+public sealed record UserPackageItemViewModel(UserPackageRequest Request, PackageEcosystem Ecosystem)
+{
+    public string Name => Request.Id;
+
+    public string Version => Request.Version;
+
+    public string Summary => $"{Request.Id}@{Request.Version} ({(Ecosystem == PackageEcosystem.Npm ? "npm" : "NuGet")}"
+        + (Request.IsDevelopment ? ", développement)" : ")");
+
+    public string RemoveAutomationName => $"Retirer le paquet {Request.Id}";
+}
 
 public sealed record ProjectWizardFrameworkOptionViewModel(
     FrameworkCardViewModel Framework,

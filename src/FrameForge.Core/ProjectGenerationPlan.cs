@@ -636,10 +636,23 @@ public static class ProjectGenerationPlanner
             : RecipePackageManager.Npm;
         if (recipe.Generator is DeclarativeFilesGenerator && plannedModules.Any(module =>
             module.Definition.Operations.Any(operation => operation.Kind is
-                ModuleOperationKind.AddPackageReference or ModuleOperationKind.SetConfigurationValue)))
+                ModuleOperationKind.AddPackageReference or ModuleOperationKind.AddDevPackageReference
+                or ModuleOperationKind.SetConfigurationValue)))
         {
             throw new NotSupportedException("Les opérations de paquet ou de configuration des modules ne sont pas prises en charge pour les recettes à fichiers déclaratifs.");
         }
+        if (modulePackageManager == RecipePackageManager.Dotnet && plannedModules.Any(module =>
+            module.Definition.Operations.Any(operation => operation.Kind == ModuleOperationKind.AddDevPackageReference)))
+        {
+            throw new NotSupportedException("Les paquets de développement de module ne concernent que les recettes npm.");
+        }
+
+        var reservedPackageIds = recipe.Steps.OfType<AddPackageReferenceRecipeStep>().Select(step => step.PackageId)
+            .Concat(plannedModules.SelectMany(module => module.Definition.Operations
+                .Where(IsPackageOperation)
+                .Select(operation => operation.Target)));
+        var userPackages = UserPackagePolicy.Validate(recipe, options.Packages, reservedPackageIds);
+        options = options with { Packages = userPackages.Count == 0 ? null : userPackages };
 
         var plannedCommands = new List<PlannedCommand>();
         if (executable.Length > 0)
@@ -662,7 +675,7 @@ public static class ProjectGenerationPlanner
                 $"Ajout du paquet {step.PackageId}");
         }));
         plannedCommands.AddRange(plannedModules.SelectMany(module => module.Definition.Operations
-            .Where(operation => operation.Kind == ModuleOperationKind.AddPackageReference)
+            .Where(IsPackageOperation)
             .Select(operation =>
             {
                 var command = RecipePackageManagerCommandBuilder.Build(
@@ -670,13 +683,27 @@ public static class ProjectGenerationPlanner
                         modulePackageManager,
                         operation.Target,
                         operation.Value),
-                    projectName);
+                    projectName,
+                    operation.Kind == ModuleOperationKind.AddDevPackageReference);
                 return new PlannedCommand(
                     command.Executable,
                     command.Arguments,
                     modulePackageManager == RecipePackageManager.Npm,
                     $"Ajout du paquet {operation.Target} du module {module.Definition.Name}");
             })));
+        plannedCommands.AddRange((options.Packages ?? []).Select(package =>
+        {
+            var manager = modulePackageManager;
+            var command = RecipePackageManagerCommandBuilder.Build(
+                new AddPackageReferenceRecipeStep(manager, package.Id, package.Version),
+                projectName,
+                package.IsDevelopment);
+            return new PlannedCommand(
+                command.Executable,
+                command.Arguments,
+                manager == RecipePackageManager.Npm,
+                $"Ajout du paquet {package.Id} demandé par l'utilisateur");
+        }));
         plannedCommands.AddRange(recipe.Steps.OfType<InitializeGitRecipeStep>().Select(_ =>
             new PlannedCommand(
                 "git",
@@ -721,10 +748,14 @@ public static class ProjectGenerationPlanner
             }
         }
 
+        if (options.Packages is { Count: > 0 })
+        {
+            AddToolRequirement(toolRequirements, GetTool(modulePackageManager), []);
+        }
+
         foreach (var module in plannedModules)
         {
-            if (module.Definition.Operations.Any(operation =>
-                    operation.Kind == ModuleOperationKind.AddPackageReference))
+            if (module.Definition.Operations.Any(IsPackageOperation))
             {
                 AddToolRequirement(
                     toolRequirements,
@@ -750,12 +781,21 @@ public static class ProjectGenerationPlanner
                 step.Manager,
                 "Étape de recette"))
             .Concat(plannedModules.SelectMany(module => module.Definition.Operations
-                .Where(operation => operation.Kind == ModuleOperationKind.AddPackageReference)
+                .Where(IsPackageOperation)
                 .Select(operation => new PlannedPackage(
                     operation.Target,
                     operation.Value,
                     modulePackageManager,
-                    $"Module {module.Definition.Name}"))))
+                    operation.Kind == ModuleOperationKind.AddDevPackageReference
+                        ? $"Module {module.Definition.Name} (développement)"
+                        : $"Module {module.Definition.Name}"))))
+            .Concat((options.Packages ?? []).Select(package => new PlannedPackage(
+                package.Id,
+                package.Version,
+                modulePackageManager,
+                package.IsDevelopment
+                    ? "Demandé par l'utilisateur (dépendance de développement)"
+                    : "Demandé par l'utilisateur")))
             .ToArray();
         var plannedVariables = recipe.Variables
             .Select(variable =>
@@ -773,7 +813,8 @@ public static class ProjectGenerationPlanner
             expectedFiles,
             projectName,
             plannedModules,
-            plannedVariables);
+            plannedVariables,
+            options.Packages ?? []);
         var networkAccesses = new List<string>();
         if (generatorRequiresNetwork)
         {
@@ -800,6 +841,10 @@ public static class ProjectGenerationPlanner
         var requiresNetwork = generatorRequiresNetwork
             || recipe.Steps.OfType<RunExecutableRecipeStep>().Any(step => step.RequiresNetwork)
             || plannedPackages.Any(package => GetPackageManager(package) == RecipePackageManager.Npm);
+        if (options.Packages is { Count: > 0 } && modulePackageManager == RecipePackageManager.Dotnet)
+        {
+            networkAccesses.Add("NuGet : aucune requête pendant la génération (--no-restore) ; la restauration ultérieure téléchargera les paquets.");
+        }
         var plannedRisks = new List<PlannedRisk>();
         if (hasLegacyGitStep)
         {
@@ -812,6 +857,12 @@ public static class ProjectGenerationPlanner
         if (requiresNetwork)
         {
             plannedRisks.Add(new PlannedRisk("La génération nécessite un accès réseau déclaré dans le plan."));
+        }
+        if (options.Packages is { Count: > 0 })
+        {
+            plannedRisks.Add(new PlannedRisk(modulePackageManager == RecipePackageManager.Npm
+                ? "Paquets choisis par l'utilisateur : FrameForge n'exécute aucun script d'installation npm (--ignore-scripts) et ne crée que package-lock.json sans installer node_modules ; les scripts des dépendances s'exécuteront lors de votre prochain « npm install » sauf si vous ajoutez --ignore-scripts. FrameForge ne vérifie ni la fiabilité ni les avis de sécurité de ces paquets."
+                : "Paquets choisis par l'utilisateur : FrameForge ajoute la référence NuGet sans restauration ; les cibles MSBuild et analyseurs du paquet s'exécuteront lors de votre prochaine restauration ou compilation. FrameForge ne vérifie ni la fiabilité ni les avis de sécurité de ces paquets."));
         }
 
         if (recipe.SupportLevel != FrameworkSupportLevel.Verified)
@@ -871,7 +922,8 @@ public static class ProjectGenerationPlanner
         IReadOnlyList<string> expectedFiles,
         string projectName,
         IReadOnlyList<PlannedModule> modules,
-        IReadOnlyList<PlannedVariable> variables)
+        IReadOnlyList<PlannedVariable> variables,
+        IReadOnlyList<UserPackageRequest> userPackages)
     {
         var files = new List<PlannedFile>();
         var comparison = StringComparer.OrdinalIgnoreCase;
@@ -1012,7 +1064,7 @@ public static class ProjectGenerationPlanner
                         PlannedFileAction.Modify,
                         $"Configuration du module {module.Definition.Name}");
                 }
-                else if (operation.Kind == ModuleOperationKind.AddPackageReference)
+                else if (IsPackageOperation(operation))
                 {
                     var manager = recipe.Generator is DotnetTemplateGenerator
                         ? RecipePackageManager.Dotnet
@@ -1021,6 +1073,10 @@ public static class ProjectGenerationPlanner
                         GetPackageManifestPath(manager, projectName),
                         PlannedFileAction.Modify,
                         $"Référence au paquet {operation.Target} du module {module.Definition.Name}");
+                    if (manager == RecipePackageManager.Npm)
+                    {
+                        Add("package-lock.json", PlannedFileAction.Create, "Fichier de verrouillage npm");
+                    }
                 }
                 else if (operation.Kind == ModuleOperationKind.CreateFile)
                 {
@@ -1030,6 +1086,21 @@ public static class ProjectGenerationPlanner
                         $"Fichier du module {module.Definition.Name}",
                         RecipeVariableSubstitutor.Substitute(operation.Value, variables));
                 }
+            }
+        }
+
+        foreach (var package in userPackages)
+        {
+            var manager = recipe.Generator is DotnetTemplateGenerator
+                ? RecipePackageManager.Dotnet
+                : RecipePackageManager.Npm;
+            Add(
+                GetPackageManifestPath(manager, projectName),
+                PlannedFileAction.Modify,
+                $"Référence au paquet {package.Id} demandé par l'utilisateur");
+            if (manager == RecipePackageManager.Npm)
+            {
+                Add("package-lock.json", PlannedFileAction.Create, "Fichier de verrouillage npm");
             }
         }
 
@@ -1049,6 +1120,9 @@ public static class ProjectGenerationPlanner
 
         return Array.AsReadOnly(files.ToArray());
     }
+
+    public static bool IsPackageOperation(ModuleOperation operation) =>
+        operation.Kind is ModuleOperationKind.AddPackageReference or ModuleOperationKind.AddDevPackageReference;
 
     private static string GetPackageManifestPath(RecipePackageManager manager, string projectName) =>
         manager switch

@@ -16,6 +16,9 @@
     <EmbeddedResource Include="../../catalog/recipe-templates/**/*">
       <LogicalName>FrameForge.Core.catalog.recipe-templates.%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="../../catalog/ai-providers.json">
+      <LogicalName>FrameForge.Core.catalog.ai-providers.json</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="../../catalog/modules/*.json">
       <LogicalName>FrameForge.Core.catalog.modules.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
