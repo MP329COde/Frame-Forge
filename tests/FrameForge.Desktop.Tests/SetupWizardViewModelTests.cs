@@ -211,4 +211,22 @@ public sealed class SetupWizardViewModelTests : IDisposable
         Assert.Equal(1, wizard.StepNumber);
         Assert.Equal("Terminer sans rien installer", wizard.FinishWithoutInstallingText);
     }
+
+    [Fact]
+    public async Task RecipesNeedingAMissingToolStayVisibleWithAnExplanationAndALinkToTheWizard()
+    {
+        var (shell, _, _) = Create();
+        Assert.Null(shell.SetupWizard.LimitationForRecipe("react"));
+        await shell.SetupWizard.RefreshReminderAsync();
+
+        var react = shell.NewProjectScreen.AvailableTemplates.Single(template => template.Framework.Id == "react");
+        shell.NewProjectScreen.SelectedTemplate = react;
+
+        Assert.True(shell.NewProjectScreen.HasSetupLimitation);
+        Assert.Contains("Node.js et npm", shell.NewProjectScreen.SetupLimitationText, StringComparison.Ordinal);
+        Assert.Contains("Le reste de l'application fonctionne", shell.NewProjectScreen.SetupLimitationText, StringComparison.Ordinal);
+        Assert.Null(shell.SetupWizard.LimitationForRecipe("recette-inconnue"));
+        Assert.True(shell.SetupWizard.HasReminder);
+        Assert.NotNull(shell.SetupWizard.OpenCommand);
+    }
 }

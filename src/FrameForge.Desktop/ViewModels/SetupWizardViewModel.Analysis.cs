@@ -33,6 +33,7 @@ public sealed partial class SetupWizardViewModel
             var diagnostic = await services.Doctor.CheckAsync(cancellationToken);
             var choices = services.Choices.Load();
             report = ToolSetupAnalyzer.Analyze(services.Toolchains, diagnostic, services.Os, services.Architecture, choices.SkippedToolIds);
+            SetUnavailable(report);
             foreach (var status in report.Tools)
             {
                 var options = status.Methods
@@ -206,6 +207,7 @@ public sealed partial class SetupWizardViewModel
             var diagnostic = await services.Doctor.CheckAsync(cancellationToken);
             var choices = services.Choices.Load();
             var silent = ToolSetupAnalyzer.Analyze(services.Toolchains, diagnostic, services.Os, services.Architecture, choices.SkippedToolIds);
+            SetUnavailable(silent);
             var pending = silent.Tools.Count(tool => tool.NeedsAttention);
             ReminderText = pending == 0
                 ? string.Empty

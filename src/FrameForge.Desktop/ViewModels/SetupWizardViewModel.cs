@@ -52,6 +52,7 @@ public sealed partial class SetupWizardViewModel : ScreenViewModel
     private readonly SetupWizardServices services;
     private CancellationTokenSource? installCancellation;
     private ToolSetupReport? report;
+    private IReadOnlySet<string> unavailableToolIds = new HashSet<string>(StringComparer.Ordinal);
 
     public SetupWizardViewModel(MainWindowViewModel shell, SetupWizardServices? services = null)
         : base(shell)
@@ -131,6 +132,37 @@ public sealed partial class SetupWizardViewModel : ScreenViewModel
     public string FinishWithoutInstallingText => "Terminer sans rien installer";
 
     public ToolSetupChoices SavedChoices => services.Choices.Load();
+
+    /// <summary>Signale que l'état réel des outils a été mis à jour (analyse ou rappel).</summary>
+    public event EventHandler? AvailabilityChanged;
+
+    /// <summary>
+    /// Explication affichée quand une recette dépend d'un outil absent ou ignoré ; calculée à partir des outils
+    /// réellement requis par la recette. La recette reste visible, jamais cachée ni en erreur brute.
+    /// </summary>
+    public string? LimitationForRecipe(string recipeId)
+    {
+        var recipe = services.Recipes.FindById(recipeId);
+        if (recipe is null)
+        {
+            return null;
+        }
+
+        var missing = ToolLimitationAdvisor.RequiredToolIds(recipe)
+            .Where(id => unavailableToolIds.Contains(id))
+            .Select(id => services.Toolchains.FindTool(id)?.Name)
+            .OfType<string>()
+            .ToArray();
+        return missing.Length == 0
+            ? null
+            : $"La recette {recipe.Name} a besoin de : {string.Join(", ", missing)}. Cet outil est absent ou ignoré, la génération est donc indisponible pour l'instant. Le reste de l'application fonctionne.";
+    }
+
+    private void SetUnavailable(ToolSetupReport source)
+    {
+        unavailableToolIds = source.Tools.Where(tool => tool.NeedsAttention).Select(tool => tool.Tool.Id).ToHashSet(StringComparer.Ordinal);
+        AvailabilityChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     partial void OnErrorMessageChanged(string? value) => OnPropertyChanged(nameof(HasError));
 }

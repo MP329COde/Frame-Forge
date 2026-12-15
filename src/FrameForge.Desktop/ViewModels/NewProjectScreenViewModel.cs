@@ -108,6 +108,18 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         SelectedTemplate = availableTemplates.FirstOrDefault(template =>
             template.Framework.Id == "asp-net-core")
             ?? availableTemplates.FirstOrDefault();
+        Shell.SetupWizard.AvailabilityChanged += (_, _) => NotifySetupLimitation();
+    }
+
+    /// <summary>Explication (outil absent ou ignoré) pour la recette sélectionnée, ou nul si elle est utilisable.</summary>
+    public string? SetupLimitationText => SelectedTemplate is null ? null : Shell.SetupWizard.LimitationForRecipe(SelectedTemplate.Framework.Id);
+
+    public bool HasSetupLimitation => SetupLimitationText is not null;
+
+    private void NotifySetupLimitation()
+    {
+        OnPropertyChanged(nameof(SetupLimitationText));
+        OnPropertyChanged(nameof(HasSetupLimitation));
     }
 
     partial void OnGeneratedProjectPathChanged(string? value)
@@ -791,6 +803,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     partial void OnSelectedTemplateChanged(FrameworkCardViewModel? value)
     {
+        NotifySetupLimitation();
         ResetExtraPackages();
         SelectedArchitecture = ArchitectureOptions.FirstOrDefault();
         InitializeGit = false;
