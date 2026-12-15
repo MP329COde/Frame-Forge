@@ -128,6 +128,11 @@ public sealed class ContainerServiceLifecycle : IContainerServiceLifecycle
             }
 
             var containerName = Name(identity);
+            if (action is "up" or "down")
+            {
+                await RemoveStrandedCreationAsync(identity, cancellationToken);
+            }
+
             var container = await FindOwnedAsync(identity, cancellationToken);
             if (action == "logs")
             {
@@ -177,11 +182,21 @@ public sealed class ContainerServiceLifecycle : IContainerServiceLifecycle
                 }
             }
 
-            await RunAsync(["container", "run", "--detach", "--pull", "never", "--name", containerName,
-                "--label", $"{OwnerLabel}={OwnerPrefix}{identity}", "--label", $"{ServiceLabel}=mailpit",
-                "--user", "10001:10001", "--read-only", "--tmpfs", $"/tmp:{TmpfsOptions}",
-                "--security-opt", "no-new-privileges=true", "--cap-drop", "ALL", "--network", "bridge",
-                "--publish", "127.0.0.1:1025:1025/tcp", "--publish", "127.0.0.1:8025:8025/tcp", Image], cancellationToken);
+            try
+            {
+                await RunAsync(["container", "run", "--detach", "--pull", "never", "--name", containerName,
+                    "--label", $"{OwnerLabel}={OwnerPrefix}{identity}", "--label", $"{ServiceLabel}=mailpit",
+                    "--user", "10001:10001", "--read-only", "--tmpfs", $"/tmp:{TmpfsOptions}",
+                    "--security-opt", "no-new-privileges=true", "--cap-drop", "ALL", "--network", "bridge",
+                    "--publish", "127.0.0.1:1025:1025/tcp", "--publish", "127.0.0.1:8025:8025/tcp", Image], cancellationToken);
+            }
+            catch (InvalidOperationException)
+            {
+                // Typiquement un port déjà occupé : Docker laisse alors un conteneur « created » inutilisable.
+                await RemoveStrandedCreationAsync(identity, CancellationToken.None);
+                throw;
+            }
+
             var created = await FindOwnedAsync(identity, cancellationToken);
             if (created is null || !created.Running)
             {
@@ -193,6 +208,23 @@ public sealed class ContainerServiceLifecycle : IContainerServiceLifecycle
         catch (Exception exception) when (exception is InvalidOperationException or JsonException or KeyNotFoundException or IOException or UnauthorizedAccessException)
         {
             return new(false, exception.Message);
+        }
+    }
+
+    /// <summary>
+    /// Supprime uniquement un conteneur de ce profil resté à l'état « created » (démarrage raté, par exemple port
+    /// occupé) : filtré par nom exact, étiquette de propriétaire et état, il n'a jamais tourné ni écrit de données.
+    /// </summary>
+    private async Task RemoveStrandedCreationAsync(string identity, CancellationToken cancellationToken)
+    {
+        var list = await RunAsync(["container", "ls", "--all", "--no-trunc",
+            "--filter", $"name=^/{Name(identity)}$",
+            "--filter", $"label={OwnerLabel}={OwnerPrefix}{identity}",
+            "--filter", "status=created", "--format", "{{.ID}}"], cancellationToken);
+        var ids = list.StandardOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (ids.Length == 1 && IsId(ids[0]))
+        {
+            await RunAsync(["container", "rm", ids[0]], cancellationToken);
         }
     }
 
@@ -320,6 +352,11 @@ public sealed class ContainerServiceLifecycle : IContainerServiceLifecycle
             || (tail.Length == 8 && tail[0] == "container" && tail[1] == "ls" && tail[2] == "--all"
                 && tail[3] == "--no-trunc" && tail[4] == "--filter" && IsNameFilter(tail[5])
                 && tail[6] == "--format" && tail[7] == "{{.ID}}")
+            || (tail.Length == 12 && tail[0] == "container" && tail[1] == "ls" && tail[2] == "--all"
+                && tail[3] == "--no-trunc" && tail[4] == "--filter" && IsNameFilter(tail[5])
+                && tail[6] == "--filter" && tail[7] == $"label={OwnerLabel}={OwnerPrefix}{tail[5].Substring(18, 32)}"
+                && tail[8] == "--filter" && tail[9] == "status=created"
+                && tail[10] == "--format" && tail[11] == "{{.ID}}")
             || (tail.Length == 3 && tail[0] == "container" && tail[1] is "inspect" or "start" or "rm" && IsId(tail[2]))
             || (tail.Length == 5 && tail[0] == "container" && tail[1] == "stop" && tail[2] == "--time" && tail[3] == "10" && IsId(tail[4]))
             || (tail.Length == 5 && tail[0] == "container" && tail[1] == "logs" && tail[2] == "--tail" && tail[3] == "200" && IsId(tail[4]))

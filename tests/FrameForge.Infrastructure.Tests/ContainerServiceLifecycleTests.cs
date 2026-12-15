@@ -34,6 +34,32 @@ public sealed class ContainerServiceLifecycleTests
     }
 
     [Fact]
+    public async Task FailedRunRemovesOnlyTheStrandedCreatedContainerOfThisProfile()
+    {
+        var runner = new FakeRunner("", "", "null") { FailRun = true };
+        var lifecycle = NewLifecycle(runner);
+
+        var result = await lifecycle.ExecuteAsync("mailpit", "up", false, true, true);
+
+        Assert.False(result.Success);
+        Assert.Contains("port is already allocated", result.Message);
+        Assert.All(runner.StrandedCleanup, command => Assert.DoesNotContain("--force", command));
+    }
+
+    [Fact]
+    public async Task DownRemovesAStrandedCreatedContainerBeforeManagingTheService()
+    {
+        var runner = new FakeRunner("") { StrandedId = Id };
+
+        var result = await NewLifecycle(runner).ExecuteAsync("mailpit", "down", false, true, false);
+
+        Assert.True(result.Success, result.Message);
+        Assert.Contains(runner.StrandedCleanup, command => command.Contains("rm") && command.Contains(Id));
+        Assert.Contains(runner.StrandedCleanup, command =>
+            command.Any(argument => argument.StartsWith("label=", StringComparison.Ordinal)) && command.Contains("status=created"));
+    }
+
+    [Fact]
     public async Task UpPullsPinnedImageChecksVolumesAndBindsOnlyLoopback()
     {
         var runner = new FakeRunner("", "", "null", Id, Id, Inspection());
@@ -217,10 +243,31 @@ public sealed class ContainerServiceLifecycleTests
     {
         private readonly Queue<string> responses = new(responses);
         public List<string[]> Commands { get; } = [];
+        public List<string[]> StrandedCleanup { get; } = [];
+        public string StrandedId { get; init; } = "";
+        public bool FailRun { get; init; }
 
         public Task<DiagnosticCommandResult> RunAsync(string executable, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
         {
             Assert.Equal("docker", executable);
+            if (arguments.Contains("status=created"))
+            {
+                StrandedCleanup.Add(arguments.ToArray());
+                return Task.FromResult(new DiagnosticCommandResult(true, 0, StrandedId, "", ""));
+            }
+
+            if (StrandedCleanup.Count > 0 && arguments.Contains("rm") && arguments.Contains(StrandedId))
+            {
+                StrandedCleanup.Add(arguments.ToArray());
+                return Task.FromResult(new DiagnosticCommandResult(true, 0, "", "", ""));
+            }
+
+            if (FailRun && arguments.Contains("run"))
+            {
+                Commands.Add(arguments.ToArray());
+                return Task.FromResult(new DiagnosticCommandResult(true, 125, "", "port is already allocated", ""));
+            }
+
             Commands.Add(arguments.ToArray());
             return Task.FromResult(new DiagnosticCommandResult(true, 0, responses.Dequeue(), "", ""));
         }
