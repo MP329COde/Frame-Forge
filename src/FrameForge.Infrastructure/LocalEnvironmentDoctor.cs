@@ -101,16 +101,87 @@ public sealed class LocalEnvironmentDoctor
     ];
 
     private readonly ILocalDiagnosticCommandRunner commandRunner;
+    private readonly Func<string?>? nvmDirectoryResolver;
 
     public LocalEnvironmentDoctor()
-        : this(new LocalDiagnosticCommandRunner())
+        : this(new LocalDiagnosticCommandRunner(), DefaultNvmDirectory)
     {
     }
 
     public LocalEnvironmentDoctor(ILocalDiagnosticCommandRunner commandRunner)
+        : this(commandRunner, null)
+    {
+    }
+
+    /// <summary>
+    /// <paramref name="nvmDirectoryResolver"/> renvoie le dossier d'installation de nvm ; nvm étant une fonction
+    /// shell et non un exécutable, il est inventorié en lecture seule, sans lancer de processus.
+    /// </summary>
+    public LocalEnvironmentDoctor(ILocalDiagnosticCommandRunner commandRunner, Func<string?>? nvmDirectoryResolver)
     {
         ArgumentNullException.ThrowIfNull(commandRunner);
         this.commandRunner = commandRunner;
+        this.nvmDirectoryResolver = nvmDirectoryResolver;
+    }
+
+    private static string? DefaultNvmDirectory()
+    {
+        var configured = Environment.GetEnvironmentVariable("NVM_DIR");
+        if (!string.IsNullOrWhiteSpace(configured) && Path.IsPathFullyQualified(configured))
+        {
+            return configured;
+        }
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return string.IsNullOrWhiteSpace(home) ? null : Path.Combine(home, ".nvm");
+    }
+
+    private LocalEnvironmentCheck? CheckNvm()
+    {
+        if (nvmDirectoryResolver is null)
+        {
+            return null;
+        }
+
+        const string scope = "Gestionnaire local";
+        var directory = nvmDirectoryResolver();
+        if (directory is null || !File.Exists(Path.Combine(directory, "nvm.sh")))
+        {
+            return new LocalEnvironmentCheck(
+                "nvm",
+                scope,
+                false,
+                false,
+                "nvm n'est pas installé (aucun nvm.sh trouvé). FrameForge ne l'installe pas.");
+        }
+
+        try
+        {
+            var versionsDirectory = Path.Combine(directory, "versions", "node");
+            var versions = Directory.Exists(versionsDirectory)
+                ? Directory.EnumerateDirectories(versionsDirectory)
+                    .Select(path => Path.GetFileName(path))
+                    .Where(name => name.Length > 1 && name[0] == 'v' && VersionPattern.IsMatch(name))
+                    .Select(name => VersionPattern.Match(name).Groups[1].Value)
+                    .Distinct(StringComparer.Ordinal)
+                    .OrderByDescending(name => Version.TryParse(name, out var parsed) ? parsed : new Version(0, 0))
+                    .Take(12)
+                    .ToArray()
+                : [];
+            return new LocalEnvironmentCheck(
+                "nvm",
+                scope,
+                true,
+                false,
+                $"Détecté en lecture seule (fonction shell, aucun processus lancé) ; versions Node.js locales : {(versions.Length == 0 ? "aucune" : string.Join(", ", versions))}")
+            {
+                DetectedVersions = Array.AsReadOnly(versions)
+            };
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return new LocalEnvironmentCheck("nvm", scope, true, false, $"nvm détecté mais liste illisible : {exception.Message}");
+        }
     }
 
     public async Task<LocalEnvironmentDiagnostic> CheckAsync(CancellationToken cancellationToken = default)
@@ -227,6 +298,11 @@ public sealed class LocalEnvironmentDoctor
             "Versions Node.js locales",
             FormatFnmVersions,
             cancellationToken));
+        if (CheckNvm() is { } nvmCheck)
+        {
+            checks.Add(nvmCheck);
+        }
+
         checks.Add(await CheckManagerAsync(
             "uv",
             ["--version"],

@@ -5,6 +5,40 @@ namespace FrameForge.Infrastructure.Tests;
 public sealed class LocalEnvironmentDoctorTests
 {
     [Fact]
+    public async Task CheckAsync_InventoriesNvmReadOnlyWithoutLaunchingAProcess()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "frameforge-nvm-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "versions", "node", "v22.11.0"));
+            Directory.CreateDirectory(Path.Combine(root, "versions", "node", "v20.18.1"));
+            Directory.CreateDirectory(Path.Combine(root, "versions", "node", "not-a-version"));
+            File.WriteAllText(Path.Combine(root, "nvm.sh"), "# nvm");
+            var runner = new FakeCommandRunner();
+
+            var diagnostic = await new LocalEnvironmentDoctor(runner, () => root).CheckAsync();
+
+            var nvm = Assert.Single(diagnostic.Checks, check => check.Name == "nvm");
+            Assert.True(nvm.Available);
+            Assert.Equal(["22.11.0", "20.18.1"], nvm.DetectedVersions);
+            Assert.DoesNotContain(runner.Commands, command => command.StartsWith("nvm", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task CheckAsync_ReportsMissingNvmWithoutFailing()
+    {
+        var diagnostic = await new LocalEnvironmentDoctor(new FakeCommandRunner(), () => null).CheckAsync();
+
+        var nvm = Assert.Single(diagnostic.Checks, check => check.Name == "nvm");
+        Assert.False(nvm.Available);
+    }
+
+    [Fact]
     public async Task CheckAsync_ReportsRequiredAndOptionalPrerequisites()
     {
         var runner = new FakeCommandRunner(

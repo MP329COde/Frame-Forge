@@ -29,6 +29,7 @@ internal static partial class BrandIconData
         "Java" => "tool-java",
         "Composer" => "tool-composer",
         "fnm" => "tool-fnm",
+        "nvm" => "tool-node",
         "uv" => "tool-uv",
         "rustup" => "tool-rustup",
         "Cargo" => "tool-cargo",
