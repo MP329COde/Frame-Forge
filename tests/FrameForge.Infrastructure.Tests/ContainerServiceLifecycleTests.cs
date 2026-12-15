@@ -14,6 +14,17 @@ public sealed class ContainerServiceSmokeFactAttribute : FactAttribute
     }
 }
 
+public sealed class ContainerServiceSmokeTheoryAttribute : TheoryAttribute
+{
+    public ContainerServiceSmokeTheoryAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("FRAMEFORGE_SERVICE_SMOKE") != "1")
+        {
+            Skip = "Définir FRAMEFORGE_SERVICE_SMOKE=1 pour autoriser le test Docker et son téléchargement.";
+        }
+    }
+}
+
 public sealed class ContainerServiceLifecycleTests
 {
     private const string Id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -27,8 +38,8 @@ public sealed class ContainerServiceLifecycleTests
         Assert.True((await lifecycle.ExecuteAsync("mailpit", "up", true, false, false)).Success);
         Assert.False((await lifecycle.ExecuteAsync("mailpit", "up", false, true, false)).Success);
         Assert.False((await lifecycle.ExecuteAsync("mailpit", "down", false, false, false)).Success);
-        Assert.Throws<InvalidOperationException>(() => lifecycle.Describe("postgresql", "up"));
-        Assert.Throws<InvalidOperationException>(() => lifecycle.Describe("redis", "up"));
+        Assert.True((await lifecycle.ExecuteAsync("postgresql", "up", true, false, false)).Success);
+        Assert.False((await lifecycle.ExecuteAsync("redis", "up", false, true, false)).Success);
         Assert.Throws<ArgumentException>(() => lifecycle.Describe("minio", "up"));
         Assert.Empty(runner.Commands);
     }
@@ -159,11 +170,11 @@ public sealed class ContainerServiceLifecycleTests
     [Fact]
     public async Task ListReportsActualStatusAndLogsAreBounded()
     {
-        var runner = new FakeRunner(Id, Inspection(), Id, Inspection(), "messages");
+        var runner = new FakeRunner("", "", Id, Inspection(), Id, Inspection(), "messages");
         var lifecycle = NewLifecycle(runner);
         var list = await lifecycle.ListAsync();
         Assert.Equal("actif", list.Single(s => s.Id == "mailpit").State);
-        Assert.Contains("bloqué", list.Single(s => s.Id == "postgresql").State);
+        Assert.Equal("absent", list.Single(s => s.Id == "postgresql").State);
         var result = await lifecycle.ExecuteAsync("mailpit", "logs", false, false, false);
         Assert.Equal("messages", result.Message);
         Assert.Equal(["container", "logs", "--tail", "200", Id], runner.Commands[^1].Skip(2));

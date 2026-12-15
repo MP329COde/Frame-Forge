@@ -19,12 +19,12 @@ public sealed class ServiceCommandsTests
     }
 
     [Fact]
-    public async Task UnknownAndPostgresAreRejectedBeforeExecution()
+    public async Task UnknownServiceIsRejectedBeforeExecution()
     {
         var runner = new FakeRunner();
         var command = ServiceCommands.Create(new ContainerServiceLifecycle(runner));
-        Assert.Equal(2, await command.Parse(["up", "postgresql", "--dry-run"]).InvokeAsync());
-        Assert.Equal(2, await command.Parse(["down", "redis", "--yes"]).InvokeAsync());
+        Assert.Equal(0, await command.Parse(["up", "postgresql", "--dry-run"]).InvokeAsync());
+        Assert.Equal(0, await command.Parse(["up", "redis", "--dry-run"]).InvokeAsync());
         Assert.Equal(2, await command.Parse(["up", "minio", "--yes"]).InvokeAsync());
         Assert.Empty(runner.Commands);
     }
