@@ -5,9 +5,30 @@
   <img src="design/FrameForgeLogoLight.svg" alt="Logo FrameForge" width="240">
 </picture>
 
-FrameForge réunit une CLI, une application Avalonia, un serveur auto-hébergé et un générateur de catalogue web statique pour créer et gérer des projets localement. Aucune télémétrie ni compte distant obligatoire.
+**FrameForge crée et gère des projets de développement, en local et sans compte.** Vous décrivez ce que vous voulez construire (ou choisissez un framework dans un catalogue de 65 fiches), vous relisez un plan précis de ce qui va être écrit, puis FrameForge génère le projet. Rien n’est écrit ni téléchargé sans votre accord.
 
-Le dépôt est en cours de construction. Consultez [l'état d'avancement](docs/AVANCEMENT.md) pour connaître les fonctions présentes et leurs limites, ainsi que le [plan détaillé](docs/PLAN.md) pour les travaux restants ; les produits non encore implémentés ne sont pas annoncés comme disponibles.
+Le dépôt contient quatre produits qui partagent les mêmes règles :
+
+- une **application de bureau** (Avalonia) avec aide intégrée en français ;
+- une **CLI** `frameforge` ;
+- un **serveur auto-hébergé** facultatif pour partager des recettes ;
+- un **générateur de site statique** (catalogue, documentation).
+
+Principes : aucune télémétrie, aucun compte obligatoire, aucune commande simulée, aucune installation silencieuse. Voir la [confidentialité](docs/CONFIDENTIALITE.md).
+
+**État du projet** : en construction, sans version publiée ni signée. Six frameworks sont générables, tous au niveau « expérimental ». Les fonctions réellement disponibles et leurs limites sont dans [l’avancement](docs/AVANCEMENT.md) ; les travaux restants dans le [plan](docs/PLAN.md).
+
+## Documentation
+
+L’application embarque toute la documentation (écran **Documentation**, sans réseau). Index complet : [docs/README.md](docs/README.md).
+
+- [Prise en main en 5 minutes](docs/DEMARRAGE.md)
+- [Glossaire](docs/GLOSSAIRE.md) : recette, module, plan, modèle, instance, service local, diagnostic…
+- [Guide de chaque écran](docs/ECRANS.md)
+- [Guide de la ligne de commande](docs/CLI.md)
+- [Questions fréquentes](docs/FAQ.md) et [dépannage](docs/DEPANNAGE.md)
+- [Confidentialité](docs/CONFIDENTIALITE.md)
+- [Contribuer : premier lancement en 10 minutes](docs/DEVELOPMENT.md)
 
 ## Prérequis
 
@@ -57,7 +78,9 @@ dotnet test FrameForge.sln --no-build
 dotnet format FrameForge.sln --verify-no-changes
 ```
 
-## Fonctions actuellement disponibles
+## Fonctions actuellement disponibles (référence détaillée)
+
+Cette section est une référence exhaustive, pensée pour les contributeurs. Pour un parcours guidé, commencez par la [prise en main](docs/DEMARRAGE.md) et le [guide des écrans](docs/ECRANS.md).
 
 La CLI permet de consulter le catalogue local et d'analyser une description avec des règles locales déterministes :
 
@@ -87,7 +110,7 @@ L’écran « Dépendances » et `deps check` inventorient localement NuGet, npm
 
 `tools list|add|update|use` réutilise les gestionnaires fnm, uv et rustup déjà installés : versions exactes, téléchargements consentis et confirmations. L’épinglage `use` ne modifie que le fichier reconnu d’un projet choisi, pas le PATH/profil/version globale. [Guide des outils](docs/TOOLS.md).
 
-L’écran « Services » et `services list|up|down|logs` pilotent réellement Mailpit via Docker local : profil distinct, plan/consentements, ports loopback, conteneur non-root et messages éphémères. Journaux privés explicites, URL copiable et annulation sont disponibles ; PostgreSQL et Redis restent bloqués par leurs prérequis d’authentification et de confidentialité. [Limites et validation des services](docs/SERVICES.md).
+L’écran « Services » et `services list|up|down|logs` pilotent réellement Mailpit via Docker local : profil distinct, plan/consentements, ports loopback, conteneur non-root et messages éphémères. Journaux privés explicites, URL copiable et annulation sont disponibles ; PostgreSQL et Redis se démarrent, authentifiés, depuis la CLI (`frameforge services up postgresql|redis`), pas encore depuis l’écran. [Limites et validation des services](docs/SERVICES.md).
 
 Les Paramètres et `instance login|status|sync|logout` se connectent à un serveur auto-hébergé dont les lectures exigent une clé. Clé masquée/stdin et trousseau natif, HTTPS sauf loopback et cache incrémental borné ; les données synchronisées restent inertes, sans import ou exécution automatique. [Contrat et limites du client](docs/INSTANCE.md).
 

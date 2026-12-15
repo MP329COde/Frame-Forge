@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              x:Class="FrameForge.Desktop.Views.SettingsView"
              x:CompileBindings="False">
@@ -125,7 +126,10 @@
 
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
+          <controls:HelpHint Topic="instance"/>
+        </StackPanel>
         <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
                    TextWrapping="Wrap" Classes="caption muted"/>
         <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"

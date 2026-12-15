@@ -93,6 +93,91 @@ public static partial class OfflineDocumentation
         return new DocumentationDocument(path, title, content, sections.AsReadOnly());
     }
 
+    /// <summary>Ancre de titre au format GitHub : minuscules, espaces en tirets, ponctuation retirée.</summary>
+    public static string Slug(string heading)
+    {
+        ArgumentNullException.ThrowIfNull(heading);
+        var builder = new StringBuilder();
+        foreach (var character in heading.Trim().ToLowerInvariant())
+        {
+            if (char.IsLetterOrDigit(character) || character is '-' or '_')
+            {
+                builder.Append(character);
+            }
+            else if (character == ' ')
+            {
+                builder.Append('-');
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// Résout un lien Markdown interne (<c>AUTRE.md#ancre</c>, <c>#ancre</c>) relatif au document courant.
+    /// Retourne <see langword="null"/> pour un lien externe ou vers un fichier non embarqué.
+    /// </summary>
+    public static (DocumentationDocument Document, DocumentationSection? Section)? ResolveLink(
+        IReadOnlyList<DocumentationDocument> documents,
+        DocumentationDocument current,
+        string target)
+    {
+        ArgumentNullException.ThrowIfNull(documents);
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(target);
+        if (target.Contains("://", StringComparison.Ordinal) || target.StartsWith("mailto:", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var hash = target.IndexOf('#', StringComparison.Ordinal);
+        var file = hash >= 0 ? target[..hash] : target;
+        var anchor = hash >= 0 ? Uri.UnescapeDataString(target[(hash + 1)..]) : string.Empty;
+        var document = current;
+        if (file.Length > 0)
+        {
+            var directory = current.Path.Contains('/', StringComparison.Ordinal)
+                ? current.Path[..current.Path.LastIndexOf('/')]
+                : string.Empty;
+            var parts = new List<string>(directory.Length == 0 ? [] : directory.Split('/'));
+            foreach (var part in Uri.UnescapeDataString(file).Split('/'))
+            {
+                if (part == "..")
+                {
+                    if (parts.Count == 0)
+                    {
+                        return null;
+                    }
+
+                    parts.RemoveAt(parts.Count - 1);
+                }
+                else if (part is not ("." or ""))
+                {
+                    parts.Add(part);
+                }
+            }
+
+            var resolved = string.Join('/', parts);
+            var found = documents.FirstOrDefault(candidate =>
+                string.Equals(candidate.Path, resolved, StringComparison.Ordinal));
+            if (found is null)
+            {
+                return null;
+            }
+
+            document = found;
+        }
+
+        if (anchor.Length == 0)
+        {
+            return (document, null);
+        }
+
+        var section = document.Sections.FirstOrDefault(candidate =>
+            string.Equals(Slug(candidate.Title), anchor.ToLowerInvariant(), StringComparison.Ordinal));
+        return section is null ? null : (document, section);
+    }
+
     public static bool Contains(string text, string query) =>
         CultureInfo.GetCultureInfo("fr-FR").CompareInfo.IndexOf(
             text, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              x:Class="FrameForge.Desktop.Views.FrameworkDraftView"
              x:CompileBindings="False">
@@ -28,7 +29,10 @@
 
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Identité du framework" Classes="section-title"/>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Identité du framework" Classes="section-title"/>
+          <controls:HelpHint Topic="recipe"/>
+        </StackPanel>
         <TextBlock Text="Générateur de base"/>
         <ComboBox ItemsSource="{Binding BaseGenerators}"
                   SelectedItem="{Binding SelectedBaseGeneratorLabel, Mode=TwoWay}"
