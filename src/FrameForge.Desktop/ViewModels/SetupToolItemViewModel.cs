@@ -123,6 +123,10 @@ public sealed partial class SetupToolItemViewModel : ObservableObject
 
     public string? ProfileToolId { get; set; }
 
+    public bool HasResult => ResultText.Length > 0;
+
+    partial void OnResultTextChanged(string value) => OnPropertyChanged(nameof(HasResult));
+
     public bool HasProfileOffer => ProfilePreview.Length > 0;
 
     partial void OnProfilePreviewChanged(string value) => OnPropertyChanged(nameof(HasProfileOffer));

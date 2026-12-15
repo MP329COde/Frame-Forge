@@ -497,7 +497,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         border => border.Classes.Contains("sidebar"));
                     var buttons = sidebar.GetVisualDescendants().OfType<Button>()
                         .Where(button => button.IsEffectivelyVisible && button.Classes.Contains("nav")).ToArray();
-                    Assert.Equal(16, buttons.Length);
+                    Assert.Equal(17, buttons.Length);
                     var visited = new HashSet<Button>();
                     Assert.True(buttons[0].Focus(NavigationMethod.Tab));
                     for (var index = 0; index < 200 && visited.Count < buttons.Length; index++)

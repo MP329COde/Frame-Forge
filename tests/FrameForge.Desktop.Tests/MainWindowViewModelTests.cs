@@ -413,7 +413,7 @@ public sealed class MainWindowViewModelTests
 
         await viewModel.HomeScreen.RefreshLocalDiagnosticCommand.ExecuteAsync(null);
 
-        Assert.Equal(25, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
+        Assert.Equal(26, viewModel.HomeScreen.LocalDiagnosticChecks.Count);
         Assert.All(
             viewModel.HomeScreen.LocalDiagnosticChecks.Where(check => !check.Details.Contains("introuvable", StringComparison.Ordinal)),
             check => Assert.True(check.Available));
@@ -464,7 +464,7 @@ public sealed class MainWindowViewModelTests
         Assert.Contains("22.1.0, 20.1.0", viewModel.ToolsScreen.Checks.Single(check => check.Name == "fnm").Details);
         Assert.Contains("introuvable", viewModel.ToolsScreen.Checks.Single(check => check.Name == "uv").Details);
         Assert.DoesNotContain(viewModel.ToolsScreen.Checks, check => check.Name == "Modèle Avalonia");
-        Assert.Equal(27, runner.Commands.Count);
+        Assert.Equal(28, runner.Commands.Count);
         Assert.DoesNotContain(runner.Commands, command => command.Contains("install", StringComparison.Ordinal));
         viewModel.NavigateBackCommand.Execute(null);
         Assert.False(viewModel.ToolsScreen.IsActive);
