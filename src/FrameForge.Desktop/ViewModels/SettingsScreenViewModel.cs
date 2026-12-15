@@ -41,9 +41,10 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string instanceStatus = "Aucun test de connexion effectué.";
 
-    public SettingsScreenViewModel(MainWindowViewModel shell, ISessionStartup? sessionStartup = null, InstanceClient? instanceClient = null)
+    public SettingsScreenViewModel(MainWindowViewModel shell, ISessionStartup? sessionStartup = null, InstanceClient? instanceClient = null, AiService? aiService = null)
         : base(shell)
     {
+        Ai = new AiSettingsViewModel(aiService);
         this.sessionStartup = sessionStartup;
         this.instanceClient = new(() => instanceClient ?? InstanceClient.CreateDefault());
         Shell.ProjectsScreen.PropertyChanged += (_, args) =>
@@ -60,6 +61,8 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
         RefreshSessionStartup();
         Shortcuts = Array.AsReadOnly(CreateShortcuts(shell).ToArray());
     }
+
+    public AiSettingsViewModel Ai { get; }
 
     public override bool IsActive => Shell.IsSettingsPage;
 

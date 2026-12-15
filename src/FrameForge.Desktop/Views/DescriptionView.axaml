@@ -41,6 +41,32 @@
           </Grid>
         </StackPanel>
       </Border>
+      <Border Classes="card" IsVisible="{Binding CanRefineWithAi}">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Affiner avec l’IA" Classes="section-title"/>
+          <TextBlock Text="Optionnel. Seul le texte de la description est envoyé ; les réponses sont validées contre le catalogue local et rien n’est exécuté."
+                     TextWrapping="Wrap" Classes="caption muted"/>
+          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RefineWithAiCommand}"
+                  IsEnabled="{Binding !IsAiBusy}">Affiner avec l’IA</Button>
+          <StackPanel IsVisible="{Binding IsAiConfirmationPending}" Spacing="{StaticResource Gap8}">
+            <TextBox Text="{Binding AiPreview, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                     TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}" AutomationProperties.Name="Texte exact qui sera envoyé"/>
+            <WrapPanel>
+              <Button Classes="primary" Command="{Binding RefineWithAiCommand}">Confirmer l’envoi</Button>
+              <Button Classes="secondary" Command="{Binding CancelAiConfirmationCommand}">Annuler</Button>
+            </WrapPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding AiMessage}" IsVisible="{Binding HasAiMessage}" TextWrapping="Wrap"
+                     Classes="caption muted" AutomationProperties.LiveSetting="Polite"/>
+          <ItemsControl ItemsSource="{Binding AiSuggestionLines}" IsVisible="{Binding HasAiSuggestions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
       <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
         <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="Proposition locale" Classes="section-title"/>

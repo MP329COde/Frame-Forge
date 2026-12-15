@@ -25,6 +25,18 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string? machinePrerequisiteError;
 
+    [ObservableProperty]
+    private string aiMessage = string.Empty;
+
+    [ObservableProperty]
+    private string aiPreview = string.Empty;
+
+    [ObservableProperty]
+    private bool isAiConfirmationPending;
+
+    [ObservableProperty]
+    private bool isAiBusy;
+
     public DescriptionScreenViewModel(MainWindowViewModel shell, FrameworkCatalog? catalog)
         : base(shell)
     {
@@ -67,6 +79,88 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
     public bool HasMachinePrerequisiteError => !string.IsNullOrWhiteSpace(MachinePrerequisiteError);
 
     public bool CanAnalyze => catalog is not null && !string.IsNullOrWhiteSpace(ProjectDescription);
+
+    public ObservableCollection<string> AiSuggestionLines { get; } = new();
+
+    public bool HasAiSuggestions => AiSuggestionLines.Count > 0;
+
+    public bool HasAiMessage => !string.IsNullOrWhiteSpace(AiMessage);
+
+    /// <summary>The AI button is only offered once a provider has been configured.</summary>
+    public bool CanRefineWithAi => Shell.SettingsScreen?.Ai.IsConfigured == true && !string.IsNullOrWhiteSpace(ProjectDescription);
+
+    public void NotifyAiAvailabilityChanged() => OnPropertyChanged(nameof(CanRefineWithAi));
+
+    partial void OnAiMessageChanged(string value) => OnPropertyChanged(nameof(HasAiMessage));
+
+    [RelayCommand]
+    private async Task RefineWithAiAsync(CancellationToken cancellationToken)
+    {
+        var ai = Shell.SettingsScreen.Ai;
+        AiSuggestionLines.Clear();
+        OnPropertyChanged(nameof(HasAiSuggestions));
+        if (!ai.IsConfigured || catalog is null)
+        {
+            AiMessage = "Aucune IA n'est configurée (Paramètres, Intelligence artificielle).";
+            return;
+        }
+
+        try
+        {
+            var modules = ModuleCatalog.LoadEmbedded();
+            var state = await ai.Service.StatusAsync(cancellationToken, includeKey: false);
+            if (state is { Remote: true } && !IsAiConfirmationPending)
+            {
+                if (!state.Consented)
+                {
+                    AiMessage = "Le consentement d'envoi à ce service distant est absent : reconfigurez le fournisseur dans les paramètres.";
+                    return;
+                }
+
+                AiPreview = AiService.Preview(ProjectDescription, catalog, modules).ToPreview();
+                IsAiConfirmationPending = true;
+                AiMessage = $"Voici exactement ce qui sera envoyé à {state.ProviderName}. Confirmez pour l'envoyer.";
+                return;
+            }
+
+            IsAiConfirmationPending = false;
+            IsAiBusy = true;
+            AiMessage = "Demande en cours…";
+            var suggestion = await ai.Service.RefineAsync(ProjectDescription, catalog, modules, cancellationToken);
+            foreach (var item in suggestion.Frameworks)
+            {
+                AiSuggestionLines.Add($"Framework : {item.Name} — {item.Reason}");
+            }
+
+            foreach (var item in suggestion.Modules)
+            {
+                AiSuggestionLines.Add($"Module : {item.Name} — {item.Reason}");
+            }
+
+            AiMessage = string.Join(" ", suggestion.Warnings.Append(suggestion.Notes ?? string.Empty)).Trim();
+            if (AiMessage.Length == 0)
+            {
+                AiMessage = "Suggestions validées contre le catalogue local ; rien n'a été exécuté.";
+            }
+        }
+        catch (Exception exception) when (exception is AiResponseException or ArgumentException or InvalidOperationException
+            or InvalidDataException or IOException)
+        {
+            AiMessage = exception.Message;
+        }
+        finally
+        {
+            IsAiBusy = false;
+            OnPropertyChanged(nameof(HasAiSuggestions));
+        }
+    }
+
+    [RelayCommand]
+    private void CancelAiConfirmation()
+    {
+        IsAiConfirmationPending = false;
+        AiMessage = "Envoi annulé : rien n'a été transmis.";
+    }
 
     [RelayCommand]
     private void UseExample(string? example)
@@ -283,6 +377,8 @@ public sealed partial class DescriptionScreenViewModel : ScreenViewModel
 
     partial void OnProjectDescriptionChanged(string value)
     {
+        IsAiConfirmationPending = false;
+        OnPropertyChanged(nameof(CanRefineWithAi));
         OnPropertyChanged(nameof(CanAnalyze));
         AnalyzeDescriptionCommand.NotifyCanExecuteChanged();
         LatestAnalysis = null;

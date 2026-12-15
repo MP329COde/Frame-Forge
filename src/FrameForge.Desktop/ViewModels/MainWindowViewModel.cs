@@ -244,7 +244,8 @@ public partial class MainWindowViewModel : ObservableObject
         IActivityStore? activityStore = null,
         ISessionStartup? sessionStartup = null,
         LocalProjectTerminalLauncher? projectTerminalLauncher = null,
-        IContainerServiceLifecycle? containerServiceLifecycle = null)
+        IContainerServiceLifecycle? containerServiceLifecycle = null,
+        AiService? aiService = null)
     {
         this.catalog = catalog;
         this.preferencesStore = preferencesStore;
@@ -320,7 +321,8 @@ public partial class MainWindowViewModel : ObservableObject
         TerminalScreen = new TerminalScreenViewModel(this, new FrameForgeReadOnlyTerminal(
             catalog, localEnvironmentDoctor ?? new LocalEnvironmentDoctor()));
         ActivityScreen = new ActivityScreenViewModel(this, activityStore);
-        SettingsScreen = new SettingsScreenViewModel(this, sessionStartup);
+        SettingsScreen = new SettingsScreenViewModel(this, sessionStartup, aiService: aiService);
+        SettingsScreen.Ai.PropertyChanged += (_, _) => DescriptionScreen.NotifyAiAvailabilityChanged();
         if (preferences is not null)
         {
             isApplyingPreferences = true;

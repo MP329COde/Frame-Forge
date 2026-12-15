@@ -374,3 +374,11 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **DOC-07** `CHANGELOG.md` mis à jour avec les fonctionnalités intégrées et limites de publication.
 - [x] **DOC-08** Formulaires français de bug/demande fonctionnelle et modèle de Pull Request.
 - [x] **DOC-09** Inventaire traçable des graphes NuGet, polices, SVG et ressources dans `DEPENDENCIES.md` ; dépendances des projets générés et outils distingués. Outillage Debug sans licence déclarée retiré. Notices transitives/provenance graphique et variantes de distribution restent des exceptions explicites à lever avant toute redistribution.
+- [x] **AI-01** Catalogue fermé de fournisseurs d'IA (local, clé d'API) avec politique d'éditeur, source officielle et date de vérification ; voies d'abonnement refusées et expliquées (ADR 0003).
+- [x] **AI-02** Adaptateurs HTTP (compatible OpenAI et Anthropic Messages), hôte épinglé, sans redirection, réponse bornée ; vérifiés sur un vrai serveur loopback et sur Ollama local.
+- [x] **AI-03** Clé dans le trousseau natif, consentement par fournisseur distant, aperçu exact avant envoi, journal local sans clé.
+- [x] **AI-04** Suggestions validées contre le catalogue local (hors schéma rejeté, identifiants inventés écartés).
+- [x] **AI-05** CLI `ai providers|status|connect|test|disconnect|log` et `describe --ai`.
+- [x] **AI-06** Paramètres « Intelligence artificielle » et bouton « Affiner avec l'IA » dans Décrire (visible seulement si configurée).
+- [ ] **AI-07** Fournisseurs distants (OpenAI, Anthropic, Gemini) non éprouvés avec une vraie clé : seuls les adaptateurs simulés sont testés.
+- [ ] **AI-08** Voie « abonnement » : volontairement non implémentée tant qu'aucun éditeur ne l'autorise explicitement aux applications tierces.

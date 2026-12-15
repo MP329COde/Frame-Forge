@@ -226,6 +226,16 @@ internal static class Program
         modulesListCommand.Options.Add(modulesListJsonOption);
         modulesShowCommand.Arguments.Add(moduleIdArgument);
         modulesShowCommand.Options.Add(modulesShowJsonOption);
+        var describeAiOption = new Option<string?>("--ai")
+        {
+            Description = "Affiner avec le fournisseur d'IA configuré (voir « ai providers »). Désactivé par défaut."
+        };
+        var describeConfirmSendOption = new Option<bool>("--confirm-send")
+        {
+            Description = "Confirmer l'envoi de la description à un service distant après avoir vu le texte exact."
+        };
+        describeCommand.Options.Add(describeAiOption);
+        describeCommand.Options.Add(describeConfirmSendOption);
         describeCommand.Arguments.Add(descriptionArgument);
         describeCommand.Options.Add(describeJsonOption);
         newCommand.Arguments.Add(projectNameArgument);
@@ -385,7 +395,7 @@ internal static class Program
             return 0;
         });
 
-        describeCommand.SetAction(parseResult =>
+        describeCommand.SetAction(async (parseResult, cancellationToken) =>
         {
             var description = parseResult.GetValue(descriptionArgument);
             if (string.IsNullOrWhiteSpace(description))
@@ -419,10 +429,26 @@ internal static class Program
                 }
             }
 
+            AiSuggestion? aiSuggestion = null;
+            var aiProvider = parseResult.GetValue(describeAiOption);
+            if (!string.IsNullOrWhiteSpace(aiProvider))
+            {
+                var (aiExit, suggestion) = await AiCommands.RefineAsync(
+                    AiService.CreateDefault(), aiProvider, description, catalog,
+                    parseResult.GetValue(describeConfirmSendOption), cancellationToken);
+                if (aiExit != 0)
+                {
+                    return aiExit;
+                }
+
+                aiSuggestion = suggestion;
+            }
+
             if (parseResult.GetValue(describeJsonOption))
             {
                 Console.WriteLine(JsonSerializer.Serialize(new
                 {
+                    Ai = aiSuggestion,
                     Recommendations = recommendations.Select(recommendation => new
                     {
                         recommendation.Framework,
@@ -492,6 +518,11 @@ internal static class Program
 
             AnsiConsole.MarkupLine($"Docker : {Markup.Escape(FormatDockerIntent(analysis.DockerIntent))}");
             AnsiConsole.MarkupLine("Analyse locale par mots-clés ; les recommandations ne génèrent aucun projet.");
+            if (aiSuggestion is not null)
+            {
+                AiCommands.PrintSuggestion(aiSuggestion);
+            }
+
             return 0;
         });
 
@@ -601,6 +632,7 @@ internal static class Program
         configCommand.Subcommands.Add(configSetCommand);
         rootCommand.Subcommands.Add(catalogCommand);
         rootCommand.Subcommands.Add(describeCommand);
+        rootCommand.Subcommands.Add(AiCommands.Create());
         rootCommand.Subcommands.Add(newCommand);
         rootCommand.Subcommands.Add(doctorCommand);
         rootCommand.Subcommands.Add(templateCommand);
@@ -614,7 +646,7 @@ internal static class Program
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]services[/], [bold]instance[/] et [bold]completion[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]services[/], [bold]instance[/], [bold]ai[/] et [bold]completion[/]."));
 
         // Les paquets npm à portée (@scope/nom) ne doivent pas être lus comme des fichiers de réponse.
         return rootCommand.Parse(args, new ParserConfiguration { ResponseFileTokenReplacer = null }).InvokeAsync();
@@ -1172,7 +1204,7 @@ internal static class Program
           local subcommand="${COMP_WORDS[2]-}"
           local suggestions=""
           if (( COMP_CWORD == 1 )); then
-            suggestions="catalog describe new doctor template project config deps tools services instance completion"
+            suggestions="catalog describe new doctor template project config deps tools services instance ai completion"
           else case "$command" in
             catalog)
               if (( COMP_CWORD <= 2 )); then suggestions="list search show modules"
@@ -1233,7 +1265,7 @@ internal static class Program
         _frameforge() {
           local -a suggestions
           if (( CURRENT == 2 )); then
-            suggestions=(catalog describe new doctor template project config deps tools services instance completion)
+            suggestions=(catalog describe new doctor template project config deps tools services instance ai completion)
           else
             case $words[2] in
               catalog)

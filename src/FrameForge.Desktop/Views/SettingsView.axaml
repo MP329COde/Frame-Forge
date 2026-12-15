@@ -124,6 +124,50 @@
       </StackPanel>
     </Border>
 
+    <Border Classes="card" DataContext="{Binding Ai}">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Intelligence artificielle" Classes="section-title"/>
+        <TextBlock Text="Désactivée par défaut : aucun appel réseau tant que vous n’avez pas configuré un fournisseur et, pour un service distant, donné votre consentement. L’IA ne propose que des éléments du catalogue local et n’exécute rien."
+                   TextWrapping="Wrap" Classes="caption muted"/>
+        <ComboBox ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
+                  AutomationProperties.Name="Fournisseur d’IA">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:AiProviderItemViewModel">
+              <TextBlock Text="{Binding Name}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Text="{Binding SelectedPolicy}" TextWrapping="Wrap" Classes="caption muted"/>
+        <TextBox Text="{Binding Endpoint, Mode=TwoWay}" PlaceholderText="Point de terminaison"
+                 AutomationProperties.Name="Point de terminaison de l’IA"/>
+        <TextBox Text="{Binding Model, Mode=TwoWay}" PlaceholderText="Nom exact du modèle"
+                 AutomationProperties.Name="Modèle d’IA"/>
+        <TextBox Text="{Binding ApiKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’API (conservée dans le trousseau)"
+                 IsVisible="{Binding NeedsKey}" AutomationProperties.Name="Clé d’API"/>
+        <CheckBox IsChecked="{Binding Consent, Mode=TwoWay}" IsVisible="{Binding IsRemoteSelection}">
+          J’autorise l’envoi du texte de mes descriptions à ce service distant, après aperçu à chaque envoi.
+        </CheckBox>
+        <WrapPanel>
+          <Button Classes="secondary" Command="{Binding ConnectCommand}">Enregistrer</Button>
+          <Button Classes="secondary" Command="{Binding TestCommand}">Tester la connexion</Button>
+          <Button Classes="secondary" Command="{Binding DisconnectCommand}">Déconnecter et effacer la clé</Button>
+        </WrapPanel>
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="caption muted"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Text="Voies d’abonnement non prises en charge" FontWeight="SemiBold"/>
+        <ItemsControl ItemsSource="{Binding UnsupportedRoutes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AiUnsupportedRouteViewModel">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="{Binding Name}" Classes="caption"/>
+                <TextBlock Text="{Binding Line}" TextWrapping="Wrap" Classes="caption muted"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap8}">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
