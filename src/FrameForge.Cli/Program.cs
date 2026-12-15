@@ -1,4 +1,4 @@
-﻿using System.CommandLine;
+using System.CommandLine;
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json;

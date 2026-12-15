@@ -1,6 +1,24 @@
 # Outils et versions locales
 
-`frameforge tools` inventorie l'environnement réellement détecté et prend en charge les gestionnaires déjà présents : `fnm` pour Node.js, `uv` pour Python et `rustup` pour Rust. La CLI n'installe jamais ces gestionnaires, ne configure ni PATH ni profil utilisateur et ne change jamais de version par défaut. Les autres outils sont seulement inventoriés ; leur installation ou leur mise à jour n'est pas prise en charge.
+`frameforge tools` inventorie l'environnement réellement détecté et prend en charge les gestionnaires déjà présents : `fnm` pour Node.js, `uv` pour Python et `rustup` pour Rust. Les commandes `tools add|update|use` ne s'appliquent qu'à ces gestionnaires déjà installés, ne configurent ni PATH ni profil utilisateur et ne changent jamais de version par défaut.
+
+> Évolution : depuis l'[ADR 0004](adr/0004-installation-assistee-des-outils.md), FrameForge peut aussi **proposer et exécuter l'installation des outils eux-mêmes et de leurs gestionnaires** (nvm, fnm, uv, rustup…) via l'assistant « Préparer mon poste » et `frameforge setup`, avec consentement explicite à chaque étape, sources officielles uniquement et intégrité vérifiée. L'ancienne règle « FrameForge n'installe jamais de gestionnaire de versions » est donc levée ; elle est remplacée par les garde-fous ci-dessous. Tout reste facultatif.
+
+## Préparer mon poste : méthodes d'installation
+
+La matrice `catalog/toolchains/toolchains.json` (schéma `catalog/schema/toolchains.schema.json`, vérifiée le 2026-12-15) classe, pour chaque outil et système, des méthodes :
+
+| Étiquette | Signification | Exemples |
+| --- | --- | --- |
+| Recommandé | Paquet officiel ou gestionnaire du système | `brew install node`, `winget install OpenJS.NodeJS.LTS`, `corepack enable yarn` |
+| Plus flexible | Gestionnaire de versions ou script officiel épinglé | nvm, fnm, uv, rustup-init, `dotnet-install` |
+| Manuel | Non exécuté par FrameForge : droits administrateur, interface graphique ou script non vérifiable | `sudo apt-get install …`, Docker Desktop, installeur Homebrew |
+
+Outils couverts : SDK .NET 10, Node.js et npm, Yarn, pnpm, Bun, Deno, Python, uv, pip, Rust, Go, Java, PHP, Composer, Git, Docker, Podman, Homebrew, winget, nvm, fnm, Volta, Corepack. Un outil sans méthode pour le système courant est signalé « Installation manuelle requise » avec le lien officiel.
+
+Garde-fous : plan complet avant action ; confirmation par méthode et consentement réseau distincts ; `--dry-run` ; sortie bornée, annulation et délai maximal ; journal local ; exécutables de liste blanche (`brew`, `winget`, `corepack`, `bash`, `powershell`) avec arguments séparés ; téléchargements HTTPS depuis des hôtes officiels, version et empreinte SHA-256 épinglées ; jamais de `sudo` ; profil shell modifié seulement après accord, diff exact et sauvegarde. Les scripts d'installation officiels ne sont pas modifiés ; nvm est installé avec `PROFILE=/dev/null` pour qu'il ne touche pas au profil.
+
+Si vous refusez un outil, l'application reste utilisable : les recettes qui en dépendent sont désactivées avec une explication, le reste fonctionne. Voir le [guide utilisateur](PREPARER-MON-POSTE.md) et [`frameforge setup`](CLI.md).
 
 ## Inventaire
 

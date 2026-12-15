@@ -382,3 +382,17 @@ La maquette présente 65 fiches ; `catalog/frameworks.json` en contient actuelle
 - [x] **AI-06** Paramètres « Intelligence artificielle » et bouton « Affiner avec l'IA » dans Décrire (visible seulement si configurée).
 - [ ] **AI-07** Fournisseurs distants (OpenAI, Anthropic, Gemini) non éprouvés avec une vraie clé : seuls les adaptateurs simulés sont testés.
 - [ ] **AI-08** Voie « abonnement » : volontairement non implémentée tant qu'aucun éditeur ne l'autorise explicitement aux applications tierces.
+
+## Installation assistée des outils (SETUP)
+
+Décision : [ADR 0004](adr/0004-installation-assistee-des-outils.md). Tout est facultatif et refusable.
+
+- [x] **SETUP-01** Matrice déclarative `catalog/toolchains/toolchains.json` et schéma : 23 outils, 3 systèmes, méthodes classées (paquet officiel, gestionnaire de versions, installeur officiel, manuel), validation stricte (HTTPS, hôtes officiels, empreintes SHA-256, aucune interpolation).
+- [x] **SETUP-02** Moteur d'installation : plan, confirmation, consentement réseau distinct, `--dry-run`, sortie bornée, annulation, délai, journal local, liste blanche de vecteurs, vérification après installation.
+- [x] **SETUP-03** Édition de profil shell avec diff exact, sauvegarde sans écrasement et refus des liens symboliques.
+- [x] **SETUP-04** CLI `frameforge setup` (analyse, `plan`, `install`, `skip`, `unskip`, `reset`).
+- [x] **SETUP-05** Assistant bureau « Préparer mon poste » en quatre étapes, lancé au premier démarrage sans retarder la fenêtre principale, rejouable depuis le menu, l'Accueil et le Diagnostic.
+- [x] **SETUP-06** Refus mémorisés par outil, conséquences calculées depuis les recettes réelles, recettes concernées visibles mais désactivées avec lien vers l'assistant.
+- [ ] **SETUP-07** Essais réels des méthodes Homebrew, winget, Corepack, fnm, uv, rustup et dotnet-install : seul nvm (script épinglé) a été exécuté, dans un dossier temporaire ; winget n'a pas pu être essayé sur macOS.
+- [ ] **SETUP-08** Renouvellement automatisé des versions et empreintes épinglées (aujourd'hui revérification manuelle documentée) ; méthodes `apt`/`dnf`/Docker uniquement documentées.
+- [ ] **SETUP-09** Page de fin d'installateur (pkg/MSI/deb) qui propose l'assistant : non faite, l'application le propose au premier démarrage.

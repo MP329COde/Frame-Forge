@@ -51,6 +51,15 @@ FRAMEFORGE_VERSION=0.1.0 bash tools/distribution/create-macos-dmg.sh artifacts/d
 
 La version suit `FRAMEFORGE_VERSION` (forme `X.Y.Z`). Chaque installateur est accompagné d'un fichier `.sha256`. Seules les cibles osx-arm64, linux-x64 et win-x64 sont construites en CI ; les autres architectures utilisent les mêmes scripts mais n'ont pas été exécutées. Les installateurs n'installent ni .NET, ni Node.js, ni Docker : `frameforge doctor` indique les outils manquants.
 
+### Outils manquants : ce qui est automatisé et ce qui ne l'est pas
+
+Les installateurs système (DMG, deb, Inno Setup) **n'installent aucun outil à l'insu de l'utilisateur** : ils ne copient que FrameForge. Aucune page d'installateur ne lance l'assistant (non fait).
+
+- **Automatisé par l'application.** Au premier démarrage, FrameForge ouvre l'assistant « Préparer mon poste » (après l'affichage de la fenêtre principale) s'il n'a jamais été terminé ni ignoré. Il analyse réellement le poste et ne propose que des méthodes officielles, chacune exécutée après confirmation et consentement réseau. Le même assistant est rejouable depuis le menu, l'Accueil et le Diagnostic ; `frameforge setup` fait de même en CLI. Voir [Préparer mon poste](PREPARER-MON-POSTE.md).
+- **Non automatisé.** Les méthodes exigeant les droits administrateur (`apt`, `dnf`, Docker Desktop…) et les scripts sans empreinte épinglable restent manuelles : la commande officielle est affichée et copiable. Aucun `sudo` n'est lancé.
+- **Désinstallation.** Désinstaller FrameForge ne désinstalle aucun outil installé par l'assistant ; le plan de chaque méthode indique comment le retirer.
+- **Limite.** Les installateurs ne sont pas signés ; l'assistant n'a pas été exécuté depuis un installateur sur les trois systèmes.
+
 ## Préparation manuelle
 
 Le workflow **Préparation manuelle de distribution** ne se déclenche que par

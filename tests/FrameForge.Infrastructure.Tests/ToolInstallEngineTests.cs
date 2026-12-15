@@ -140,9 +140,13 @@ public sealed class ToolInstallEngineTests
         var content = Encoding.UTF8.GetBytes("echo ok");
         var step = new ToolchainStep
         {
-            Kind = ToolchainStepKind.DownloadScript, Description = "d", Url = "https://raw.githubusercontent.com/x/y",
-            Sha256 = Convert.ToHexStringLower(SHA256.HashData(content)), Interpreter = "bash",
-            Environment = new Dictionary<string, string> { ["PROFILE"] = "/dev/null" }, NetworkHosts = ["raw.githubusercontent.com"]
+            Kind = ToolchainStepKind.DownloadScript,
+            Description = "d",
+            Url = "https://raw.githubusercontent.com/x/y",
+            Sha256 = Convert.ToHexStringLower(SHA256.HashData(content)),
+            Interpreter = "bash",
+            Environment = new Dictionary<string, string> { ["PROFILE"] = "/dev/null" },
+            NetworkHosts = ["raw.githubusercontent.com"]
         };
         var vector = InstallVectorPolicy.ToVector(step, Path.Combine(Path.GetTempPath(), "frameforge-test-script.sh"));
 

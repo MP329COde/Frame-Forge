@@ -115,6 +115,7 @@ public sealed class LocalEnvironmentDoctorTests
                 "corepack --version",
                 "bun --version",
                 "deno --version",
+                "volta --version",
                 "brew --version",
                 "winget --version",
                 "pip --version",
