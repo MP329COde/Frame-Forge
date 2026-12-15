@@ -19,6 +19,9 @@
     <EmbeddedResource Include="../../catalog/modules/*.json">
       <LogicalName>FrameForge.Core.catalog.modules.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="../../catalog/toolchains/toolchains.json">
+      <LogicalName>FrameForge.Core.catalog.toolchains.toolchains.json</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

@@ -89,6 +89,7 @@ public sealed class LocalEnvironmentDoctor
         ("Corepack", "corepack", ["--version"], "Gestionnaire de paquets JavaScript"),
         ("Bun", "bun", ["--version"], "Environnement JavaScript"),
         ("Deno", "deno", ["--version"], "Environnement JavaScript"),
+        ("Volta", "volta", ["--version"], "Gestionnaire de versions JavaScript"),
         ("Homebrew", "brew", ["--version"], "Gestionnaire de paquets système"),
         ("winget", "winget", ["--version"], "Gestionnaire de paquets système"),
         ("pip", "pip", ["--version"], "Gestionnaire de paquets Python"),
