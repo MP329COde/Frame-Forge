@@ -36,6 +36,15 @@
     </Border>
     <Button Classes="secondary" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">Actualiser le diagnostic</Button>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <controls:StateNotice IsVisible="{Binding IsRefreshing}" Kind="Loading" Title="Diagnostic local en cours"
+                          Message="Les versions sont lues localement ; rien n’est téléchargé."/>
+    <controls:StateNotice IsVisible="{Binding IsManaging}" Kind="Loading" Title="Opération de gestion en cours"
+                          Message="{Binding ManagementStatus}"/>
+    <controls:StateNotice IsVisible="{Binding HasRefreshError}" Kind="Error" Title="Diagnostic local impossible"
+                          Message="{Binding Status}"/>
+    <controls:StateNotice IsVisible="{Binding HasNoChecks}" Kind="Empty" Title="Aucun outil inventorié"
+                          Message="Le diagnostic n’a retourné aucune entrée. Actualisez le diagnostic."
+                          Icon="{StaticResource IconToolsGeometry}"/>
     <TextBlock Text="Node.js et Python : versions des exécutables détectés ; .NET : SDK installés, version active non vérifiée. Inventaires des gestionnaires : 12 entrées au maximum. Seul rustup signale ici sa toolchain active ; fnm et uv ne signalent pas de version active dans cet écran."
                Classes="caption muted" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Checks}">

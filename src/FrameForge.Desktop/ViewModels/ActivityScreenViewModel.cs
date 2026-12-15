@@ -42,6 +42,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
     private int pageCount = 1;
 
     private int totalEventCount;
+    private bool hasLoadError;
 
     public ActivityScreenViewModel(MainWindowViewModel shell, IActivityStore? activityStore)
         : base(shell)
@@ -63,7 +64,18 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
     public bool HasActivities => Activities.Count > 0;
 
     public bool HasNoActivities => activityStore is not null && hasLoaded && !IsBusy
-        && Activities.Count == 0 && !ActivityStatus.StartsWith("Impossible", StringComparison.Ordinal);
+        && Activities.Count == 0 && !hasLoadError;
+
+    public bool HasLoadError => hasLoadError;
+
+    public bool HasNoStore => activityStore is null;
+
+    private void SetLoadError(bool value)
+    {
+        hasLoadError = value;
+        OnPropertyChanged(nameof(HasLoadError));
+        OnPropertyChanged(nameof(HasNoActivities));
+    }
 
     public bool CanGoToPreviousPage => !IsBusy && PageIndex > 0;
 
@@ -129,6 +141,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
         }
 
         IsBusy = true;
+        SetLoadError(false);
         ActivityStatus = "Lecture du journal d’activité local…";
         try
         {
@@ -152,6 +165,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
         catch (Exception exception) when (IsStoreError(exception))
         {
             hasLoaded = false;
+            SetLoadError(true);
             Activities.Clear();
             OnPropertyChanged(nameof(HasActivities));
             ActivityStatus = "Impossible de lire le journal d’activité local.";
@@ -178,6 +192,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
         }
 
         IsBusy = true;
+        SetLoadError(false);
         try
         {
             var confirmed = await Shell.RequestConfirmationAsync(new ConfirmationRequest(
@@ -203,6 +218,7 @@ public sealed partial class ActivityScreenViewModel : ScreenViewModel
         }
         catch (Exception exception) when (IsStoreError(exception))
         {
+            SetLoadError(true);
             ActivityStatus = "Impossible de confirmer ou d’effacer le journal d’activité local ; les entrées sont conservées.";
         }
         finally

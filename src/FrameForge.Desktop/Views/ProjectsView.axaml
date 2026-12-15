@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.ProjectsView"
@@ -19,6 +20,11 @@
         <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Top"
                 Command="{Binding RefreshProjectHistoryCommand}" IsEnabled="{Binding !IsHistoryLoading}">Actualiser</Button>
       </Grid>
+      <controls:StateNotice IsVisible="{Binding IsHistoryLoading}" Kind="Loading"
+                            Title="Lecture de l’historique local en cours"
+                            Message="L’historique est lu sur cet appareil ; aucune donnée n’est envoyée."/>
+      <controls:StateNotice IsVisible="{Binding HasProjectHistoryError}" Kind="Error"
+                            Title="Historique local indisponible" Message="{Binding ProjectHistoryError}"/>
       <Grid ColumnSpacing="{StaticResource Gap16}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="{StaticResource GridPanelPrimaryColumn}"/>

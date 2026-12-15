@@ -21,6 +21,9 @@ public sealed partial class TerminalScreenViewModel(
     [ObservableProperty]
     private bool isRunning;
 
+    [ObservableProperty]
+    private bool hasFailed;
+
     public override bool IsActive => Shell.IsTerminalPage;
 
     public ObservableCollection<string> Suggestions { get; } = new(FrameForgeReadOnlyTerminal.SupportedCommands);
@@ -29,6 +32,7 @@ public sealed partial class TerminalScreenViewModel(
     private async Task RunAsync(CancellationToken cancellationToken)
     {
         IsRunning = true;
+        HasFailed = false;
         Status = "Exécution locale en cours…";
         Output = string.Empty;
         try
@@ -45,6 +49,7 @@ public sealed partial class TerminalScreenViewModel(
                                          or InvalidOperationException or ArgumentException
                                          or System.ComponentModel.Win32Exception)
         {
+            HasFailed = true;
             Status = "La commande a échoué ; aucun shell système n’a été exécuté.";
             Output = exception.Message;
         }

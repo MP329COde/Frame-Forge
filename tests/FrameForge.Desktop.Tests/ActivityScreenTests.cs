@@ -110,6 +110,24 @@ public sealed class ActivityScreenTests : IDisposable
         await screen.RefreshActivityAsync();
         Assert.False(screen.HasNoActivities);
         Assert.StartsWith("Impossible", screen.ActivityStatus);
+        Assert.True(screen.HasLoadError);
+        Assert.False(screen.HasNoStore);
+    }
+
+    [Fact]
+    public async Task LoadErrorIsClearedByASuccessfulRefreshAndMissingStoreIsReported()
+    {
+        var shell = new MainWindowViewModel(null, null, new StubGenerationService(
+            (_, _, _, _) => throw new NotSupportedException()), activityStore: CreateStore());
+        var screen = shell.ActivityScreen;
+        await screen.RefreshActivityAsync();
+        Assert.False(screen.HasLoadError);
+        Assert.False(screen.HasNoStore);
+
+        var withoutStore = new MainWindowViewModel(null, null, new StubGenerationService(
+            (_, _, _, _) => throw new NotSupportedException()));
+        Assert.True(withoutStore.ActivityScreen.HasNoStore);
+        Assert.False(withoutStore.ActivityScreen.HasLoadError);
     }
 
     [Fact]

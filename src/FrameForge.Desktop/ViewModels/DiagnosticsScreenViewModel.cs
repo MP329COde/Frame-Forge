@@ -70,6 +70,15 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string status = "Diagnostic non exécuté.";
 
+    [ObservableProperty]
+    private bool hasDiagnosticError;
+
+    [ObservableProperty]
+    private bool isVersionLookupOffline;
+
+    [ObservableProperty]
+    private bool hasVersionLookupError;
+
     public DiagnosticsScreenViewModel(MainWindowViewModel shell, LocalEnvironmentDoctor? doctor = null, OfficialToolVersionService? versionService = null)
         : base(shell)
     {
@@ -94,6 +103,8 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
     public ObservableCollection<string> ManualActions { get; } = new();
 
     public ObservableCollection<OfficialToolVersionItem> OfficialVersions { get; } = new();
+
+    public bool IsLocalWorkInProgress => IsRefreshing || IsApplyingFix;
 
     public bool CanSelectProject => !IsRefreshing && !IsApplyingFix && !IsCheckingVersions;
 
@@ -161,6 +172,8 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
         var revision = selectionRevision;
         var diagnostic = currentDiagnostic;
         IsCheckingVersions = true;
+        IsVersionLookupOffline = false;
+        HasVersionLookupError = false;
         try
         {
             var confirmed = await Shell.RequestConfirmationAsync(new ConfirmationRequest(
@@ -169,6 +182,7 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
                 "Consulter"));
             if (!confirmed || cancellationToken.IsCancellationRequested)
             {
+                IsVersionLookupOffline = true;
                 VersionStatus = "Consultation non confirmée ou annulée.";
                 return;
             }
@@ -205,6 +219,7 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
         }
         catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
+            HasVersionLookupError = true;
             VersionStatus = "Confirmation impossible ; aucune consultation effectuée.";
         }
         finally
@@ -238,6 +253,7 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
         var projectPath = SelectedProject?.ProjectPath;
         ClearReport();
         IsRefreshing = true;
+        HasDiagnosticError = false;
         Status = "Diagnostic local en cours…";
         try
         {
@@ -280,6 +296,7 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
             exception is IOException or UnauthorizedAccessException or InvalidOperationException
                 or ArgumentException or System.ComponentModel.Win32Exception)
         {
+            HasDiagnosticError = true;
             Status = $"Diagnostic impossible : {exception.Message}";
         }
         finally
@@ -434,6 +451,7 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
 
     partial void OnIsRefreshingChanged(bool value)
     {
+        OnPropertyChanged(nameof(IsLocalWorkInProgress));
         OnPropertyChanged(nameof(CanSelectProject));
         RefreshCommand.NotifyCanExecuteChanged();
         CheckVersionsCommand.NotifyCanExecuteChanged();
@@ -442,6 +460,7 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
 
     partial void OnIsApplyingFixChanged(bool value)
     {
+        OnPropertyChanged(nameof(IsLocalWorkInProgress));
         OnPropertyChanged(nameof(CanSelectProject));
         RefreshCommand.NotifyCanExecuteChanged();
         CheckVersionsCommand.NotifyCanExecuteChanged();
@@ -475,6 +494,8 @@ public sealed partial class DiagnosticsScreenViewModel : ScreenViewModel
         ManualActions.Clear();
         OfficialVersions.Clear();
         VersionStatus = "Versions publiées non consultées.";
+        IsVersionLookupOffline = false;
+        HasVersionLookupError = false;
         OnPropertyChanged(nameof(HasFixes));
         NotifyFixCommands();
     }

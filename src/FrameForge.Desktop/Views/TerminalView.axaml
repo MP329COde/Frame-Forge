@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:services="using:FrameForge.Desktop.Services"
              x:Class="FrameForge.Desktop.Views.TerminalView"
@@ -34,6 +35,10 @@
       <Button Classes="secondary" Command="{Binding RunCancelCommand}">Annuler</Button>
     </StackPanel>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <controls:StateNotice IsVisible="{Binding IsRunning}" Kind="Loading" Title="Exécution locale en cours"
+                          Message="Utilisez Annuler pour interrompre la commande."/>
+    <controls:StateNotice IsVisible="{Binding HasFailed}" Kind="Error" Title="La commande a échoué"
+                          Message="Aucun shell système n’a été exécuté. Le détail figure dans le résultat ci-dessous."/>
     <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
              MinHeight="{StaticResource ScriptOutputHeight}" AutomationProperties.Name="Résultat réel de la commande"/>
   </StackPanel>

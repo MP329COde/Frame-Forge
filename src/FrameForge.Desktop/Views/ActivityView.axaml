@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              x:Class="FrameForge.Desktop.Views.ActivityView"
              x:CompileBindings="False">
@@ -16,6 +17,13 @@
     </Grid>
     <TextBlock Text="{Binding ActivityStatus}" TextWrapping="Wrap"
                AutomationProperties.LiveSetting="Polite"/>
+    <controls:StateNotice IsVisible="{Binding IsBusy}" Kind="Loading" Title="Lecture du journal local en cours"
+                          Message="Le journal est lu sur cet appareil ; aucune donnée n’est envoyée."/>
+    <controls:StateNotice IsVisible="{Binding HasLoadError}" Kind="Error" Title="Journal local inaccessible"
+                          Message="Le journal n’a pas pu être lu ou modifié ; les entrées déjà enregistrées sont conservées. Utilisez Actualiser pour réessayer."/>
+    <controls:StateNotice IsVisible="{Binding HasNoStore}" Kind="Empty" Title="Journal d’activité indisponible"
+                          Message="Aucun stockage local n’est configuré pour cette instance."
+                          Icon="{StaticResource IconHistoryGeometry}"/>
     <Border IsVisible="{Binding HasNoActivities}" Classes="empty-state">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
         <Path Classes="lucide-icon" Data="{StaticResource IconHistoryGeometry}"

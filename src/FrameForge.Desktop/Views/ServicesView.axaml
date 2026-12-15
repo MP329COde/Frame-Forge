@@ -12,6 +12,15 @@
       <Button Classes="secondary" Command="{Binding CancelCommand}">Annuler</Button>
     </StackPanel>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <controls:StateNotice IsVisible="{Binding IsLoading}" Kind="Loading" Title="Opération locale en cours"
+                          Message="{Binding Status}"/>
+    <controls:StateNotice IsVisible="{Binding HasError}" Kind="Error" Title="Opération sur les services impossible"
+                          Message="{Binding Status}"/>
+    <controls:StateNotice IsVisible="{Binding IsNetworkRefused}" Kind="Offline" Title="Accès réseau refusé"
+                          Message="Aucune commande n’a été exécutée : l’image Mailpit n’est jamais téléchargée sans votre autorisation."/>
+    <controls:StateNotice IsVisible="{Binding HasNoServices}" Kind="Empty" Title="Aucun service à afficher"
+                          Message="L’inventaire local n’a retourné aucun service. Vérifiez que Docker est disponible, puis actualisez."
+                          Icon="{StaticResource IconServicesGeometry}"/>
     <ItemsControl ItemsSource="{Binding Services}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">

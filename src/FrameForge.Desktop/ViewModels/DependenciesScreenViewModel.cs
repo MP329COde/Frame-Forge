@@ -89,6 +89,12 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
 
     public bool HasSelectedProject => SelectedProject is not null;
 
+    public bool HasNoSelectedProject => SelectedProject is null;
+
+    public bool HasNoDependencies => HasSelectedProject && Dependencies.Count == 0;
+
+    public bool IsNetworkOffline => HasSelectedDependency && !NetworkConsentGranted;
+
     public bool HasSelectedDependency => SelectedDependency is not null;
 
     public bool CanCheckSelectedDependency => SelectedDependency?.UpdateInput is not null;
@@ -115,6 +121,7 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
 
     partial void OnNetworkConsentGrantedChanged(bool value)
     {
+        OnPropertyChanged(nameof(IsNetworkOffline));
         if (!value)
         {
             activeCheck?.Cancel();
@@ -147,6 +154,7 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
         activeCheck?.Cancel();
         CurrentPlan = null;
         OnPropertyChanged(nameof(HasSelectedDependency));
+        OnPropertyChanged(nameof(IsNetworkOffline));
         OnPropertyChanged(nameof(CanCheckSelectedDependency));
         OnPropertyChanged(nameof(CanCreateUpdatePlan));
     }
@@ -178,6 +186,8 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
         SelectedDependency = null;
         CurrentPlan = null;
         OnPropertyChanged(nameof(HasSelectedProject));
+        OnPropertyChanged(nameof(HasNoSelectedProject));
+        OnPropertyChanged(nameof(HasNoDependencies));
         if (SelectedProject is null)
         {
             InventoryStatus = "Choisissez un projet de l’historique local ou ajoutez-en un dans Projets.";
@@ -266,6 +276,7 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
             ? "Aucun manifeste pris en charge trouvé, ou projet local introuvable."
             : $"{Dependencies.Count} dépendance(s) déclarée(s) lue(s) localement. Les analyses en erreur peuvent rendre cet inventaire incomplet.";
         RefreshVisibleDependencies();
+        OnPropertyChanged(nameof(HasNoDependencies));
     }
 
     [RelayCommand]

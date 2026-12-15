@@ -108,6 +108,55 @@ public sealed class ServicesScreenTests
         Assert.False(screen.HasLogs);
     }
 
+    [Fact]
+    public async Task ErrorLoadingAndNetworkRefusedStatesReflectTheRealOperation()
+    {
+        var shell = CreateShell();
+        var backend = new FakeLifecycle { FailRefresh = true };
+        var screen = new ServicesScreenViewModel(shell, backend);
+        Assert.False(screen.HasNoServices);
+
+        await screen.RefreshCommand.ExecuteAsync(null);
+        Assert.True(screen.HasError);
+        Assert.False(screen.IsNetworkRefused);
+        Assert.False(screen.IsLoading);
+        Assert.False(screen.HasNoServices);
+
+        backend.FailRefresh = false;
+        await screen.RefreshCommand.ExecuteAsync(null);
+        Assert.False(screen.HasError);
+        Assert.False(screen.HasNoServices);
+
+        var requests = 0;
+        shell.ConfirmationRequested += _ => Task.FromResult(++requests == 1);
+        await screen.StartCommand.ExecuteAsync(null);
+        Assert.True(screen.IsNetworkRefused);
+        Assert.False(screen.HasError);
+        Assert.Empty(backend.Actions);
+
+        shell.ConfirmationRequested += _ => Task.FromResult(true);
+        backend.WaitForCancellation = true;
+        var pending = screen.StartCommand.ExecuteAsync(null);
+        Assert.True(screen.IsLoading);
+        Assert.False(screen.IsNetworkRefused);
+        screen.CancelCommand.Execute(null);
+        await pending;
+        Assert.False(screen.IsLoading);
+    }
+
+    [Fact]
+    public async Task EmptyInventoryShowsEmptyStateOnlyAfterARealRefresh()
+    {
+        var backend = new FakeLifecycle { EmptyInventory = true };
+        var screen = new ServicesScreenViewModel(CreateShell(), backend);
+        Assert.False(screen.HasNoServices);
+
+        await screen.RefreshCommand.ExecuteAsync(null);
+
+        Assert.False(screen.IsLoading);
+        Assert.True(screen.HasNoServices);
+    }
+
     private static MainWindowViewModel CreateShell() => new(null, null, new StubGenerator());
 
     private sealed class StubGenerator : IProjectGenerationService
@@ -123,6 +172,7 @@ public sealed class ServicesScreenTests
         public bool AllowNetwork { get; private set; }
         public bool WaitForCancellation { get; set; }
         public bool FailRefresh { get; set; }
+        public bool EmptyInventory { get; set; }
         public int RefreshCount { get; private set; }
 
         public Task<IReadOnlyList<ContainerServiceStatus>> ListAsync(CancellationToken cancellationToken = default)
@@ -131,6 +181,11 @@ public sealed class ServicesScreenTests
             if (FailRefresh)
             {
                 throw new IOException("test");
+            }
+
+            if (EmptyInventory)
+            {
+                return Task.FromResult<IReadOnlyList<ContainerServiceStatus>>([]);
             }
 
             return Task.FromResult<IReadOnlyList<ContainerServiceStatus>>([new("mailpit", "Mailpit", "image", "actif")]);

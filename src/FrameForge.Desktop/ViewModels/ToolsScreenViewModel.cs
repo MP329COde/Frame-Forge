@@ -35,6 +35,13 @@ public sealed partial class ToolsScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string status = "Inventaire non exécuté.";
 
+    [ObservableProperty]
+    private bool hasRefreshError;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoChecks))]
+    private bool hasRefreshed;
+
     public ToolsScreenViewModel(
         MainWindowViewModel shell,
         LocalEnvironmentDoctor? doctor = null,
@@ -54,6 +61,8 @@ public sealed partial class ToolsScreenViewModel : ScreenViewModel
     public IReadOnlyList<string> Actions => SelectedManager == "Python (uv)"
         ? ["Installer", "Mettre à jour"]
         : ["Installer", "Mettre à jour", "Désinstaller"];
+
+    public bool HasNoChecks => HasRefreshed && !IsRefreshing && !HasRefreshError && Checks.Count == 0;
 
     public bool CanEdit => !IsManaging && !IsRefreshing;
 
@@ -85,6 +94,7 @@ public sealed partial class ToolsScreenViewModel : ScreenViewModel
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         IsRefreshing = true;
+        HasRefreshError = false;
         Status = "Vérification locale en cours…";
         Checks.Clear();
         try
@@ -105,11 +115,14 @@ public sealed partial class ToolsScreenViewModel : ScreenViewModel
             exception is IOException or UnauthorizedAccessException or InvalidOperationException
                 or System.ComponentModel.Win32Exception)
         {
+            HasRefreshError = true;
             Status = $"Diagnostic local impossible : {exception.Message}";
         }
         finally
         {
+            HasRefreshed = true;
             IsRefreshing = false;
+            OnPropertyChanged(nameof(HasNoChecks));
         }
     }
 

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.DiagnosticsView"
@@ -37,6 +38,10 @@
         </StackPanel>
       </StackPanel>
     </Border>
+    <controls:StateNotice IsVisible="{Binding IsLocalWorkInProgress}" Kind="Loading" Title="Opération locale en cours"
+                          Message="{Binding Status}"/>
+    <controls:StateNotice IsVisible="{Binding HasDiagnosticError}" Kind="Error" Title="Diagnostic impossible"
+                          Message="{Binding Status}"/>
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Dépendances du projet sélectionné" Classes="section-title"/>
@@ -56,6 +61,13 @@
           <Button Classes="secondary" Command="{Binding CheckVersionsCancelCommand}">Annuler la consultation</Button>
         </StackPanel>
         <TextBlock Text="{Binding VersionStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <controls:StateNotice IsVisible="{Binding IsCheckingVersions}" Kind="Loading"
+                              Title="Consultation des sources officielles en cours"
+                              Message="Utilisez Annuler la consultation pour l’interrompre."/>
+        <controls:StateNotice IsVisible="{Binding IsVersionLookupOffline}" Kind="Offline" Title="Hors ligne"
+                              Message="Aucune consultation réseau n’a été effectuée ; seules les versions locales sont affichées."/>
+        <controls:StateNotice IsVisible="{Binding HasVersionLookupError}" Kind="Error" Title="Consultation impossible"
+                              Message="{Binding VersionStatus}"/>
       </StackPanel>
     </Border>
     <ItemsControl ItemsSource="{Binding OfficialVersions}">

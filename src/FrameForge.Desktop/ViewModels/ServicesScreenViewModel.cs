@@ -19,6 +19,19 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
     [ObservableProperty]
     private string status = "Actualisez pour vérifier les services locaux.";
 
+    private bool hasError;
+    private bool isNetworkRefused;
+    private bool hasInventoryAttempt;
+
+    private void SetOutcome(bool error, bool networkRefused)
+    {
+        hasError = error;
+        isNetworkRefused = networkRefused;
+        OnPropertyChanged(nameof(HasError));
+        OnPropertyChanged(nameof(IsNetworkRefused));
+        OnPropertyChanged(nameof(HasNoServices));
+    }
+
     [ObservableProperty]
     private string logs = string.Empty;
 
@@ -34,6 +47,10 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
     public ObservableCollection<ContainerServiceStatus> Services { get; } = [];
     public bool CanOperate => !IsBusy;
     public bool CanCancel => IsBusy && cancellation is not null && !cancellation.IsCancellationRequested;
+    public bool HasNoServices => !IsBusy && !HasError && Services.Count == 0 && hasInventoryAttempt;
+    public bool IsLoading => IsBusy;
+    public bool HasError => hasError;
+    public bool IsNetworkRefused => isNetworkRefused;
     public bool HasLogs => !string.IsNullOrEmpty(Logs);
 
     protected override void OnShellPropertyChanged(PropertyChangedEventArgs eventArgs)
@@ -56,6 +73,7 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
     public async Task RefreshAsync()
     {
         IsBusy = true;
+        SetOutcome(false, false);
         ActiveContainerCount = null;
         using var source = new CancellationTokenSource();
         cancellation = source;
@@ -76,11 +94,13 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
+            SetOutcome(true, false);
             Status = $"Actualisation impossible : {exception.Message}";
         }
         finally
         {
             cancellation = null;
+            hasInventoryAttempt = true;
             IsBusy = false;
         }
     }
@@ -114,6 +134,7 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
     private async Task ManageAsync(string action, bool all)
     {
         IsBusy = true;
+        SetOutcome(false, false);
         if (action != "logs")
         {
             ActiveContainerCount = null;
@@ -155,6 +176,7 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
                     source.Token.ThrowIfCancellationRequested();
                     if (!network)
                     {
+                        SetOutcome(false, true);
                         Status = "Accès réseau refusé ; aucune commande exécutée.";
                         return;
                     }
@@ -187,6 +209,7 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
         }
         catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
+            SetOutcome(true, false);
             Status = $"Opération impossible : {exception.Message}";
         }
         finally
@@ -196,7 +219,12 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
         }
     }
 
-    partial void OnIsBusyChanged(bool value) => NotifyCommands();
+    partial void OnIsBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsLoading));
+        OnPropertyChanged(nameof(HasNoServices));
+        NotifyCommands();
+    }
     partial void OnLogsChanged(string value)
     {
         OnPropertyChanged(nameof(HasLogs));

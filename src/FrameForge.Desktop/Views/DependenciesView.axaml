@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.DependenciesView"
@@ -38,6 +39,13 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    <controls:StateNotice IsVisible="{Binding HasNoSelectedProject}" Kind="Empty" Title="Aucun projet sélectionné"
+                          Message="Choisissez un projet de l’historique local ou ajoutez-en un dans Projets."
+                          Icon="{StaticResource IconPackageGeometry}"/>
+    <controls:StateNotice IsVisible="{Binding HasNoDependencies}" Kind="Empty" Title="Aucune dépendance lue"
+                          Message="{Binding InventoryStatus}" Icon="{StaticResource IconPackageGeometry}"/>
+    <controls:StateNotice IsVisible="{Binding IsNetworkOffline}" Kind="Offline" Title="Hors ligne"
+                          Message="Aucune consultation réseau n’est autorisée : seules les données locales du projet sont affichées. Cochez l’autorisation ci-dessus pour consulter les registres publics."/>
     <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
               HorizontalAlignment="Left" AutomationProperties.Name="Filtre des dépendances"/>
     <Border IsVisible="{Binding IsUnverifiedFilter}" Classes="card">
