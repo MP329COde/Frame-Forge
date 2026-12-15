@@ -1,0 +1,1488 @@
+{
+ "name": "FrameForge",
+ "version": "2-proposition",
+ "statut": "Proposition de direction artistique (DSGN-DA). Ne remplace pas design/tokens.json. À migrer par étapes (voir docs/PLAN.md, bloc DSGN-DA).",
+ "themes": [
+  {
+   "id": "dark",
+   "name": "Sombre « Nuit d'atelier »"
+  },
+  {
+   "id": "light",
+   "name": "Clair « Papier »"
+  },
+  {
+   "id": "contrast",
+   "name": "Contraste élevé"
+  }
+ ],
+ "color": {
+  "tokens": [
+   {
+    "name": "bg",
+    "value": {
+     "dark": "#141311",
+     "light": "#F4F1EA",
+     "contrast": "#000000"
+    },
+    "usage": "Fond de l'application (zone de contenu).",
+    "status": "changed",
+    "note": "Chaud (graphite/papier) au lieu du bleu-noir #0F1115 et du blanc cassé #F7F7F5."
+   },
+   {
+    "name": "sunken",
+    "value": {
+     "dark": "#0F0E0D",
+     "light": "#ECE8DF",
+     "contrast": "#000000"
+    },
+    "usage": "Fond en creux : champs de saisie, zones de code, pistes de jauge. Plus sombre que `bg` en sombre, plus foncé en clair.",
+    "status": "new"
+   },
+   {
+    "name": "surface",
+    "value": {
+     "dark": "#1B1A17",
+     "light": "#FBF9F4",
+     "contrast": "#0A0A09"
+    },
+    "usage": "Barre latérale, panneaux, lignes de liste survolables. Remplace la « carte » : on groupe d'abord par filets et titres, par surface seulement quand le bloc est une zone de travail.",
+    "status": "changed"
+   },
+   {
+    "name": "raised",
+    "value": {
+     "dark": "#25231F",
+     "light": "#FFFFFF",
+     "contrast": "#141311"
+    },
+    "usage": "Menus, palette, dialogues, toasts. Seul niveau avec ombre.",
+    "status": "kept"
+   },
+   {
+    "name": "border-subtle",
+    "value": {
+     "dark": "#2A2824",
+     "light": "#E4DED2",
+     "contrast": "#4A4843"
+    },
+    "usage": "Filets de séparation entre lignes et sections. Jamais porteur d'information.",
+    "status": "new"
+   },
+   {
+    "name": "border",
+    "value": {
+     "dark": "#3A3732",
+     "light": "#D2CBBB",
+     "contrast": "#8C8982"
+    },
+    "usage": "Contour décoratif des panneaux et tuiles.",
+    "status": "changed"
+   },
+   {
+    "name": "border-strong",
+    "value": {
+     "dark": "#8B867B",
+     "light": "#7C7567",
+     "contrast": "#C9C5BB"
+    },
+    "usage": "Contour des contrôles interactifs : au moins 3:1 sur `bg`, `surface`, `raised`, `sunken`.",
+    "status": "changed"
+   },
+   {
+    "name": "text",
+    "value": {
+     "dark": "#ECE9E2",
+     "light": "#1D1B17",
+     "contrast": "#FFFFFF"
+    },
+    "usage": "Texte principal. Au moins 7:1 sur toutes les surfaces (AAA).",
+    "status": "changed"
+   },
+   {
+    "name": "text-muted",
+    "value": {
+     "dark": "#A8A398",
+     "light": "#5E584D",
+     "contrast": "#D6D2C8"
+    },
+    "usage": "Texte secondaire et métadonnées. Au moins 4,5:1 sur toutes les surfaces.",
+    "status": "changed"
+   },
+   {
+    "name": "text-faint",
+    "value": {
+     "dark": "#7C7769",
+     "light": "#7C7567",
+     "contrast": "#9A968C"
+    },
+    "usage": "Désactivé et décoratif uniquement (exempté par WCAG 1.4.3). Jamais pour une information.",
+    "status": "changed"
+   },
+   {
+    "name": "brand",
+    "value": {
+     "dark": "#FF7A3D",
+     "light": "#C9480F",
+     "contrast": "#FF9A5C"
+    },
+    "usage": "Braise : bouton primaire (une seule action primaire par vue), repère de sélection, marque. Au plus 5 % de la surface d'un écran.",
+    "status": "kept"
+   },
+   {
+    "name": "brand-hover",
+    "value": {
+     "dark": "#FF8D58",
+     "light": "#B83F0A",
+     "contrast": "#FFB07A"
+    },
+    "usage": "Bouton primaire au survol.",
+    "status": "changed"
+   },
+   {
+    "name": "brand-active",
+    "value": {
+     "dark": "#F26A2B",
+     "light": "#A83708",
+     "contrast": "#FFC49A"
+    },
+    "usage": "Bouton primaire pressé.",
+    "status": "changed"
+   },
+   {
+    "name": "on-brand",
+    "value": {
+     "dark": "#141311",
+     "light": "#FFFFFF",
+     "contrast": "#000000"
+    },
+    "usage": "Texte sur `brand` : noir chaud en sombre, blanc en clair (meilleur contraste mesuré).",
+    "status": "changed"
+   },
+   {
+    "name": "brand-text",
+    "value": {
+     "dark": "#FF8F57",
+     "light": "#B03D0A",
+     "contrast": "#FFA46B"
+    },
+    "usage": "Braise utilisée comme texte ou icône (élément actif de la barre latérale, liens d'action).",
+    "status": "changed"
+   },
+   {
+    "name": "brand-wash",
+    "value": {
+     "dark": "#2E2019",
+     "light": "#FBE9DE",
+     "contrast": "#2A160C"
+    },
+    "usage": "Fond teinté braise pour une recommandation. Rare.",
+    "status": "changed"
+   },
+   {
+    "name": "select",
+    "value": {
+     "dark": "#2A2622",
+     "light": "#EFE9DC",
+     "contrast": "#1C1C1A"
+    },
+    "usage": "Fond neutre de l'élément sélectionné ou survolé en navigation : la sélection se lit par le fond, le poids du texte et l'icône, pas par un liseré.",
+    "status": "new"
+   },
+   {
+    "name": "link",
+    "value": {
+     "dark": "#86B6EE",
+     "light": "#1C5DA6",
+     "contrast": "#9CC7FF"
+    },
+    "usage": "Liens et références (acier, volontairement distinct de la braise).",
+    "status": "new"
+   },
+   {
+    "name": "focus-ring",
+    "value": {
+     "dark": "#9CC7FF",
+     "light": "#1C5DA6",
+     "contrast": "#FFFFFF"
+    },
+    "usage": "Anneau de focus 2 px, jamais supprimé. Bleu acier : distinct de la braise pour qu'un focus ne ressemble pas à une sélection.",
+    "status": "changed"
+   },
+   {
+    "name": "success",
+    "value": {
+     "dark": "#5FCB8A",
+     "light": "#17783F",
+     "contrast": "#6FE39B"
+    },
+    "usage": "État réussi (texte et icône).",
+    "status": "kept"
+   },
+   {
+    "name": "success-wash",
+    "value": {
+     "dark": "#16281D",
+     "light": "#E3F3E8",
+     "contrast": "#04200F"
+    },
+    "usage": "Fond d'un état réussi.",
+    "status": "kept"
+   },
+   {
+    "name": "warning",
+    "value": {
+     "dark": "#E8B13A",
+     "light": "#8A5A00",
+     "contrast": "#FFCB5C"
+    },
+    "usage": "Attention (texte et icône).",
+    "status": "kept"
+   },
+   {
+    "name": "warning-wash",
+    "value": {
+     "dark": "#2B2412",
+     "light": "#FBF0D3",
+     "contrast": "#2A1F00"
+    },
+    "usage": "Fond d'attention.",
+    "status": "kept"
+   },
+   {
+    "name": "danger",
+    "value": {
+     "dark": "#FF7B72",
+     "light": "#B4231B",
+     "contrast": "#FF9B94"
+    },
+    "usage": "Erreur et action destructive (texte et icône).",
+    "status": "kept"
+   },
+   {
+    "name": "danger-wash",
+    "value": {
+     "dark": "#2E1816",
+     "light": "#FBE4E1",
+     "contrast": "#2D0907"
+    },
+    "usage": "Fond d'erreur.",
+    "status": "kept"
+   },
+   {
+    "name": "info",
+    "value": {
+     "dark": "#86B6EE",
+     "light": "#1C5DA6",
+     "contrast": "#9CC7FF"
+    },
+    "usage": "Information neutre.",
+    "status": "kept"
+   },
+   {
+    "name": "info-wash",
+    "value": {
+     "dark": "#16222F",
+     "light": "#E1ECF8",
+     "contrast": "#06182B"
+    },
+    "usage": "Fond d'information.",
+    "status": "kept"
+   }
+  ],
+  "contrastChecks": [
+   {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "bg",
+    "ratio": 15.31,
+    "minimum": 7
+   },
+   {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "surface",
+    "ratio": 14.35,
+    "minimum": 7
+   },
+   {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "raised",
+    "ratio": 12.94,
+    "minimum": 7
+   },
+   {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "sunken",
+    "ratio": 15.91,
+    "minimum": 7
+   },
+   {
+    "theme": "dark",
+    "foreground": "text-muted",
+    "background": "bg",
+    "ratio": 7.39,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "text-muted",
+    "background": "surface",
+    "ratio": 6.93,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "text-muted",
+    "background": "raised",
+    "ratio": 6.24,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "text-muted",
+    "background": "sunken",
+    "ratio": 7.67,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand-text",
+    "background": "bg",
+    "ratio": 8.24,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand-text",
+    "background": "surface",
+    "ratio": 7.72,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand-text",
+    "background": "brand-wash",
+    "ratio": 6.97,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand-text",
+    "background": "select",
+    "ratio": 6.66,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "on-brand",
+    "background": "brand",
+    "ratio": 7.16,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "on-brand",
+    "background": "brand-hover",
+    "ratio": 8.14,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "on-brand",
+    "background": "brand-active",
+    "ratio": 6.08,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "link",
+    "background": "surface",
+    "ratio": 8.24,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "link",
+    "background": "bg",
+    "ratio": 8.79,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "link",
+    "background": "info-wash",
+    "ratio": 7.62,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "brand-wash",
+    "ratio": 12.96,
+    "minimum": 7
+   },
+   {
+    "theme": "dark",
+    "foreground": "text",
+    "background": "select",
+    "ratio": 12.38,
+    "minimum": 7
+   },
+   {
+    "theme": "dark",
+    "foreground": "text-muted",
+    "background": "select",
+    "ratio": 5.97,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "success",
+    "background": "success-wash",
+    "ratio": 7.67,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "warning",
+    "background": "warning-wash",
+    "ratio": 7.91,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "danger",
+    "background": "danger-wash",
+    "ratio": 6.62,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "info",
+    "background": "info-wash",
+    "ratio": 7.62,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "success",
+    "background": "surface",
+    "ratio": 8.61,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "warning",
+    "background": "surface",
+    "ratio": 8.93,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "danger",
+    "background": "surface",
+    "ratio": 6.9,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "info",
+    "background": "surface",
+    "ratio": 8.24,
+    "minimum": 4.5
+   },
+   {
+    "theme": "dark",
+    "foreground": "border-strong",
+    "background": "bg",
+    "ratio": 5.12,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "border-strong",
+    "background": "surface",
+    "ratio": 4.8,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "border-strong",
+    "background": "raised",
+    "ratio": 4.33,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "border-strong",
+    "background": "sunken",
+    "ratio": 5.32,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "focus-ring",
+    "background": "bg",
+    "ratio": 10.63,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "focus-ring",
+    "background": "surface",
+    "ratio": 9.97,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "focus-ring",
+    "background": "raised",
+    "ratio": 8.98,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand",
+    "background": "bg",
+    "ratio": 7.16,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand",
+    "background": "surface",
+    "ratio": 6.71,
+    "minimum": 3
+   },
+   {
+    "theme": "dark",
+    "foreground": "brand",
+    "background": "sunken",
+    "ratio": 7.44,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "text",
+    "background": "bg",
+    "ratio": 15.24,
+    "minimum": 7
+   },
+   {
+    "theme": "light",
+    "foreground": "text",
+    "background": "surface",
+    "ratio": 16.34,
+    "minimum": 7
+   },
+   {
+    "theme": "light",
+    "foreground": "text",
+    "background": "raised",
+    "ratio": 17.19,
+    "minimum": 7
+   },
+   {
+    "theme": "light",
+    "foreground": "text",
+    "background": "sunken",
+    "ratio": 14.06,
+    "minimum": 7
+   },
+   {
+    "theme": "light",
+    "foreground": "text-muted",
+    "background": "bg",
+    "ratio": 6.25,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "text-muted",
+    "background": "surface",
+    "ratio": 6.7,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "text-muted",
+    "background": "raised",
+    "ratio": 7.05,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "text-muted",
+    "background": "sunken",
+    "ratio": 5.77,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "brand-text",
+    "background": "bg",
+    "ratio": 5.29,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "brand-text",
+    "background": "surface",
+    "ratio": 5.67,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "brand-text",
+    "background": "brand-wash",
+    "ratio": 5.06,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "brand-text",
+    "background": "select",
+    "ratio": 4.93,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "on-brand",
+    "background": "brand",
+    "ratio": 4.75,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "on-brand",
+    "background": "brand-hover",
+    "ratio": 5.59,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "on-brand",
+    "background": "brand-active",
+    "ratio": 6.53,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "link",
+    "background": "surface",
+    "ratio": 6.3,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "link",
+    "background": "bg",
+    "ratio": 5.88,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "link",
+    "background": "info-wash",
+    "ratio": 5.55,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "text",
+    "background": "brand-wash",
+    "ratio": 14.58,
+    "minimum": 7
+   },
+   {
+    "theme": "light",
+    "foreground": "text",
+    "background": "select",
+    "ratio": 14.21,
+    "minimum": 7
+   },
+   {
+    "theme": "light",
+    "foreground": "text-muted",
+    "background": "select",
+    "ratio": 5.83,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "success",
+    "background": "success-wash",
+    "ratio": 4.81,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "warning",
+    "background": "warning-wash",
+    "ratio": 5.22,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "danger",
+    "background": "danger-wash",
+    "ratio": 5.41,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "info",
+    "background": "info-wash",
+    "ratio": 5.55,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "success",
+    "background": "surface",
+    "ratio": 5.26,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "warning",
+    "background": "surface",
+    "ratio": 5.63,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "danger",
+    "background": "surface",
+    "ratio": 6.24,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "info",
+    "background": "surface",
+    "ratio": 6.3,
+    "minimum": 4.5
+   },
+   {
+    "theme": "light",
+    "foreground": "border-strong",
+    "background": "bg",
+    "ratio": 4.05,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "border-strong",
+    "background": "surface",
+    "ratio": 4.34,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "border-strong",
+    "background": "raised",
+    "ratio": 4.57,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "border-strong",
+    "background": "sunken",
+    "ratio": 3.74,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "focus-ring",
+    "background": "bg",
+    "ratio": 5.88,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "focus-ring",
+    "background": "surface",
+    "ratio": 6.3,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "focus-ring",
+    "background": "raised",
+    "ratio": 6.63,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "brand",
+    "background": "bg",
+    "ratio": 4.21,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "brand",
+    "background": "surface",
+    "ratio": 4.52,
+    "minimum": 3
+   },
+   {
+    "theme": "light",
+    "foreground": "brand",
+    "background": "sunken",
+    "ratio": 3.89,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text",
+    "background": "bg",
+    "ratio": 21.0,
+    "minimum": 7
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text",
+    "background": "surface",
+    "ratio": 19.81,
+    "minimum": 7
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text",
+    "background": "raised",
+    "ratio": 18.57,
+    "minimum": 7
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text",
+    "background": "sunken",
+    "ratio": 21.0,
+    "minimum": 7
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text-muted",
+    "background": "bg",
+    "ratio": 13.91,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text-muted",
+    "background": "surface",
+    "ratio": 13.12,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text-muted",
+    "background": "raised",
+    "ratio": 12.3,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text-muted",
+    "background": "sunken",
+    "ratio": 13.91,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand-text",
+    "background": "bg",
+    "ratio": 10.77,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand-text",
+    "background": "surface",
+    "ratio": 10.16,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand-text",
+    "background": "brand-wash",
+    "ratio": 8.84,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand-text",
+    "background": "select",
+    "ratio": 8.76,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "on-brand",
+    "background": "brand",
+    "ratio": 10.03,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "on-brand",
+    "background": "brand-hover",
+    "ratio": 11.74,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "on-brand",
+    "background": "brand-active",
+    "ratio": 13.61,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "link",
+    "background": "surface",
+    "ratio": 11.34,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "link",
+    "background": "bg",
+    "ratio": 12.03,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "link",
+    "background": "info-wash",
+    "ratio": 10.25,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text",
+    "background": "brand-wash",
+    "ratio": 17.23,
+    "minimum": 7
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text",
+    "background": "select",
+    "ratio": 17.07,
+    "minimum": 7
+   },
+   {
+    "theme": "contrast",
+    "foreground": "text-muted",
+    "background": "select",
+    "ratio": 11.31,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "success",
+    "background": "success-wash",
+    "ratio": 10.78,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "warning",
+    "background": "warning-wash",
+    "ratio": 10.78,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "danger",
+    "background": "danger-wash",
+    "ratio": 8.99,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "info",
+    "background": "info-wash",
+    "ratio": 10.25,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "success",
+    "background": "surface",
+    "ratio": 12.39,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "warning",
+    "background": "surface",
+    "ratio": 13.16,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "danger",
+    "background": "surface",
+    "ratio": 9.78,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "info",
+    "background": "surface",
+    "ratio": 11.34,
+    "minimum": 4.5
+   },
+   {
+    "theme": "contrast",
+    "foreground": "border-strong",
+    "background": "bg",
+    "ratio": 12.19,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "border-strong",
+    "background": "surface",
+    "ratio": 11.49,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "border-strong",
+    "background": "raised",
+    "ratio": 10.78,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "border-strong",
+    "background": "sunken",
+    "ratio": 12.19,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "focus-ring",
+    "background": "bg",
+    "ratio": 21.0,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "focus-ring",
+    "background": "surface",
+    "ratio": 19.81,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "focus-ring",
+    "background": "raised",
+    "ratio": 18.57,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand",
+    "background": "bg",
+    "ratio": 10.03,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand",
+    "background": "surface",
+    "ratio": 9.46,
+    "minimum": 3
+   },
+   {
+    "theme": "contrast",
+    "foreground": "brand",
+    "background": "sunken",
+    "ratio": 10.03,
+    "minimum": 3
+   }
+  ],
+  "regles": [
+   "La braise ne porte jamais deux rôles dans le même écran : action primaire OU sélection de navigation OU repère, pas un dégradé.",
+   "Aucun dégradé décoratif (le jeton `spectrum` de tokens.json est abandonné). Seule la progression d'une tâche réelle peut utiliser un remplissage animé uni.",
+   "Une information n'est jamais portée par la couleur seule : toujours icône ou texte.",
+   "Les couleurs de statut sont réservées aux statuts."
+  ]
+ },
+ "type": {
+  "fonts": [
+   {
+    "family": "IBM Plex Sans",
+    "weights": [
+     400,
+     500,
+     600
+    ],
+    "license": "SIL OFL 1.1",
+    "source": "https://github.com/IBM/plex (paquet npm @ibm/plex-sans 2.0.0, fichiers woff2 « complete »)",
+    "copyright": "Copyright © 2017 IBM Corp., nom réservé « Plex »",
+    "usage": "Interface. Remplace Inter."
+   },
+   {
+    "family": "JetBrains Mono",
+    "weights": [
+     400
+    ],
+    "license": "SIL OFL 1.1",
+    "source": "design/fonts/JetBrainsMono-Regular.ttf (déjà embarquée)",
+    "usage": "Code, versions, chemins."
+   }
+  ],
+  "families": {
+   "sans": "\"IBM Plex Sans\", \"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "mono": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+  },
+  "features": {
+   "sans": "\"tnum\" 1 pour les colonnes de chiffres ; \"ss01\" non utilisé",
+   "note": "Plex couvre le français complet (œ, ç, accents, guillemets « »)."
+  },
+  "styles": [
+   {
+    "name": "eyebrow",
+    "family": "sans",
+    "fontSize": "11px",
+    "lineHeight": "16px",
+    "fontWeight": 500,
+    "usage": "Surtitres de section, en-têtes de colonne. Capitales, interlettrage 0,08 em.",
+    "letterSpacing": "0.08em",
+    "textTransform": "uppercase"
+   },
+   {
+    "name": "caption",
+    "family": "sans",
+    "fontSize": "12px",
+    "lineHeight": "16px",
+    "fontWeight": 400,
+    "usage": "Légendes, aides sous un champ, horodatages."
+   },
+   {
+    "name": "small",
+    "family": "sans",
+    "fontSize": "13px",
+    "lineHeight": "20px",
+    "fontWeight": 400,
+    "usage": "Lignes denses, métadonnées, descriptions de liste."
+   },
+   {
+    "name": "body",
+    "family": "sans",
+    "fontSize": "14px",
+    "lineHeight": "21px",
+    "fontWeight": 400,
+    "usage": "Texte courant."
+   },
+   {
+    "name": "label",
+    "family": "sans",
+    "fontSize": "13px",
+    "lineHeight": "20px",
+    "fontWeight": 500,
+    "usage": "Libellés de champ, navigation, boutons, onglets."
+   },
+   {
+    "name": "lead",
+    "family": "sans",
+    "fontSize": "16px",
+    "lineHeight": "24px",
+    "fontWeight": 400,
+    "usage": "Phrase d'introduction sous un titre de page."
+   },
+   {
+    "name": "title-3",
+    "family": "sans",
+    "fontSize": "16px",
+    "lineHeight": "24px",
+    "fontWeight": 600,
+    "usage": "Titre de section dans une page.",
+    "letterSpacing": "-0.005em"
+   },
+   {
+    "name": "title-2",
+    "family": "sans",
+    "fontSize": "20px",
+    "lineHeight": "26px",
+    "fontWeight": 600,
+    "usage": "Titre de panneau ou de dialogue.",
+    "letterSpacing": "-0.01em"
+   },
+   {
+    "name": "title-1",
+    "family": "sans",
+    "fontSize": "26px",
+    "lineHeight": "32px",
+    "fontWeight": 600,
+    "usage": "Titre de page.",
+    "letterSpacing": "-0.015em"
+   },
+   {
+    "name": "display",
+    "family": "sans",
+    "fontSize": "36px",
+    "lineHeight": "42px",
+    "fontWeight": 600,
+    "usage": "Salutation de l'accueil et chiffres clés uniquement.",
+    "letterSpacing": "-0.02em"
+   },
+   {
+    "name": "code",
+    "family": "mono",
+    "fontSize": "12.5px",
+    "lineHeight": "20px",
+    "fontWeight": 400,
+    "usage": "Versions, chemins, commandes, identifiants : toujours en chasse fixe."
+   },
+   {
+    "name": "code-inline",
+    "family": "mono",
+    "fontSize": "12.5px",
+    "lineHeight": "20px",
+    "fontWeight": 400,
+    "usage": "Code dans une phrase, sur fond `sunken`."
+   }
+  ]
+ },
+ "spacing": {
+  "base": "4px",
+  "tokens": [
+   {
+    "name": "s-2",
+    "value": "2px"
+   },
+   {
+    "name": "s-4",
+    "value": "4px"
+   },
+   {
+    "name": "s-6",
+    "value": "6px"
+   },
+   {
+    "name": "s-8",
+    "value": "8px"
+   },
+   {
+    "name": "s-12",
+    "value": "12px"
+   },
+   {
+    "name": "s-16",
+    "value": "16px"
+   },
+   {
+    "name": "s-20",
+    "value": "20px"
+   },
+   {
+    "name": "s-24",
+    "value": "24px"
+   },
+   {
+    "name": "s-32",
+    "value": "32px"
+   },
+   {
+    "name": "s-40",
+    "value": "40px"
+   },
+   {
+    "name": "s-56",
+    "value": "56px"
+   },
+   {
+    "name": "s-80",
+    "value": "80px"
+   }
+  ],
+  "regles": [
+   "Les espacements entre éléments liés valent 4 ou 8 ; entre groupes 16 ou 24 ; entre sections 32 ou 40.",
+   "Marge de page 32 px, largeur de lecture maximale 960 px pour les formulaires et 1200 px pour les listes."
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "r-xs",
+    "value": "3px",
+    "usage": "Étiquettes, touches de clavier, badges."
+   },
+   {
+    "name": "r-sm",
+    "value": "5px",
+    "usage": "Boutons, champs, lignes de liste, éléments de navigation."
+   },
+   {
+    "name": "r-md",
+    "value": "8px",
+    "usage": "Panneaux, tuiles du catalogue."
+   },
+   {
+    "name": "r-lg",
+    "value": "12px",
+    "usage": "Dialogues et palette. Rien d'autre."
+   },
+   {
+    "name": "r-full",
+    "value": "9999px",
+    "usage": "Pastilles d'état, interrupteurs."
+   }
+  ],
+  "regles": [
+   "Pas de rayon > 12 px. Pas de carte dans une carte."
+  ]
+ },
+ "elevation": {
+  "tokens": [
+   {
+    "name": "flat",
+    "value": "aucune ombre",
+    "usage": "Tout ce qui est posé : lignes, panneaux, tuiles. La séparation vient du filet `border-subtle` et du ton de surface."
+   },
+   {
+    "name": "float",
+    "value": {
+     "dark": "0 6px 20px 0 rgba(0,0,0,.55), 0 0 0 1px #3A3732",
+     "light": "0 6px 20px 0 rgba(60,45,20,.14), 0 0 0 1px #D2CBBB",
+     "contrast": "0 0 0 2px #FFFFFF"
+    },
+    "usage": "Menus, popovers, toasts, palette, dialogues."
+   }
+  ]
+ },
+ "size": {
+  "tokens": [
+   {
+    "name": "control-sm",
+    "value": "28px"
+   },
+   {
+    "name": "control-md",
+    "value": "32px"
+   },
+   {
+    "name": "control-lg",
+    "value": "40px"
+   },
+   {
+    "name": "row-compact",
+    "value": "36px",
+    "usage": "Ligne de liste dense."
+   },
+   {
+    "name": "row-comfortable",
+    "value": "48px",
+    "usage": "Ligne de liste avec seconde ligne de texte."
+   },
+   {
+    "name": "sidebar-width",
+    "value": "232px",
+    "usage": "Barre latérale ouverte."
+   },
+   {
+    "name": "sidebar-rail",
+    "value": "56px",
+    "usage": "Barre latérale repliée."
+   },
+   {
+    "name": "header-height",
+    "value": "44px"
+   },
+   {
+    "name": "statusbar-height",
+    "value": "26px"
+   },
+   {
+    "name": "icon-sm",
+    "value": "16px"
+   },
+   {
+    "name": "icon-md",
+    "value": "18px"
+   },
+   {
+    "name": "icon-lg",
+    "value": "24px"
+   },
+   {
+    "name": "content-max",
+    "value": "1200px"
+   },
+   {
+    "name": "form-max",
+    "value": "720px"
+   }
+  ]
+ },
+ "stroke": {
+  "tokens": [
+   {
+    "name": "hairline",
+    "value": "1px"
+   },
+   {
+    "name": "focus",
+    "value": "2px"
+   },
+   {
+    "name": "icon",
+    "value": "1.5px"
+   }
+  ]
+ },
+ "iconography": {
+  "set": "Lucide (ISC + MIT pour les icônes issues de Feather)",
+  "grid": "24 px, trait 1,5 px, terminaisons arrondies",
+  "regles": [
+   "Une icône accompagne un libellé de navigation, jamais une carte décorative ni un titre de page.",
+   "Pas de pastille colorée autour des icônes de titre : la page se reconnaît à son titre.",
+   "Icônes de statut : cercle plein + pictogramme (coche, point d'exclamation, croix), jamais la couleur seule.",
+   "Marques de frameworks : conserver le logo officiel à 20 px sur fond neutre, sans carré coloré."
+  ]
+ },
+ "motion": {
+  "principes": [
+   "Le mouvement explique un changement (apparition, déplacement, remplacement) ; jamais de décor en boucle.",
+   "Les entrées sont plus lentes que les sorties ; les petits éléments sont plus rapides que les grands.",
+   "Une seule courbe d'accélération par famille (entrée, sortie, déplacement) : voir les jetons de mouvement introduits par la branche animations.",
+   "La progression réelle est montrée par une barre déterminée ; l'indéterminé n'est utilisé que si la durée est inconnue.",
+   "« Réduire les animations » remplace les déplacements par des fondus ou supprime, sans retirer l'information.",
+   "Moment de plaisir autorisé : une fois, après une réussite réelle (poste prêt, projet créé)."
+  ]
+ },
+ "layout": {
+  "grid": "12 colonnes, gouttière 24 px sur les listes, 16 px sur les formulaires",
+  "regions": [
+   "Barre latérale (232 px) | contenu | volet de détail optionnel (360 px)",
+   "En-tête de page : titre, phrase d'intention, action primaire à droite, 24 px sous le filet"
+  ],
+  "breakpoints": [
+   {
+    "name": "compact",
+    "max": "1099px",
+    "comportement": "barre latérale en rail de 56 px, volet de détail en superposition"
+   },
+   {
+    "name": "standard",
+    "min": "1100px"
+   },
+   {
+    "name": "large",
+    "min": "1600px",
+    "comportement": "contenu centré à 1200 px"
+   }
+  ]
+ }
+}
