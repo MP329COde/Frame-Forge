@@ -161,7 +161,18 @@ public partial class MainWindowViewModel : ObservableObject
     private string textScale = "100 %";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion))]
     private bool reduceMotion;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion))]
+    private bool systemReducesMotion;
+
+    /// <summary>
+    /// Vrai quand le réglage « Réduire les animations » est actif ou quand le système d'exploitation
+    /// demande la même chose. Seul le réglage de l'utilisateur est enregistré.
+    /// </summary>
+    public bool EffectiveReduceMotion => ReduceMotion || SystemReducesMotion;
 
     private sealed record PageState(string Page, FrameworkCardViewModel? Framework);
     private PageState committedPageState = new(HomePage, null);

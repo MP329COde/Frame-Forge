@@ -11,7 +11,7 @@ namespace FrameForge.Desktop.Tests;
 internal static class UiTestApplication
 {
     public static MainWindow CreateWindow(string storageDirectory, string theme = "Sombre",
-        IContainerServiceLifecycle? serviceLifecycle = null)
+        IContainerServiceLifecycle? serviceLifecycle = null, bool reduceMotion = true)
     {
         var viewModel = new MainWindowViewModel(
             FrameworkCatalog.LoadEmbedded(),
@@ -25,7 +25,20 @@ internal static class UiTestApplication
             sessionStartup: new NoSessionStartup(),
             containerServiceLifecycle: serviceLifecycle ?? new IsolatedServices());
         viewModel.SelectedTheme = theme;
+        // Mode test : les animations sont coupées par défaut pour que les captures et les assertions
+        // restent déterministes. Les tests de mouvement passent reduceMotion: false explicitement.
+        viewModel.ReduceMotion = reduceMotion;
         return new MainWindow(viewModel);
+    }
+
+    /// <summary>
+    /// Exécute le corps du test sur le fil d'interface d'une session Headless, avec l'application déjà
+    /// initialisée : les ressources (pinceaux, transitions) vérifient leur fil propriétaire.
+    /// </summary>
+    public static void OnUiThread(Action<App> body)
+    {
+        using var session = HeadlessUnitTestSession.StartNew(typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+        session.Dispatch(() => body((App)Application.Current!), CancellationToken.None).GetAwaiter().GetResult();
     }
 
     public static void Navigate(MainWindowViewModel viewModel, string page)

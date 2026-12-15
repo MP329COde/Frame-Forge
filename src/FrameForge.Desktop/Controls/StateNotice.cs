@@ -77,6 +77,7 @@ public sealed class StateNotice : UserControl
         if (Kind == StateNoticeKind.Loading)
         {
             var progress = new ProgressBar { IsIndeterminate = true };
+            progress.Classes.Add("state-loading");
             AutomationProperties.SetName(progress, Title);
             text.Children.Add(progress);
         }
@@ -101,6 +102,7 @@ public sealed class StateNotice : UserControl
 
         var border = new Border { Child = grid };
         border.Classes.Add(Kind == StateNoticeKind.Error ? "error-card" : "empty-state");
+        border.Classes.Add("state-notice");
         Content = border;
 
         AutomationProperties.SetName(this, Title);

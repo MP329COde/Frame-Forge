@@ -1,0 +1,215 @@
+<!--
+  Mouvement de FrameForge. Toutes les durées et courbes viennent des jetons de design/tokens.json
+  (DurationFast, DurationBase, DurationSlow, EaseStandard, EaseEmphasized).
+
+  Règle unique : chaque sélecteur commence par « Window:not(.reduce-motion) ». La fenêtre porte la classe
+  reduce-motion quand le réglage « Réduire les animations » ou la préférence du système l'impose ; les
+  transitions et animations déclarées ici ne s'appliquent alors plus du tout. Aucune animation ne boucle,
+  aucune ne bloque ni ne retarde l'activation d'un contrôle (seule l'apparence est animée).
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Transition entre écrans : fondu + glissement de 8 px, durée courte, à chaque affichage d'un écran. -->
+  <Style Selector="Window:not(.reduce-motion) UserControl.screen[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}" FillMode="Backward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="8"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Boutons : survol et appui sur le fond et le contour, léger enfoncement à l'appui. -->
+  <Style Selector="Window:not(.reduce-motion) Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+        <BrushTransition Property="Foreground" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Button.primary, Window:not(.reduce-motion) Button.secondary, Window:not(.reduce-motion) Button.danger">
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Button.primary:pressed, Window:not(.reduce-motion) Button.secondary:pressed, Window:not(.reduce-motion) Button.danger:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.98)"/>
+  </Style>
+
+  <!-- Focus clavier : le contour apparaît en fondu au lieu de surgir. -->
+  <Style Selector="Window:not(.reduce-motion) TextBox, Window:not(.reduce-motion) ComboBox, Window:not(.reduce-motion) ListBoxItem">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Cartes de catalogue : bordure, ombre et élévation de 1 px au survol. -->
+  <Style Selector="Window:not(.reduce-motion) Border.framework-card">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+        <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Border.framework-card:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}"/>
+    <Setter Property="BoxShadow" Value="{DynamicResource TokenShadowShadowFloat}"/>
+    <Setter Property="RenderTransform" Value="translateY(-1px)"/>
+  </Style>
+
+  <!-- Éléments de liste : fond au survol et à la sélection. -->
+  <Style Selector="Window:not(.reduce-motion) ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Cases à cocher et interrupteurs : fond et contour du témoin. -->
+  <Style Selector="Window:not(.reduce-motion) CheckBox /template/ Border#NormalRectangle">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) ToggleSwitch /template/ Border#OuterBorder">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Menus déroulants : le panneau apparaît en fondu avec un glissement de 4 px. -->
+  <Style Selector="Window:not(.reduce-motion) Border#PopupBorder">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}" FillMode="Backward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="-4"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Barre latérale : la largeur s'adapte progressivement ; l'indicateur actif glisse (voir MainWindow.axaml.cs). -->
+  <Style Selector="Window:not(.reduce-motion) Border.sidebar">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Border.nav-indicator">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Canvas.Top" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseEmphasized}"/>
+        <DoubleTransition Property="Height" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseEmphasized}"/>
+        <DoubleTransition Property="Opacity" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Notifications : entrée par le haut, fondu. -->
+  <Style Selector="Window:not(.reduce-motion) Border.toast[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseEmphasized}" FillMode="Backward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="-12"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Palette de commandes : voile en fondu, panneau qui descend. -->
+  <Style Selector="Window:not(.reduce-motion) Border.palette-overlay[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}" FillMode="Backward">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion) Border.palette-overlay[IsVisible=True] > Border.palette-panel">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseEmphasized}" FillMode="Backward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="-8"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Cartes d'état (StateNotice) : apparition en fondu quand l'état change. -->
+  <Style Selector="Window:not(.reduce-motion) Border.state-notice">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}" FillMode="Backward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.Y" Value="4"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.Y" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Progression déterminée : l'indicateur rejoint sa nouvelle valeur au lieu d'y sauter. -->
+  <Style Selector="Window:not(.reduce-motion) ProgressBar /template/ Border#PART_Indicator">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Sections repliables : le contenu se déplie en fondu. -->
+  <Style Selector="Window:not(.reduce-motion) Expander /template/ ContentPresenter#PART_ContentPresenter">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}" FillMode="Backward">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Indicateur de chargement indéterminé : masqué quand les animations sont réduites (le titre l'annonce déjà). -->
+  <Style Selector="Window.reduce-motion ProgressBar.state-loading">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+</Styles>

@@ -82,7 +82,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                 typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
             await session.Dispatch(() =>
             {
-                var window = UiTestApplication.CreateWindow(storageDirectory, "Sombre");
+                var window = UiTestApplication.CreateWindow(storageDirectory, "Sombre", reduceMotion: false);
                 var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
                 window.Width = 1440;
                 window.Height = 900;

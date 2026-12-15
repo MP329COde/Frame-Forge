@@ -16,5 +16,6 @@
     <Application.Styles>
         <Fluent2Theme />
         <StyleInclude Source="avares://FrameForge.Desktop/Design/FrameForgeStyles.axaml" />
+        <StyleInclude Source="avares://FrameForge.Desktop/Design/FrameForgeMotion.axaml" />
     </Application.Styles>
 </Application>
