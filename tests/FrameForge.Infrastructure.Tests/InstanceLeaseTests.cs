@@ -56,7 +56,17 @@ public sealed class InstanceLeaseTests
                 stream.Dispose();
                 Assert.Throws<IOException>(() => InstanceLease.Open(path));
             }
-            using var next = InstanceLease.Open(path);
+            // Le descripteur brut ci-dessus n'est pas close-on-exec : un processus lancé par un autre test au même
+            // instant peut le garder ouvert un court moment. Le verrou doit se libérer dès sa fermeture.
+            IDisposable? next = null;
+            for (var attempt = 0; attempt < 100 && next is null; attempt++)
+            {
+                try { next = InstanceLease.Open(path); }
+                catch (IOException) when (attempt < 99) { Thread.Sleep(20); }
+            }
+
+            Assert.NotNull(next);
+            next.Dispose();
         }
         finally { TestCleanup.DeleteDirectory(root); }
     }
