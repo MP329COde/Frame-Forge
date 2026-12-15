@@ -5,7 +5,7 @@
              x:Class="FrameForge.Desktop.Views.ServicesView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Services du profil local. Seul Mailpit peut être lancé ; ses messages de test sont éphémères et accessibles aux autres utilisateurs locaux."
+    <TextBlock Text="Services du profil local. Seul Mailpit peut être lancé depuis cet écran (PostgreSQL et Redis : CLI) ; ses messages de test sont éphémères et accessibles aux autres utilisateurs locaux."
                Classes="muted" TextWrapping="Wrap"/>
     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
       <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>

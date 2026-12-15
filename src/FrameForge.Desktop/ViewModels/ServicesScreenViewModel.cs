@@ -86,7 +86,7 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
             ApplyInventory(results);
             Status = ActiveContainerCount is null
                 ? "Inventaire du profil indisponible ou non vérifié."
-                : "État local actualisé ; PostgreSQL et Redis restent bloqués.";
+                : "État local actualisé ; PostgreSQL et Redis se pilotent depuis la CLI.";
         }
         catch (OperationCanceledException)
         {
@@ -159,7 +159,7 @@ public sealed partial class ServicesScreenViewModel : ScreenViewModel
             }
             else
             {
-                var allNote = all ? "\nSeul Mailpit est disponible ; PostgreSQL et Redis restent bloqués." : string.Empty;
+                var allNote = all ? "\nSeul Mailpit est disponible ; PostgreSQL et Redis se pilotent depuis la CLI." : string.Empty;
                 var confirmed = await Shell.RequestConfirmationAsync(new ConfirmationRequest(
                     "Confirmer le plan du service", $"{plan}{allNote}", "Confirmer"));
                 source.Token.ThrowIfCancellationRequested();
