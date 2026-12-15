@@ -1,18 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              x:Class="FrameForge.Desktop.Views.DocumentationView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Documentation embarquée à la compilation, consultable sans réseau. Les liens et les commandes ne sont pas exécutés."
+    <TextBlock Text="Aide intégrée à l’application, consultable sans réseau. Les commandes affichées ne sont jamais exécutées ici et les liens externes ne sont pas ouverts."
                Classes="muted" TextWrapping="Wrap"/>
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Par où commencer ?" Classes="section-title"/>
+        <WrapPanel>
+          <Button Classes="primary" Command="{Binding OpenGuideCommand}" CommandParameter="DEMARRAGE.md"
+                  Margin="{StaticResource SpaceBelow8}">Prise en main en 5 minutes</Button>
+          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="GLOSSAIRE.md"
+                  Margin="{StaticResource SpaceBelow8}">Glossaire</Button>
+          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="ECRANS.md"
+                  Margin="{StaticResource SpaceBelow8}">Guide des écrans</Button>
+          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="CLI.md"
+                  Margin="{StaticResource SpaceBelow8}">Guide de la ligne de commande</Button>
+          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="FAQ.md"
+                  Margin="{StaticResource SpaceBelow8}">Questions fréquentes</Button>
+          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="DEPANNAGE.md"
+                  Margin="{StaticResource SpaceBelow8}">Dépannage</Button>
+          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="CONFIDENTIALITE.md"
+                  Margin="{StaticResource SpaceBelow8}">Confidentialité</Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
     <Border IsVisible="{Binding HasLoadError}" Classes="error-card">
       <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap"/>
     </Border>
     <TextBlock IsVisible="{Binding HasNoDocuments}" Text="Aucun document n’est embarqué dans cette version."
                Classes="muted" TextWrapping="Wrap"/>
     <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-             PlaceholderText="Rechercher dans les documents hors ligne"
+             PlaceholderText="Rechercher un mot dans toute l’aide (accents et majuscules ignorés)"
              AutomationProperties.Name="Rechercher dans la documentation"/>
     <StackPanel IsVisible="{Binding IsSearching}" Spacing="{StaticResource Gap8}">
       <TextBlock Text="{Binding SearchResults.Count, StringFormat='Sections trouvées : {0}'}"
@@ -31,16 +53,17 @@
     </StackPanel>
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Document" Classes="section-title"/>
+        <TextBlock Text="Document affiché" Classes="section-title"/>
         <ComboBox ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
                   HorizontalAlignment="Stretch" AutomationProperties.Name="Document hors ligne">
           <ComboBox.ItemTemplate>
             <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <TextBlock Text="Sommaire" Classes="section-title"/>
+        <TextBlock Text="Aller à une section" Classes="section-title"/>
         <ComboBox ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
-                  HorizontalAlignment="Stretch" AutomationProperties.Name="Section du document">
+                  PlaceholderText="Tout le document" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="Section du document">
           <ComboBox.ItemTemplate>
             <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
           </ComboBox.ItemTemplate>
@@ -48,9 +71,8 @@
         <Button Classes="secondary" Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
           Afficher tout le document
         </Button>
-        <TextBlock Text="Texte Markdown en lecture seule" Classes="caption muted"/>
-        <TextBox Text="{Binding DisplayContent, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
-                 TextWrapping="Wrap" AutomationProperties.Name="Contenu de la documentation"/>
+        <controls:MarkdownText x:Name="Reader" Markdown="{Binding DisplayContent}"
+                               AutomationProperties.Name="Contenu de la documentation"/>
       </StackPanel>
     </Border>
   </StackPanel>

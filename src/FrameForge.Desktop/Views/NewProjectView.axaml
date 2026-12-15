@@ -64,7 +64,10 @@
         </Border>
         <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="{StaticResource Gap12}">
-            <TextBlock Text="Framework" Classes="section-title"/>
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+              <TextBlock Text="Framework" Classes="section-title"/>
+              <controls:HelpHint Topic="recipe"/>
+            </StackPanel>
             <TextBox Text="{Binding FrameworkSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="Rechercher un framework générable"
                      PlaceholderText="Rechercher un framework"/>
@@ -128,7 +131,10 @@
 
       <Border Classes="card" IsVisible="{Binding IsModulesWizardStep}">
         <StackPanel Spacing="{StaticResource Gap12}">
-          <TextBlock Text="2 · Modules" Classes="section-title"/>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+            <TextBlock Text="2 · Modules" Classes="section-title"/>
+            <controls:HelpHint Topic="module"/>
+          </StackPanel>
           <TextBlock Text="Ajoutez les options prises en charge par la recette sélectionnée."
                      Classes="muted" TextWrapping="Wrap"/>
           <TextBlock IsVisible="{Binding HasNoAvailableModules}"
@@ -238,11 +244,15 @@
 
       <Border Classes="card" IsVisible="{Binding IsReviewWizardStep}">
         <StackPanel Spacing="{StaticResource Gap12}">
-          <TextBlock Text="4 · Vérification" Classes="section-title"/>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+            <TextBlock Text="4 · Vérification" Classes="section-title"/>
+            <controls:HelpHint Topic="plan"/>
+          </StackPanel>
           <CheckBox IsChecked="{Binding AllowNetworkAccess, Mode=TwoWay}"
                     IsVisible="{Binding IsNetworkTemplate}">
             Autoriser explicitement l'accès réseau
           </CheckBox>
+          <controls:HelpHint Topic="network-consent" IsVisible="{Binding IsNetworkTemplate}"/>
           <Button Classes="primary" HorizontalAlignment="Left"
                   Command="{Binding PreviewProjectPlanCommand}"
                   IsEnabled="{Binding CanPreviewProjectPlan}">

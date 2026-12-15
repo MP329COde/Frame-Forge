@@ -15,7 +15,10 @@
     </Border>
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Environnement local" Classes="section-title"/>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Environnement local" Classes="section-title"/>
+          <controls:HelpHint Topic="diagnostic"/>
+        </StackPanel>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanSelectProject}">
           <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}"
                     PlaceholderText="Projet facultatif de l’historique" HorizontalAlignment="Stretch"
@@ -29,7 +32,8 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <Button Classes="secondary" Grid.Column="1" Command="{Binding ClearProjectCommand}">Sans projet</Button>
+          <Button Classes="secondary" Grid.Column="1" Command="{Binding ClearProjectCommand}"
+                  ToolTip.Tip="Désélectionne le projet : seul l’environnement de la machine est contrôlé.">Sans projet</Button>
         </Grid>
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}">
           <Button Classes="primary" Command="{Binding RefreshCommand}">Lancer le diagnostic local</Button>

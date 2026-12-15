@@ -9,7 +9,9 @@
                Classes="muted" TextWrapping="Wrap"/>
     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
       <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
-      <Button Classes="secondary" Command="{Binding CancelCommand}">Annuler</Button>
+      <Button Classes="secondary" Command="{Binding CancelCommand}"
+              ToolTip.Tip="Interrompt l’opération en cours. Grisé quand aucune opération n’est en cours.">Annuler</Button>
+      <controls:HelpHint Topic="local-services"/>
     </StackPanel>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <controls:StateNotice IsVisible="{Binding IsLoading}" Kind="Loading" Title="Opération locale en cours"
@@ -48,7 +50,8 @@
                    TextWrapping="Wrap"/>
         <WrapPanel>
           <Button Classes="secondary" Command="{Binding StartCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer Mailpit</Button>
-          <Button Classes="secondary" Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer les services disponibles</Button>
+          <Button Classes="secondary" Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}"
+                  ToolTip.Tip="Aujourd’hui, seul Mailpit est pilotable depuis cet écran ; PostgreSQL et Redis se lancent avec la commande frameforge services.">Démarrer les services disponibles</Button>
           <Button Classes="secondary" Command="{Binding StopCommand}" Margin="{StaticResource SpaceBelow8}">Arrêter Mailpit</Button>
           <Button Classes="secondary" Command="{Binding CopyUrlCommand}" Margin="{StaticResource SpaceBelow8}">Copier l’URL</Button>
           <Button Classes="secondary" Command="{Binding ReadLogsCommand}" Margin="{StaticResource SpaceBelow8}">Afficher les journaux privés</Button>

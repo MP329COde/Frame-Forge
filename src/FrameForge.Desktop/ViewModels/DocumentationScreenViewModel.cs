@@ -31,8 +31,8 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
     {
         try
         {
-            Documents = OfflineDocumentation.LoadEmbedded();
-            SelectedDocument = Documents.FirstOrDefault(document => document.Path == "CLI.md")
+            Documents = OrderForReading(OfflineDocumentation.LoadEmbedded());
+            SelectedDocument = Documents.FirstOrDefault(document => document.Path == QuickStartPath)
                 ?? Documents.FirstOrDefault();
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException)
@@ -40,6 +40,21 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
             LoadError = $"Impossible de lire la documentation embarquée : {exception.Message}";
         }
     }
+
+    /// <summary>Documents du parcours de lecture, affichés avant les autres dans cet ordre.</summary>
+    public static IReadOnlyList<string> GuidePaths { get; } =
+    [
+        "DEMARRAGE.md", "GLOSSAIRE.md", "ECRANS.md", "CLI.md", "FAQ.md", "DEPANNAGE.md", "CONFIDENTIALITE.md",
+    ];
+
+    public const string QuickStartPath = "DEMARRAGE.md";
+
+    private static IReadOnlyList<DocumentationDocument> OrderForReading(IReadOnlyList<DocumentationDocument> documents) =>
+        documents
+            .OrderBy(document => GuidePaths.ToList().IndexOf(document.Path) is var index and >= 0 ? index : int.MaxValue)
+            .ThenBy(document => document.Path, StringComparer.Ordinal)
+            .ToList()
+            .AsReadOnly();
 
     public override bool IsActive => Shell.IsDocumentationPage;
 
@@ -67,6 +82,53 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
         {
             SelectedDocument = result.Document;
             SelectedSection = result.Section;
+        }
+    }
+
+    /// <summary>Ouvre un document, et une section si son titre est donné. Retourne faux si la cible n'existe pas.</summary>
+    public bool OpenTopic(string documentPath, string? sectionTitle = null)
+    {
+        var document = Documents.FirstOrDefault(candidate => candidate.Path == documentPath);
+        if (document is null)
+        {
+            return false;
+        }
+
+        DocumentationSection? section = null;
+        if (sectionTitle is not null)
+        {
+            section = document.Sections.FirstOrDefault(candidate => candidate.Title == sectionTitle);
+            if (section is null)
+            {
+                return false;
+            }
+        }
+
+        SearchQuery = string.Empty;
+        SelectedDocument = document;
+        SelectedSection = section;
+        return true;
+    }
+
+    /// <summary>Suit un lien Markdown interne du document affiché ; les liens externes ne sont jamais ouverts.</summary>
+    [RelayCommand]
+    private void OpenLink(string? target)
+    {
+        if (SelectedDocument is not null && target is not null
+            && OfflineDocumentation.ResolveLink(Documents, SelectedDocument, target) is { } resolved)
+        {
+            SearchQuery = string.Empty;
+            SelectedDocument = resolved.Document;
+            SelectedSection = resolved.Section;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenGuide(string? documentPath)
+    {
+        if (documentPath is not null)
+        {
+            OpenTopic(documentPath);
         }
     }
 

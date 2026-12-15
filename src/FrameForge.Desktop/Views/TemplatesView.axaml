@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:core="using:FrameForge.Core"
              x:Class="FrameForge.Desktop.Views.TemplatesView"
@@ -33,7 +34,10 @@
       </StackPanel>
     </Border>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-    <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
+    <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+      <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
+      <controls:HelpHint Topic="preset"/>
+    </StackPanel>
     <Border IsVisible="{Binding HasNoPresets}" Classes="empty-state">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
         <Path Classes="lucide-icon" Data="{StaticResource IconTemplatesGeometry}"
