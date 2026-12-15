@@ -11,7 +11,13 @@ La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Pr
 | `catalog show <id> [--json]` | Affiche une fiche intégrée ou personnelle du catalogue. |
 | `catalog modules list [--json]` | Liste les modules déclaratifs du catalogue local. |
 | `catalog modules show <id> [--json]` | Affiche la déclaration d’un module et ses opérations. |
-| `describe <description> [--json]` | Analyse localement une description par mots-clés et présente recommandations, types, langages, intentions et termes reconnus. Ce n’est ni une génération ni un service distant. |
+| `describe <description> [--json]` | Analyse localement une description par mots-clés et présente recommandations, types, langages, intentions et termes reconnus. Ce n’est ni une génération ni un service distant. Avec `--ai <fournisseur>` (désactivé par défaut) : affine avec l’IA configurée ; pour un service distant, le texte exact est affiché sur la sortie d’erreur et rien n’est envoyé sans `--confirm-send`. Le résultat (`Ai` en JSON) est validé contre le catalogue local. |
+| `ai providers` | Liste les fournisseurs, leur politique d’éditeur, le lien officiel et la date de vérification, puis les voies d’abonnement refusées. |
+| `ai status [--json]` | État local, sans accès réseau ni lecture de la clé. |
+| `ai connect <fournisseur> --model <nom> [--endpoint <url>] [--stdin] [--consent]` | Enregistre un fournisseur. La clé d’API est lue sur l’entrée standard (`--stdin`) ou saisie masquée, conservée dans le trousseau natif, jamais affichée ni passée en argument. `--consent` est obligatoire pour tout service distant. |
+| `ai test` | Test explicite : envoie un message fixe au fournisseur configuré. |
+| `ai disconnect` | Supprime la configuration et la clé du trousseau. |
+| `ai log` | Affiche le journal local de ce qui a été envoyé (sans clé). |
 | `new <name> --template <id[@version]> [options]` | Prépare puis génère une recette intégrée/personnelle ou un préréglage validé. Options : `--dir <parent>`, `--with <id,id>`, `--architecture <id>`, `--license MIT`, `--copyright-holder <nom>`, `--copyright-year <année>`, `--init-git`, `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. Les choix non déclarés par la recette sont refusés ; aucun Git ni licence implicites. |
 | `doctor [--json] [--fix [--dry-run] [--yes]]` | Vérifie les outils locaux des recettes. Sans `--fix`, lecture seule ; `--fix` affiche les corrections, `--fix --dry-run` simule, et `--fix --yes` les applique avec consentement explicite, y compris pour le réseau. |
 | `doctor versions --allow-network [--json]` | Consulte les sources publiques fixes .NET SDK, Node et npm ; aucun chemin, contenu ou version locale transmis. Compare numériquement les versions détectées, sans installation ni garantie de compatibilité/support. Autres outils non couverts. |
