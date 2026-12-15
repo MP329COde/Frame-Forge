@@ -41,6 +41,109 @@ public sealed class CliCommandTests
         }
     }
 
+    [Fact]
+    public async Task NewDryRunShowsNuGetPackageAndCommandWithoutCreatingFiles()
+    {
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-package-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var result = await RunCliAsync(
+                ["new", "PkgApi", "--template", "asp-net-core", "--dir", root,
+                    "--package", "Humanizer.Core@2.14.1", "--dry-run", "--non-interactive"],
+                Path.Combine(root, "profile"));
+            var output = result.StandardOutput + result.StandardError;
+            Assert.True(result.ExitCode == 0, output);
+            Assert.Contains("Humanizer.Core@2.14.1", output, StringComparison.Ordinal);
+            Assert.Contains("--no-restore", output, StringComparison.Ordinal);
+            Assert.Contains("Paquets choisis par l'utilisateur", Flatten(output).Replace("’", "'"), StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "PkgApi")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task NewDryRunListsNpmPackagesIncludingDevelopmentOnesForReact()
+    {
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-package-npm-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var result = await RunCliAsync(
+                ["new", "PkgWeb", "--template", "react", "--dir", root, "--package", "left-pad@1.3.0",
+                    "--dev-package", "@storybook/react-vite@11.0.6", "--allow-network", "--dry-run", "--non-interactive"],
+                Path.Combine(root, "profile"));
+            var output = Flatten(result.StandardOutput + result.StandardError);
+            Assert.Contains("left-pad@1.3.0", output, StringComparison.Ordinal);
+            Assert.Contains("@storybook/react-vite@11.0.6", output, StringComparison.Ordinal);
+            Assert.Contains("--save-dev", output, StringComparison.Ordinal);
+            Assert.Contains("--ignore-scripts", output, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "PkgWeb")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("fastapi", "left-pad@1.3.0", "ne prend pas en charge")]
+    [InlineData("react", "left-pad", "indiquez une version exacte")]
+    [InlineData("react", "left-pad@latest", "version doit être exacte")]
+    [InlineData("react", "left-pad@^1.0.0", "version doit être exacte")]
+    [InlineData("react", "left-pad@file:../x", "version doit être exacte")]
+    [InlineData("react", "git+https://example.com/x.git@1.0.0", "ne peut pas être une URL")]
+    [InlineData("asp-net-core", "Humanizer.Core", "indiquez une version exacte")]
+    public async Task NewRejectsInvalidOrUnresolvedPackagesBeforeCreatingAnything(string template, string package, string expected)
+    {
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-package-bad-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var result = await RunCliAsync(
+                ["new", "BadPkg", "--template", template, "--dir", root, "--package", package, "--yes", "--non-interactive"],
+                Path.Combine(root, "profile"));
+            var output = Flatten(result.StandardOutput + result.StandardError);
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains(expected, output, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(Path.Combine(root, "BadPkg")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task NewRejectsDevelopmentPackageForNuGetRecipes()
+    {
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-package-dev-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var result = await RunCliAsync(
+                ["new", "BadDev", "--template", "asp-net-core", "--dir", root,
+                    "--dev-package", "Humanizer.Core@2.14.1", "--dry-run", "--non-interactive"],
+                Path.Combine(root, "profile"));
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains("ne concerne que les recettes npm", Flatten(result.StandardOutput + result.StandardError), StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task CompletionAdvertisesPackageOptions()
+    {
+        var result = await RunCliAsync("completion", "zsh");
+        Assert.Contains("--package --dev-package", result.StandardOutput, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("bash", "_frameforge_complete")]
     [InlineData("zsh", "#compdef frameforge")]
@@ -175,6 +278,9 @@ public sealed class CliCommandTests
             Directory.Delete(root, recursive: true);
         }
     }
+
+    private static string Flatten(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
 
     private static Task<CliResult> RunCliAsync(params string[] arguments) => RunCliAsync(arguments, null);
 

@@ -186,6 +186,63 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          <StackPanel Spacing="{StaticResource Gap8}">
+            <TextBlock Text="Paquets supplémentaires" Classes="section-title"/>
+            <TextBlock Text="{Binding ExtraPackagesDescription}" Classes="muted" TextWrapping="Wrap"/>
+            <StackPanel Spacing="{StaticResource Gap8}" IsVisible="{Binding SupportsExtraPackages}">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap8}">
+                <StackPanel Spacing="{StaticResource Gap4}">
+                  <TextBlock Text="Nom du paquet"/>
+                  <TextBox Text="{Binding NewPackageName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           IsEnabled="{Binding !IsGenerating}"
+                           AutomationProperties.Name="Nom du paquet supplémentaire"
+                           PlaceholderText="@storybook/react-vite"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
+                  <TextBlock Text="Version exacte"/>
+                  <TextBox Text="{Binding NewPackageVersion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           IsEnabled="{Binding !IsGenerating}"
+                           AutomationProperties.Name="Version exacte du paquet supplémentaire"
+                           PlaceholderText="1.2.3"/>
+                </StackPanel>
+              </Grid>
+              <CheckBox IsVisible="{Binding CanAddDevelopmentPackage}"
+                        IsChecked="{Binding NewPackageIsDevelopment, Mode=TwoWay}"
+                        AutomationProperties.Name="Dépendance de développement">
+                Dépendance de développement
+              </CheckBox>
+              <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                <Button Classes="primary" Command="{Binding AddPackageCommand}"
+                        AutomationProperties.Name="Ajouter le paquet">
+                  Ajouter
+                </Button>
+                <Button Classes="secondary" Command="{Binding ResolvePackageVersionCommand}"
+                        AutomationProperties.Name="Résoudre la dernière version stable auprès du registre officiel (accès réseau)">
+                  Dernière version stable (réseau)
+                </Button>
+              </StackPanel>
+              <TextBlock IsVisible="{Binding HasPackageError}" Text="{Binding PackageErrorMessage}"
+                         Classes="caption muted" TextWrapping="Wrap"
+                         AutomationProperties.LiveSetting="Assertive"/>
+              <ItemsControl ItemsSource="{Binding ExtraPackages}" IsVisible="{Binding HasExtraPackages}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:UserPackageItemViewModel">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}"
+                          Margin="{StaticResource InsetCaptionRow}">
+                      <TextBlock Text="{Binding Summary}" VerticalAlignment="Center"
+                                 FontFamily="{StaticResource CodeFontFamily}" TextWrapping="Wrap"/>
+                      <Button Grid.Column="1" Classes="secondary"
+                              Command="{Binding $parent[UserControl].DataContext.RemovePackageCommand}"
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="{Binding RemoveAutomationName}">
+                        Retirer
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
         </StackPanel>
       </Border>
 

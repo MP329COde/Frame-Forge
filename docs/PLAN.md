@@ -117,6 +117,17 @@ Chaque module n'est proposé dans l'interface qu'une fois généré et compilé 
 - [x] **MOD-13** Observabilité.
 - [x] **MOD-14** Internationalisation : services et middleware ASP.NET Core générés ; sélection française/anglaise par `Accept-Language`, repli français et route de démonstration vérifiés par HTTP, seuls et avec Identity/ORM.
 - [x] **MOD-15** Ajouter une opération déclarative `createFile` aux modules, avec validation des chemins/contenus, prévention des collisions et création sans écrasement implicite.
+- [x] **MOD-16** Module `storybook` (React + Vite) : Storybook 11.0.6 épinglé (`storybook`, `@storybook/react-vite`, `@storybook/addon-docs`, `@storybook/addon-a11y`) en dépendances de développement, scripts `storybook`/`build-storybook` (télémétrie désactivée, sortie dans `dist/storybook`), `.storybook/main.ts`, `preview.ts` et une story. Projet React généré avec le module puis `npm ci`, `npm run build-storybook`, `npm run build` et `npm run lint` réellement réussis sur macOS arm64. Nouvelle opération `addDevPackageReference` (schéma, chargeur, planificateur, générateur, liste blanche de commandes). Limites : `storybook init`/addon Vitest/Chromatic non utilisés ; pas de test de composant ; `dist/storybook` est ignoré via `dist` du `.gitignore` Vite ; démarrage interactif `npm run storybook` non exécuté ; Windows/Linux non vérifiés.
+
+## P0 — Paquets choisis par l’utilisateur
+
+- [x] **PKG-01** Core : `ProjectGenerationOptions.Packages` et `UserPackagePolicy` (nom, version exacte, doublons, conflits avec recette/modules, 25 paquets au plus, NuGet pour les recettes .NET, npm pour `create-vite`, refus explicite des générateurs déclaratifs et du drapeau développement sous NuGet).
+- [x] **PKG-02** Plan : paquets, commandes, fichiers (`package.json`/`*.csproj`, `package-lock.json`), réseau et risque « scripts npm non exécutés / exécutés à votre prochain npm install » ; exécution réelle dans `LocalProjectGenerator`, refus d’un paquet déjà déclaré par le modèle du générateur.
+- [x] **PKG-03** CLI : `new --package` et `--dev-package` répétables, résolution de la dernière version stable via registre officiel seulement avec `--allow-network` ; complétions et tests. Un `@scope/nom` n’est plus lu comme fichier de réponse.
+- [x] **PKG-04** Desktop : section « Paquets supplémentaires » de l’assistant (nom, version, case développement npm, Ajouter/Retirer, bouton explicite « Dernière version stable (réseau) », erreurs en français, plan et commande CLI équivalente) ; tests de modèle de vue. Rendu graphique réel de cette section non inspecté visuellement.
+- [x] **PKG-05** Tests : validations, plan, liste blanche, résolveur (faux registre), génération ASP.NET Core + NuGet compilée, conflit avec le modèle ; génération React + paquets npm + Storybook avec `npm ci`/build-storybook, activée par `FRAMEFORGE_NPM_SMOKE=1` (réseau).
+- [ ] **PKG-06** Avis de sécurité OSV et fiabilité des paquets choisis non vérifiés avant génération ; paquets NuGet/npm privés, registres alternatifs, plages de versions, dépôts git et paquets pour Next.js/Tauri/FastAPI non pris en charge.
+- [ ] **PKG-07** Noms npm en majuscules historiques refusés ; pas de détection des conflits transitifs ni des peer dependencies (npm les signale à l’installation).
 
 ## P1 — Catalogue
 

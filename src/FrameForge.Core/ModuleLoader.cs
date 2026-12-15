@@ -116,6 +116,7 @@ public static class ModuleLoader
             if (kind.ValueKind != JsonValueKind.String
                 || kind.GetString() is not (
                     "addPackageReference"
+                    or "addDevPackageReference"
                     or "setConfigurationValue"
                     or "createFile"))
             {
@@ -201,6 +202,12 @@ public static class ModuleLoader
     private static bool IsValidOperation(ModuleOperation operation) =>
         operation.Kind switch
         {
+            ModuleOperationKind.AddDevPackageReference =>
+                UserPackagePolicy.ValidateName(PackageEcosystem.Npm, operation.Target) is null
+                && UserPackagePolicy.ValidateExactVersion(PackageEcosystem.Npm, operation.Value) is null,
+            ModuleOperationKind.AddPackageReference when operation.Target.StartsWith('@') =>
+                UserPackagePolicy.ValidateName(PackageEcosystem.Npm, operation.Target) is null
+                && UserPackagePolicy.ValidateExactVersion(PackageEcosystem.Npm, operation.Value) is null,
             ModuleOperationKind.AddPackageReference =>
                 operation.Target.All(character =>
                     char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_')

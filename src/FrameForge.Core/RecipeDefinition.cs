@@ -47,7 +47,12 @@ public sealed record ProjectGenerationOptions(
     string? Architecture = null,
     string? License = null,
     string? CopyrightHolder = null,
-    string? CopyrightYear = null);
+    string? CopyrightYear = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<UserPackageRequest>? Packages = null);
+
+/// <summary>Paquet choisi par l'utilisateur ; la version est toujours exacte.</summary>
+public sealed record UserPackageRequest(string Id, string Version, bool IsDevelopment = false);
 
 public sealed record RecipeMetadata(string Description, string Language);
 
@@ -133,10 +138,21 @@ public static class RecipePackageManagerCommandBuilder
 {
     public static RecipePackageManagerCommand Build(
         AddPackageReferenceRecipeStep step,
-        string projectName)
+        string projectName) =>
+        Build(step, projectName, isDevelopment: false);
+
+    public static RecipePackageManagerCommand Build(
+        AddPackageReferenceRecipeStep step,
+        string projectName,
+        bool isDevelopment)
     {
         ArgumentNullException.ThrowIfNull(step);
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
+        if (isDevelopment && step.Manager != RecipePackageManager.Npm)
+        {
+            throw new ArgumentException("Seul npm distingue les dépendances de développement.", nameof(isDevelopment));
+        }
+
         return step.Manager switch
         {
             RecipePackageManager.Dotnet => new RecipePackageManagerCommand(
@@ -162,6 +178,7 @@ public static class RecipePackageManagerCommandBuilder
                     "--workspaces=false",
                     "--package-lock-only",
                     "--save-exact",
+                    .. isDevelopment ? new[] { "--save-dev" } : Array.Empty<string>(),
                     "--ignore-scripts",
                     "--no-audit",
                     "--no-fund",

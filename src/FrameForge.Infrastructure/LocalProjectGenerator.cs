@@ -128,29 +128,37 @@ public sealed class LocalProjectGenerator
                 GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             }
 
-            foreach (var module in plan.Modules)
+            var packageManager = string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal)
+                ? RecipePackageManager.Dotnet
+                : RecipePackageManager.Npm;
+            var requestedPackages = plan.Modules
+                .SelectMany(module => module.Definition.Operations
+                    .Where(ProjectGenerationPlanner.IsPackageOperation)
+                    .Select(operation => (
+                        Id: operation.Target,
+                        Version: operation.Value,
+                        IsDevelopment: operation.Kind == ModuleOperationKind.AddDevPackageReference)))
+                .Concat((plan.Options.Packages ?? [])
+                    .Select(package => (package.Id, package.Version, package.IsDevelopment)))
+                .ToArray();
+            await EnsureUserPackagesNotAlreadyDeclaredAsync(plan, packageManager, cancellationToken);
+            foreach (var package in requestedPackages)
             {
-                foreach (var operation in module.Definition.Operations
-                    .Where(operation => operation.Kind == ModuleOperationKind.AddPackageReference))
-                {
-                    var manager = string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal)
-                        ? RecipePackageManager.Dotnet
-                        : RecipePackageManager.Npm;
-                    var command = RecipePackageManagerCommandBuilder.Build(
-                        new AddPackageReferenceRecipeStep(manager, operation.Target, operation.Value),
-                        plan.ProjectName);
-                    var packageOutput = await RunDeclaredCommandAsync(
-                        command.Executable,
-                        command.Arguments,
-                        plan.StagingPath,
-                        manager == RecipePackageManager.Npm,
-                        sensitiveValues,
-                        progress,
-                        cancellationToken);
-                    standardOutput += packageOutput.StandardOutput;
-                    standardError += packageOutput.StandardError;
-                    GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
-                }
+                var command = RecipePackageManagerCommandBuilder.Build(
+                    new AddPackageReferenceRecipeStep(packageManager, package.Id, package.Version),
+                    plan.ProjectName,
+                    package.IsDevelopment);
+                var packageOutput = await RunDeclaredCommandAsync(
+                    command.Executable,
+                    command.Arguments,
+                    plan.StagingPath,
+                    packageManager == RecipePackageManager.Npm,
+                    sensitiveValues,
+                    progress,
+                    cancellationToken);
+                standardOutput += packageOutput.StandardOutput;
+                standardError += packageOutput.StandardError;
+                GenerationPathGuard.EnsureNoSymbolicLinks(plan.StagingPath);
             }
 
             if (string.Equals(plan.Executable, "dotnet", StringComparison.Ordinal))
@@ -248,6 +256,57 @@ public sealed class LocalProjectGenerator
             }
 
             throw;
+        }
+    }
+
+    // Refuse un paquet déjà déclaré par le modèle du générateur : il ne serait pas « ajouté » mais réécrit en silence.
+    private static async Task EnsureUserPackagesNotAlreadyDeclaredAsync(
+        ProjectGenerationPlan plan,
+        RecipePackageManager manager,
+        CancellationToken cancellationToken)
+    {
+        var requested = plan.Options.Packages;
+        if (requested is null || requested.Count == 0)
+        {
+            return;
+        }
+
+        var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (manager == RecipePackageManager.Npm)
+        {
+            var path = Path.Combine(plan.StagingPath, "package.json");
+            if (File.Exists(path)
+                && JsonNode.Parse(await File.ReadAllTextAsync(path, cancellationToken)) is JsonObject root)
+            {
+                foreach (var section in new[] { "dependencies", "devDependencies", "peerDependencies", "optionalDependencies" })
+                {
+                    if (root[section] is JsonObject dependencies)
+                    {
+                        declared.UnionWith(dependencies.Select(item => item.Key));
+                    }
+                }
+            }
+        }
+        else
+        {
+            var path = Path.Combine(plan.StagingPath, $"{plan.ProjectName}.csproj");
+            if (File.Exists(path))
+            {
+                var document = XDocument.Parse(await File.ReadAllTextAsync(path, cancellationToken));
+                declared.UnionWith(document.Descendants("PackageReference")
+                    .Select(element => (string?)element.Attribute("Include"))
+                    .OfType<string>());
+            }
+        }
+
+        var conflict = requested.FirstOrDefault(package => declared.Contains(package.Id));
+        if (conflict is not null)
+        {
+            throw new ProjectGenerationException(
+                $"Le paquet « {conflict.Id} » est déjà déclaré par le modèle du générateur ; il ne sera pas remplacé.",
+                null,
+                string.Empty,
+                string.Empty);
         }
     }
 

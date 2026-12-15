@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using FrameForge.Core;
 
 namespace FrameForge.Infrastructure;
 
@@ -257,9 +258,9 @@ public static class ProcessCommandResolver
         if (arguments.Count == 8
             && arguments[0] == "add"
             && arguments[1] == "package"
-            && IsValidPackageId(arguments[2])
+            && UserPackagePolicy.ValidateName(PackageEcosystem.NuGet, arguments[2]) is null
             && arguments[3] == "--version"
-            && IsValidPackageVersion(arguments[4])
+            && UserPackagePolicy.ValidateExactVersion(PackageEcosystem.NuGet, arguments[4]) is null
             && arguments[5] == "--no-restore"
             && arguments[6] == "--project"
             && IsSafeProjectFileName(arguments[7]))
@@ -351,22 +352,23 @@ public static class ProcessCommandResolver
             return true;
         }
 
-        if (arguments.Count == 10
+        var developmentOffset = arguments.Count == 11 ? 1 : 0;
+        if ((arguments.Count == 10 || arguments.Count == 11 && arguments[6] == "--save-dev")
             && arguments[0] == "install"
             && arguments[1] == "--prefix"
             && arguments[2] == "."
             && arguments[3] == "--workspaces=false"
             && arguments[4] == "--package-lock-only"
             && arguments[5] == "--save-exact"
-            && arguments[6] == "--ignore-scripts"
-            && arguments[7] == "--no-audit"
-            && arguments[8] == "--no-fund")
+            && arguments[6 + developmentOffset] == "--ignore-scripts"
+            && arguments[7 + developmentOffset] == "--no-audit"
+            && arguments[8 + developmentOffset] == "--no-fund")
         {
-            var packageReference = arguments[9];
+            var packageReference = arguments[9 + developmentOffset];
             var separator = packageReference.LastIndexOf('@');
             return separator > 0
-                && IsValidPackageId(packageReference[..separator])
-                && IsValidPackageVersion(packageReference[(separator + 1)..]);
+                && UserPackagePolicy.ValidateName(PackageEcosystem.Npm, packageReference[..separator]) is null
+                && UserPackagePolicy.ValidateExactVersion(PackageEcosystem.Npm, packageReference[(separator + 1)..]) is null;
         }
 
         return false;

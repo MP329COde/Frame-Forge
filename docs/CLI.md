@@ -12,7 +12,7 @@ La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Pr
 | `catalog modules list [--json]` | Liste les modules déclaratifs du catalogue local. |
 | `catalog modules show <id> [--json]` | Affiche la déclaration d’un module et ses opérations. |
 | `describe <description> [--json]` | Analyse localement une description par mots-clés et présente recommandations, types, langages, intentions et termes reconnus. Ce n’est ni une génération ni un service distant. |
-| `new <name> --template <id[@version]> [options]` | Prépare puis génère une recette intégrée/personnelle ou un préréglage validé. Options : `--dir <parent>`, `--with <id,id>`, `--architecture <id>`, `--license MIT`, `--copyright-holder <nom>`, `--copyright-year <année>`, `--init-git`, `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. Les choix non déclarés par la recette sont refusés ; aucun Git ni licence implicites. |
+| `new <name> --template <id[@version]> [options]` | Prépare puis génère une recette intégrée/personnelle ou un préréglage validé. Options : `--dir <parent>`, `--with <id,id>`, `--architecture <id>`, `--license MIT`, `--copyright-holder <nom>`, `--copyright-year <année>`, `--init-git`, `--package <id[@version]>` (répétable), `--dev-package <id[@version]>` (répétable, npm), `--dry-run`, `--allow-network`, `--yes`, `--non-interactive`. Les choix non déclarés par la recette sont refusés ; aucun Git ni licence implicites. |
 | `doctor [--json] [--fix [--dry-run] [--yes]]` | Vérifie les outils locaux des recettes. Sans `--fix`, lecture seule ; `--fix` affiche les corrections, `--fix --dry-run` simule, et `--fix --yes` les applique avec consentement explicite, y compris pour le réseau. |
 | `doctor versions --allow-network [--json]` | Consulte les sources publiques fixes .NET SDK, Node et npm ; aucun chemin, contenu ou version locale transmis. Compare numériquement les versions détectées, sans installation ni garantie de compatibilité/support. Autres outils non couverts. |
 | `template list [--json]` | Liste les recettes intégrées et les préréglages locaux enregistrés. |
@@ -58,6 +58,21 @@ frameforge new DocumentationCheck --template asp-net-core --dry-run
 Le dernier exemple affiche le plan, vérifie les outils et n’exécute pas de générateur ni ne crée de projet. Le nom de destination ne doit pas déjà exister. `new --template` accepte les six recettes intégrées `asp-net-core`, `avalonia`, `react`, `fastapi`, `nextjs` et `tauri`, les identifiants de recettes personnelles du catalogue local ou ceux de préréglages locaux validés ; une version peut être précisée sous la forme `id@version`. Les recettes personnelles sont créées dans l’assistant Desktop puis chargées depuis `LocalFrameworkRecipeStore` ; la CLI ne lit pas un fichier recette arbitraire.
 
 L’assistant Desktop peut saisir les valeurs personnalisées non secrètes déclarées par une recette. La CLI ne possède pas d’option pour ces valeurs : si le plan d’une recette personnelle comporte une variable obligatoire non renseignée, il est bloqué et aucune génération ne démarre. `projectName` reste fourni à partir de `<name>`. Pour une recette à variables personnalisées, la commande équivalente est masquée dans le Desktop. Les variables secrètes ne sont pas des paramètres de CLI et ne peuvent pas être inscrites dans le contenu généré.
+
+## Paquets supplémentaires
+
+`new` accepte des paquets choisis par l’utilisateur, ajoutés après le générateur de la recette et les modules :
+
+```sh
+frameforge new Api --template asp-net-core --package Humanizer.Core@2.14.1 --dry-run
+frameforge new Web --template react --with storybook --package left-pad@1.3.0 --dev-package prettier@3.3.3 --allow-network --dry-run
+```
+
+- Écosystème imposé par la recette : NuGet pour `asp-net-core` et `avalonia` (`dotnet add package … --no-restore`), npm pour `react`. `nextjs`, `fastapi` et `tauri` (générateur déclaratif sans gestionnaire de paquets) refusent explicitement `--package` ; rien n’est simulé. `--dev-package` ne concerne que npm.
+- Version exacte obligatoire (`1.2.3`, `1.2.3-rc.1`). Plages (`^`, `~`, `*`), étiquettes (`latest`), URL, chemins, `file:`, `git+`, `http:`, alias `npm:` sont refusés ; les noms de scope (`@storybook/react-vite`) sont acceptés. Sans version, `--allow-network` résout la dernière version stable auprès du registre officiel (nuget.org ou registry.npmjs.org, versions stables uniquement) ; la version résolue est affichée puis figure au plan avant toute confirmation. Sans `--allow-network`, la commande échoue.
+- Au plus 25 paquets ; doublons et paquets déjà imposés par la recette ou un module sont refusés ; un paquet déjà déclaré par le modèle du générateur (par exemple `Microsoft.AspNetCore.OpenApi`) fait échouer la génération sans rien remplacer.
+- npm : `--package-lock-only --save-exact --ignore-scripts` ; `package.json` et `package-lock.json` sont mis à jour, `node_modules` n’est pas installé. Les scripts d’installation des dépendances ne sont **pas** exécutés par FrameForge, mais le seront lors de votre `npm install` ultérieur sauf si vous ajoutez `--ignore-scripts`. FrameForge ne vérifie ni la fiabilité ni les avis de sécurité des paquets choisis (voir `frameforge deps check`).
+- Les arguments commençant par `@` ne sont pas interprétés comme fichiers de réponse par la CLI.
 
 ## Génération et consentement
 

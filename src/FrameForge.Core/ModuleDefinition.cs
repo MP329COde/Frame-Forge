@@ -3,6 +3,7 @@ namespace FrameForge.Core;
 public enum ModuleOperationKind
 {
     AddPackageReference,
+    AddDevPackageReference,
     SetConfigurationValue,
     CreateFile
 }
