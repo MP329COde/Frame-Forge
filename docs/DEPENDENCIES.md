@@ -154,6 +154,11 @@ appropriées pour chaque paquet et RID avant distribution.
   incorporée relève séparément de la **SIL Open Font License 1.1 (OFL)**.
   Licence et notice amont vérifiées sur la
   [révision Inter `353b61b9f4430d5f420d56605a6e7993e0941470`](https://github.com/rsms/inter/blob/353b61b9f4430d5f420d56605a6e7993e0941470/LICENSE.txt).
+- **IBM Plex Sans** (400, 500, 600) : fichiers TrueType originaux de
+  [IBM/plex](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans/fonts/complete/ttf),
+  © IBM Corp., SIL OFL 1.1 (nom réservé « Plex », police non modifiée), licence dans
+  [`design/fonts/IBM-Plex-OFL.txt`](../design/fonts/IBM-Plex-OFL.txt) ; empreintes dans
+  [`FONTS.md`](FONTS.md). Le paquet npm `@ibm/plex-sans` n'est pas utilisé.
 - **JetBrains Mono Regular** est le fichier original
   `design/fonts/JetBrainsMono-Regular.ttf`, et non un paquet NuGet. Sa notice et
   l’OFL 1.1 sont dans [`design/fonts/OFL.txt`](../design/fonts/OFL.txt) ; la

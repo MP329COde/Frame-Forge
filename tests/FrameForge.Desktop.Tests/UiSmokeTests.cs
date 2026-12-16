@@ -41,8 +41,31 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
 
         await session.Dispatch(() =>
         {
-            AssertFontLoaded("SansFontFamily", "Inter");
+            AssertFontLoaded("SansFontFamily", "IBM Plex Sans");
             AssertFontLoaded("CodeFontFamily", "JetBrains Mono");
+        }, CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(400)]
+    [InlineData(500)]
+    [InlineData(600)]
+    public async Task PlexSansResolvesEmbeddedWeightsWithFrenchGlyphs(int weight)
+    {
+        using var session = HeadlessUnitTestSession.StartNew(
+            typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+
+        await session.Dispatch(() =>
+        {
+            var application = Application.Current!;
+            Assert.True(application.TryGetResource("SansFontFamily", application.ActualThemeVariant, out var resource));
+            var typeface = new Typeface(Assert.IsType<FontFamily>(resource), FontStyle.Normal, (FontWeight)weight);
+            Assert.True(FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphTypeface));
+            Assert.Contains("IBM Plex Sans", glyphTypeface.FamilyName, StringComparison.Ordinal);
+            foreach (var character in "œŒéèçà«»’")
+            {
+                Assert.True(glyphTypeface.CharacterToGlyphMap.ContainsGlyph(character), $"Glyphe absent : {character}");
+            }
         }, CancellationToken.None);
     }
 

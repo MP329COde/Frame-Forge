@@ -191,7 +191,7 @@ public sealed class TokenResources : ResourceDictionary
         {
             var source = family.Name switch
             {
-                "sans" => "avares://Avalonia.Fonts.Inter/Assets#",
+                "sans" => "avares://FrameForge.Desktop/Assets/Fonts#",
                 "mono" => "avares://FrameForge.Desktop/Assets/Fonts#",
                 _ => string.Empty
             };

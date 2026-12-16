@@ -29,6 +29,8 @@
     <AvaloniaResource Include="../../design/fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
     <Content Include="../../design/fonts/OFL.txt" Link="Licenses/Fonts-OFL.txt"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../design/fonts/IBM-Plex-OFL.txt" Link="Licenses/Fonts-IBM-Plex-OFL.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../design/tokens.json" LogicalName="FrameForge.Desktop.Design.tokens.json" />
     <EmbeddedResource Include="../../docs/**/*.md" LogicalName="FrameForge.Desktop.Documentation.%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
