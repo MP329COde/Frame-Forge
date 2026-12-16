@@ -12,12 +12,9 @@ HighContrast. Les clés historiques des vues restent des alias des tokens, y
 compris les espacements et bordures composés. Les ressources propres à
 l'application et les géométries restent dans `FrameForgeTheme.axaml`.
 
-Les dégradés sont des convertisseurs `GradientToken` : leur angle CSS dépend des
-dimensions effectives du contrôle. Par exemple :
+Il n'y a plus de dégradé décoratif (DSGN-DA-03). Les ressources d'accent du thème
+Fluent (cases, interrupteurs, radios, sélection) sont redirigées vers la braise de
+la marque dans `TokenResources` ; le contour d'un contrôle vient de `border-strong`.
 
-```xml
-<Border Background="{Binding Bounds, RelativeSource={RelativeSource Self}, Converter={StaticResource TokenGradientEmber}}" />
-```
-
-Les noms de familles sont repris des tokens ; les fichiers de polices web ne sont
-pas embarqués par ce mécanisme.
+Les noms de familles sont repris des tokens ; les polices (IBM Plex Sans, JetBrains Mono) sont
+embarquées comme ressources Avalonia depuis `design/fonts/` (voir `docs/FONTS.md`).
