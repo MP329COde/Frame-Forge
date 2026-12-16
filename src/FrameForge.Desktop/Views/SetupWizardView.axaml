@@ -6,25 +6,20 @@
              x:CompileBindings="False">
   <ScrollViewer>
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}" HorizontalAlignment="Stretch">
-    <Border Classes="hero">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-          <TextBlock Text="Préparer mon poste" Classes="page-title" AutomationProperties.HeadingLevel="1"/>
-          <controls:HelpHint Topic="setup"/>
-        </StackPanel>
-        <TextBlock TextWrapping="Wrap"
-                   Text="FrameForge vérifie vos outils et vous propose de les installer. Tout est facultatif : vous décidez, outil par outil, et rien n’est installé sans votre confirmation. Si vous refusez un outil, l’application reste utilisable ; seules certaines recettes seront limitées, et nous vous le disons clairement."/>
-        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-          <Border Classes="pill"><TextBlock Classes="caption" Text="{Binding StepNumber, StringFormat='Étape {0} sur 4'}"/></Border>
-          <TextBlock Text="{Binding StepTitle}" FontWeight="SemiBold" VerticalAlignment="Center"
-                     AutomationProperties.LiveSetting="Polite"/>
-        </StackPanel>
-        <ProgressBar Minimum="0" Maximum="4" Value="{Binding StepNumber}"
-                     AutomationProperties.Name="Progression de l’assistant"/>
+    <StackPanel Spacing="{StaticResource Gap8}">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+        <TextBlock Text="{Binding StepNumber, StringFormat='Étape {0} sur 4'}" Classes="field-label" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding StepTitle}" FontWeight="{StaticResource FontWeightSemiBold}" VerticalAlignment="Center"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <controls:HelpHint Topic="setup"/>
       </StackPanel>
-    </Border>
+      <controls:RuleGauge Value="{Binding StepNumber}" Maximum="4" Graduations="4"
+                          AutomationProperties.Name="Progression de l’assistant"/>
+      <TextBlock TextWrapping="Wrap" Classes="muted"
+                 Text="Tout est facultatif : rien n’est installé sans votre confirmation, outil par outil. Si vous refusez un outil, seules certaines recettes sont limitées, et l’écran le dit."/>
+    </StackPanel>
 
-    <Border Classes="card toast-info toast" IsVisible="{Binding HasReminder}">
+    <Border Classes="toast toast-info" IsVisible="{Binding HasReminder}">
       <TextBlock Text="{Binding ReminderText}" TextWrapping="Wrap"/>
     </Border>
     <controls:StateNotice IsVisible="{Binding HasError}" Kind="Error" Title="Analyse impossible"
@@ -38,14 +33,13 @@
       <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Tools}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border Classes="card" Margin="{StaticResource SpaceBelow8}" AutomationProperties.Name="{Binding AutomationName}">
+            <Border Classes="register-row" AutomationProperties.Name="{Binding AutomationName}">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
-                <StackPanel Spacing="{StaticResource Gap4}">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <StackPanel Spacing="{StaticResource Gap2}">
+                  <TextBlock Text="{Binding Name}" FontWeight="{StaticResource FontWeightMedium}"/>
                   <TextBlock Text="{Binding Purpose}" Classes="muted caption" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Border Grid.Column="1" Classes="pill" Classes.pill-success="{Binding !NeedsAttention}"
-                        Classes.pill-warning="{Binding NeedsAttention}">
+                <Border Grid.Column="1" Classes="tag">
                   <TextBlock Text="{Binding StateText}" Classes="caption"/>
                 </Border>
               </Grid>
@@ -63,11 +57,11 @@
     <!-- Étape 2 : choix des méthodes -->
     <StackPanel IsVisible="{Binding IsChoiceStep}" Spacing="{StaticResource Gap12}">
       <TextBlock TextWrapping="Wrap" Classes="muted"
-                 Text="Pour chaque outil, choisissez une méthode ou ignorez-le. Le plan complet (commandes exactes, réseau, éléments modifiés) est affiché avant toute action ; il faut cocher votre confirmation pour pouvoir ajouter l’outil à l’installation."/>
+                 Text="Choisissez une méthode par outil ou ignorez-le. Le plan exact (commandes, réseau, éléments modifiés) s’affiche avant toute action, et votre confirmation est requise."/>
       <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding AttentionTools}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border Classes="card" Margin="{StaticResource SpaceBelow8}" AutomationProperties.Name="{Binding AutomationName}">
+            <Border Classes="panel" Margin="{StaticResource SpaceBelow8}" AutomationProperties.Name="{Binding AutomationName}">
               <StackPanel Spacing="{StaticResource Gap8}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
                   <TextBlock Text="{Binding Name}" Classes="section-title"/>
@@ -142,9 +136,9 @@
     <StackPanel IsVisible="{Binding IsProgressStep}" Spacing="{StaticResource Gap12}">
       <controls:StateNotice IsVisible="{Binding IsInstalling}" Kind="Loading" Title="Installation en cours"
                             Message="{Binding CurrentActionText}"/>
-      <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}"
-                   AutomationProperties.Name="Progression de l’installation"/>
-      <Border Classes="card">
+      <controls:RuleGauge Value="{Binding ProgressValue}" Maximum="100" Graduations="10"
+                          AutomationProperties.Name="Progression de l’installation"/>
+      <Border Classes="panel">
         <ScrollViewer MaxHeight="{StaticResource PaletteMaxHeight}">
           <ItemsControl ItemsSource="{Binding Log}" AutomationProperties.Name="Journal de l’installation"
                         AutomationProperties.LiveSetting="Polite">
@@ -160,7 +154,7 @@
 
     <!-- Étape 4 : récapitulatif -->
     <StackPanel IsVisible="{Binding IsSummaryStep}" Spacing="{StaticResource Gap12}">
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Ce qui s’est passé" Classes="section-title"/>
           <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
@@ -171,7 +165,7 @@
       <ItemsControl ItemsSource="{Binding AttentionTools}">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border Classes="card" Margin="{StaticResource SpaceBelow8}" IsVisible="{Binding HasResult}">
+            <Border Classes="panel" Margin="{StaticResource SpaceBelow8}" IsVisible="{Binding HasResult}">
               <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap"/>

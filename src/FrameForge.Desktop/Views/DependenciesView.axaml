@@ -27,10 +27,10 @@
     <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <CheckBox IsChecked="{Binding NetworkConsentGranted}" AutomationProperties.Name="Autoriser les consultations réseau"
               AutomationProperties.HelpText="Le nom et la version du paquet sélectionné seront envoyés au registre officiel et à OSV.">
-      Autoriser une consultation publique pour le paquet sélectionné. Son nom et sa version seront envoyés au registre officiel et à OSV ; aucune source ni aucun fichier du projet ne sera transmis.
+      Autoriser une consultation publique pour le paquet sélectionné (nom et version envoyés au registre officiel et à OSV, aucun fichier du projet).
     </CheckBox>
     <controls:HelpHint Topic="network-consent"/>
-    <TextBlock Text="Les registres officiels HTTPS et OSV sont consultés uniquement après ce consentement. Les avis restent non vérifiés si la source ne répond pas ou si une version locale unique manque."
+    <TextBlock Text="Sans ce consentement, aucun registre n’est consulté. Si la source ne répond pas, les avis restent non vérifiés."
                Classes="caption muted" TextWrapping="Wrap"/>
     <TextBlock Text="{Binding UpdateStatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <ItemsControl ItemsSource="{Binding Notices}">
@@ -46,10 +46,10 @@
     <controls:StateNotice IsVisible="{Binding HasNoDependencies}" Kind="Empty" Title="Aucune dépendance lue"
                           Message="{Binding InventoryStatus}" Icon="{StaticResource IconPackageGeometry}"/>
     <controls:StateNotice IsVisible="{Binding IsNetworkOffline}" Kind="Offline" Title="Hors ligne"
-                          Message="Aucune consultation réseau n’est autorisée : seules les données locales du projet sont affichées. Cochez l’autorisation ci-dessus pour consulter les registres publics."/>
+                          Message="Aucune consultation réseau n’est autorisée : seules les données locales sont affichées. Cochez l’autorisation pour consulter les registres."/>
     <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
               HorizontalAlignment="Left" AutomationProperties.Name="Filtre des dépendances"/>
-    <Border IsVisible="{Binding IsUnverifiedFilter}" Classes="card">
+    <Border IsVisible="{Binding IsUnverifiedFilter}" Classes="panel">
       <TextBlock Text="{Binding UnverifiedMessage}" TextWrapping="Wrap"/>
     </Border>
     <Grid ColumnSpacing="{StaticResource Gap16}">
@@ -69,7 +69,7 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <Border Grid.Column="1" Classes="card" IsVisible="{Binding HasSelectedDependency}" VerticalAlignment="Top">
+      <Border Grid.Column="1" Classes="panel" IsVisible="{Binding HasSelectedDependency}" VerticalAlignment="Top">
         <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="{Binding SelectedDependency.Name}" Classes="section-title" TextWrapping="Wrap"/>
           <TextBlock Text="{Binding SelectedDependency.Ecosystem}" Classes="muted"/>
@@ -100,7 +100,7 @@
         </StackPanel>
       </Border>
     </Grid>
-    <Border IsVisible="{Binding HasCurrentPlan}" Classes="card">
+    <Border IsVisible="{Binding HasCurrentPlan}" Classes="panel">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Plan et diff exact — aucune écriture avant confirmation" Classes="section-title"
                    TextWrapping="Wrap"/>

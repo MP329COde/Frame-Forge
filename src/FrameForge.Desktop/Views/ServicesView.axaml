@@ -6,11 +6,13 @@
              x:Class="FrameForge.Desktop.Views.ServicesView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Services du profil local. Seul Mailpit peut être lancé depuis cet écran (PostgreSQL et Redis : CLI) ; ses messages de test sont éphémères et accessibles aux autres utilisateurs locaux."
+    <TextBlock Text="Services du profil local. Seul Mailpit se lance depuis cet écran (PostgreSQL et Redis : CLI) ; ses messages de test sont éphémères et visibles des autres utilisateurs locaux."
                Classes="muted" TextWrapping="Wrap"/>
     <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
       <Button Classes="secondary" Command="{Binding RefreshCommand}">Actualiser</Button>
-      <Button Classes="secondary" Command="{Binding CancelCommand}"
+      <Button Classes="secondary" Command="{Binding StartAllCommand}"
+              ToolTip.Tip="Aujourd’hui, seul Mailpit est pilotable depuis cet écran ; PostgreSQL et Redis se lancent avec la commande frameforge services.">Démarrer les services disponibles</Button>
+      <Button Classes="ghost" Command="{Binding CancelCommand}"
               ToolTip.Tip="Interrompt l’opération en cours. Grisé quand aucune opération n’est en cours.">Annuler</Button>
       <controls:HelpHint Topic="local-services"/>
     </StackPanel>
@@ -24,42 +26,71 @@
     <controls:StateNotice IsVisible="{Binding HasNoServices}" Kind="Empty" Title="Aucun service à afficher"
                           Message="L’inventaire local n’a retourné aucun service. Vérifiez que Docker est disponible, puis actualisez."
                           Icon="{StaticResource IconServicesGeometry}"/>
-    <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Services}">
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">
-          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap16}">
-              <controls:BrandBadge Size="48" IconKey="{Binding Id, Converter={x:Static controls:ToolIconKey.Instance}}"
-                                   Mark="{Binding Name, Converter={x:Static controls:InitialMark.Instance}}"
-                                   FallbackBrush="{DynamicResource AccentBackgroundBrush}"/>
-              <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                <TextBlock Text="{Binding Image}" Classes="caption muted mono" TextWrapping="Wrap"/>
-              </StackPanel>
-              <Border Grid.Column="2" Classes="pill" MaxWidth="{StaticResource ServicePillMaxWidth}">
-                <TextBlock Text="{Binding State}" Classes="caption" TextWrapping="Wrap"/>
-              </Border>
-            </Grid>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Actions Mailpit" FontWeight="SemiBold"/>
-        <TextBlock Text="Un plan et un consentement réseau seront demandés avant le démarrage. L'arrêt supprime le conteneur, pas les volumes."
-                   TextWrapping="Wrap"/>
-        <WrapPanel>
-          <Button Classes="secondary" Command="{Binding StartCommand}" Margin="{StaticResource SpaceBelow8}">Démarrer Mailpit</Button>
-          <Button Classes="secondary" Command="{Binding StartAllCommand}" Margin="{StaticResource SpaceBelow8}"
-                  ToolTip.Tip="Aujourd’hui, seul Mailpit est pilotable depuis cet écran ; PostgreSQL et Redis se lancent avec la commande frameforge services.">Démarrer les services disponibles</Button>
-          <Button Classes="secondary" Command="{Binding StopCommand}" Margin="{StaticResource SpaceBelow8}">Arrêter Mailpit</Button>
-          <Button Classes="secondary" Command="{Binding CopyUrlCommand}" Margin="{StaticResource SpaceBelow8}">Copier l’URL</Button>
-          <Button Classes="secondary" Command="{Binding ReadLogsCommand}" Margin="{StaticResource SpaceBelow8}">Afficher les journaux privés</Button>
-          <Button Classes="secondary" Command="{Binding ClearLogsCommand}" Margin="{StaticResource SpaceBelow8}">Masquer les journaux</Button>
-        </WrapPanel>
-        <TextBlock IsVisible="{Binding HasLogs}" Text="{Binding Logs}" TextWrapping="Wrap" AutomationProperties.Name="Journaux privés Mailpit"/>
-      </StackPanel>
-    </Border>
+    <StackPanel Grid.IsSharedSizeScope="True" IsVisible="{Binding !HasNoServices}">
+      <Border Classes="register-row" MinHeight="{StaticResource ControlMedium}">
+        <Grid ColumnSpacing="{StaticResource Gap12}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource GridTableNameColumn}"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto" SharedSizeGroup="ServiceState"/>
+            <ColumnDefinition Width="Auto" SharedSizeGroup="ServiceActions"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Service" Classes="field-label"/>
+          <TextBlock Grid.Column="1" Text="Image" Classes="field-label"/>
+          <TextBlock Grid.Column="2" Text="État" Classes="field-label"/>
+          <TextBlock Grid.Column="3" Text="Actions" Classes="field-label"/>
+        </Grid>
+      </Border>
+      <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Services}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="infrastructure:ContainerServiceStatus">
+            <Border Classes="register-row">
+              <Grid ColumnSpacing="{StaticResource Gap12}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="{StaticResource GridTableNameColumn}"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="ServiceState"/>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="ServiceActions"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}">
+                  <controls:BrandBadge Size="28" IconKey="{Binding Id, Converter={x:Static controls:ToolIconKey.Instance}}"
+                                       Mark="{Binding Name, Converter={x:Static controls:InitialMark.Instance}}"
+                                       FallbackBrush="{DynamicResource AccentBackgroundBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Name}" FontWeight="{StaticResource FontWeightMedium}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Image}" Classes="caption muted mono"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <Border Grid.Column="2" Classes="tag" MaxWidth="{StaticResource ServicePillMaxWidth}">
+                  <TextBlock Text="{Binding State}" Classes="caption" TextWrapping="Wrap"/>
+                </Border>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="{StaticResource Gap4}"
+                            IsVisible="{Binding Id, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=mailpit}">
+                  <Button Classes="secondary" Command="{Binding $parent[UserControl].DataContext.StartCommand}"
+                          AutomationProperties.Name="Démarrer Mailpit">Démarrer</Button>
+                  <Button Classes="ghost" Command="{Binding $parent[UserControl].DataContext.StopCommand}"
+                          AutomationProperties.Name="Arrêter Mailpit">Arrêter</Button>
+                  <Button Classes="ghost" Command="{Binding $parent[UserControl].DataContext.CopyUrlCommand}"
+                          AutomationProperties.Name="Copier l’URL de Mailpit">Copier l’URL</Button>
+                  <Button Classes="ghost" Command="{Binding $parent[UserControl].DataContext.ReadLogsCommand}"
+                          AutomationProperties.Name="Afficher les journaux privés de Mailpit">Journaux</Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <TextBlock Text="Démarrer demande un plan et un consentement réseau. Arrêter supprime le conteneur, pas les volumes."
+               Classes="caption muted" TextWrapping="Wrap"/>
+    <StackPanel IsVisible="{Binding HasLogs}" Spacing="{StaticResource Gap8}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Journaux privés Mailpit" Classes="section-title"/>
+        <Button Grid.Column="1" Classes="ghost" Command="{Binding ClearLogsCommand}">Masquer les journaux</Button>
+      </Grid>
+      <Border Classes="panel">
+        <TextBlock Text="{Binding Logs}" TextWrapping="Wrap" Classes="mono caption"
+                   AutomationProperties.Name="Journaux privés Mailpit"/>
+      </Border>
+    </StackPanel>
   </StackPanel>
 </UserControl>

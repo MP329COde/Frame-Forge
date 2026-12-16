@@ -649,6 +649,61 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
         }
     }
 
+    [Fact]
+    public async Task SetupTabsKeepTheNavigationOnMyWorkstationAndSettingsShowOneSection()
+    {
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-ui-setup-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            using var session = HeadlessUnitTestSession.StartNew(
+                typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+            await session.Dispatch(() =>
+            {
+                var window = UiTestApplication.CreateWindow(directory);
+                try
+                {
+                    window.Width = 1440;
+                    window.Height = 900;
+                    window.Show();
+                    var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
+                    UiTestApplication.Navigate(shell, "Outils");
+                    Render(window);
+                    var tabs = window.GetVisualDescendants().OfType<Button>()
+                        .Where(button => button.Classes.Contains("tab") && button.IsEffectivelyVisible).ToArray();
+                    Assert.Equal(4, tabs.Length);
+                    Assert.Single(tabs, tab => tab.Classes.Contains("tab-current"));
+                    Assert.True(shell.IsSetupSection);
+                    Assert.Contains(window.GetVisualDescendants().OfType<Button>(),
+                        button => button.Classes.Contains("nav-current")
+                            && AutomationProperties.GetName(button) == "Préparer mon poste");
+
+                    UiTestApplication.Navigate(shell, "Paramètres");
+                    Render(window);
+                    var view = Assert.Single(window.GetVisualDescendants().OfType<FrameForge.Desktop.Views.SettingsView>());
+                    Assert.Contains(view.GetVisualDescendants().OfType<ComboBox>(),
+                        box => AutomationProperties.GetName(box) == "Thème" && box.IsEffectivelyVisible);
+                    Assert.DoesNotContain(view.GetVisualDescendants().OfType<TextBox>(),
+                        box => AutomationProperties.GetName(box) == "Modèle d’IA" && box.IsEffectivelyVisible);
+                    shell.SettingsScreen.SelectedSection = "Assistant IA";
+                    Render(window);
+                    Assert.Contains(view.GetVisualDescendants().OfType<TextBox>(),
+                        box => AutomationProperties.GetName(box) == "Modèle d’IA" && box.IsEffectivelyVisible);
+                    Assert.DoesNotContain(view.GetVisualDescendants().OfType<ComboBox>(),
+                        box => AutomationProperties.GetName(box) == "Thème" && box.IsEffectivelyVisible);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, CancellationToken.None);
+        }
+        finally
+        {
+            TestCleanup.DeleteDirectory(directory);
+        }
+    }
+
     [Theory]
     [InlineData(900, 600)]
     [InlineData(1440, 900)]

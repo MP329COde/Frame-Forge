@@ -122,7 +122,7 @@
             <StackPanel Spacing="{StaticResource Gap2}">
               <TextBlock Text="MON POSTE" Classes="overline" Margin="{StaticResource InsetSidebarSection}"
                          IsVisible="{Binding IsSidebarExpanded}"/>
-              <Button Classes="nav" Classes.nav-current="{Binding IsSetupPage}" HorizontalAlignment="Stretch"
+              <Button Classes="nav" Classes.nav-current="{Binding IsSetupSection}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Préparer mon poste"
                       ToolTip.Tip="Préparer mon poste"
                       Command="{Binding NavigateToSetupCommand}">
@@ -224,6 +224,7 @@
         <StackPanel Margin="{StaticResource InsetPageContent}" Spacing="{StaticResource Gap20}">
 
           <Border Classes="page-header" Margin="{StaticResource InsetPageHeadingBottom}">
+            <StackPanel Spacing="{StaticResource Gap12}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
               <StackPanel Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
                 <TextBlock Text="{Binding CurrentPageTitle}" Classes="page-title"
@@ -237,10 +238,6 @@
                         AutomationProperties.Name="Décrire un projet">Décrire</Button>
                 <Button Classes="ghost" Command="{Binding NavigateToFrameworkDraftCommand}" IsVisible="{Binding IsNewProjectPage}"
                         AutomationProperties.Name="Nouveau framework">Nouveau framework</Button>
-                <Button Classes="ghost" Command="{Binding NavigateToToolsCommand}" IsVisible="{Binding IsSetupPage}"
-                        AutomationProperties.Name="Outils">Outils</Button>
-                <Button Classes="ghost" Command="{Binding NavigateToDiagnosticsCommand}" IsVisible="{Binding IsSetupPage}"
-                        AutomationProperties.Name="Diagnostic">Diagnostic</Button>
                 <Button Classes="primary" Height="{StaticResource ControlLarge}"
                         IsVisible="{Binding CanStartProjectFromHeader}"
                         Command="{Binding NavigateToNewProjectCommand}">
@@ -248,6 +245,22 @@
                 </Button>
               </StackPanel>
             </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap4}"
+                          IsVisible="{Binding ShowSetupTabs}">
+                <Button Classes="tab" Classes.tab-current="{Binding IsSetupPage}"
+                        Command="{Binding NavigateToSetupCommand}"
+                        AutomationProperties.Name="Installer les outils">Installer</Button>
+                <Button Classes="tab" Classes.tab-current="{Binding IsToolsPage}"
+                        Command="{Binding NavigateToToolsCommand}"
+                        AutomationProperties.Name="Outils">Outils</Button>
+                <Button Classes="tab" Classes.tab-current="{Binding IsDiagnosticsPage}"
+                        Command="{Binding NavigateToDiagnosticsCommand}"
+                        AutomationProperties.Name="Diagnostic">Diagnostic</Button>
+                <Button Classes="tab" Classes.tab-current="{Binding IsDependenciesPage}"
+                        Command="{Binding NavigateToDependenciesCommand}"
+                        AutomationProperties.Name="Dépendances des projets">Dépendances</Button>
+              </StackPanel>
+            </StackPanel>
           </Border>
 
           <Border IsVisible="{Binding HasPreferencesError}" Classes="error-card">

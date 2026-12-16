@@ -20,6 +20,16 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     public static IReadOnlyList<string> StartPageChoices { get; } = Array.AsReadOnly(
         new[] { "Accueil", "Projets", "Activité" });
 
+    /// <summary>Sections de la navigation latérale, dans l'ordre d'affichage.</summary>
+    public static IReadOnlyList<string> SectionChoices { get; } = Array.AsReadOnly(new[]
+    {
+        "Apparence", "Accessibilité", "Comportement", "Éditeur et terminal", "Dépendances",
+        "Assistant IA", "Instance", "Sécurité", "Raccourcis", "Configuration"
+    });
+
+    [ObservableProperty]
+    private string selectedSection = "Apparence";
+
     [ObservableProperty]
     private string exportStatus = "Aucun export effectué.";
 
@@ -67,6 +77,8 @@ public sealed partial class SettingsScreenViewModel : ScreenViewModel
     public override bool IsActive => Shell.IsSettingsPage;
 
     public IReadOnlyList<KeyboardShortcutViewModel> Shortcuts { get; }
+
+    public IReadOnlyList<string> Sections => SectionChoices;
 
     public IReadOnlyList<string> ThemeOptions => Shell.ThemeOptions;
 

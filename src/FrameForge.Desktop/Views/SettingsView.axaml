@@ -2,254 +2,298 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Name="SettingsRoot"
              x:Class="FrameForge.Desktop.Views.SettingsView"
              x:CompileBindings="False">
-  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Préférences locales appliquées à cette installation de FrameForge."
-               Classes="muted" TextWrapping="Wrap"/>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Apparence et navigation" Classes="section-title"/>
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap12}">
-          <StackPanel Spacing="{StaticResource Gap4}">
-            <TextBlock Text="Thème" FontWeight="SemiBold"/>
-            <ComboBox ItemsSource="{Binding ThemeOptions}"
-                      SelectedItem="{Binding Shell.SelectedTheme, Mode=TwoWay}"
-                      HorizontalAlignment="Stretch" AutomationProperties.Name="Thème"/>
-          </StackPanel>
-          <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}">
-            <TextBlock Text="Densité" FontWeight="SemiBold"/>
-            <ComboBox ItemsSource="{Binding DensityOptions}"
-                      SelectedItem="{Binding Shell.Density, Mode=TwoWay}"
-                      HorizontalAlignment="Stretch" AutomationProperties.Name="Densité d’affichage"/>
-          </StackPanel>
-        </Grid>
-        <CheckBox Content="Navigation repliée"
-                  IsChecked="{Binding Shell.SidebarCollapsed, Mode=TwoWay}"
-                  AutomationProperties.Name="Navigation repliée"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Accessibilité" Classes="section-title"/>
-        <StackPanel Spacing="{StaticResource Gap4}">
-          <TextBlock Text="Taille du texte et de l’interface" FontWeight="SemiBold"/>
-          <ComboBox ItemsSource="{Binding TextScaleOptions}"
-                    SelectedItem="{Binding Shell.TextScale, Mode=TwoWay}"
-                    HorizontalAlignment="Stretch" AutomationProperties.Name="Taille du texte"/>
-          <TextBlock Text="Agrandit toute l’interface ; le thème Contraste élevé se choisit dans Apparence."
-                     Classes="caption muted" TextWrapping="Wrap"/>
-        </StackPanel>
-        <CheckBox Content="Réduire les animations"
-                  IsChecked="{Binding Shell.ReduceMotion, Mode=TwoWay}"
-                  AutomationProperties.Name="Réduire les animations"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Comportement" Classes="section-title"/>
-        <StackPanel Spacing="{StaticResource Gap4}">
-          <TextBlock Text="Page d’ouverture" FontWeight="SemiBold"/>
-          <ComboBox ItemsSource="{Binding StartPageOptions}"
-                    SelectedItem="{Binding Shell.StartPage, Mode=TwoWay}"
-                    HorizontalAlignment="Stretch" AutomationProperties.Name="Page d’ouverture"/>
-          <TextBlock Text="Cette page sera ouverte au prochain démarrage."
-                     Classes="caption muted" TextWrapping="Wrap"/>
-        </StackPanel>
-        <CheckBox Content="Afficher les notifications dans l’application"
-                  IsChecked="{Binding Shell.NotificationsEnabled, Mode=TwoWay}"
-                  AutomationProperties.Name="Notifications dans l’application"/>
-        <Button Classes="secondary" HorizontalAlignment="Left"
-                Command="{Binding ToggleSessionStartupCommand}"
-                IsEnabled="{Binding CanConfigureSessionStartup}">
-          Activer ou désactiver le lancement à l’ouverture de session
-        </Button>
-        <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"
-                   AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Text="Linux (autostart XDG), macOS (LaunchAgent) et Windows (entrée de démarrage utilisateur), avec exécutable natif uniquement ; lancement via dotnet non pris en charge."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-        <TextBlock Text="Le changement s’applique à la prochaine session. Une entrée existante différente, notamment après déplacement de l’application, n’est jamais remplacée ni supprimée."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-        <CheckBox Content="Afficher une icône dans la barre système"
-                  IsChecked="{Binding Shell.SystemTrayEnabled, Mode=TwoWay}"/>
-        <TextBlock Text="La fermeture de la fenêtre quitte l’application. Sous Linux, l’icône dépend de la prise en charge par l’environnement de bureau."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Éditeur et terminal" Classes="section-title"/>
-        <TextBlock Text="Éditeur pour Projets" FontWeight="SemiBold"/>
-        <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}"
-                  SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}"
-                  HorizontalAlignment="Stretch" AutomationProperties.Name="Éditeur pour Projets"/>
-        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">
-          Actualiser les éditeurs détectés
-        </Button>
-        <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"
-                   AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Text="Terminal externe pour les dossiers de Projets" FontWeight="SemiBold"/>
-        <ComboBox ItemsSource="{Binding AvailableTerminals}"
-                  SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}"
-                  HorizontalAlignment="Stretch" AutomationProperties.Name="Terminal externe pour Projets"/>
-        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">
-          Actualiser les terminaux détectés
-        </Button>
-        <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"
-                   AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Text="Détection dans des emplacements fixes uniquement : Terminal/iTerm2 sur macOS, GNOME Terminal/Konsole/Xfce Terminal dans /usr/bin sous Linux, Windows Terminal dans l’alias WindowsApps. Aucun autre exécutable n’est recherché."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-        <TextBlock Text="L’ouverture transmet uniquement le dossier comme chemin séparé aux options natives du terminal reconnu ; aucune commande, aucun script ni shell n’est exécuté."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-        <TextBlock Text="Les terminaux Linux listés et l’alias Windows Terminal doivent être installés aux emplacements reconnus ; les autres systèmes ne sont pas pris en charge."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Dépendances et mises à jour" Classes="section-title"/>
-        <TextBlock Text="{Binding DependencyNetworkPolicy}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding DependencyUpdatePolicy}" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding DependencyWritePolicy}" TextWrapping="Wrap"/>
-        <TextBlock Text="Ne transmettez pas de noms ou versions de paquets confidentiels aux sources publiques."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">
-          Ouvrir les dépendances
-        </Button>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card" DataContext="{Binding Ai}">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Intelligence artificielle" Classes="section-title"/>
-        <TextBlock Text="Désactivée par défaut : aucun appel réseau tant que vous n’avez pas configuré un fournisseur et, pour un service distant, donné votre consentement. L’IA ne propose que des éléments du catalogue local et n’exécute rien."
-                   TextWrapping="Wrap" Classes="caption muted"/>
-        <ComboBox ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
-                  AutomationProperties.Name="Fournisseur d’IA">
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:AiProviderItemViewModel">
-              <TextBlock Text="{Binding Name}"/>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <TextBlock Text="{Binding SelectedPolicy}" TextWrapping="Wrap" Classes="caption muted"/>
-        <TextBox Text="{Binding Endpoint, Mode=TwoWay}" PlaceholderText="Point de terminaison"
-                 AutomationProperties.Name="Point de terminaison de l’IA"/>
-        <TextBox Text="{Binding Model, Mode=TwoWay}" PlaceholderText="Nom exact du modèle"
-                 AutomationProperties.Name="Modèle d’IA"/>
-        <TextBox Text="{Binding ApiKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’API (conservée dans le trousseau)"
-                 IsVisible="{Binding NeedsKey}" AutomationProperties.Name="Clé d’API"/>
-        <CheckBox IsChecked="{Binding Consent, Mode=TwoWay}" IsVisible="{Binding IsRemoteSelection}">
-          J’autorise l’envoi du texte de mes descriptions à ce service distant, après aperçu à chaque envoi.
-        </CheckBox>
-        <WrapPanel>
-          <Button Classes="secondary" Command="{Binding ConnectCommand}">Enregistrer</Button>
-          <Button Classes="secondary" Command="{Binding TestCommand}">Tester la connexion</Button>
-          <Button Classes="secondary" Command="{Binding DisconnectCommand}">Déconnecter et effacer la clé</Button>
-        </WrapPanel>
-        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="caption muted"
-                   AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Text="Voies d’abonnement non prises en charge" FontWeight="SemiBold"/>
-        <ItemsControl ItemsSource="{Binding UnsupportedRoutes}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:AiUnsupportedRouteViewModel">
-              <StackPanel Spacing="{StaticResource Gap4}">
-                <TextBlock Text="{Binding Name}" Classes="caption"/>
-                <TextBlock Text="{Binding Line}" TextWrapping="Wrap" Classes="caption muted"/>
+  <Grid IsVisible="{Binding IsActive}" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap24}">
+    <ListBox Classes="register section-nav" Width="{StaticResource SettingsNavWidth}" VerticalAlignment="Top"
+             ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+             AutomationProperties.Name="Sections des paramètres">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Text="{Binding}"/>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Column="1">
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Apparence}">
+          <TextBlock Text="Apparence et navigation" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Thème" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Sombre, clair ou contraste élevé." Classes="caption muted" TextWrapping="Wrap"/>
               </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-          <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
-          <controls:HelpHint Topic="instance"/>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding Shell.SelectedTheme, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Thème"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Densité" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Confortable ou compacte." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding DensityOptions}" SelectedItem="{Binding Shell.Density, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Densité d’affichage"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Navigation repliée" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Réduit la barre latérale à ses icônes." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <CheckBox IsChecked="{Binding Shell.SidebarCollapsed, Mode=TwoWay}" AutomationProperties.Name="Navigation repliée"/>
+              </ContentControl>
+            </Grid>
+          </Border>
         </StackPanel>
-        <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
-                   TextWrapping="Wrap" Classes="caption muted"/>
-        <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"
-                 AutomationProperties.Name="URL de l’instance"/>
-        <TextBox Text="{Binding InstanceKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’accès"
-                 AutomationProperties.Name="Clé d’accès à l’instance"/>
-        <WrapPanel>
-          <Button Classes="secondary" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
-          <Button Classes="secondary" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
-          <Button Classes="secondary" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
-          <Button Classes="secondary" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
-          <Button Classes="secondary" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
-        </WrapPanel>
-        <TextBlock Text="Opération d’instance en cours…" IsVisible="{Binding IsInstanceBusy}"
-                   TextWrapping="Wrap" Classes="caption muted"/>
-        <TextBlock Text="{Binding InstanceStatus}" TextWrapping="Wrap" Classes="caption muted"
-                   AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Text="Synchronisation en lecture seule de données déclaratives vers un cache local borné ; aucune recette téléchargée n’est exécutée ni intégrée au générateur."
-                   TextWrapping="Wrap" Classes="caption muted"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Sécurité" Classes="section-title"/>
-        <TextBlock Text="Les confirmations des actions destructives restent obligatoires. Ce réglage ne permet pas de les désactiver."
-                   TextWrapping="Wrap"/>
-        <Button Classes="secondary" HorizontalAlignment="Left"
-                Command="{Binding ClearActivityJournalCommand}">
-          Effacer le journal d’activité…
-        </Button>
-        <TextBlock Text="{Binding JournalActionStatus}"
-                   Classes="caption muted" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Raccourcis clavier" Classes="section-title"/>
-        <ItemsControl ItemsSource="{Binding Shortcuts}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:KeyboardShortcutViewModel">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}"
-                    Margin="{StaticResource InsetGridRow}">
-                <TextBlock Text="{Binding Action}" TextWrapping="Wrap"/>
-                <TextBlock Grid.Column="1" Text="{Binding Shortcut}" Classes="caption muted"
-                           VerticalAlignment="Center"/>
-              </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Langue" Classes="section-title"/>
-        <TextBlock Text="Français"/>
-        <TextBlock Text="Seule l’interface française est disponible actuellement."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-      </StackPanel>
-    </Border>
-
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Configuration locale" Classes="section-title"/>
-        <TextBlock Text="L’export crée un nouveau fichier JSON avec les préférences et favoris. L’historique des projets et les secrets ne sont pas inclus."
-                   TextWrapping="Wrap"/>
-        <Button Classes="primary" HorizontalAlignment="Left"
-                Command="{Binding ExportConfigurationCommand}"
-                IsEnabled="{Binding CanExportConfiguration}">
-          Exporter la configuration…
-        </Button>
-        <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"
-                   AutomationProperties.LiveSetting="Polite"/>
-      </StackPanel>
-    </Border>
-  </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accessibilité}">
+          <TextBlock Text="Accessibilité" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Taille du texte et de l’interface" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Agrandit toute l’interface." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding TextScaleOptions}" SelectedItem="{Binding Shell.TextScale, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Taille du texte"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Réduire les animations" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Remplace les déplacements par des fondus." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <CheckBox IsChecked="{Binding Shell.ReduceMotion, Mode=TwoWay}" AutomationProperties.Name="Réduire les animations"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Comportement}">
+          <TextBlock Text="Comportement" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Page d’ouverture" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Ouverte au prochain démarrage." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding StartPageOptions}" SelectedItem="{Binding Shell.StartPage, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Page d’ouverture"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Notifications dans l’application" FontWeight="{StaticResource FontWeightMedium}"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <CheckBox IsChecked="{Binding Shell.NotificationsEnabled, Mode=TwoWay}" AutomationProperties.Name="Notifications dans l’application"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Lancement à l’ouverture de session" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Exécutable natif uniquement ; s’applique à la prochaine session. Une entrée existante différente n’est jamais remplacée." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <Button Classes="secondary" Command="{Binding ToggleSessionStartupCommand}" IsEnabled="{Binding CanConfigureSessionStartup}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">Activer ou désactiver</Button>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <TextBlock Text="{Binding SessionStartupStatus}" Classes="caption muted" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite"/>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Icône dans la barre système" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="La fermeture de la fenêtre quitte l’application." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <CheckBox IsChecked="{Binding Shell.SystemTrayEnabled, Mode=TwoWay}" AutomationProperties.Name="Icône dans la barre système"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Éditeur et terminal}">
+          <TextBlock Text="Éditeur et terminal" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Éditeur pour Projets" FontWeight="{StaticResource FontWeightMedium}"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}" SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Éditeur pour Projets"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}" Margin="{StaticResource SpaceBelow8}">
+            <Button Classes="secondary" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">Actualiser les éditeurs détectés</Button>
+            <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"
+                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+          </StackPanel>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Terminal externe pour Projets" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Emplacements fixes uniquement ; seul le dossier est transmis, jamais de commande ni de script." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding AvailableTerminals}" SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Terminal externe pour Projets"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}" Margin="{StaticResource SpaceBelow8}">
+            <Button Classes="secondary" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">Actualiser les terminaux détectés</Button>
+            <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"
+                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+          </StackPanel>
+          <TextBlock Text="Terminal et iTerm2 sur macOS ; GNOME Terminal, Konsole et Xfce Terminal dans /usr/bin sous Linux ; Windows Terminal via l’alias WindowsApps."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Dépendances}">
+          <TextBlock Text="Dépendances et mises à jour" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <TextBlock Text="{Binding DependencyNetworkPolicy}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding DependencyUpdatePolicy}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding DependencyWritePolicy}" TextWrapping="Wrap"/>
+          <TextBlock Text="Ne transmettez pas de noms ou versions de paquets confidentiels aux sources publiques."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">Ouvrir les dépendances</Button>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Assistant IA}">
+          <TextBlock Text="Assistant IA" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <StackPanel Spacing="{StaticResource Gap8}" DataContext="{Binding Ai}">
+            <TextBlock Text="Désactivée par défaut : aucun appel réseau sans fournisseur configuré et, pour un service distant, sans votre consentement. L’IA ne propose que des éléments du catalogue local et n’exécute rien."
+                       TextWrapping="Wrap" Classes="muted"/>
+            <TextBlock Text="Fournisseur" Classes="field-label"/>
+            <ComboBox ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="Fournisseur d’IA">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AiProviderItemViewModel">
+                  <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{Binding SelectedPolicy}" TextWrapping="Wrap" Classes="caption muted"/>
+            <TextBlock Text="Point de terminaison" Classes="field-label"/>
+            <TextBox Text="{Binding Endpoint, Mode=TwoWay}" PlaceholderText="Point de terminaison"
+                     AutomationProperties.Name="Point de terminaison de l’IA"/>
+            <TextBlock Text="Modèle" Classes="field-label"/>
+            <TextBox Text="{Binding Model, Mode=TwoWay}" PlaceholderText="Nom exact du modèle"
+                     AutomationProperties.Name="Modèle d’IA"/>
+            <TextBlock Text="Clé d’API" Classes="field-label" IsVisible="{Binding NeedsKey}"/>
+            <TextBox Text="{Binding ApiKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Conservée dans le trousseau du système"
+                     IsVisible="{Binding NeedsKey}" AutomationProperties.Name="Clé d’API"/>
+            <CheckBox IsChecked="{Binding Consent, Mode=TwoWay}" IsVisible="{Binding IsRemoteSelection}">
+              J’autorise l’envoi du texte de mes descriptions à ce service distant, après aperçu à chaque envoi.
+            </CheckBox>
+            <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+              <Button Classes="primary" Command="{Binding ConnectCommand}">Enregistrer</Button>
+              <Button Classes="secondary" Command="{Binding TestCommand}">Tester la connexion</Button>
+              <Button Classes="ghost" Command="{Binding DisconnectCommand}">Déconnecter et effacer la clé</Button>
+            </WrapPanel>
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="caption muted"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock Text="Voies d’abonnement non prises en charge" Classes="field-label"/>
+            <ItemsControl ItemsSource="{Binding UnsupportedRoutes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AiUnsupportedRouteViewModel">
+                  <StackPanel Spacing="{StaticResource Gap2}" Margin="{StaticResource InsetCaptionRow}">
+                    <TextBlock Text="{Binding Name}" Classes="caption"/>
+                    <TextBlock Text="{Binding Line}" TextWrapping="Wrap" Classes="caption muted"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Instance}">
+          <TextBlock Text="Instance" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <StackPanel Spacing="{StaticResource Gap8}">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+              <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
+              <controls:HelpHint Topic="instance"/>
+            </StackPanel>
+            <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
+                       TextWrapping="Wrap" Classes="muted"/>
+            <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"
+                     AutomationProperties.Name="URL de l’instance"/>
+            <TextBox Text="{Binding InstanceKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’accès"
+                     AutomationProperties.Name="Clé d’accès à l’instance"/>
+            <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+              <Button Classes="primary" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
+              <Button Classes="secondary" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
+              <Button Classes="secondary" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
+              <Button Classes="ghost" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
+              <Button Classes="ghost" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
+            </WrapPanel>
+            <TextBlock Text="Opération d’instance en cours…" IsVisible="{Binding IsInstanceBusy}"
+                       TextWrapping="Wrap" Classes="caption muted"/>
+            <TextBlock Text="{Binding InstanceStatus}" TextWrapping="Wrap" Classes="caption muted"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock Text="Lecture seule de données déclaratives vers un cache local borné ; aucune recette téléchargée n’est exécutée."
+                       TextWrapping="Wrap" Classes="caption muted"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Sécurité}">
+          <TextBlock Text="Sécurité" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <TextBlock Text="Les confirmations des actions destructives restent obligatoires ; aucun réglage ne permet de les désactiver."
+                     TextWrapping="Wrap"/>
+          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding ClearActivityJournalCommand}">
+            Effacer le journal d’activité…
+          </Button>
+          <TextBlock Text="{Binding JournalActionStatus}" Classes="caption muted" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Raccourcis}">
+          <TextBlock Text="Raccourcis clavier" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <ItemsControl ItemsSource="{Binding Shortcuts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:KeyboardShortcutViewModel">
+                <Border Classes="register-row">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                    <TextBlock Text="{Binding Action}" TextWrapping="Wrap"/>
+                    <Border Grid.Column="1" Classes="tag">
+                      <TextBlock Text="{Binding Shortcut}" Classes="caption mono"/>
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Gap4}"
+                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Configuration}">
+          <TextBlock Text="Configuration locale" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <TextBlock Text="Langue de l’interface : français, seule langue disponible actuellement." Classes="muted"/>
+          <TextBlock Text="L’export crée un nouveau fichier JSON avec les préférences et les favoris. L’historique des projets et les secrets n’y figurent pas."
+                     TextWrapping="Wrap"/>
+          <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding ExportConfigurationCommand}"
+                  IsEnabled="{Binding CanExportConfiguration}">
+            Exporter la configuration…
+          </Button>
+          <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+    </StackPanel>
+  </Grid>
 </UserControl>

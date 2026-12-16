@@ -6,25 +6,25 @@
              x:Class="FrameForge.Desktop.Views.DiagnosticsView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <Border Classes="card toast-info toast">
+    <Border Classes="toast toast-info">
       <StackPanel Spacing="{StaticResource Gap4}">
         <TextBlock Text="Tout reste local" FontWeight="SemiBold"/>
-        <TextBlock Text="Les corrections ne sont exécutées qu’après confirmation explicite ; les outils absents restent des actions manuelles. Les registres et avis OSV se consultent par paquet dans Dépendances, après consentement explicite : aucune consultation réseau n’est automatique."
+        <TextBlock Text="Une correction ne s’exécute qu’après votre confirmation ; un outil absent reste une action manuelle. Aucune consultation réseau n’est automatique."
                    TextWrapping="Wrap"/>
       </StackPanel>
     </Border>
-    <Border Classes="card" IsVisible="{Binding IsActive}">
+    <Border Classes="panel" IsVisible="{Binding IsActive}">
       <StackPanel Spacing="{StaticResource Gap8}">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
           <TextBlock Text="Préparer mon poste" Classes="section-title"/>
           <controls:HelpHint Topic="setup"/>
         </StackPanel>
-        <TextBlock Text="Outil absent ? L’assistant propose plusieurs méthodes d’installation officielles, avec confirmation. Tout est facultatif." Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Text="Outil absent ? L’assistant propose plusieurs méthodes d’installation officielles, avec confirmation." Classes="muted" TextWrapping="Wrap"/>
         <TextBlock Text="{Binding Shell.SetupWizard.ReminderText}" IsVisible="{Binding Shell.SetupWizard.HasReminder}" TextWrapping="Wrap"/>
         <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.SetupWizard.OpenCommand}">Préparer mon poste</Button>
       </StackPanel>
     </Border>
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap12}">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
           <TextBlock Text="Environnement local" Classes="section-title"/>
@@ -57,7 +57,7 @@
                           Message="{Binding Status}"/>
     <controls:StateNotice IsVisible="{Binding HasDiagnosticError}" Kind="Error" Title="Diagnostic impossible"
                           Message="{Binding Status}"/>
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Dépendances du projet sélectionné" Classes="section-title"/>
         <TextBlock Text="Synthèse en lecture seule des résultats déjà présents dans Dépendances ; aucune consultation n’est lancée ici."
@@ -66,10 +66,10 @@
         <Button Classes="secondary" Command="{Binding OpenDependenciesCommand}" HorizontalAlignment="Left">Ouvrir les dépendances du projet sélectionné</Button>
       </StackPanel>
     </Border>
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Versions publiées des outils" Classes="section-title"/>
-        <TextBlock Text="Sources publiques fixes : SDK .NET, Node.js et npm uniquement. Les autres outils ne sont pas couverts par cette consultation ; fnm, uv et rustup ne sont pas comparés aux runtimes. Aucun chemin ou contenu du projet, ni version locale, n’est transmis."
+        <TextBlock Text="Sources publiques fixes : SDK .NET, Node.js et npm seulement. Aucun chemin, contenu de projet ni version locale n’est transmis."
                    Classes="muted" TextWrapping="Wrap"/>
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
           <Button Classes="secondary" Command="{Binding CheckVersionsCommand}">Consulter les versions officielles</Button>
@@ -88,7 +88,7 @@
     <ItemsControl ItemsSource="{Binding OfficialVersions}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:OfficialToolVersionItem">
-          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+          <Border Classes="register-row">
             <StackPanel Spacing="{StaticResource Gap4}">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
               <TextBlock Text="{Binding Local}" TextWrapping="Wrap"/>
@@ -105,7 +105,7 @@
     <ItemsControl ItemsSource="{Binding Findings}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:DiagnosticFindingItem">
-          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+          <Border Classes="register-row">
             <StackPanel Spacing="{StaticResource Gap4}">
               <TextBlock Text="{Binding Finding.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
               <TextBlock Text="{Binding Status}" Classes="caption muted"/>
@@ -122,7 +122,7 @@
     <ItemsControl ItemsSource="{Binding Fixes}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="infrastructure:LocalEnvironmentFix">
-          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+          <Border Classes="register-row">
             <StackPanel Spacing="{StaticResource Gap8}">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
               <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>
@@ -155,7 +155,7 @@
       <ItemsControl ItemsSource="{Binding FixResults}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="infrastructure:LocalEnvironmentFixResult">
-            <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+            <Border Classes="register-row">
               <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding Details}" TextWrapping="Wrap"/>

@@ -587,6 +587,11 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsToolsPage => CurrentPage == ToolsPage;
 
+    /// <summary>Préparer mon poste, Outils et Diagnostic forment une seule section à onglets.</summary>
+    public bool IsSetupSection => IsSetupPage || IsToolsPage || IsDiagnosticsPage;
+
+    public bool ShowSetupTabs => IsSetupSection || IsDependenciesPage;
+
     public bool IsDiagnosticsPage => CurrentPage == DiagnosticsPage;
 
     public bool IsTemplatesPage => CurrentPage == TemplatesPage;
@@ -1329,6 +1334,8 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDependenciesPage));
         OnPropertyChanged(nameof(IsServicesPage));
         OnPropertyChanged(nameof(IsSetupPage));
+        OnPropertyChanged(nameof(IsSetupSection));
+        OnPropertyChanged(nameof(ShowSetupTabs));
         OnPropertyChanged(nameof(IsToolsPage));
         OnPropertyChanged(nameof(IsDiagnosticsPage));
         OnPropertyChanged(nameof(IsTemplatesPage));
