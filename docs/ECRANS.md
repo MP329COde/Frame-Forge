@@ -1,5 +1,7 @@
 # Guide des écrans
 
+En haut de chaque écran, un fil d’Ariane indique où vous êtes ; ses segments parents sont cliquables et accessibles au clavier.
+
 Chaque écran du menu de gauche, dans l’ordre : à quoi il sert, ce que vous pouvez y faire, ce qui est local ou non, et ses limites. Les mots techniques renvoient au [glossaire](GLOSSAIRE.md). Les écrans sont regroupés comme dans le menu : Travailler, Mon poste, Avancé ; Paramètres est épinglé en bas.
 
 ## Accueil

@@ -375,6 +375,11 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}" />
   </Style>
+  <Style Selector="Button.crumb">
+    <Setter Property="FontSize" Value="{StaticResource FontSize12}" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlSmall}" />
+    <Setter Property="Padding" Value="{StaticResource Space4}" />
+  </Style>
   <Style Selector="Button.tab">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />

@@ -226,6 +226,25 @@
 
           <Border Classes="page-header" Margin="{StaticResource InsetPageHeadingBottom}">
             <StackPanel Spacing="{StaticResource Gap12}">
+            <ItemsControl ItemsSource="{Binding Breadcrumbs}" AutomationProperties.Name="Fil d’Ariane">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BreadcrumbViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap4}">
+                    <TextBlock Text="›" Classes="caption muted" VerticalAlignment="Center" IsVisible="{Binding !IsFirst}"/>
+                    <Button Classes="ghost crumb" Content="{Binding Label}" Command="{Binding Command}"
+                            IsVisible="{Binding IsLink}" AutomationProperties.Name="{Binding AutomationName}"/>
+                    <TextBlock Text="{Binding Label}" Classes="caption muted" VerticalAlignment="Center"
+                               Margin="{StaticResource Space4}" IsVisible="{Binding IsText}"
+                               AutomationProperties.Name="{Binding AutomationName}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
               <StackPanel Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
                 <TextBlock Text="{Binding CurrentPageTitle}" Classes="page-title"

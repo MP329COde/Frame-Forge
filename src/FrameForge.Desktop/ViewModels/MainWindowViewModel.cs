@@ -445,6 +445,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         CatalogScreen.RefreshFrameworks();
+        StartTrackingBreadcrumbs();
     }
 
     public HomeScreenViewModel HomeScreen { get; }
@@ -1356,6 +1357,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(CurrentPageSection));
         OnPropertyChanged(nameof(ShowTemplatesShortcut));
         OnPropertyChanged(nameof(ShowDescriptionShortcut));
+        RefreshBreadcrumbs();
         StatusText = value;
     }
 
@@ -1458,6 +1460,11 @@ public partial class MainWindowViewModel : ObservableObject
         if (value is not null && !isRestoringNavigation)
         {
             NavigateToPage(DetailPage, value, committedPageState);
+        }
+
+        if (IsDetailPage)
+        {
+            RefreshBreadcrumbs();
         }
     }
 
