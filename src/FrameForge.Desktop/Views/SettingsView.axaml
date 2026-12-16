@@ -137,12 +137,12 @@
                 <TextBlock Text="Éditeur pour Projets" FontWeight="{StaticResource FontWeightMedium}"/>
               </StackPanel>
               <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
-                <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}" SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Éditeur pour Projets"/>
+                <ComboBox ItemsSource="{Binding Shell.ProjectsScreen.AvailableEditors}" SelectedItem="{Binding Shell.ProjectsScreen.SelectedEditor, Mode=TwoWay}" HorizontalAlignment="Stretch" MinWidth="{StaticResource SettingControlWidth}" PlaceholderText="Aucun éditeur" AutomationProperties.Name="Éditeur pour Projets"/>
               </ContentControl>
             </Grid>
           </Border>
-          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}" Margin="{StaticResource SpaceBelow8}">
-            <Button Classes="secondary" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">Actualiser les éditeurs détectés</Button>
+          <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource SpaceBelow8}">
+            <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshEditorsCommand}">Actualiser les éditeurs détectés</Button>
             <TextBlock Text="{Binding Shell.ProjectsScreen.EditorStatus}" Classes="caption muted" TextWrapping="Wrap"
                        VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
           </StackPanel>
@@ -153,12 +153,12 @@
                 <TextBlock Text="Emplacements fixes uniquement ; seul le dossier est transmis, jamais de commande ni de script." Classes="caption muted" TextWrapping="Wrap"/>
               </StackPanel>
               <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
-                <ComboBox ItemsSource="{Binding AvailableTerminals}" SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Terminal externe pour Projets"/>
+                <ComboBox ItemsSource="{Binding AvailableTerminals}" SelectedItem="{Binding SelectedTerminal, Mode=TwoWay}" HorizontalAlignment="Stretch" MinWidth="{StaticResource SettingControlWidth}" PlaceholderText="Choisir un terminal" AutomationProperties.Name="Terminal externe pour Projets"/>
               </ContentControl>
             </Grid>
           </Border>
-          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap12}" Margin="{StaticResource SpaceBelow8}">
-            <Button Classes="secondary" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">Actualiser les terminaux détectés</Button>
+          <StackPanel Spacing="{StaticResource Gap4}" Margin="{StaticResource SpaceBelow8}">
+            <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ProjectsScreen.RefreshTerminalsCommand}">Actualiser les terminaux détectés</Button>
             <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"
                        VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
           </StackPanel>
@@ -210,7 +210,7 @@
             </WrapPanel>
             <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="caption muted"
                        AutomationProperties.LiveSetting="Polite"/>
-            <TextBlock Text="Voies d’abonnement non prises en charge" Classes="field-label"/>
+            <Expander Header="Pourquoi pas mon abonnement Claude, ChatGPT ou Gemini ?" HorizontalAlignment="Stretch">
             <ItemsControl ItemsSource="{Binding UnsupportedRoutes}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:AiUnsupportedRouteViewModel">
@@ -221,16 +221,16 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </Expander>
           </StackPanel>
         </StackPanel>
         <StackPanel Spacing="{StaticResource Gap4}"
                     IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Instance}">
-          <TextBlock Text="Instance" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}" Margin="{StaticResource SpaceBelow8}">
+            <TextBlock Text="Instance auto-hébergée" Classes="panel-title"/>
+            <controls:HelpHint Topic="instance"/>
+          </StackPanel>
           <StackPanel Spacing="{StaticResource Gap8}">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-              <TextBlock Text="Instance auto-hébergée" Classes="section-title"/>
-              <controls:HelpHint Topic="instance"/>
-            </StackPanel>
             <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
                        TextWrapping="Wrap" Classes="muted"/>
             <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"

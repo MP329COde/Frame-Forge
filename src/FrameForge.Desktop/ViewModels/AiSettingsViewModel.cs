@@ -97,6 +97,15 @@ public sealed partial class AiSettingsViewModel : ObservableObject
         try
         {
             var state = await service.Value.StatusAsync(includeKey: false);
+            if (state is not null)
+            {
+                // Selecting the provider resets the endpoint, so the saved values are applied after it.
+                SelectedProvider = Providers.FirstOrDefault(item => item.Definition.Id == state.ProviderId) ?? SelectedProvider;
+                Endpoint = state.Endpoint;
+                Model = state.Model;
+                Consent = state.Consented;
+            }
+
             Configured = state is not null;
             ConfiguredRemote = state?.Remote == true;
             Status = state is null

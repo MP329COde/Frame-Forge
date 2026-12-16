@@ -14,6 +14,8 @@ public sealed record DocumentationSearchResult(
 
 public sealed partial class DocumentationScreenViewModel : ScreenViewModel
 {
+    private bool showsExtraDocument;
+
     [ObservableProperty]
     private DocumentationDocument? selectedDocument;
 
@@ -59,6 +61,11 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
     public override bool IsActive => Shell.IsDocumentationPage;
 
     public IReadOnlyList<DocumentationDocument> Documents { get; } = [];
+
+    /// <summary>Guides utilisateur seuls ; un autre document n'apparaît que lorsqu'un lien l'ouvre.</summary>
+    public IReadOnlyList<DocumentationDocument> ListedDocuments => Documents
+        .Where(document => GuidePaths.Contains(document.Path) || document == SelectedDocument)
+        .ToList();
 
     public IReadOnlyList<DocumentationSection> Sections => SelectedDocument?.Sections ?? [];
 
@@ -138,6 +145,15 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
     partial void OnSelectedDocumentChanged(DocumentationDocument? value)
     {
         SelectedSection = null;
+        // The list only changes when a linked technical document is shown or left.
+        var isExtra = value is not null && !GuidePaths.Contains(value.Path);
+        if (isExtra || showsExtraDocument)
+        {
+            showsExtraDocument = isExtra;
+            OnPropertyChanged(nameof(ListedDocuments));
+            OnPropertyChanged(nameof(SelectedDocument));
+        }
+
         OnPropertyChanged(nameof(Sections));
         OnPropertyChanged(nameof(DisplayContent));
     }
@@ -151,7 +167,7 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
         var query = value.Trim();
         if (query.Length > 0)
         {
-            foreach (var document in Documents)
+            foreach (var document in Documents.Where(item => GuidePaths.Contains(item.Path)))
             {
                 foreach (var section in document.Sections)
                 {
