@@ -356,3 +356,10 @@ Source : [DIRECTION-ARTISTIQUE.md](DIRECTION-ARTISTIQUE.md), bloc DSGN-DA du [PL
 - **Limites** : analyse statique, sans rendu avec des listes remplies ; les modèles sans type (listes de chaînes) et les sous-arbres au DataContext redéfini ne sont pas vérifiés ; une propriété présente mais d'un mauvais type n'est pas détectée ; les liaisons compilées n'ont pas été activées (vues à `$parent`, modèles sans type et convertisseurs trop nombreux pour un changement sans risque).
 
 - Paramètres et Documentation (revue à l’écran, macOS) : listes Éditeur et Terminal lisibles, état des détecteurs non tronqué, champs IA relus depuis la configuration, voies d’abonnement repliées, titre « Instance » non doublé ; la Documentation ne liste que les huit guides (un document technique apparaît seulement si un lien l’ouvre). Limites : la liste et le texte défilent ensemble ; Windows et Linux non vérifiés.
+
+## Personnalisation, animations et barre latérale repliée
+
+- Paramètres › Apparence : couleur d’accent (cinq choix, sans effet en contraste élevé), arrondis, côté de la barre latérale et style des animations.
+- Animations « Expressives » : blocs d’écran en cascade, survols appuyés ; libellés de la barre, aperçu latéral et jauges animés dans les deux styles. « Réduire les animations » les coupe.
+- Barre repliée : icônes centrées, sélection visible (Paramètres compris), choix du thème conservé.
+- Limites : pas de réorganisation par glisser-déposer ; les logos et l’illustration de marque gardent la couleur braise ; fluidité non mesurée, Windows et Linux non essayés.

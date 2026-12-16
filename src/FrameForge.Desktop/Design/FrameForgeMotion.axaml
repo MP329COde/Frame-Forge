@@ -8,7 +8,8 @@
   aucune ne bloque ni ne retarde l'activation d'un contrôle (seule l'apparence est animée).
 -->
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:FrameForge.Desktop.Controls">
 
   <!-- Transition entre écrans : fondu + glissement de 8 px, durée courte, à chaque affichage d'un écran. -->
   <Style Selector="Window:not(.reduce-motion) UserControl.screen[IsVisible=True]">
@@ -182,6 +183,15 @@
     </Setter>
   </Style>
 
+  <!-- Jauge : le remplissage glisse jusqu'à la valeur réelle. -->
+  <Style Selector="Window:not(.reduce-motion) controls|RuleGauge">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Fill" Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseStandard}"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
   <!-- Sections repliables : le contenu se déplie en fondu. -->
   <Style Selector="Window:not(.reduce-motion) Expander /template/ ContentPresenter#PART_ContentPresenter">
     <Style.Animations>
@@ -190,6 +200,63 @@
         <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
       </Animation>
     </Style.Animations>
+  </Style>
+
+  <!-- Libellés de la barre latérale : apparaissent en fondu quand elle se déplie. -->
+  <Style Selector="Window:not(.reduce-motion) Border.sidebar TextBlock[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseStandard}" FillMode="Backward">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Aperçu latéral d'un framework : entre depuis la droite. -->
+  <Style Selector="Window:not(.reduce-motion) Border.framework-preview-panel[IsVisible=True]">
+    <Style.Animations>
+      <Animation Duration="{StaticResource DurationSlow}" Easing="{StaticResource EaseEmphasized}" FillMode="Backward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="TranslateTransform.X" Value="32"/>
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1"/>
+          <Setter Property="TranslateTransform.X" Value="0"/>
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Style « Expressives » : survols appuyés. La classe n'est jamais posée quand les animations sont réduites. -->
+  <Style Selector="Window:not(.reduce-motion).expressive Button.nav Path.lucide-icon, Window:not(.reduce-motion).expressive Button.theme-option Path.lucide-icon">
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseEmphasized}"/>
+      </Transitions>
+    </Setter>
+    <Setter Property="RenderTransform" Value="scale(1)"/>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion).expressive Button.nav:pointerover Path.lucide-icon">
+    <Setter Property="RenderTransform" Value="scale(1.2)"/>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion).expressive Button.theme-option:pointerover Path.lucide-icon">
+    <Setter Property="RenderTransform" Value="rotate(20deg)"/>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion).expressive Button.primary:pointerover:not(:pressed), Window:not(.reduce-motion).expressive Button.secondary:pointerover:not(:pressed)">
+    <Setter Property="RenderTransform" Value="translateY(-2px)"/>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion).expressive ListBox.register > ListBoxItem">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationFast}" Easing="{StaticResource EaseStandard}"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseEmphasized}"/>
+      </Transitions>
+    </Setter>
+    <Setter Property="RenderTransform" Value="translateX(0px)"/>
+  </Style>
+  <Style Selector="Window:not(.reduce-motion).expressive ListBox.register > ListBoxItem:pointerover">
+    <Setter Property="RenderTransform" Value="translateX(4px)"/>
   </Style>
 
   <!-- Indicateur de chargement indéterminé : masqué quand les animations sont réduites (le titre l'annonce déjà). -->

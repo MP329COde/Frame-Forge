@@ -40,6 +40,64 @@ public sealed class TokenResources : ResourceDictionary
         Load(root);
     }
 
+    private static readonly string[] AccentTokens =
+        ["brand", "brand-hover", "brand-active", "on-brand", "brand-text", "brand-wash", "brand-bg"];
+
+    private readonly Dictionary<ThemeVariant, ResourceDictionary> accentThemes = [];
+    private readonly Dictionary<SolidColorBrush, Color> defaultAccentColors = [];
+    private readonly Dictionary<string, double> defaultRadii = [];
+
+    /// <summary>
+    /// Change la couleur des pinceaux d'accent existants : tout ce qui les référence se redessine aussitôt.
+    /// </summary>
+    public void ApplyAccent(string name)
+    {
+        var palette = AccentPalette.Find(name);
+        foreach (var (variant, resources) in accentThemes)
+        {
+            var shades = variant == ThemeVariant.Dark ? palette?.Dark : palette?.Light;
+            foreach (var token in AccentTokens)
+            {
+                if (!resources.TryGetValue("TokenColor" + Pascal(token), out var value) || value is not SolidColorBrush brush)
+                {
+                    continue;
+                }
+
+                brush.Color = shades is null
+                    ? defaultAccentColors[brush]
+                    : Color.Parse(token switch
+                    {
+                        "brand" => shades.Brand,
+                        "brand-hover" => shades.Hover,
+                        "brand-active" => shades.Active,
+                        "on-brand" => shades.OnBrand,
+                        "brand-text" => shades.Text,
+                        _ => shades.Wash
+                    });
+            }
+
+            resources["SystemAccentColor"] = ((SolidColorBrush)resources["TokenColorBrand"]!).Color;
+        }
+    }
+
+    /// <summary>Arrondis : « Nets », « Ronds », ou les valeurs des jetons pour tout autre nom.</summary>
+    public void ApplyCorners(string style)
+    {
+        foreach (var (key, radius) in defaultRadii)
+        {
+            var value = style switch
+            {
+                "Nets" => 0d,
+                "Ronds" => radius * 2,
+                _ => radius
+            };
+            this[key] = new CornerRadius(value);
+        }
+
+        this["ControlCornerRadius"] = this["RadiusSmall"];
+        this["OverlayCornerRadius"] = this["RadiusMedium"];
+    }
+
     private void Load(JsonElement root)
     {
         var variants = new Dictionary<string, ThemeVariant>
@@ -73,6 +131,17 @@ public sealed class TokenResources : ResourceDictionary
         }
 
         AddFluentBrandOverrides(themes);
+        foreach (var (id, resources) in themes.Where(theme => theme.Key is "dark" or "light"))
+        {
+            accentThemes.Add(variants[id], resources);
+            foreach (var token in AccentTokens)
+            {
+                if (resources.TryGetValue("TokenColor" + Pascal(token), out var value) && value is SolidColorBrush brush)
+                {
+                    defaultAccentColors[brush] = brush.Color;
+                }
+            }
+        }
 
         foreach (var token in Tokens(root, "spacing"))
         {
@@ -170,12 +239,18 @@ public sealed class TokenResources : ResourceDictionary
                 }
             }
         }
+        foreach (var key in new[] { "RadiusSmall", "RadiusMedium", "RadiusLarge" })
+        {
+            defaultRadii[key] = ((CornerRadius)this[key]!).TopLeft;
+        }
+
         var border1 = (double)this["BorderWidth1"]!;
         var border2 = (double)this["BorderWidth2"]!;
         Add("BorderThickness1", new Thickness(border1));
         Add("BorderBottom1", new Thickness(0, 0, 0, border1));
         Add("BorderTop1", new Thickness(0, border1, 0, 0));
         Add("BorderRight1", new Thickness(0, 0, border1, 0));
+        Add("BorderLeft1", new Thickness(border1, 0, 0, 0));
         Add("BorderLeft2", new Thickness(border2, 0, 0, 0));
 
         foreach (var token in Tokens(root, "shadow"))

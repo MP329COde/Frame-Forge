@@ -161,11 +161,11 @@ public partial class MainWindowViewModel : ObservableObject
     private string textScale = "100 %";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion))]
+    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion), nameof(IsExpressiveMotion))]
     private bool reduceMotion;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion))]
+    [NotifyPropertyChangedFor(nameof(EffectiveReduceMotion), nameof(IsExpressiveMotion))]
     private bool systemReducesMotion;
 
     /// <summary>
@@ -381,6 +381,7 @@ public partial class MainWindowViewModel : ObservableObject
 
             favoriteFrameworkIds.UnionWith(preferences.FavoriteFrameworkIds);
             ApplyHiddenLayoutItems(preferences.HiddenLayoutItems);
+            ApplyPersonalization(preferences);
             isApplyingPreferences = false;
         }
 
@@ -1601,6 +1602,10 @@ public partial class MainWindowViewModel : ObservableObject
         preferredTerminalId,
         TextScale,
         ReduceMotion,
-        hiddenLayoutItems.Order(StringComparer.Ordinal).ToArray());
+        hiddenLayoutItems.Order(StringComparer.Ordinal).ToArray(),
+        AccentColor,
+        CornerStyle,
+        SidebarPosition,
+        AnimationStyle);
 
 }

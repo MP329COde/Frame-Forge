@@ -516,7 +516,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         .Where(button => button.IsEffectivelyVisible
                             && (button.Classes.Contains("nav") || button.Classes.Contains("theme-option"))).ToArray();
                     Assert.Equal(11, buttons.Count(button => button.Classes.Contains("nav")));
-                    Assert.Equal(width >= 1100 ? 3 : 0, buttons.Count(button => button.Classes.Contains("theme-option")));
+                    Assert.Equal(3, buttons.Count(button => button.Classes.Contains("theme-option")));
                     var visited = new HashSet<Button>();
                     Assert.True(buttons[0].Focus(NavigationMethod.Tab));
                     for (var index = 0; index < 200 && visited.Count < buttons.Length; index++)

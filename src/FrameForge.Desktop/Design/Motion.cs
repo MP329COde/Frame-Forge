@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 namespace FrameForge.Desktop.Design;
 
@@ -113,6 +114,30 @@ public static class Motion
             }
         };
         _ = RunAsync(animation, control);
+    }
+
+    /// <summary>
+    /// Fait apparaître en cascade les blocs d'un écran : on descend jusqu'au premier panneau qui a au moins deux
+    /// enfants visibles.
+    /// </summary>
+    public static void Cascade(Control screen)
+    {
+        var current = screen;
+        while (current is not null)
+        {
+            var children = current.GetVisualChildren().OfType<Control>().Where(child => child.IsVisible).ToArray();
+            if (current is Panel && children.Length > 1)
+            {
+                for (var index = 0; index < children.Length; index++)
+                {
+                    Appear(children[index], StaggerDelay(index));
+                }
+
+                return;
+            }
+
+            current = children.FirstOrDefault();
+        }
     }
 
     /// <summary>Retard d'apparition du n-ième élément d'une liste, plafonné à <see cref="MaximumStaggeredItems"/>.</summary>

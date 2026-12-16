@@ -97,6 +97,7 @@ public partial class MainWindow : Window
         viewModel.ExistingProjectFolderSelectionRequested += SelectExistingProjectFolderAsync;
         viewModel.ConfigurationExportPathSelectionRequested += SelectConfigurationExportPathAsync;
         ApplyTheme(viewModel.SelectedTheme);
+        ApplyPersonalization(viewModel);
         ApplyTextScale(viewModel.TextScaleFactor);
         UpdateTrayIcon(viewModel.SystemTrayEnabled);
         viewModel.ApplyResponsiveSidebarState(Bounds.Width >= SidebarCollapseWidth);
@@ -126,7 +127,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void UpdateNavIndicator()
     {
-        var current = SidebarScroll.GetVisualDescendants().OfType<Button>()
+        var current = SidebarHost.GetVisualDescendants().OfType<Button>()
             .FirstOrDefault(button => button.Classes.Contains("nav-current") && button.IsEffectivelyVisible);
         if (current is null || current.TranslatePoint(new Point(0, 0), SidebarHost) is not { } origin
             || current.Bounds.Height <= 0)
@@ -135,8 +136,11 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Une entrée qui a défilé hors de la zone ne doit pas peindre par-dessus le pied de la barre.
+        var scrolls = current.GetVisualAncestors().Contains(SidebarScroll);
+        var limit = scrolls ? SidebarScroll.Bounds.Height : SidebarHost.Bounds.Height;
         var top = Math.Max(0, origin.Y);
-        var bottom = Math.Min(SidebarHost.Bounds.Height, origin.Y + current.Bounds.Height);
+        var bottom = Math.Min(limit, origin.Y + current.Bounds.Height);
         if (bottom <= top)
         {
             NavIndicator.Opacity = 0;
@@ -366,8 +370,48 @@ public partial class MainWindow : Window
     private void ApplyTextScale(double factor) =>
         ScaleHost.LayoutTransform = factor == 1.0 ? null : new Avalonia.Media.ScaleTransform(factor, factor);
 
+    private static void ApplyPersonalization(MainWindowViewModel viewModel)
+    {
+        if (Application.Current?.Resources.MergedDictionaries.OfType<TokenResources>().FirstOrDefault() is { } tokens)
+        {
+            tokens.ApplyAccent(viewModel.AccentColor);
+            tokens.ApplyCorners(viewModel.CornerStyle);
+        }
+    }
+
+    /// <summary>Après un changement d'écran, ses blocs apparaissent l'un après l'autre.</summary>
+    private void CascadeCurrentScreen()
+    {
+        if (DataContext is not MainWindowViewModel { IsExpressiveMotion: true })
+        {
+            return;
+        }
+
+        var screen = this.GetVisualDescendants().OfType<UserControl>()
+            .FirstOrDefault(view => view.Classes.Contains("screen") && view.IsEffectivelyVisible);
+        if (screen is not null)
+        {
+            Motion.Cascade(screen);
+        }
+    }
+
     private void HandleViewModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
+        if (eventArgs.PropertyName == nameof(MainWindowViewModel.CurrentPage))
+        {
+            Dispatcher.UIThread.Post(CascadeCurrentScreen, DispatcherPriority.Loaded);
+        }
+
+        if (eventArgs.PropertyName is nameof(MainWindowViewModel.AccentColor) or nameof(MainWindowViewModel.CornerStyle)
+            && DataContext is MainWindowViewModel personalized)
+        {
+            ApplyPersonalization(personalized);
+        }
+        else if (eventArgs.PropertyName == nameof(MainWindowViewModel.SidebarColumn))
+        {
+            ScheduleNavIndicatorUpdate();
+        }
+
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.TextScaleFactor)
             && DataContext is MainWindowViewModel scaleViewModel)
         {

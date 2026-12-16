@@ -17,7 +17,11 @@ public sealed record LocalPreferences
         string? terminalId = null,
         string textScale = "100 %",
         bool reduceMotion = false,
-        IReadOnlyList<string>? hiddenLayoutItems = null)
+        IReadOnlyList<string>? hiddenLayoutItems = null,
+        string accentColor = "Braise",
+        string cornerStyle = "Doux",
+        string sidebarPosition = "Gauche",
+        string animationStyle = "Expressives")
     {
         ArgumentNullException.ThrowIfNull(textScale);
         ArgumentNullException.ThrowIfNull(theme);
@@ -35,6 +39,15 @@ public sealed record LocalPreferences
             throw new ArgumentException("Recent projects cannot contain null values.", nameof(recentProjects));
         }
 
+        ArgumentNullException.ThrowIfNull(accentColor);
+        ArgumentNullException.ThrowIfNull(cornerStyle);
+        ArgumentNullException.ThrowIfNull(sidebarPosition);
+        ArgumentNullException.ThrowIfNull(animationStyle);
+
+        AccentColor = accentColor;
+        CornerStyle = cornerStyle;
+        SidebarPosition = sidebarPosition;
+        AnimationStyle = animationStyle;
         Theme = theme;
         FavoriteFrameworkIds = Array.AsReadOnly(favoriteFrameworkIds.ToArray());
         RecentProjects = Array.AsReadOnly(recentProjects?.ToArray() ?? []);
@@ -77,6 +90,14 @@ public sealed record LocalPreferences
 
     /// <summary>Clés des éléments facultatifs de l'interface que l'utilisateur a masqués.</summary>
     public IReadOnlyList<string> HiddenLayoutItems { get; }
+
+    public string AccentColor { get; }
+
+    public string CornerStyle { get; }
+
+    public string SidebarPosition { get; }
+
+    public string AnimationStyle { get; }
 }
 
 public sealed class LocalPreferencesStore
@@ -141,7 +162,11 @@ public sealed class LocalPreferencesStore
                 storedPreferences.TerminalId,
                 storedPreferences.TextScale ?? "100 %",
                 storedPreferences.ReduceMotion ?? false,
-                storedPreferences.HiddenLayoutItems?.OfType<string>().ToArray());
+                storedPreferences.HiddenLayoutItems?.OfType<string>().ToArray(),
+                storedPreferences.AccentColor ?? "Braise",
+                storedPreferences.CornerStyle ?? "Doux",
+                storedPreferences.SidebarPosition ?? "Gauche",
+                storedPreferences.AnimationStyle ?? "Expressives");
         }
     }
 
@@ -185,6 +210,10 @@ public sealed class LocalPreferencesStore
                     TextScale = preferences.TextScale == "100 %" ? null : preferences.TextScale,
                     ReduceMotion = preferences.ReduceMotion ? (bool?)true : null,
                     HiddenLayoutItems = preferences.HiddenLayoutItems.Count > 0 ? preferences.HiddenLayoutItems : null,
+                    AccentColor = preferences.AccentColor == "Braise" ? null : preferences.AccentColor,
+                    CornerStyle = preferences.CornerStyle == "Doux" ? null : preferences.CornerStyle,
+                    SidebarPosition = preferences.SidebarPosition == "Gauche" ? null : preferences.SidebarPosition,
+                    AnimationStyle = preferences.AnimationStyle == "Expressives" ? null : preferences.AnimationStyle,
                     RecentProjects = preferences.RecentProjects.Count > 0 ? preferences.RecentProjects : null
                 };
                 await JsonSerializer.SerializeAsync(stream, storedPreferences, JsonOptions, cancellationToken);
@@ -253,6 +282,10 @@ public sealed class LocalPreferencesStore
             preferences.TextScale,
             preferences.ReduceMotion,
             preferences.HiddenLayoutItems,
+            preferences.AccentColor,
+            preferences.CornerStyle,
+            preferences.SidebarPosition,
+            preferences.AnimationStyle,
             preferences.FavoriteFrameworkIds
         };
         cancellationToken.ThrowIfCancellationRequested();
@@ -308,5 +341,13 @@ public sealed class LocalPreferencesStore
         public bool? ReduceMotion { get; init; }
 
         public List<string?>? HiddenLayoutItems { get; init; }
+
+        public string? AccentColor { get; init; }
+
+        public string? CornerStyle { get; init; }
+
+        public string? SidebarPosition { get; init; }
+
+        public string? AnimationStyle { get; init; }
     }
 }

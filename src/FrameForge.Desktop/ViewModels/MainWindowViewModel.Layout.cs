@@ -74,6 +74,8 @@ public partial class MainWindowViewModel
         {
             option.IsShown = true;
         }
+
+        SidebarPosition = SidebarPositionChoices[0];
     }
 
     private bool IsLayoutItemShown(string key) => !hiddenLayoutItems.Contains(key);

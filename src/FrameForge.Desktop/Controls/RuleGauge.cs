@@ -8,7 +8,7 @@ namespace FrameForge.Desktop.Controls;
 
 /// <summary>
 /// Jauge « règle » : piste fine, remplissage braise et graduations en dessous. Elle ne représente qu'une
-/// progression réelle (outils prêts, avancement d'une installation) ; aucune valeur n'est simulée ni animée.
+/// progression réelle (outils prêts, avancement d'une installation) ; aucune valeur n'est simulée. Quand les animations sont actives, le remplissage rejoint la valeur réelle.
 /// La valeur est exposée aux technologies d'assistance comme une valeur de plage (nom via AutomationProperties.Name).
 /// </summary>
 public sealed class RuleGauge : Control
@@ -25,9 +25,13 @@ public sealed class RuleGauge : Control
     public static readonly StyledProperty<int> GraduationsProperty =
         AvaloniaProperty.Register<RuleGauge, int>(nameof(Graduations), 10, coerce: (_, value) => Math.Clamp(value, 1, 100));
 
+    /// <summary>Part remplie à l'écran. Elle seule est animée : la valeur annoncée reste la valeur réelle.</summary>
+    public static readonly StyledProperty<double> FillProperty =
+        AvaloniaProperty.Register<RuleGauge, double>(nameof(Fill));
+
     static RuleGauge()
     {
-        AffectsRender<RuleGauge>(ValueProperty, MaximumProperty, GraduationsProperty);
+        AffectsRender<RuleGauge>(FillProperty, GraduationsProperty);
         AffectsMeasure<RuleGauge>(GraduationsProperty);
     }
 
@@ -37,10 +41,21 @@ public sealed class RuleGauge : Control
 
     public int Graduations { get => GetValue(GraduationsProperty); set => SetValue(GraduationsProperty, value); }
 
+    public double Fill { get => GetValue(FillProperty); set => SetValue(FillProperty, value); }
+
     /// <summary>Valeur affichée, bornée à l'intervalle de la règle.</summary>
     public double DisplayedValue => Math.Clamp(Value, 0, EffectiveMaximum);
 
     private double EffectiveMaximum => Maximum > 0 ? Maximum : 1;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == MaximumProperty)
+        {
+            SetCurrentValue(FillProperty, DisplayedValue / EffectiveMaximum);
+        }
+    }
 
     protected override Size MeasureOverride(Size availableSize) =>
         new(double.IsInfinity(availableSize.Width) ? 160 : availableSize.Width, TrackHeight + TickGap + 5);
@@ -58,7 +73,7 @@ public sealed class RuleGauge : Control
             return;
         }
 
-        var fraction = DisplayedValue / EffectiveMaximum;
+        var fraction = Math.Clamp(Fill, 0, 1);
         var track = new Rect(0.5, 0.5, width - 1, TrackHeight - 1);
         context.DrawRectangle(sunken, new Pen(edge, 1), track, 2, 2);
         if (fraction > 0)

@@ -8,6 +8,7 @@
         x:CompileBindings="True"
         Classes.compact="{Binding IsCompactDensity}"
         Classes.reduce-motion="{Binding EffectiveReduceMotion}"
+        Classes.expressive="{Binding IsExpressiveMotion}"
         Title="FrameForge"
         Width="{DynamicResource DefaultWindowWidth}"
         Height="{DynamicResource DefaultWindowHeight}"
@@ -63,12 +64,12 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
-      <Border Grid.Column="0" Classes="sidebar" Classes.sidebar-collapsed="{Binding !IsSidebarExpanded}" Width="{Binding SidebarWidth}">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto">
+      <Border Grid.Column="{Binding SidebarColumn}" Classes="sidebar" Classes.sidebar-right="{Binding IsSidebarOnRight}" Classes.sidebar-collapsed="{Binding !IsSidebarExpanded}" Width="{Binding SidebarWidth}">
         <Grid x:Name="SidebarHost" RowDefinitions="*,Auto">
-        <Canvas Grid.Row="0" IsHitTestVisible="False" ClipToBounds="True">
+        <Canvas Grid.Row="0" Grid.RowSpan="2" IsHitTestVisible="False" ClipToBounds="True">
           <Border x:Name="NavIndicator" Classes="nav-indicator" Opacity="0"
-                  Background="{DynamicResource SelectBrush}" CornerRadius="{StaticResource RadiusSmall}"/>
+                  Background="{DynamicResource SelectBrush}" CornerRadius="{DynamicResource RadiusSmall}"/>
         </Canvas>
         <ScrollViewer Grid.Row="0" x:Name="SidebarScroll">
           <StackPanel Margin="{StaticResource InsetSidebarStack}" Spacing="{StaticResource Gap16}">
@@ -79,7 +80,7 @@
                       AutomationProperties.Name="Accueil"
                       ToolTip.Tip="Accueil"
                       Command="{Binding NavigateHomeCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconHouseGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Accueil" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -89,7 +90,7 @@
                       AutomationProperties.Name="Catalogue"
                       ToolTip.Tip="Catalogue"
                       Command="{Binding NavigateToCatalogCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconGridGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Catalogue" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Grid.Column="2" Text="{Binding FrameworkCount}" Classes="caption muted" FontFamily="{StaticResource CodeFontFamily}"
@@ -100,7 +101,7 @@
                       AutomationProperties.Name="Projets"
                       ToolTip.Tip="Projets"
                       Command="{Binding NavigateToProjectsCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconFolderGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Projets" IsVisible="{Binding IsSidebarExpanded}"/>
                   <TextBlock Grid.Column="2" Text="{Binding ProjectsScreen.RecentProjects.Count}" Classes="caption muted" FontFamily="{StaticResource CodeFontFamily}"
@@ -112,7 +113,7 @@
                       AutomationProperties.Name="Nouveau projet"
                       ToolTip.Tip="Nouveau projet"
                       Command="{Binding NavigateToNewProjectCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconPlusGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Nouveau projet" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -126,7 +127,7 @@
                       AutomationProperties.Name="Préparer mon poste"
                       ToolTip.Tip="Préparer mon poste"
                       Command="{Binding NavigateToSetupCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconToolsGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Préparer mon poste" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -136,7 +137,7 @@
                       AutomationProperties.Name="Services"
                       ToolTip.Tip="Services locaux"
                       Command="{Binding NavigateToServicesCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconServicesGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Services" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -146,7 +147,7 @@
                       AutomationProperties.Name="Dépendances"
                       ToolTip.Tip="Dépendances"
                       Command="{Binding NavigateToDependenciesCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconPackageGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Dépendances" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -161,7 +162,7 @@
                       AutomationProperties.Name="Terminal FrameForge"
                       ToolTip.Tip="Terminal FrameForge"
                       Command="{Binding NavigateToTerminalCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconTerminalGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Terminal" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -171,7 +172,7 @@
                       AutomationProperties.Name="Journal d’activité"
                       ToolTip.Tip="Journal d’activité"
                       Command="{Binding NavigateToActivityCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconHistoryGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Activité" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -180,7 +181,7 @@
                       AutomationProperties.Name="Documentation hors ligne"
                       ToolTip.Tip="Documentation hors ligne"
                       Command="{Binding NavigateToDocumentationCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconBookGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Documentation" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
@@ -195,13 +196,12 @@
                       AutomationProperties.Name="Paramètres"
                       ToolTip.Tip="Paramètres"
                       Command="{Binding NavigateToSettingsCommand}">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Gap10}">
+                <Grid Classes="nav-content" ColumnDefinitions="Auto,*,Auto">
                   <Path Classes="lucide-icon" Data="{StaticResource IconSettingsGeometry}"/>
                   <TextBlock Grid.Column="1" Text="Paramètres" IsVisible="{Binding IsSidebarExpanded}"/>
                 </Grid>
               </Button>
-              <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap2}" HorizontalAlignment="Left"
-                          IsVisible="{Binding IsSidebarExpanded}">
+              <StackPanel Classes="theme-switcher" Spacing="{StaticResource Gap2}">
                 <Button Classes="theme-option" Classes.theme-current="{Binding IsDarkThemeSelected}"
                         Command="{Binding SelectThemeCommand}" CommandParameter="Sombre"
                         AutomationProperties.Name="Apparence : Sombre" ToolTip.Tip="Apparence : Sombre">
@@ -367,7 +367,7 @@
           Background="{DynamicResource ScrimBrush}" PointerPressed="HandlePaletteOverlayPointerPressed">
       <Border Classes="palette-panel" Background="{DynamicResource SurfaceBrush}"
               BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderThickness1}"
-              CornerRadius="{StaticResource RadiusMedium}" Width="{StaticResource PaletteWidth}"
+              CornerRadius="{DynamicResource RadiusMedium}" Width="{StaticResource PaletteWidth}"
               MaxWidth="{StaticResource PaletteWidth}" Margin="{StaticResource InsetPaletteOffset}" Padding="{StaticResource Space16}"
               HorizontalAlignment="Center" VerticalAlignment="Top">
         <Grid RowDefinitions="Auto,Auto,*" MaxHeight="{StaticResource PaletteMaxHeight}" RowSpacing="{StaticResource Gap10}">

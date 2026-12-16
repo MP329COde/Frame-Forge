@@ -401,7 +401,7 @@
             </StackPanel>
           </Border>
           <Border IsVisible="{Binding HasPlanPreview}"
-                  CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
+                  CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
                   Padding="{StaticResource Space12}">
             <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource Gap8}">
               <Button Classes="secondary" HorizontalAlignment="Right"

@@ -206,7 +206,7 @@
                   Copier
                 </Button>
               </Grid>
-              <Border CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
+              <Border CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
                       Padding="{StaticResource Space12}">
                 <TextBlock Text="{Binding SelectedFrameworkCreationCommand}"
                            FontFamily="{StaticResource CodeFontFamily}"/>
@@ -225,7 +225,7 @@
                   Copier
                 </Button>
               </Grid>
-              <Border CornerRadius="{StaticResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
+              <Border CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource RaisedSurfaceBrush}"
                       Padding="{StaticResource Space12}">
                 <TextBlock Text="{Binding SelectedFrameworkFrameForgeCommand}"
                            FontFamily="{StaticResource CodeFontFamily}" TextWrapping="Wrap"/>

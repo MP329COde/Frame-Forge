@@ -51,6 +51,50 @@
               </ContentControl>
             </Grid>
           </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Couleur d’accent" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Boutons, sélection et jauges. Le contraste élevé garde ses couleurs." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding Shell.AccentColorOptions}" SelectedItem="{Binding Shell.AccentColor, Mode=TwoWay}" MinWidth="{StaticResource SettingControlWidth}" HorizontalAlignment="Stretch" AutomationProperties.Name="Couleur d’accent"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Arrondis" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Forme des boutons, des champs et des panneaux." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding Shell.CornerStyleOptions}" SelectedItem="{Binding Shell.CornerStyle, Mode=TwoWay}" MinWidth="{StaticResource SettingControlWidth}" HorizontalAlignment="Stretch" AutomationProperties.Name="Arrondis"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Côté de la barre latérale" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="À gauche ou à droite de la fenêtre." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding Shell.SidebarPositionOptions}" SelectedItem="{Binding Shell.SidebarPosition, Mode=TwoWay}" MinWidth="{StaticResource SettingControlWidth}" HorizontalAlignment="Stretch" AutomationProperties.Name="Côté de la barre latérale"/>
+              </ContentControl>
+            </Grid>
+          </Border>
+          <Border Classes="register-row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}">
+              <StackPanel Spacing="{StaticResource Gap2}" VerticalAlignment="Center">
+                <TextBlock Text="Animations" FontWeight="{StaticResource FontWeightMedium}"/>
+                <TextBlock Text="Expressives : entrées en cascade et survols. « Réduire les animations » (Accessibilité) les coupe." Classes="caption muted" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ContentControl Grid.Column="1" VerticalAlignment="Center" MaxWidth="{StaticResource SettingControlWidth}">
+                <ComboBox ItemsSource="{Binding Shell.AnimationStyleOptions}" SelectedItem="{Binding Shell.AnimationStyle, Mode=TwoWay}" MinWidth="{StaticResource SettingControlWidth}" HorizontalAlignment="Stretch" AutomationProperties.Name="Animations"/>
+              </ContentControl>
+            </Grid>
+          </Border>
           <TextBlock Text="Disposition" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
           <TextBlock Text="Une page retirée de la barre latérale reste accessible par la palette de commandes (Ctrl/⌘+K)."
                      Classes="caption muted" TextWrapping="Wrap"/>
