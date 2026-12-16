@@ -10,15 +10,6 @@
     <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              PlaceholderText="Rechercher un mot dans toute l’aide (accents et majuscules ignorés)"
              AutomationProperties.Name="Rechercher dans la documentation"/>
-    <WrapPanel ItemSpacing="{StaticResource Gap4}" LineSpacing="{StaticResource Gap4}">
-      <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="DEMARRAGE.md">Prise en main en 5 minutes</Button>
-      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="GLOSSAIRE.md">Glossaire</Button>
-      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="ECRANS.md">Guide des écrans</Button>
-      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="CLI.md">Ligne de commande</Button>
-      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="FAQ.md">Questions fréquentes</Button>
-      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="DEPANNAGE.md">Dépannage</Button>
-      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="CONFIDENTIALITE.md">Confidentialité</Button>
-    </WrapPanel>
     <controls:StateNotice IsVisible="{Binding HasLoadError}" Kind="Error" Title="Documentation illisible"
                           Message="{Binding LoadError}"/>
     <controls:StateNotice IsVisible="{Binding HasNoDocuments}" Kind="Empty" Title="Aucun document embarqué"

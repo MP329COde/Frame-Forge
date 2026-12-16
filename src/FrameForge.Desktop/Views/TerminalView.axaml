@@ -10,7 +10,7 @@
                Classes="muted" TextWrapping="Wrap"/>
     <TextBox Text="{Binding CommandLine, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              MaxLength="{x:Static services:FrameForgeReadOnlyTerminal.MaximumInputLength}"
-             PlaceholderText="frameforge --help" IsEnabled="{Binding !IsRunning}"
+             PlaceholderText="Saisissez une commande (exemple : frameforge --help)" IsEnabled="{Binding !IsRunning}"
              AutomationProperties.Name="Commande FrameForge">
       <TextBox.KeyBindings>
         <KeyBinding Gesture="Enter" Command="{Binding RunCommand}"/>
