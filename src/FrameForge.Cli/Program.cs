@@ -639,6 +639,7 @@ internal static class Program
         rootCommand.Subcommands.Add(projectCommand);
         rootCommand.Subcommands.Add(configCommand);
         rootCommand.Subcommands.Add(ToolCommands.Create());
+        rootCommand.Subcommands.Add(SetupCommands.Create());
         rootCommand.Subcommands.Add(DependencyCommands.Create());
         rootCommand.Subcommands.Add(ServiceCommands.Create());
         rootCommand.Subcommands.Add(instanceCommand);
@@ -646,7 +647,7 @@ internal static class Program
 
         rootCommand.SetAction(_ =>
             AnsiConsole.MarkupLine(
-                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]services[/], [bold]instance[/], [bold]ai[/] et [bold]completion[/]."));
+                "FrameForge — commandes disponibles : [bold]catalog[/], [bold]describe[/], [bold]new[/], [bold]doctor[/], [bold]template[/], [bold]project[/], [bold]config[/], [bold]deps[/], [bold]tools[/], [bold]setup[/], [bold]services[/], [bold]instance[/], [bold]ai[/] et [bold]completion[/]."));
 
         // Les paquets npm à portée (@scope/nom) ne doivent pas être lus comme des fichiers de réponse.
         return rootCommand.Parse(args, new ParserConfiguration { ResponseFileTokenReplacer = null }).InvokeAsync();
@@ -1204,7 +1205,7 @@ internal static class Program
           local subcommand="${COMP_WORDS[2]-}"
           local suggestions=""
           if (( COMP_CWORD == 1 )); then
-            suggestions="catalog describe new doctor template project config deps tools services instance ai completion"
+            suggestions="catalog describe new doctor template project config deps tools setup services instance ai completion"
           else case "$command" in
             catalog)
               if (( COMP_CWORD <= 2 )); then suggestions="list search show modules"
@@ -1224,6 +1225,9 @@ internal static class Program
               if (( COMP_CWORD <= 2 )); then suggestions="get set"
               elif [[ "$subcommand" == "get" ]]; then suggestions="theme favorite-frameworks --json"
               elif [[ "$subcommand" == "set" ]]; then suggestions="theme favorite-frameworks"; fi ;;
+            setup)
+              if (( COMP_CWORD <= 2 )); then suggestions="plan install skip unskip reset --json"
+              else suggestions="--method --dry-run --allow-network --yes --update-profile --json"; fi ;;
             tools)
               if (( COMP_CWORD <= 2 )); then suggestions="list add update use"
               elif [[ "$subcommand" == "list" ]]; then suggestions="--json"
@@ -1265,7 +1269,7 @@ internal static class Program
         _frameforge() {
           local -a suggestions
           if (( CURRENT == 2 )); then
-            suggestions=(catalog describe new doctor template project config deps tools services instance ai completion)
+            suggestions=(catalog describe new doctor template project config deps tools setup services instance ai completion)
           else
             case $words[2] in
               catalog)
@@ -1280,6 +1284,9 @@ internal static class Program
               config)
                 if (( CURRENT == 3 )); then suggestions=(get set)
                 else suggestions=(theme favorite-frameworks --json); fi ;;
+              setup)
+                if (( CURRENT == 3 )); then suggestions=(plan install skip unskip reset --json)
+                else suggestions=(--method --dry-run --allow-network --yes --update-profile --json); fi ;;
               tools)
                 if (( CURRENT == 3 )); then suggestions=(list add update use)
                 else suggestions=(fnm uv rustup --json --project --dry-run --allow-network --yes --expected-sha256); fi ;;
@@ -1308,11 +1315,12 @@ internal static class Program
         """;
 
     private const string FishCompletion = """
-        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config deps tools services instance completion"
+        complete -c frameforge -f -n "__fish_use_subcommand" -a "catalog describe new doctor template project config deps tools setup services instance ai completion"
         complete -c frameforge -f -n "__fish_seen_subcommand_from catalog" -a "list search show modules"
         complete -c frameforge -f -n "__fish_seen_subcommand_from template" -a "list save export import"
         complete -c frameforge -f -n "__fish_seen_subcommand_from project" -a "list add remove run"
         complete -c frameforge -f -n "__fish_seen_subcommand_from config" -a "get set"
+        complete -c frameforge -f -n "__fish_seen_subcommand_from setup" -a "plan install skip unskip reset"
         complete -c frameforge -f -n "__fish_seen_subcommand_from tools" -a "list add update use"
         complete -c frameforge -f -n "__fish_seen_subcommand_from deps dependencies" -a "check update"
         complete -c frameforge -f -n "__fish_seen_subcommand_from services" -a "list up down logs"

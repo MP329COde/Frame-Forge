@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frameforge.dev/schemas/toolchains.schema.json",
+  "title": "Matrice des méthodes d'installation des outils FrameForge",
+  "description": "Données déclaratives : aucune étape n'accepte de script arbitraire. Les règles complètes (hôtes officiels, empreintes, absence d'interpolation) sont appliquées par ToolchainCatalog.Load et testées.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "verifiedOn", "tools"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "verifiedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "tools": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tool" } }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "purpose", "checkNames", "officialUrl", "methods"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["runtime", "package-manager", "version-manager", "system-package-manager", "container"] },
+        "purpose": { "type": "string", "minLength": 1 },
+        "checkNames": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "minimumVersion": { "type": "string", "pattern": "^\\d+(\\.\\d+){0,2}$" },
+        "officialUrl": { "type": "string", "pattern": "^https://" },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/method" } }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "summary", "category", "rank", "os", "admin", "network", "modifies", "estimatedMinutes", "uninstall", "officialUrl", "verifiedOn"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "label": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "enum": ["official-package", "version-manager", "official-installer", "manual"] },
+        "rank": { "enum": ["recommended", "flexible", "manual"] },
+        "os": { "enum": ["macos", "windows", "linux"] },
+        "admin": { "enum": ["none", "prompted", "required"] },
+        "network": { "type": "boolean" },
+        "prerequisites": { "type": "array", "items": { "type": "string" } },
+        "modifies": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "estimatedMinutes": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "uninstall": { "type": "string" },
+        "officialUrl": { "type": "string", "pattern": "^https://" },
+        "verifiedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "verifiesTool": { "type": "string" },
+        "needsNewTerminal": { "type": "boolean" },
+        "architectures": { "type": "array", "items": { "enum": ["arm64", "x64"] } },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "manualCommands": { "type": "array", "items": { "type": "string" } },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["explanation", "lines"],
+          "properties": {
+            "explanation": { "type": "string" },
+            "lines": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 300 } }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "description", "networkHosts"],
+      "properties": {
+        "kind": { "enum": ["exec", "shell", "download-script", "download-binary"] },
+        "description": { "type": "string" },
+        "executable": { "enum": ["brew", "winget", "corepack"] },
+        "arguments": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
+        "script": { "type": "string", "maxLength": 600 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "interpreter": { "enum": ["bash", "powershell"] },
+        "environment": { "type": "object", "propertyNames": { "enum": ["PROFILE", "UV_NO_MODIFY_PATH", "INSTALLER_NO_MODIFY_PATH", "DOTNET_CLI_TELEMETRY_OPTOUT"] }, "additionalProperties": { "type": "string" } },
+        "networkHosts": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

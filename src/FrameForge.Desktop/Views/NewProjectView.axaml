@@ -35,6 +35,13 @@
       </ItemsControl>
 
       <StackPanel IsVisible="{Binding IsProjectWizardStep}" Spacing="{StaticResource Gap12}">
+      <Border Classes="card toast-warning toast" IsVisible="{Binding HasSetupLimitation}">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <TextBlock Text="{Binding SetupLimitationText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <Button Classes="secondary" HorizontalAlignment="Left"
+                  Command="{Binding Shell.SetupWizard.OpenCommand}">Installer ou configurer cet outil</Button>
+        </StackPanel>
+      </Border>
       <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Gap16}">
         <Border Classes="card">
           <StackPanel Spacing="{StaticResource Gap12}">

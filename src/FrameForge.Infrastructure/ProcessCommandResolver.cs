@@ -10,7 +10,7 @@ public static class ProcessCommandResolver
     /// <summary>Outils dont seule la sonde `--version` (lecture seule) est autorisée.</summary>
     internal static readonly IReadOnlySet<string> VersionProbeTools = new HashSet<string>(StringComparer.Ordinal)
     {
-        "yarn", "pnpm", "corepack", "bun", "deno", "brew", "winget", "pip", "pip3", "cargo", "php", "composer", "ruby", "java"
+        "yarn", "pnpm", "corepack", "bun", "deno", "volta", "brew", "winget", "pip", "pip3", "cargo", "php", "composer", "ruby", "java"
     };
 
     private const int MaximumArgumentCount = 128;

@@ -13,6 +13,17 @@
                    TextWrapping="Wrap"/>
       </StackPanel>
     </Border>
+    <Border Classes="card" IsVisible="{Binding IsActive}">
+      <StackPanel Spacing="{StaticResource Gap8}">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Préparer mon poste" Classes="section-title"/>
+          <controls:HelpHint Topic="setup"/>
+        </StackPanel>
+        <TextBlock Text="Outil absent ? L’assistant propose plusieurs méthodes d’installation officielles, avec confirmation. Tout est facultatif." Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Shell.SetupWizard.ReminderText}" IsVisible="{Binding Shell.SetupWizard.HasReminder}" TextWrapping="Wrap"/>
+        <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.SetupWizard.OpenCommand}">Préparer mon poste</Button>
+      </StackPanel>
+    </Border>
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap12}">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">

@@ -55,10 +55,22 @@ public partial class App : Application
     {
         try
         {
-            await StartupSequence.RunAsync(
+            var main = await StartupSequence.RunAsync(
                 splash,
                 () => CreateMainWindowAsync(preferencesStore, preferences, preferencesError, systemReducesMotion),
                 main => desktop.MainWindow = main);
+            // La fenêtre principale est déjà affichée : l'assistant ne retarde jamais l'ouverture.
+            if (main.DataContext is MainWindowViewModel shell)
+            {
+                if (shell.SetupWizard.ShouldOpenAtFirstLaunch)
+                {
+                    _ = shell.SetupWizard.OpenAsync();
+                }
+                else
+                {
+                    _ = shell.SetupWizard.RefreshReminderAsync();
+                }
+            }
         }
         catch (Exception exception)
         {

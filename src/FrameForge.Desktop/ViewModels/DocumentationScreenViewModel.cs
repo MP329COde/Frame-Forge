@@ -44,7 +44,7 @@ public sealed partial class DocumentationScreenViewModel : ScreenViewModel
     /// <summary>Documents du parcours de lecture, affichés avant les autres dans cet ordre.</summary>
     public static IReadOnlyList<string> GuidePaths { get; } =
     [
-        "DEMARRAGE.md", "GLOSSAIRE.md", "ECRANS.md", "CLI.md", "FAQ.md", "DEPANNAGE.md", "CONFIDENTIALITE.md",
+        "DEMARRAGE.md", "GLOSSAIRE.md", "ECRANS.md", "CLI.md", "FAQ.md", "DEPANNAGE.md", "CONFIDENTIALITE.md", "PREPARER-MON-POSTE.md",
     ];
 
     public const string QuickStartPath = "DEMARRAGE.md";

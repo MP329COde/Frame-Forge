@@ -1,0 +1,3397 @@
+{
+  "$schema": "../schema/toolchains.schema.json",
+  "schemaVersion": 1,
+  "verifiedOn": "2026-12-15",
+  "tools": [
+    {
+      "id": "dotnet-sdk",
+      "name": "SDK .NET 10",
+      "kind": "runtime",
+      "purpose": "Génération et compilation des projets .NET (ASP.NET Core, Avalonia…).",
+      "checkNames": [
+        ".NET SDK 10"
+      ],
+      "officialUrl": "https://dotnet.microsoft.com/download/dotnet/10.0",
+      "methods": [
+        {
+          "id": "dotnet-brew",
+          "label": "Homebrew (cask dotnet-sdk@10)",
+          "summary": "Installe le paquet officiel Microsoft via le cask Homebrew dotnet-sdk@10. macOS peut demander votre mot de passe.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "/usr/local/share/dotnet (SDK 10, installeur pkg Microsoft)",
+            "/etc/paths.d/dotnet (PATH)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall --cask dotnet-sdk@10",
+          "officialUrl": "https://learn.microsoft.com/dotnet/core/install/macos",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe dotnet-sdk@10.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "--cask",
+                "dotnet-sdk@10"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dotnet-install",
+          "label": "Script officiel dotnet-install",
+          "summary": "Installe le SDK .NET 10 pour votre seul compte, sans droits administrateur. Plus flexible : plusieurs versions possibles.",
+          "category": "official-installer",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.dotnet (SDK 10)",
+            "PATH : non modifié automatiquement"
+          ],
+          "estimatedMinutes": 3,
+          "uninstall": "Supprimez le dossier ~/.dotnet.",
+          "officialUrl": "https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge dotnet-install.sh (version épinglée, empreinte vérifiée) et installe le SDK 10.0 dans ~/.dotnet.",
+              "url": "https://raw.githubusercontent.com/dotnet/install-scripts/v2026.07.21/src/dotnet-install.sh",
+              "sha256": "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e",
+              "arguments": [
+                "--channel",
+                "10.0"
+              ],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "builds.dotnet.microsoft.com",
+                "ci.dot.net"
+              ],
+              "interpreter": "bash"
+            }
+          ]
+        },
+        {
+          "id": "dotnet-winget",
+          "label": "winget",
+          "summary": "Installe le SDK officiel Microsoft ; Windows peut demander une autorisation.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Microsoft.DotNet.SDK.10 (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Microsoft.DotNet.SDK.10 -e",
+          "officialUrl": "https://learn.microsoft.com/dotnet/core/install/windows",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Microsoft.DotNet.SDK.10.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Microsoft.DotNet.SDK.10",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dotnet-install",
+          "label": "Script officiel dotnet-install",
+          "summary": "Installe le SDK .NET 10 pour votre seul compte, sans droits administrateur. Plus flexible : plusieurs versions possibles.",
+          "category": "official-installer",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier %LOCALAPPDATA%\\Microsoft\\dotnet (SDK 10)",
+            "PATH : non modifié automatiquement"
+          ],
+          "estimatedMinutes": 3,
+          "uninstall": "Supprimez le dossier %LOCALAPPDATA%\\Microsoft\\dotnet.",
+          "officialUrl": "https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge dotnet-install.ps1 (version épinglée, empreinte vérifiée) et installe le SDK 10.0 dans %LOCALAPPDATA%\\Microsoft\\dotnet.",
+              "url": "https://raw.githubusercontent.com/dotnet/install-scripts/v2026.07.21/src/dotnet-install.ps1",
+              "sha256": "3bb07bc8025211836c1e4f9d3f6a044e55b1fb6eec518a6c78851d04e210442b",
+              "arguments": [
+                "-Channel",
+                "10.0"
+              ],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "builds.dotnet.microsoft.com",
+                "ci.dot.net"
+              ],
+              "interpreter": "powershell"
+            }
+          ]
+        },
+        {
+          "id": "dotnet-apt",
+          "label": "apt (Ubuntu, Debian)",
+          "summary": "Paquet dotnet-sdk-10.0 des distributions prises en charge ; demande les droits administrateur.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquet dotnet-sdk-10.0 du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove dotnet-sdk-10.0",
+          "officialUrl": "https://learn.microsoft.com/dotnet/core/install/linux",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y dotnet-sdk-10.0"
+          ]
+        },
+        {
+          "id": "dotnet-install",
+          "label": "Script officiel dotnet-install",
+          "summary": "Installe le SDK .NET 10 pour votre seul compte, sans droits administrateur. Plus flexible : plusieurs versions possibles.",
+          "category": "official-installer",
+          "rank": "flexible",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.dotnet (SDK 10)",
+            "PATH : non modifié automatiquement"
+          ],
+          "estimatedMinutes": 3,
+          "uninstall": "Supprimez le dossier ~/.dotnet.",
+          "officialUrl": "https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge dotnet-install.sh (version épinglée, empreinte vérifiée) et installe le SDK 10.0 dans ~/.dotnet.",
+              "url": "https://raw.githubusercontent.com/dotnet/install-scripts/v2026.07.21/src/dotnet-install.sh",
+              "sha256": "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e",
+              "arguments": [
+                "--channel",
+                "10.0"
+              ],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "builds.dotnet.microsoft.com",
+                "ci.dot.net"
+              ],
+              "interpreter": "bash"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node",
+      "name": "Node.js et npm",
+      "kind": "runtime",
+      "purpose": "Recettes React, Next.js, Vite, Storybook et tout projet JavaScript.",
+      "checkNames": [
+        "Node.js",
+        "npm"
+      ],
+      "officialUrl": "https://nodejs.org/en/download",
+      "methods": [
+        {
+          "id": "node-brew",
+          "label": "Homebrew",
+          "summary": "Installe Node.js (dernière version stable) et npm avec Homebrew.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet node"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall node",
+          "officialUrl": "https://nodejs.org/en/download",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe node.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "node"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nvm",
+          "label": "nvm (gestionnaire de versions Node.js)",
+          "summary": "Installe nvm dans ~/.nvm puis la dernière version LTS de Node.js. Souple : plusieurs versions de Node côte à côte. nvm est une fonction du shell : un nouveau terminal est nécessaire.",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.nvm (nvm et versions de Node.js)",
+            "Profil du shell : non modifié par FrameForge sans votre accord explicite (PROFILE=/dev/null)"
+          ],
+          "estimatedMinutes": 4,
+          "uninstall": "Supprimez le dossier ~/.nvm et les lignes nvm de votre profil shell (voir la documentation nvm).",
+          "officialUrl": "https://github.com/nvm-sh/nvm#installing-and-updating",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "nvm",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge le script d'installation nvm v0.42.0 (empreinte vérifiée) et l'exécute sans toucher à votre profil shell.",
+              "url": "https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh",
+              "sha256": "0c41bdc6d7fb9aa87d07a6e2dbac8584bc0ef76d59a2bfab625a83fe36917b80",
+              "arguments": [],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "github.com",
+                "codeload.github.com"
+              ],
+              "interpreter": "bash",
+              "environment": {
+                "PROFILE": "/dev/null"
+              }
+            },
+            {
+              "kind": "shell",
+              "description": "Charge nvm dans un shell éphémère et installe la dernière version LTS de Node.js.",
+              "script": "export NVM_DIR=\"${NVM_DIR:-$HOME/.nvm}\"; . \"$NVM_DIR/nvm.sh\" && nvm install --lts",
+              "networkHosts": [
+                "nodejs.org"
+              ]
+            }
+          ],
+          "profile": {
+            "explanation": "Ces deux lignes officielles de nvm chargent nvm à chaque nouveau terminal. Sans elles, la commande nvm n'existe pas dans vos terminaux.",
+            "lines": [
+              "export NVM_DIR=\"$HOME/.nvm\"",
+              "[ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\""
+            ]
+          }
+        },
+        {
+          "id": "node-pkg",
+          "label": "Installeur officiel nodejs.org (guidé)",
+          "summary": "Téléchargez le paquet .pkg depuis nodejs.org ; macOS demande votre mot de passe.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "/usr/local/bin (node, npm)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir la documentation Node.js.",
+          "officialUrl": "https://nodejs.org/en/download",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Ouvrez https://nodejs.org/en/download et choisissez l'installeur macOS"
+          ]
+        },
+        {
+          "id": "node-winget",
+          "label": "winget (Node.js LTS)",
+          "summary": "Installe OpenJS.NodeJS.LTS avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme OpenJS.NodeJS.LTS (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id OpenJS.NodeJS.LTS -e",
+          "officialUrl": "https://nodejs.org/en/download",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe OpenJS.NodeJS.LTS.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "OpenJS.NodeJS.LTS",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "node-fnm-win",
+          "label": "winget (fnm)",
+          "summary": "Installe fnm ; installez ensuite Node avec « fnm install --lts » dans un nouveau terminal.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Schniz.fnm (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Schniz.fnm -e",
+          "officialUrl": "https://github.com/Schniz/fnm#installation",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "fnm",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Schniz.fnm.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Schniz.fnm",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nvm",
+          "label": "nvm (gestionnaire de versions Node.js)",
+          "summary": "Installe nvm dans ~/.nvm puis la dernière version LTS de Node.js. Souple : plusieurs versions de Node côte à côte. nvm est une fonction du shell : un nouveau terminal est nécessaire.",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.nvm (nvm et versions de Node.js)",
+            "Profil du shell : non modifié par FrameForge sans votre accord explicite (PROFILE=/dev/null)"
+          ],
+          "estimatedMinutes": 4,
+          "uninstall": "Supprimez le dossier ~/.nvm et les lignes nvm de votre profil shell (voir la documentation nvm).",
+          "officialUrl": "https://github.com/nvm-sh/nvm#installing-and-updating",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "nvm",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge le script d'installation nvm v0.42.0 (empreinte vérifiée) et l'exécute sans toucher à votre profil shell.",
+              "url": "https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh",
+              "sha256": "0c41bdc6d7fb9aa87d07a6e2dbac8584bc0ef76d59a2bfab625a83fe36917b80",
+              "arguments": [],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "github.com",
+                "codeload.github.com"
+              ],
+              "interpreter": "bash",
+              "environment": {
+                "PROFILE": "/dev/null"
+              }
+            },
+            {
+              "kind": "shell",
+              "description": "Charge nvm dans un shell éphémère et installe la dernière version LTS de Node.js.",
+              "script": "export NVM_DIR=\"${NVM_DIR:-$HOME/.nvm}\"; . \"$NVM_DIR/nvm.sh\" && nvm install --lts",
+              "networkHosts": [
+                "nodejs.org"
+              ]
+            }
+          ],
+          "profile": {
+            "explanation": "Ces deux lignes officielles de nvm chargent nvm à chaque nouveau terminal. Sans elles, la commande nvm n'existe pas dans vos terminaux.",
+            "lines": [
+              "export NVM_DIR=\"$HOME/.nvm\"",
+              "[ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\""
+            ]
+          }
+        },
+        {
+          "id": "node-apt",
+          "label": "apt (Debian, Ubuntu)",
+          "summary": "Paquet de la distribution (version parfois ancienne) ; droits administrateur requis.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquets nodejs et npm du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove nodejs npm",
+          "officialUrl": "https://nodejs.org/en/download",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y nodejs npm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn",
+      "kind": "package-manager",
+      "purpose": "Gestionnaire de paquets JavaScript utilisé par certains projets générés.",
+      "checkNames": [
+        "Yarn"
+      ],
+      "officialUrl": "https://yarnpkg.com/getting-started/install",
+      "methods": [
+        {
+          "id": "yarn-corepack",
+          "label": "Corepack (recommandé par Yarn)",
+          "summary": "Active Yarn via Corepack : la version exacte est choisie par chaque projet.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "corepack"
+          ],
+          "modifies": [
+            "Raccourcis yarn dans le dossier de Node.js (peut exiger des droits si Node est installé pour tout le système)"
+          ],
+          "estimatedMinutes": 1,
+          "uninstall": "corepack disable yarn",
+          "officialUrl": "https://yarnpkg.com/getting-started/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Corepack crée la commande yarn à côté de Node.js.",
+              "executable": "corepack",
+              "arguments": [
+                "enable",
+                "yarn"
+              ],
+              "networkHosts": [
+                "registry.npmjs.org",
+                "repo.yarnpkg.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "yarn-corepack",
+          "label": "Corepack (recommandé par Yarn)",
+          "summary": "Active Yarn via Corepack : la version exacte est choisie par chaque projet.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "corepack"
+          ],
+          "modifies": [
+            "Raccourcis yarn dans le dossier de Node.js (peut exiger des droits si Node est installé pour tout le système)"
+          ],
+          "estimatedMinutes": 1,
+          "uninstall": "corepack disable yarn",
+          "officialUrl": "https://yarnpkg.com/getting-started/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Corepack crée la commande yarn à côté de Node.js.",
+              "executable": "corepack",
+              "arguments": [
+                "enable",
+                "yarn"
+              ],
+              "networkHosts": [
+                "registry.npmjs.org",
+                "repo.yarnpkg.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "yarn-corepack",
+          "label": "Corepack (recommandé par Yarn)",
+          "summary": "Active Yarn via Corepack : la version exacte est choisie par chaque projet.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "corepack"
+          ],
+          "modifies": [
+            "Raccourcis yarn dans le dossier de Node.js (peut exiger des droits si Node est installé pour tout le système)"
+          ],
+          "estimatedMinutes": 1,
+          "uninstall": "corepack disable yarn",
+          "officialUrl": "https://yarnpkg.com/getting-started/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Corepack crée la commande yarn à côté de Node.js.",
+              "executable": "corepack",
+              "arguments": [
+                "enable",
+                "yarn"
+              ],
+              "networkHosts": [
+                "registry.npmjs.org",
+                "repo.yarnpkg.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "yarn-brew",
+          "label": "Homebrew",
+          "summary": "Installe Yarn avec Homebrew (installe aussi Node.js si absent).",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet yarn"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall yarn",
+          "officialUrl": "https://yarnpkg.com/getting-started/install",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe yarn.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "yarn"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "yarn-winget",
+          "label": "winget",
+          "summary": "Installe Yarn.Yarn avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Yarn.Yarn (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Yarn.Yarn -e",
+          "officialUrl": "https://yarnpkg.com/getting-started/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Yarn.Yarn.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Yarn.Yarn",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "kind": "package-manager",
+      "purpose": "Gestionnaire de paquets JavaScript rapide.",
+      "checkNames": [
+        "pnpm"
+      ],
+      "officialUrl": "https://pnpm.io/installation",
+      "methods": [
+        {
+          "id": "pnpm-corepack",
+          "label": "Corepack",
+          "summary": "Active pnpm via Corepack.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "corepack"
+          ],
+          "modifies": [
+            "Raccourcis pnpm dans le dossier de Node.js"
+          ],
+          "estimatedMinutes": 1,
+          "uninstall": "corepack disable pnpm",
+          "officialUrl": "https://pnpm.io/installation#using-corepack",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Corepack crée la commande pnpm à côté de Node.js.",
+              "executable": "corepack",
+              "arguments": [
+                "enable",
+                "pnpm"
+              ],
+              "networkHosts": [
+                "registry.npmjs.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pnpm-corepack",
+          "label": "Corepack",
+          "summary": "Active pnpm via Corepack.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "corepack"
+          ],
+          "modifies": [
+            "Raccourcis pnpm dans le dossier de Node.js"
+          ],
+          "estimatedMinutes": 1,
+          "uninstall": "corepack disable pnpm",
+          "officialUrl": "https://pnpm.io/installation#using-corepack",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Corepack crée la commande pnpm à côté de Node.js.",
+              "executable": "corepack",
+              "arguments": [
+                "enable",
+                "pnpm"
+              ],
+              "networkHosts": [
+                "registry.npmjs.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pnpm-corepack",
+          "label": "Corepack",
+          "summary": "Active pnpm via Corepack.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "corepack"
+          ],
+          "modifies": [
+            "Raccourcis pnpm dans le dossier de Node.js"
+          ],
+          "estimatedMinutes": 1,
+          "uninstall": "corepack disable pnpm",
+          "officialUrl": "https://pnpm.io/installation#using-corepack",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Corepack crée la commande pnpm à côté de Node.js.",
+              "executable": "corepack",
+              "arguments": [
+                "enable",
+                "pnpm"
+              ],
+              "networkHosts": [
+                "registry.npmjs.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pnpm-brew",
+          "label": "Homebrew",
+          "summary": "Installe pnpm avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet pnpm"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall pnpm",
+          "officialUrl": "https://pnpm.io/installation#using-homebrew",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe pnpm.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "pnpm"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pnpm-winget",
+          "label": "winget",
+          "summary": "Installe pnpm.pnpm avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme pnpm.pnpm (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id pnpm.pnpm -e",
+          "officialUrl": "https://pnpm.io/installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe pnpm.pnpm.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "pnpm.pnpm",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pnpm-script",
+          "label": "Script officiel (guidé)",
+          "summary": "Le script get.pnpm.io n'a pas d'empreinte épinglable : copiez-le et exécutez-le vous-même.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.local/share/pnpm",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez le dossier pnpm et les lignes du profil.",
+          "officialUrl": "https://pnpm.io/installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "curl -fsSL https://get.pnpm.io/install.sh | sh -"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bun",
+      "name": "Bun",
+      "kind": "runtime",
+      "purpose": "Environnement et gestionnaire de paquets JavaScript.",
+      "checkNames": [
+        "Bun"
+      ],
+      "officialUrl": "https://bun.sh/docs/installation",
+      "methods": [
+        {
+          "id": "bun-brew",
+          "label": "Homebrew",
+          "summary": "Installe bun avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet bun"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall bun",
+          "officialUrl": "https://bun.sh/docs/installation",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe bun.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "bun"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bun-winget",
+          "label": "winget",
+          "summary": "Installe Oven-sh.Bun avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Oven-sh.Bun (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Oven-sh.Bun -e",
+          "officialUrl": "https://bun.sh/docs/installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Oven-sh.Bun.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Oven-sh.Bun",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bun-script",
+          "label": "Script officiel (guidé)",
+          "summary": "Le script bun.sh/install n'a pas d'empreinte épinglable : copiez-le et exécutez-le vous-même.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.bun",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez ~/.bun et les lignes du profil.",
+          "officialUrl": "https://bun.sh/docs/installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "curl -fsSL https://bun.sh/install | bash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deno",
+      "name": "Deno",
+      "kind": "runtime",
+      "purpose": "Environnement TypeScript/JavaScript sécurisé.",
+      "checkNames": [
+        "Deno"
+      ],
+      "officialUrl": "https://docs.deno.com/runtime/getting_started/installation/",
+      "methods": [
+        {
+          "id": "deno-brew",
+          "label": "Homebrew",
+          "summary": "Installe deno avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet deno"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall deno",
+          "officialUrl": "https://docs.deno.com/runtime/getting_started/installation/",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe deno.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "deno"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "deno-winget",
+          "label": "winget",
+          "summary": "Installe DenoLand.Deno avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme DenoLand.Deno (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id DenoLand.Deno -e",
+          "officialUrl": "https://docs.deno.com/runtime/getting_started/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe DenoLand.Deno.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "DenoLand.Deno",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "deno-script",
+          "label": "Script officiel (guidé)",
+          "summary": "Le script deno.land/install.sh n'a pas d'empreinte épinglable : copiez-le et exécutez-le vous-même.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.deno",
+            "Profil du shell (le script pose des questions)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez ~/.deno et les lignes du profil.",
+          "officialUrl": "https://docs.deno.com/runtime/getting_started/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "curl -fsSL https://deno.land/install.sh | sh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "kind": "runtime",
+      "purpose": "Recettes Python (FastAPI, Django…).",
+      "checkNames": [
+        "Python"
+      ],
+      "officialUrl": "https://www.python.org/downloads/",
+      "methods": [
+        {
+          "id": "python-brew",
+          "label": "Homebrew",
+          "summary": "Installe Python 3.13 et pip avec Homebrew.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Paquet python@3.13 Homebrew"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall python@3.13",
+          "officialUrl": "https://www.python.org/downloads/macos/",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe python@3.13.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "python@3.13"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "python-uv",
+          "label": "uv (gestionnaire de versions)",
+          "summary": "Installez d'abord uv (outil « uv » de cet assistant), puis lancez : uv python install. Python géré par uv n'est pas ajouté au PATH par défaut.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "uv"
+          ],
+          "modifies": [
+            "Dossier de données uv (~/.local/share/uv/python)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "uv python uninstall <version>",
+          "officialUrl": "https://docs.astral.sh/uv/guides/install-python/",
+          "verifiedOn": "2026-12-15",
+          "manualCommands": [
+            "uv python install"
+          ]
+        },
+        {
+          "id": "python-pyenv",
+          "label": "pyenv (gestionnaire de versions, guidé)",
+          "summary": "pyenv compile Python depuis les sources et modifie le profil du shell : suivez sa documentation.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.pyenv",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "brew uninstall pyenv",
+          "officialUrl": "https://github.com/pyenv/pyenv#installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "brew install pyenv"
+          ]
+        },
+        {
+          "id": "python-winget",
+          "label": "winget",
+          "summary": "Installe Python 3.13 et pip avec winget.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Python.Python.3.13 (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Python.Python.3.13 -e",
+          "officialUrl": "https://www.python.org/downloads/windows/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Python.Python.3.13.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Python.Python.3.13",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "python-uv",
+          "label": "uv (gestionnaire de versions)",
+          "summary": "Installez d'abord uv, puis lancez : uv python install.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "uv"
+          ],
+          "modifies": [
+            "Dossier de données uv"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "uv python uninstall <version>",
+          "officialUrl": "https://docs.astral.sh/uv/guides/install-python/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "uv python install"
+          ]
+        },
+        {
+          "id": "python-apt",
+          "label": "apt (Debian, Ubuntu)",
+          "summary": "Paquets de la distribution ; droits administrateur requis.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquets python3 du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove python3-pip python3-venv",
+          "officialUrl": "https://www.python.org/downloads/source/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y python3 python3-pip python3-venv"
+          ]
+        },
+        {
+          "id": "python-uv",
+          "label": "uv (gestionnaire de versions)",
+          "summary": "Installez d'abord uv, puis lancez : uv python install.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "uv"
+          ],
+          "modifies": [
+            "Dossier de données uv"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "uv python uninstall <version>",
+          "officialUrl": "https://docs.astral.sh/uv/guides/install-python/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "uv python install"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "kind": "version-manager",
+      "purpose": "Gestionnaire de versions et de paquets Python.",
+      "checkNames": [
+        "uv"
+      ],
+      "officialUrl": "https://docs.astral.sh/uv/getting-started/installation/",
+      "methods": [
+        {
+          "id": "uv-brew",
+          "label": "Homebrew",
+          "summary": "Installe uv avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet uv"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall uv",
+          "officialUrl": "https://docs.astral.sh/uv/getting-started/installation/",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe uv.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "uv"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "uv-script",
+          "label": "Installeur officiel uv 0.13.15",
+          "summary": "Installe uv pour votre compte, sans droits administrateur. uv gère ensuite les versions de Python.",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.local/bin (uv, uvx)",
+            "Profil du shell : non modifié"
+          ],
+          "estimatedMinutes": 2,
+          "uninstall": "uv cache clean, puis supprimez les fichiers uv et uvx du dossier d'installation (voir la documentation uv).",
+          "officialUrl": "https://docs.astral.sh/uv/getting-started/installation/",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "uv",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge l'installeur uv 0.13.15 (empreinte vérifiée) ; la modification du profil est désactivée.",
+              "url": "https://astral.sh/uv/0.13.15/install.sh",
+              "sha256": "5a0906a450d34d1fe2a5436538ca85129d0bd906a358aad064e0a4936ea4c277",
+              "arguments": [],
+              "networkHosts": [
+                "astral.sh",
+                "releases.astral.sh",
+                "github.com"
+              ],
+              "interpreter": "bash",
+              "environment": {
+                "UV_NO_MODIFY_PATH": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "uv-script",
+          "label": "Installeur officiel uv 0.13.15",
+          "summary": "Installe uv pour votre compte, sans droits administrateur. uv gère ensuite les versions de Python.",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.local/bin (uv, uvx)",
+            "Profil du shell : non modifié"
+          ],
+          "estimatedMinutes": 2,
+          "uninstall": "uv cache clean, puis supprimez les fichiers uv et uvx du dossier d'installation (voir la documentation uv).",
+          "officialUrl": "https://docs.astral.sh/uv/getting-started/installation/",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "uv",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge l'installeur uv 0.13.15 (empreinte vérifiée) ; la modification du profil est désactivée.",
+              "url": "https://astral.sh/uv/0.13.15/install.sh",
+              "sha256": "5a0906a450d34d1fe2a5436538ca85129d0bd906a358aad064e0a4936ea4c277",
+              "arguments": [],
+              "networkHosts": [
+                "astral.sh",
+                "releases.astral.sh",
+                "github.com"
+              ],
+              "interpreter": "bash",
+              "environment": {
+                "UV_NO_MODIFY_PATH": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "uv-winget",
+          "label": "winget",
+          "summary": "Installe astral-sh.uv avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme astral-sh.uv (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id astral-sh.uv -e",
+          "officialUrl": "https://docs.astral.sh/uv/getting-started/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe astral-sh.uv.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "astral-sh.uv",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "uv-script",
+          "label": "Installeur officiel uv 0.13.15",
+          "summary": "Installe uv pour votre compte, sans droits administrateur. uv gère ensuite les versions de Python.",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier %USERPROFILE%\\.local\\bin (uv, uvx)",
+            "PATH : non modifié"
+          ],
+          "estimatedMinutes": 2,
+          "uninstall": "uv cache clean, puis supprimez les fichiers uv et uvx du dossier d'installation (voir la documentation uv).",
+          "officialUrl": "https://docs.astral.sh/uv/getting-started/installation/",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "uv",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge l'installeur uv 0.13.15 (empreinte vérifiée) ; la modification du PATH est désactivée.",
+              "url": "https://astral.sh/uv/0.13.15/install.ps1",
+              "sha256": "ab1a3b4b52f2dd7637847cfab4e04f8d83b3b9f300e343dca89b69e1d67263ee",
+              "arguments": [],
+              "networkHosts": [
+                "astral.sh",
+                "releases.astral.sh",
+                "github.com"
+              ],
+              "interpreter": "powershell",
+              "environment": {
+                "UV_NO_MODIFY_PATH": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "pip",
+      "kind": "package-manager",
+      "purpose": "Gestionnaire de paquets Python, fourni avec Python.",
+      "checkNames": [
+        "pip"
+      ],
+      "officialUrl": "https://pip.pypa.io/en/stable/installation/",
+      "methods": [
+        {
+          "id": "pip-ensurepip",
+          "label": "ensurepip (guidé)",
+          "summary": "pip est normalement inclus avec Python. Si besoin, la commande officielle ci-dessous l'amorce ; elle peut être refusée sur les systèmes Linux qui protègent l'environnement Python.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "python"
+          ],
+          "modifies": [
+            "Dossier site-packages de Python"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "python3 -m pip uninstall pip",
+          "officialUrl": "https://pip.pypa.io/en/stable/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "python3 -m ensurepip --upgrade"
+          ]
+        },
+        {
+          "id": "pip-ensurepip",
+          "label": "ensurepip (guidé)",
+          "summary": "pip est normalement inclus avec Python. Si besoin, la commande officielle ci-dessous l'amorce ; elle peut être refusée sur les systèmes Linux qui protègent l'environnement Python.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "python"
+          ],
+          "modifies": [
+            "Dossier site-packages de Python"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "python3 -m pip uninstall pip",
+          "officialUrl": "https://pip.pypa.io/en/stable/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "python3 -m ensurepip --upgrade"
+          ]
+        },
+        {
+          "id": "pip-ensurepip",
+          "label": "ensurepip (guidé)",
+          "summary": "pip est normalement inclus avec Python. Si besoin, la commande officielle ci-dessous l'amorce ; elle peut être refusée sur les systèmes Linux qui protègent l'environnement Python.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "python"
+          ],
+          "modifies": [
+            "Dossier site-packages de Python"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "python3 -m pip uninstall pip",
+          "officialUrl": "https://pip.pypa.io/en/stable/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "python3 -m ensurepip --upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "Rust (rustup et cargo)",
+      "kind": "runtime",
+      "purpose": "Recettes Rust (Axum, Tauri…).",
+      "checkNames": [
+        "Cargo"
+      ],
+      "officialUrl": "https://www.rust-lang.org/tools/install",
+      "methods": [
+        {
+          "id": "rustup-init-arm64",
+          "label": "Installeur officiel rustup 1.29.3",
+          "summary": "Installe rustup puis la toolchain stable pour votre compte. Le PATH n'est pas modifié (--no-modify-path) ; ouvrez un nouveau terminal après avoir ajouté ~/.cargo/bin à votre PATH.",
+          "category": "official-installer",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossiers ~/.cargo et ~/.rustup",
+            "PATH et profil : non modifiés (--no-modify-path)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "rustup self uninstall",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "architectures": [
+            "arm64"
+          ],
+          "steps": [
+            {
+              "kind": "download-binary",
+              "description": "Télécharge rustup-init 1.29.3 pour aarch64-apple-darwin (empreinte vérifiée) et l'exécute avec -y --no-modify-path.",
+              "url": "https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-apple-darwin/rustup-init",
+              "sha256": "63752a1919a3a4793173ec70f8f212621a7ce38ba6a246095984482f4de20f9f",
+              "arguments": [
+                "-y",
+                "--no-modify-path"
+              ],
+              "networkHosts": [
+                "static.rust-lang.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-init-x64",
+          "label": "Installeur officiel rustup 1.29.3",
+          "summary": "Installe rustup puis la toolchain stable pour votre compte. Le PATH n'est pas modifié (--no-modify-path) ; ouvrez un nouveau terminal après avoir ajouté ~/.cargo/bin à votre PATH.",
+          "category": "official-installer",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossiers ~/.cargo et ~/.rustup",
+            "PATH et profil : non modifiés (--no-modify-path)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "rustup self uninstall",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "architectures": [
+            "x64"
+          ],
+          "steps": [
+            {
+              "kind": "download-binary",
+              "description": "Télécharge rustup-init 1.29.3 pour x86_64-apple-darwin (empreinte vérifiée) et l'exécute avec -y --no-modify-path.",
+              "url": "https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-apple-darwin/rustup-init",
+              "sha256": "bc107f1fb0228de7fa32413c89c1b305cea9cd256e94b01150cd054128145429",
+              "arguments": [
+                "-y",
+                "--no-modify-path"
+              ],
+              "networkHosts": [
+                "static.rust-lang.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-brew",
+          "label": "Homebrew (rustup)",
+          "summary": "Installe rustup avec Homebrew ; lancez ensuite « rustup default stable » dans un terminal.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet rustup"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall rustup",
+          "officialUrl": "https://rust-lang.github.io/rustup/installation/other.html",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe rustup.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "rustup"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-init-x64",
+          "label": "Installeur officiel rustup 1.29.3",
+          "summary": "Installe rustup puis la toolchain stable pour votre compte. Le PATH n'est pas modifié (--no-modify-path) ; ouvrez un nouveau terminal après avoir ajouté ~/.cargo/bin à votre PATH. Windows exige aussi les Build Tools de Visual Studio (C++) pour compiler.",
+          "category": "official-installer",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossiers ~/.cargo et ~/.rustup",
+            "PATH et profil : non modifiés (--no-modify-path)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "rustup self uninstall",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "architectures": [
+            "x64"
+          ],
+          "steps": [
+            {
+              "kind": "download-binary",
+              "description": "Télécharge rustup-init 1.29.3 pour x86_64-pc-windows-msvc (empreinte vérifiée) et l'exécute avec -y --no-modify-path.",
+              "url": "https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-pc-windows-msvc/rustup-init.exe",
+              "sha256": "38027d51d69a5d05493627a0634dbea52d6cd793c8f072d2373d3f4163eec7db",
+              "arguments": [
+                "-y",
+                "--no-modify-path"
+              ],
+              "networkHosts": [
+                "static.rust-lang.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-init-arm64",
+          "label": "Installeur officiel rustup 1.29.3",
+          "summary": "Installe rustup puis la toolchain stable pour votre compte. Le PATH n'est pas modifié (--no-modify-path) ; ouvrez un nouveau terminal après avoir ajouté ~/.cargo/bin à votre PATH. Windows exige aussi les Build Tools de Visual Studio (C++) pour compiler.",
+          "category": "official-installer",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossiers ~/.cargo et ~/.rustup",
+            "PATH et profil : non modifiés (--no-modify-path)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "rustup self uninstall",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "architectures": [
+            "arm64"
+          ],
+          "steps": [
+            {
+              "kind": "download-binary",
+              "description": "Télécharge rustup-init 1.29.3 pour aarch64-pc-windows-msvc (empreinte vérifiée) et l'exécute avec -y --no-modify-path.",
+              "url": "https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-pc-windows-msvc/rustup-init.exe",
+              "sha256": "407e0d72f81d26a01f9d032b8317908cbb2917ba22765474b682b41390792ad9",
+              "arguments": [
+                "-y",
+                "--no-modify-path"
+              ],
+              "networkHosts": [
+                "static.rust-lang.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-winget",
+          "label": "winget (rustup)",
+          "summary": "Installe Rustlang.Rustup avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Rustlang.Rustup (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Rustlang.Rustup -e",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Rustlang.Rustup.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Rustlang.Rustup",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-init-x64",
+          "label": "Installeur officiel rustup 1.29.3",
+          "summary": "Installe rustup puis la toolchain stable pour votre compte. Le PATH n'est pas modifié (--no-modify-path) ; ouvrez un nouveau terminal après avoir ajouté ~/.cargo/bin à votre PATH.",
+          "category": "official-installer",
+          "rank": "recommended",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossiers ~/.cargo et ~/.rustup",
+            "PATH et profil : non modifiés (--no-modify-path)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "rustup self uninstall",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "architectures": [
+            "x64"
+          ],
+          "steps": [
+            {
+              "kind": "download-binary",
+              "description": "Télécharge rustup-init 1.29.3 pour x86_64-unknown-linux-gnu (empreinte vérifiée) et l'exécute avec -y --no-modify-path.",
+              "url": "https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init",
+              "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55",
+              "arguments": [
+                "-y",
+                "--no-modify-path"
+              ],
+              "networkHosts": [
+                "static.rust-lang.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rustup-init-arm64",
+          "label": "Installeur officiel rustup 1.29.3",
+          "summary": "Installe rustup puis la toolchain stable pour votre compte. Le PATH n'est pas modifié (--no-modify-path) ; ouvrez un nouveau terminal après avoir ajouté ~/.cargo/bin à votre PATH.",
+          "category": "official-installer",
+          "rank": "recommended",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossiers ~/.cargo et ~/.rustup",
+            "PATH et profil : non modifiés (--no-modify-path)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "rustup self uninstall",
+          "officialUrl": "https://www.rust-lang.org/tools/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "architectures": [
+            "arm64"
+          ],
+          "steps": [
+            {
+              "kind": "download-binary",
+              "description": "Télécharge rustup-init 1.29.3 pour aarch64-unknown-linux-gnu (empreinte vérifiée) et l'exécute avec -y --no-modify-path.",
+              "url": "https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-unknown-linux-gnu/rustup-init",
+              "sha256": "9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282",
+              "arguments": [
+                "-y",
+                "--no-modify-path"
+              ],
+              "networkHosts": [
+                "static.rust-lang.org"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "kind": "runtime",
+      "purpose": "Recettes Go.",
+      "checkNames": [
+        "Go"
+      ],
+      "officialUrl": "https://go.dev/doc/install",
+      "methods": [
+        {
+          "id": "go-brew",
+          "label": "Homebrew",
+          "summary": "Installe go avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet go"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall go",
+          "officialUrl": "https://go.dev/doc/install",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe go.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "go"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go-winget",
+          "label": "winget",
+          "summary": "Installe GoLang.Go avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme GoLang.Go (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id GoLang.Go -e",
+          "officialUrl": "https://go.dev/doc/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe GoLang.Go.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "GoLang.Go",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go-tarball",
+          "label": "Archive officielle go.dev (guidé)",
+          "summary": "L'archive s'installe dans /usr/local/go et exige les droits administrateur : suivez la documentation officielle.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "/usr/local/go",
+            "PATH (profil du shell)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo rm -rf /usr/local/go",
+          "officialUrl": "https://go.dev/doc/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Téléchargez l'archive Linux sur https://go.dev/dl/ puis suivez https://go.dev/doc/install"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "java",
+      "name": "Java (JDK)",
+      "kind": "runtime",
+      "purpose": "Recettes Spring Boot et autres projets JVM.",
+      "checkNames": [
+        "Java"
+      ],
+      "officialUrl": "https://adoptium.net/installation/",
+      "methods": [
+        {
+          "id": "java-brew",
+          "label": "Homebrew (Temurin)",
+          "summary": "Installe le JDK Eclipse Temurin (cask) ; macOS peut demander votre mot de passe.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "/Library/Java/JavaVirtualMachines (JDK Temurin, installeur pkg)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall --cask temurin",
+          "officialUrl": "https://adoptium.net/installation/",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe temurin.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "--cask",
+                "temurin"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "java-sdkman",
+          "label": "SDKMAN! (gestionnaire de versions, guidé)",
+          "summary": "Le script get.sdkman.io n'a pas d'empreinte épinglable et modifie votre profil : copiez-le et exécutez-le vous-même.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.sdkman",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez ~/.sdkman et les lignes du profil.",
+          "officialUrl": "https://sdkman.io/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "curl -s \"https://get.sdkman.io\" | bash"
+          ]
+        },
+        {
+          "id": "java-winget",
+          "label": "winget (Temurin 21)",
+          "summary": "Installe EclipseAdoptium.Temurin.21.JDK avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme EclipseAdoptium.Temurin.21.JDK (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id EclipseAdoptium.Temurin.21.JDK -e",
+          "officialUrl": "https://adoptium.net/installation/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe EclipseAdoptium.Temurin.21.JDK.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "EclipseAdoptium.Temurin.21.JDK",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "java-apt",
+          "label": "apt (Debian, Ubuntu)",
+          "summary": "JDK de la distribution ; droits administrateur requis.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquet openjdk-21-jdk du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove openjdk-21-jdk",
+          "officialUrl": "https://adoptium.net/installation/linux/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y openjdk-21-jdk"
+          ]
+        },
+        {
+          "id": "java-sdkman",
+          "label": "SDKMAN! (gestionnaire de versions, guidé)",
+          "summary": "Le script get.sdkman.io n'a pas d'empreinte épinglable et modifie votre profil : copiez-le et exécutez-le vous-même.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.sdkman",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez ~/.sdkman et les lignes du profil.",
+          "officialUrl": "https://sdkman.io/install",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "curl -s \"https://get.sdkman.io\" | bash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "kind": "runtime",
+      "purpose": "Recettes Laravel et Symfony.",
+      "checkNames": [
+        "PHP"
+      ],
+      "officialUrl": "https://www.php.net/manual/en/install.php",
+      "methods": [
+        {
+          "id": "php-brew",
+          "label": "Homebrew",
+          "summary": "Installe php avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet php"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall php",
+          "officialUrl": "https://www.php.net/manual/en/install.macosx.php",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe php.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "php"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "php-winget",
+          "label": "winget (PHP 8.4)",
+          "summary": "Installe PHP.PHP.8.4 avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme PHP.PHP.8.4 (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id PHP.PHP.8.4 -e",
+          "officialUrl": "https://windows.php.net/download/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe PHP.PHP.8.4.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "PHP.PHP.8.4",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "php-apt",
+          "label": "apt (Debian, Ubuntu)",
+          "summary": "Paquet de la distribution ; droits administrateur requis.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquet php-cli du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove php-cli",
+          "officialUrl": "https://www.php.net/manual/en/install.unix.php",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y php-cli"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "composer",
+      "name": "Composer",
+      "kind": "package-manager",
+      "purpose": "Gestionnaire de paquets PHP.",
+      "checkNames": [
+        "Composer"
+      ],
+      "officialUrl": "https://getcomposer.org/download/",
+      "methods": [
+        {
+          "id": "composer-brew",
+          "label": "Homebrew",
+          "summary": "Installe composer avec Homebrew, le gestionnaire de paquets le plus courant sur macOS.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew",
+            "php"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet composer"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall composer",
+          "officialUrl": "https://getcomposer.org/download/",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe composer.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "composer"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "composer-installer",
+          "label": "Installeur officiel (guidé)",
+          "summary": "L'empreinte de l'installeur change à chaque version : vérifiez-la avec la procédure officielle de getcomposer.org/download.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "php"
+          ],
+          "modifies": [
+            "Dossier Composer et PATH"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Désinstallez depuis Applications et fonctionnalités.",
+          "officialUrl": "https://getcomposer.org/download/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Téléchargez Composer-Setup.exe depuis https://getcomposer.org/download/"
+          ]
+        },
+        {
+          "id": "composer-installer",
+          "label": "Installeur officiel (guidé)",
+          "summary": "Suivez la procédure officielle, qui vérifie l'empreinte de l'installeur.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "php"
+          ],
+          "modifies": [
+            "composer.phar à l'emplacement choisi"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez composer.phar.",
+          "officialUrl": "https://getcomposer.org/download/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Suivez https://getcomposer.org/download/ (script php + vérification SHA-384)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "kind": "runtime",
+      "purpose": "Suivi de versions du code ; requis pour initialiser les dépôts des projets générés.",
+      "checkNames": [
+        "Git"
+      ],
+      "officialUrl": "https://git-scm.com/downloads",
+      "methods": [
+        {
+          "id": "git-brew",
+          "label": "Homebrew",
+          "summary": "Installe Git avec Homebrew.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet git"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall git",
+          "officialUrl": "https://git-scm.com/install/mac",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe git.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "git"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "git-xcode",
+          "label": "Outils en ligne de commande Apple (guidé)",
+          "summary": "macOS propose Git avec les Command Line Tools ; l'installation ouvre une fenêtre système.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Command Line Tools d'Apple (/Library/Developer/CommandLineTools)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir la documentation Apple.",
+          "officialUrl": "https://git-scm.com/install/mac",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "xcode-select --install"
+          ]
+        },
+        {
+          "id": "git-winget",
+          "label": "winget",
+          "summary": "Installe Git.Git avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "recommended",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Git.Git (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Git.Git -e",
+          "officialUrl": "https://git-scm.com/install/windows",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Git.Git.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Git.Git",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "git-apt",
+          "label": "apt (Debian, Ubuntu)",
+          "summary": "Installation système : demande les droits administrateur.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquet git du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove git",
+          "officialUrl": "https://git-scm.com/install/linux",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y git"
+          ]
+        },
+        {
+          "id": "git-dnf",
+          "label": "dnf (Fedora)",
+          "summary": "Installation système : demande les droits administrateur.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquet git du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo dnf remove git",
+          "officialUrl": "https://git-scm.com/install/linux",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo dnf install -y git"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "kind": "container",
+      "purpose": "Services de développement et recettes conteneurisées.",
+      "checkNames": [
+        "Docker"
+      ],
+      "officialUrl": "https://docs.docker.com/get-started/get-docker/",
+      "methods": [
+        {
+          "id": "docker-desktop",
+          "label": "Docker Desktop (guidé)",
+          "summary": "Docker Desktop exige les droits administrateur et une interface graphique : téléchargez-le sur le site officiel.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Application Docker Desktop",
+            "Composants système (réseau, virtualisation)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir la documentation Docker.",
+          "officialUrl": "https://docs.docker.com/get-started/get-docker/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Téléchargez Docker Desktop : https://docs.docker.com/get-started/get-docker/"
+          ]
+        },
+        {
+          "id": "docker-desktop",
+          "label": "Docker Desktop (guidé)",
+          "summary": "Docker Desktop exige les droits administrateur et une interface graphique : téléchargez-le sur le site officiel.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "windows",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Application Docker Desktop",
+            "Composants système (réseau, virtualisation)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir la documentation Docker.",
+          "officialUrl": "https://docs.docker.com/get-started/get-docker/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Téléchargez Docker Desktop : https://docs.docker.com/get-started/get-docker/"
+          ]
+        },
+        {
+          "id": "docker-engine",
+          "label": "Docker Engine (guidé)",
+          "summary": "Dépôt officiel Docker pour votre distribution ; droits administrateur requis.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquets et service Docker"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir la documentation Docker.",
+          "officialUrl": "https://docs.docker.com/engine/install/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Suivez https://docs.docker.com/engine/install/ pour votre distribution"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podman",
+      "name": "Podman",
+      "kind": "container",
+      "purpose": "Alternative à Docker pour les services conteneurisés.",
+      "checkNames": [
+        "Podman"
+      ],
+      "officialUrl": "https://podman.io/docs/installation",
+      "methods": [
+        {
+          "id": "podman-brew",
+          "label": "Homebrew",
+          "summary": "Installe Podman ; lancez ensuite « podman machine init » vous-même.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet podman"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall podman",
+          "officialUrl": "https://podman.io/docs/installation",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe podman.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "podman"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "podman-winget",
+          "label": "winget",
+          "summary": "Installe RedHat.Podman avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme RedHat.Podman (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id RedHat.Podman -e",
+          "officialUrl": "https://podman.io/docs/installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe RedHat.Podman.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "RedHat.Podman",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "podman-apt",
+          "label": "apt (Debian, Ubuntu)",
+          "summary": "Paquet de la distribution ; droits administrateur requis.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Paquet podman du système"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "sudo apt-get remove podman",
+          "officialUrl": "https://podman.io/docs/installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y podman"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "homebrew",
+      "name": "Homebrew",
+      "kind": "system-package-manager",
+      "purpose": "Gestionnaire de paquets de macOS et Linux ; utilisé par les méthodes recommandées sous macOS.",
+      "checkNames": [
+        "Homebrew"
+      ],
+      "officialUrl": "https://brew.sh",
+      "methods": [
+        {
+          "id": "homebrew-official",
+          "label": "Installeur officiel Homebrew (guidé)",
+          "summary": "L'installeur Homebrew demande votre mot de passe administrateur et des réponses interactives : FrameForge ne le lance pas. Copiez la commande depuis brew.sh dans un terminal.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "/opt/homebrew ou /usr/local (Homebrew)",
+            "Profil du shell (instructions affichées à la fin de l'installation)"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir https://docs.brew.sh/FAQ#how-do-i-uninstall-homebrew",
+          "officialUrl": "https://brew.sh",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
+          ]
+        },
+        {
+          "id": "homebrew-official",
+          "label": "Installeur officiel Homebrew (guidé)",
+          "summary": "Homebrew sous Linux s'installe avec la même commande officielle ; elle demande une interaction.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "required",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "/home/linuxbrew/.linuxbrew",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Voir https://docs.brew.sh/FAQ#how-do-i-uninstall-homebrew",
+          "officialUrl": "https://brew.sh",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "winget",
+      "name": "winget",
+      "kind": "system-package-manager",
+      "purpose": "Gestionnaire de paquets de Windows ; utilisé par les méthodes recommandées sous Windows.",
+      "checkNames": [
+        "winget"
+      ],
+      "officialUrl": "https://learn.microsoft.com/windows/package-manager/winget/",
+      "methods": [
+        {
+          "id": "winget-store",
+          "label": "Programme d'installation d'application (Microsoft Store)",
+          "summary": "winget est fourni avec « Programme d'installation d'application » (Windows 10 1809+ et Windows 11). Installez ou mettez à jour ce composant depuis le Microsoft Store.",
+          "category": "official-installer",
+          "rank": "manual",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Composant Windows App Installer"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Géré par Windows.",
+          "officialUrl": "https://learn.microsoft.com/windows/package-manager/winget/",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "Ouvrez le Microsoft Store et installez « Programme d'installation d'application » (App Installer)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nvm",
+      "name": "nvm",
+      "kind": "version-manager",
+      "purpose": "Gestionnaire de versions Node.js (fonction du shell, pas un exécutable).",
+      "checkNames": [
+        "nvm"
+      ],
+      "officialUrl": "https://github.com/nvm-sh/nvm",
+      "methods": [
+        {
+          "id": "nvm-script",
+          "label": "Script officiel nvm v0.42.0",
+          "summary": "Installe nvm seul dans ~/.nvm (script épinglé, empreinte vérifiée), sans toucher à votre profil. Installez ensuite Node.js avec la méthode « nvm » de l'outil Node.js ou « nvm install --lts ».",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.nvm",
+            "Profil du shell : non modifié sans votre accord"
+          ],
+          "estimatedMinutes": 4,
+          "uninstall": "Supprimez ~/.nvm et les lignes nvm de votre profil.",
+          "officialUrl": "https://github.com/nvm-sh/nvm#installing-and-updating",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "nvm",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge le script d'installation nvm v0.42.0 (empreinte vérifiée) et l'exécute sans toucher à votre profil shell.",
+              "url": "https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh",
+              "sha256": "0c41bdc6d7fb9aa87d07a6e2dbac8584bc0ef76d59a2bfab625a83fe36917b80",
+              "arguments": [],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "github.com",
+                "codeload.github.com"
+              ],
+              "interpreter": "bash",
+              "environment": {
+                "PROFILE": "/dev/null"
+              }
+            }
+          ],
+          "profile": {
+            "explanation": "Ces deux lignes officielles de nvm chargent nvm à chaque nouveau terminal. Sans elles, la commande nvm n'existe pas dans vos terminaux.",
+            "lines": [
+              "export NVM_DIR=\"$HOME/.nvm\"",
+              "[ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\""
+            ]
+          }
+        },
+        {
+          "id": "nvm-script",
+          "label": "Script officiel nvm v0.42.0",
+          "summary": "Installe nvm seul dans ~/.nvm (script épinglé, empreinte vérifiée), sans toucher à votre profil. Installez ensuite Node.js avec la méthode « nvm » de l'outil Node.js ou « nvm install --lts ».",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.nvm",
+            "Profil du shell : non modifié sans votre accord"
+          ],
+          "estimatedMinutes": 4,
+          "uninstall": "Supprimez ~/.nvm et les lignes nvm de votre profil.",
+          "officialUrl": "https://github.com/nvm-sh/nvm#installing-and-updating",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "nvm",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge le script d'installation nvm v0.42.0 (empreinte vérifiée) et l'exécute sans toucher à votre profil shell.",
+              "url": "https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh",
+              "sha256": "0c41bdc6d7fb9aa87d07a6e2dbac8584bc0ef76d59a2bfab625a83fe36917b80",
+              "arguments": [],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "github.com",
+                "codeload.github.com"
+              ],
+              "interpreter": "bash",
+              "environment": {
+                "PROFILE": "/dev/null"
+              }
+            }
+          ],
+          "profile": {
+            "explanation": "Ces deux lignes officielles de nvm chargent nvm à chaque nouveau terminal. Sans elles, la commande nvm n'existe pas dans vos terminaux.",
+            "lines": [
+              "export NVM_DIR=\"$HOME/.nvm\"",
+              "[ -s \"$NVM_DIR/nvm.sh\" ] && \\. \"$NVM_DIR/nvm.sh\""
+            ]
+          }
+        },
+        {
+          "id": "nvm-windows",
+          "label": "winget (nvm-windows)",
+          "summary": "Installe nvm-windows, un projet distinct de nvm (Linux/macOS).",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme CoreyButler.NVMforWindows (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id CoreyButler.NVMforWindows -e",
+          "officialUrl": "https://github.com/coreybutler/nvm-windows#install-nvm-windows",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe CoreyButler.NVMforWindows.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "CoreyButler.NVMforWindows",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fnm",
+      "name": "fnm",
+      "kind": "version-manager",
+      "purpose": "Gestionnaire de versions Node.js rapide, compatible .nvmrc.",
+      "checkNames": [
+        "fnm"
+      ],
+      "officialUrl": "https://github.com/Schniz/fnm",
+      "methods": [
+        {
+          "id": "fnm-brew",
+          "label": "Homebrew",
+          "summary": "Installe fnm avec Homebrew.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet fnm"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall fnm",
+          "officialUrl": "https://github.com/Schniz/fnm#installation",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe fnm.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "fnm"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fnm-script",
+          "label": "Script officiel fnm v1.39.0",
+          "summary": "Installe fnm depuis son script officiel épinglé (empreinte vérifiée), sans modifier le profil.",
+          "category": "version-manager",
+          "rank": "flexible",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.local/share/fnm",
+            "Profil du shell : non modifié (--skip-shell)"
+          ],
+          "estimatedMinutes": 2,
+          "uninstall": "Supprimez le dossier fnm et la ligne fnm env de votre profil.",
+          "officialUrl": "https://github.com/Schniz/fnm#installation",
+          "verifiedOn": "2026-12-15",
+          "verifiesTool": "fnm",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "download-script",
+              "description": "Télécharge le script d'installation fnm (empreinte vérifiée) et l'exécute avec --release v1.39.0 --skip-shell. Nécessite curl et unzip.",
+              "url": "https://raw.githubusercontent.com/Schniz/fnm/v1.39.0/.ci/install.sh",
+              "sha256": "a732195fcf0e69199a21043b9e987a0240d4b12488850c6b13abf2b3b517b522",
+              "arguments": [
+                "--release",
+                "v1.39.0",
+                "--skip-shell"
+              ],
+              "networkHosts": [
+                "raw.githubusercontent.com",
+                "github.com",
+                "release-assets.githubusercontent.com"
+              ],
+              "interpreter": "bash"
+            }
+          ]
+        },
+        {
+          "id": "fnm-winget",
+          "label": "winget",
+          "summary": "Installe Schniz.fnm avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Schniz.fnm (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Schniz.fnm -e",
+          "officialUrl": "https://github.com/Schniz/fnm#installation",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Schniz.fnm.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Schniz.fnm",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "volta",
+      "name": "Volta",
+      "kind": "version-manager",
+      "purpose": "Gestionnaire d'outils JavaScript (Node, npm, Yarn) par projet.",
+      "checkNames": [
+        "Volta"
+      ],
+      "officialUrl": "https://docs.volta.sh/guide/getting-started",
+      "methods": [
+        {
+          "id": "volta-brew",
+          "label": "Homebrew",
+          "summary": "Installe Volta avec Homebrew ; Volta demande ensuite VOLTA_HOME dans le profil.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "homebrew"
+          ],
+          "modifies": [
+            "Dossier Homebrew (/opt/homebrew ou /usr/local) : paquet volta"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "brew uninstall volta",
+          "officialUrl": "https://docs.volta.sh/guide/getting-started",
+          "verifiedOn": "2026-12-15",
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "Homebrew installe volta.",
+              "executable": "brew",
+              "arguments": [
+                "install",
+                "volta"
+              ],
+              "networkHosts": [
+                "formulae.brew.sh",
+                "ghcr.io",
+                "github.com"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "volta-script",
+          "label": "Script officiel (guidé)",
+          "summary": "Le script get.volta.sh modifie votre profil et n'a pas d'empreinte publiée : copiez-le et exécutez-le vous-même.",
+          "category": "version-manager",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [],
+          "modifies": [
+            "Dossier ~/.volta",
+            "Profil du shell"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "Supprimez ~/.volta et les lignes Volta du profil.",
+          "officialUrl": "https://docs.volta.sh/guide/getting-started",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "curl https://get.volta.sh | bash"
+          ]
+        },
+        {
+          "id": "volta-winget",
+          "label": "winget",
+          "summary": "Installe Volta.Volta avec winget, le gestionnaire de paquets de Windows.",
+          "category": "official-package",
+          "rank": "flexible",
+          "os": "windows",
+          "admin": "prompted",
+          "network": true,
+          "prerequisites": [
+            "winget"
+          ],
+          "modifies": [
+            "Programme Volta.Volta (dossier Programmes ou profil utilisateur)",
+            "PATH utilisateur ou système (nouveau terminal requis)"
+          ],
+          "estimatedMinutes": 5,
+          "uninstall": "winget uninstall --id Volta.Volta -e",
+          "officialUrl": "https://docs.volta.sh/guide/getting-started",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "steps": [
+            {
+              "kind": "exec",
+              "description": "winget installe Volta.Volta.",
+              "executable": "winget",
+              "arguments": [
+                "install",
+                "--id",
+                "Volta.Volta",
+                "-e",
+                "--source",
+                "winget",
+                "--accept-package-agreements",
+                "--accept-source-agreements"
+              ],
+              "networkHosts": [
+                "cdn.winget.microsoft.com",
+                "github.com"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corepack",
+      "name": "Corepack",
+      "kind": "package-manager",
+      "purpose": "Active Yarn et pnpm sans les installer séparément ; fourni avec Node.js jusqu'à la version 24.",
+      "checkNames": [
+        "Corepack"
+      ],
+      "officialUrl": "https://github.com/nodejs/corepack",
+      "methods": [
+        {
+          "id": "corepack-npm",
+          "label": "Installer Corepack avec npm",
+          "summary": "Corepack n'est plus fourni avec Node.js 25 et suivants ; installez-le avec npm.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "macos",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "node"
+          ],
+          "modifies": [
+            "Dossier global de npm"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "npm uninstall --global corepack",
+          "officialUrl": "https://github.com/nodejs/corepack#when-installed-from-npm",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "npm install --global corepack"
+          ]
+        },
+        {
+          "id": "corepack-npm",
+          "label": "Installer Corepack avec npm",
+          "summary": "Corepack n'est plus fourni avec Node.js 25 et suivants ; installez-le avec npm.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "windows",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "node"
+          ],
+          "modifies": [
+            "Dossier global de npm"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "npm uninstall --global corepack",
+          "officialUrl": "https://github.com/nodejs/corepack#when-installed-from-npm",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "npm install --global corepack"
+          ]
+        },
+        {
+          "id": "corepack-npm",
+          "label": "Installer Corepack avec npm",
+          "summary": "Corepack n'est plus fourni avec Node.js 25 et suivants ; installez-le avec npm.",
+          "category": "official-package",
+          "rank": "manual",
+          "os": "linux",
+          "admin": "none",
+          "network": true,
+          "prerequisites": [
+            "node"
+          ],
+          "modifies": [
+            "Dossier global de npm"
+          ],
+          "estimatedMinutes": 10,
+          "uninstall": "npm uninstall --global corepack",
+          "officialUrl": "https://github.com/nodejs/corepack#when-installed-from-npm",
+          "verifiedOn": "2026-12-15",
+          "needsNewTerminal": true,
+          "manualCommands": [
+            "npm install --global corepack"
+          ]
+        }
+      ]
+    }
+  ]
+}

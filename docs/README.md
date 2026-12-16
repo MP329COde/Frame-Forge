@@ -6,6 +6,7 @@ Cet index classe les documents par besoin. Tous sont aussi consultables hors lig
 
 - [Prise en main en 5 minutes](DEMARRAGE.md)
 - [Glossaire](GLOSSAIRE.md) : les mots de l’interface expliqués simplement
+- [Préparer mon poste](PREPARER-MON-POSTE.md) : installer les outils manquants, par méthodes officielles et toujours facultatif
 - [Guide de chaque écran](ECRANS.md)
 - [Questions fréquentes](FAQ.md)
 - [Confidentialité](CONFIDENTIALITE.md) : ce qui est local, ce qui peut utiliser le réseau

@@ -245,6 +245,7 @@ public partial class MainWindowViewModel : ObservableObject
         ISessionStartup? sessionStartup = null,
         LocalProjectTerminalLauncher? projectTerminalLauncher = null,
         IContainerServiceLifecycle? containerServiceLifecycle = null,
+        SetupWizardServices? setupWizardServices = null,
         AiService? aiService = null)
     {
         this.catalog = catalog;
@@ -306,6 +307,7 @@ public partial class MainWindowViewModel : ObservableObject
             projectTerminalLauncher);
         DependenciesScreen = new DependenciesScreenViewModel(this);
         ServicesScreen = new ServicesScreenViewModel(this, containerServiceLifecycle);
+        SetupWizard = new SetupWizardViewModel(this, setupWizardServices ?? SetupWizardServices.CreateDefault(localEnvironmentDoctor));
         HomeScreen = new HomeScreenViewModel(this, localEnvironmentDoctor);
         ToolsScreen = new ToolsScreenViewModel(this, localEnvironmentDoctor, runtimeManager);
         DiagnosticsScreen = new DiagnosticsScreenViewModel(this, localEnvironmentDoctor);
@@ -453,6 +455,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ServicesScreenViewModel ServicesScreen { get; }
 
+    public SetupWizardViewModel SetupWizard { get; }
+
     public ToolsScreenViewModel ToolsScreen { get; }
 
     public DiagnosticsScreenViewModel DiagnosticsScreen { get; }
@@ -579,6 +583,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsServicesPage => CurrentPage == ServicesScreenViewModel.PageName;
 
+    public bool IsSetupPage => CurrentPage == SetupWizardViewModel.PageName;
+
     public bool IsToolsPage => CurrentPage == ToolsPage;
 
     public bool IsDiagnosticsPage => CurrentPage == DiagnosticsPage;
@@ -664,7 +670,7 @@ public partial class MainWindowViewModel : ObservableObject
                 DependenciesPage => "IconPackageGeometry",
                 TemplatesPage => "IconTemplatesGeometry",
                 ServicesScreenViewModel.PageName => "IconServicesGeometry",
-                ToolsPage => "IconToolsGeometry",
+                ToolsPage or SetupWizardViewModel.PageName => "IconToolsGeometry",
                 DiagnosticsPage => "IconActivityPulseGeometry",
                 DocumentationPage => "IconBookGeometry",
                 TerminalPage => "IconTerminalGeometry",
@@ -685,7 +691,7 @@ public partial class MainWindowViewModel : ObservableObject
         HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
         CatalogPage or DetailPage or ComparePage => "GÉRER",
         ProjectsPage or DependenciesPage or TemplatesPage or ServicesScreenViewModel.PageName => "GÉRER",
-        ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage or SettingsPage => "SYSTÈME",
+        SetupWizardViewModel.PageName or ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage or SettingsPage => "SYSTÈME",
         _ => "FRAMEFORGE"
     };
 
@@ -744,6 +750,7 @@ public partial class MainWindowViewModel : ObservableObject
             new("Ouvrir : Diagnostic", "Page", "diagnostics", NavigateToDiagnosticsCommand),
             new("Ouvrir : Documentation", "Page", "documentation docs aide hors ligne", NavigateToDocumentationCommand),
             new("Ouvrir : Terminal", "Page", "terminal commandes lecture seule", NavigateToTerminalCommand),
+            new("Ouvrir : Préparer mon poste", "Page", "setup preparer poste installer outils assistant node yarn nvm", NavigateToSetupCommand),
             new("Ouvrir : Activité", "Page", "activity journal generations", NavigateToActivityCommand),
             new("Ouvrir : Paramètres", "Page", "settings configuration options", NavigateToSettingsCommand),
             new("Ouvrir : Nouveau framework", "Page", "create define custom framework identity", NavigateToFrameworkDraftCommand)
@@ -900,6 +907,26 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateToTerminal()
     {
         NavigateToPage(TerminalPage);
+    }
+
+    [RelayCommand]
+    private void NavigateToSetup()
+    {
+        _ = SetupWizard.OpenAsync();
+    }
+
+    internal void OpenSetupWizardPage() => NavigateToPage(SetupWizardViewModel.PageName);
+
+    internal void ReturnFromSetupWizard()
+    {
+        if (CanNavigateBack)
+        {
+            NavigateBack();
+        }
+        else
+        {
+            NavigateToPage(HomePage);
+        }
     }
 
     [RelayCommand]
@@ -1329,6 +1356,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsProjectsPage));
         OnPropertyChanged(nameof(IsDependenciesPage));
         OnPropertyChanged(nameof(IsServicesPage));
+        OnPropertyChanged(nameof(IsSetupPage));
         OnPropertyChanged(nameof(IsToolsPage));
         OnPropertyChanged(nameof(IsDiagnosticsPage));
         OnPropertyChanged(nameof(IsTemplatesPage));

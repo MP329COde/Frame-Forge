@@ -10,7 +10,7 @@ public sealed partial class DocumentationContentTests
 {
     private static readonly string[] GuideFiles =
     [
-        "DEMARRAGE.md", "GLOSSAIRE.md", "ECRANS.md", "CLI.md", "FAQ.md", "DEPANNAGE.md", "CONFIDENTIALITE.md",
+        "DEMARRAGE.md", "GLOSSAIRE.md", "ECRANS.md", "CLI.md", "FAQ.md", "DEPANNAGE.md", "CONFIDENTIALITE.md", "PREPARER-MON-POSTE.md",
     ];
 
     [Fact]

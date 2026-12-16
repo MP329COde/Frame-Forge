@@ -237,6 +237,14 @@
                   <TextBlock Text="Terminal" IsVisible="{Binding IsSidebarExpanded}"/>
                 </StackPanel>
               </Button>
+              <Button Classes="nav" Classes.nav-current="{Binding IsSetupPage}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Préparer mon poste" ToolTip.Tip="Préparer mon poste"
+                      Command="{Binding NavigateToSetupCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap10}">
+                  <Path Classes="lucide-icon" Data="{StaticResource IconToolsGeometry}"/>
+                  <TextBlock Text="Préparer mon poste" IsVisible="{Binding IsSidebarExpanded}"/>
+                </StackPanel>
+              </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsActivityPage}" HorizontalAlignment="Stretch"
                       AutomationProperties.Name="Journal d’activité" ToolTip.Tip="Journal d’activité"
                       Command="{Binding NavigateToActivityCommand}">
@@ -328,6 +336,7 @@
 
           <views:TerminalView Classes="screen" DataContext="{Binding TerminalScreen}" IsVisible="{Binding IsActive}"/>
 
+          <views:SetupWizardView Classes="screen" DataContext="{Binding SetupWizard}" IsVisible="{Binding IsActive}"/>
           <views:ActivityView Classes="screen" DataContext="{Binding ActivityScreen}" IsVisible="{Binding IsActive}"/>
 
           <views:SettingsView Classes="screen" DataContext="{Binding SettingsScreen}" IsVisible="{Binding IsActive}"/>
