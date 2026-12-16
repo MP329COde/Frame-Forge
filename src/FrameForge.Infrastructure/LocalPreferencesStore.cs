@@ -16,7 +16,8 @@ public sealed record LocalPreferences
         string? editorId = null,
         string? terminalId = null,
         string textScale = "100 %",
-        bool reduceMotion = false)
+        bool reduceMotion = false,
+        IReadOnlyList<string>? hiddenLayoutItems = null)
     {
         ArgumentNullException.ThrowIfNull(textScale);
         ArgumentNullException.ThrowIfNull(theme);
@@ -46,6 +47,8 @@ public sealed record LocalPreferences
         TerminalId = terminalId;
         TextScale = textScale;
         ReduceMotion = reduceMotion;
+        HiddenLayoutItems = Array.AsReadOnly(
+            hiddenLayoutItems?.Where(item => !string.IsNullOrWhiteSpace(item)).Distinct(StringComparer.Ordinal).ToArray() ?? []);
     }
 
     public string Theme { get; }
@@ -71,6 +74,9 @@ public sealed record LocalPreferences
     public string TextScale { get; }
 
     public bool ReduceMotion { get; }
+
+    /// <summary>Clés des éléments facultatifs de l'interface que l'utilisateur a masqués.</summary>
+    public IReadOnlyList<string> HiddenLayoutItems { get; }
 }
 
 public sealed class LocalPreferencesStore
@@ -134,7 +140,8 @@ public sealed class LocalPreferencesStore
                 storedPreferences.EditorId,
                 storedPreferences.TerminalId,
                 storedPreferences.TextScale ?? "100 %",
-                storedPreferences.ReduceMotion ?? false);
+                storedPreferences.ReduceMotion ?? false,
+                storedPreferences.HiddenLayoutItems?.OfType<string>().ToArray());
         }
     }
 
@@ -177,6 +184,7 @@ public sealed class LocalPreferencesStore
                     preferences.TerminalId,
                     TextScale = preferences.TextScale == "100 %" ? null : preferences.TextScale,
                     ReduceMotion = preferences.ReduceMotion ? (bool?)true : null,
+                    HiddenLayoutItems = preferences.HiddenLayoutItems.Count > 0 ? preferences.HiddenLayoutItems : null,
                     RecentProjects = preferences.RecentProjects.Count > 0 ? preferences.RecentProjects : null
                 };
                 await JsonSerializer.SerializeAsync(stream, storedPreferences, JsonOptions, cancellationToken);
@@ -244,6 +252,7 @@ public sealed class LocalPreferencesStore
             preferences.TerminalId,
             preferences.TextScale,
             preferences.ReduceMotion,
+            preferences.HiddenLayoutItems,
             preferences.FavoriteFrameworkIds
         };
         cancellationToken.ThrowIfCancellationRequested();
@@ -297,5 +306,7 @@ public sealed class LocalPreferencesStore
         public string? TextScale { get; init; }
 
         public bool? ReduceMotion { get; init; }
+
+        public List<string?>? HiddenLayoutItems { get; init; }
     }
 }

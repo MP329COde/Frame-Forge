@@ -4,6 +4,7 @@ Mis à jour le 16 décembre 2026.
 
 ## Dernière validation intégrée
 
+- Disposition personnalisable (16 décembre 2026) : entrées facultatives de la barre latérale et blocs de l’Accueil masquables dans Paramètres › Apparence, enregistrés dans les préférences (anciens fichiers et clés inconnues tolérés) et inclus dans l’export. Pas de glisser-déposer ni de réorganisation ; les autres sections de l’Accueil (démarrage, favoris, modèles, diagnostic) restent toujours affichées.
 - Fil d’Ariane (16 décembre 2026) : affiché sur tous les écrans, parents cliquables et noms d’automatisation ; non essayé avec un lecteur d’écran réel.
 - Documentation (16 décembre 2026) : la page reste fixe ; la colonne des documents et le texte ont chacun leur défilement, et choisir une section remonte le texte. Vérifié en rendu sans écran (900×600 et 1200×800), pas inspecté dans une fenêtre réelle.
 - Paramètres recentrés sur le local (16 décembre 2026) : sections Apparence, Accessibilité, Comportement, Éditeur et terminal, Assistant IA, Raccourcis, Configuration. **Reporté** : la connexion à une instance auto-hébergée n’est plus proposée dans le Bureau (section, aide « ? » et entrée de glossaire retirées) ; le code serveur, CLI (`instance …`) et Infrastructure est conservé mais la création de projets fonctionne uniquement en local. Section « Dépendances » (texte seul) retirée, l’écran Dépendances reste. L’effacement confirmé du journal d’activité est dans Configuration.

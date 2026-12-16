@@ -386,6 +386,7 @@ public partial class MainWindow : Window
         else if (eventArgs.PropertyName is { } name
             && (name.EndsWith("Page", StringComparison.Ordinal)
                 || name.EndsWith("NavigationActive", StringComparison.Ordinal)
+                || name.EndsWith("Entry", StringComparison.Ordinal)
                 || name is nameof(MainWindowViewModel.IsSidebarExpanded) or nameof(MainWindowViewModel.HasCatalog)))
         {
             ScheduleNavIndicatorUpdate();

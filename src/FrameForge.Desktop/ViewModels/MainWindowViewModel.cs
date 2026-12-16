@@ -380,6 +380,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
 
             favoriteFrameworkIds.UnionWith(preferences.FavoriteFrameworkIds);
+            ApplyHiddenLayoutItems(preferences.HiddenLayoutItems);
             isApplyingPreferences = false;
         }
 
@@ -655,7 +656,8 @@ public partial class MainWindowViewModel : ObservableObject
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
     /// <summary>Nombre d'entrées visibles de la barre latérale (11 au plus, sous trois groupes et le pied).</summary>
-    public int NavigationEntryCount => 1 + (HasCatalog ? 1 : 0) + 1 + (HasProjectTemplates ? 1 : 0) + 3 + 3 + 1;
+    public int NavigationEntryCount => 1 + (HasCatalog ? 1 : 0) + 1 + (HasProjectTemplates ? 1 : 0) + 3 + 3 + 1
+        - SidebarLayoutOptions.Count(option => !option.IsShown);
 
     /// <summary>Raccourcis d'en-tête vers les pages qui n'ont plus d'entrée dans la barre latérale.</summary>
     public bool ShowTemplatesShortcut => IsProjectsPage && HasTemplateStore;
@@ -1598,6 +1600,7 @@ public partial class MainWindowViewModel : ObservableObject
         preferredEditorId,
         preferredTerminalId,
         TextScale,
-        ReduceMotion);
+        ReduceMotion,
+        hiddenLayoutItems.Order(StringComparer.Ordinal).ToArray());
 
 }

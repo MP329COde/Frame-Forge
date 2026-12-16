@@ -129,7 +129,7 @@ internal static class UiTestApplication
             throw new NotSupportedException();
     }
 
-    private sealed class NoProjectGeneration : IProjectGenerationService
+    internal sealed class NoProjectGeneration : IProjectGenerationService
     {
         public Task<ProjectGenerationResult> GenerateAsync(
             ProjectGenerationPlan plan,

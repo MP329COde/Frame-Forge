@@ -9,7 +9,13 @@
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="{StaticResource Gap24}">
-      <Border Classes="panel" IsVisible="{Binding Shell.SetupWizard.HasReminder}">
+      <Border Classes="panel">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="Shell.ShowHomeSetup"/>
+            <Binding Path="Shell.SetupWizard.HasReminder"/>
+          </MultiBinding>
+        </Border.IsVisible>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
           <StackPanel Spacing="{StaticResource Gap4}">
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
@@ -23,7 +29,7 @@
         </Grid>
       </Border>
 
-      <StackPanel Spacing="{StaticResource Gap8}">
+      <StackPanel Spacing="{StaticResource Gap8}" IsVisible="{Binding Shell.ShowHomeDescribe}">
         <TextBlock Text="Que voulez-vous construire ?" Classes="section-title"/>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
           <TextBox Text="{Binding DescriptionScreen.ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -104,8 +110,8 @@
         </Border>
       </StackPanel>
 
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap24}">
-        <StackPanel Spacing="{StaticResource Gap8}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap24}" IsVisible="{Binding Shell.ShowHomeResumeRow}">
+        <StackPanel Spacing="{StaticResource Gap8}" IsVisible="{Binding Shell.ShowHomeResume}">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="Reprendre" Classes="section-title"/>
             <Button Grid.Column="1" Classes="ghost" Command="{Binding NavigateToProjectsCommand}">
@@ -157,7 +163,8 @@
                      Classes="caption muted" TextWrapping="Wrap"/>
         </StackPanel>
 
-        <Border Grid.Column="1" Classes="panel" Width="{StaticResource DetailPaneWidth}" VerticalAlignment="Top">
+        <Border Grid.Column="1" Classes="panel" Width="{StaticResource DetailPaneWidth}" VerticalAlignment="Top"
+                IsVisible="{Binding Shell.ShowHomeMachine}">
           <StackPanel Spacing="{StaticResource Gap12}">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="État du poste" Classes="section-title"/>

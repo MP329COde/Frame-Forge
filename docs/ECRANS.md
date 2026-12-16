@@ -124,6 +124,8 @@ Sûreté : aucun shell système n’est exécuté ; les commandes de modificatio
 
 À quoi ils servent : apparence (thème Sombre, Clair, Contraste élevé ou Système, densité, navigation repliée), accessibilité (taille du texte, réduction des animations), comportement (page d’ouverture, notifications, démarrage avec la session, icône de barre système), éditeur et terminal externes, assistant IA facultatif, raccourcis clavier, configuration (export et effacement confirmé du journal d’activité).
 
+Disposition (section Apparence) : afficher ou masquer les entrées Services, Dépendances, Terminal et Activité de la barre latérale, et les blocs de l’Accueil (rappel « Préparer mon poste », description, reprise, état du poste). « Rétablir la disposition par défaut » réaffiche tout. Une page masquée reste accessible par la palette de commandes.
+
 Raccourcis : Cmd/Ctrl+K ouvre la palette de commandes. La liste exacte est affichée dans Paramètres.
 
 Sûreté : les confirmations d’actions destructives ne se désactivent pas. L’export de configuration ne contient ni l’historique des projets ni les secrets.

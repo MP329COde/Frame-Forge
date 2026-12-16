@@ -132,6 +132,7 @@
                 </Grid>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsServicesPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding ShowServicesEntry}"
                       AutomationProperties.Name="Services"
                       ToolTip.Tip="Services locaux"
                       Command="{Binding NavigateToServicesCommand}">
@@ -141,6 +142,7 @@
                 </Grid>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsDependenciesPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding ShowDependenciesEntry}"
                       AutomationProperties.Name="Dépendances"
                       ToolTip.Tip="Dépendances"
                       Command="{Binding NavigateToDependenciesCommand}">
@@ -155,6 +157,7 @@
               <TextBlock Text="AVANCÉ" Classes="overline" Margin="{StaticResource InsetSidebarSection}"
                          IsVisible="{Binding IsSidebarExpanded}"/>
               <Button Classes="nav" Classes.nav-current="{Binding IsTerminalPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding ShowTerminalEntry}"
                       AutomationProperties.Name="Terminal FrameForge"
                       ToolTip.Tip="Terminal FrameForge"
                       Command="{Binding NavigateToTerminalCommand}">
@@ -164,6 +167,7 @@
                 </Grid>
               </Button>
               <Button Classes="nav" Classes.nav-current="{Binding IsActivityPage}" HorizontalAlignment="Stretch"
+                      IsVisible="{Binding ShowActivityEntry}"
                       AutomationProperties.Name="Journal d’activité"
                       ToolTip.Tip="Journal d’activité"
                       Command="{Binding NavigateToActivityCommand}">

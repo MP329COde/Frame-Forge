@@ -51,6 +51,28 @@
               </ContentControl>
             </Grid>
           </Border>
+          <TextBlock Text="Disposition" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <TextBlock Text="Une page retirée de la barre latérale reste accessible par la palette de commandes (Ctrl/⌘+K)."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+          <TextBlock Text="Barre latérale" Classes="field-label"/>
+          <ItemsControl ItemsSource="{Binding Shell.SidebarLayoutOptions}" AutomationProperties.Name="Entrées de la barre latérale">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LayoutOptionViewModel">
+                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsShown, Mode=TwoWay}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="Blocs de l’Accueil" Classes="field-label"/>
+          <ItemsControl ItemsSource="{Binding Shell.HomeLayoutOptions}" AutomationProperties.Name="Blocs de l’Accueil">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LayoutOptionViewModel">
+                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsShown, Mode=TwoWay}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.ResetLayoutCommand}">
+            Rétablir la disposition par défaut
+          </Button>
         </StackPanel>
         <StackPanel Spacing="{StaticResource Gap4}"
                     IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Accessibilité}">
