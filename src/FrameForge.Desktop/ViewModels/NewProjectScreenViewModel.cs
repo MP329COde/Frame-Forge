@@ -334,6 +334,8 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(AvailableTemplates));
         OnPropertyChanged(nameof(FrameworkSearchResults));
         OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
+        OnPropertyChanged(nameof(FrameworkListSummary));
+        OnPropertyChanged(nameof(BrowseAllFrameworksLabel));
     }
 
     public IReadOnlyList<ProjectWizardFrameworkOptionViewModel> FrameworkSearchResults =>
@@ -346,6 +348,22 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
                     SelectedTemplate?.Framework.Id,
                     StringComparison.Ordinal)))
             .ToArray();
+
+    public string FrameworkListSummary
+    {
+        get
+        {
+            var shown = FrameworkSearchResults.Count;
+            var generable = availableTemplates.Count;
+            var total = Shell.FrameworkCount;
+            return $"{shown} sur {generable} frameworks générables affichés. "
+                + $"Le catalogue en compte {total} ; les autres sont des fiches de référence que FrameForge ne génère pas.";
+        }
+    }
+
+    public string BrowseAllFrameworksLabel => $"Voir tous les frameworks du catalogue ({Shell.FrameworkCount})";
+
+    public System.Windows.Input.ICommand BrowseAllFrameworksCommand => Shell.NavigateToCatalogCommand;
 
     public bool HasNoFrameworkSearchResults => FrameworkSearchResults.Count == 0;
 
@@ -873,6 +891,7 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     partial void OnFrameworkSearchQueryChanged(string value)
     {
+        OnPropertyChanged(nameof(FrameworkListSummary));
         OnPropertyChanged(nameof(FrameworkSearchResults));
         OnPropertyChanged(nameof(HasNoFrameworkSearchResults));
     }

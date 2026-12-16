@@ -90,6 +90,9 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </ScrollViewer>
+            <TextBlock Text="{Binding FrameworkListSummary}" Classes="caption muted" TextWrapping="Wrap"/>
+            <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding BrowseAllFrameworksCommand}"
+                    Content="{Binding BrowseAllFrameworksLabel}"/>
             <controls:StateNotice IsVisible="{Binding HasNoFrameworkSearchResults}" Kind="Empty"
                                   Title="Aucun framework trouvé"
                                   Message="Aucun framework générable ne correspond à cette recherche."/>

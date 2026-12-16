@@ -481,6 +481,19 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void NewProjectExplainsGenerableSubsetAndSearchFiltersIt()
+    {
+        var viewModel = new MainWindowViewModel(CreateCatalog(), null, new FakeProjectGenerationService());
+        var screen = viewModel.NewProjectScreen;
+
+        Assert.Contains(viewModel.FrameworkCount, screen.FrameworkListSummary, StringComparison.Ordinal);
+        Assert.Contains(viewModel.FrameworkCount, screen.BrowseAllFrameworksLabel, StringComparison.Ordinal);
+        screen.FrameworkSearchQuery = "zzz-inexistant";
+        Assert.Empty(screen.FrameworkSearchResults);
+        Assert.True(screen.HasNoFrameworkSearchResults);
+    }
+
+    [Fact]
     public async Task HomeGettingStartedProgressUsesActualDiagnosticFavoritesAndHistory()
     {
         var runner = new FakeDiagnosticCommandRunner(
