@@ -244,8 +244,11 @@
               <Button Classes="ghost" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
               <Button Classes="ghost" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
             </WrapPanel>
-            <TextBlock Text="Opération d’instance en cours…" IsVisible="{Binding IsInstanceBusy}"
-                       TextWrapping="Wrap" Classes="caption muted"/>
+            <controls:StateNotice IsVisible="{Binding IsInstanceBusy}" Kind="Loading" Title="Opération d’instance en cours"
+                                  Message="Connexion, test ou synchronisation ; vous pouvez annuler la synchronisation."/>
+            <controls:StateNotice IsVisible="{Binding InstanceUrl, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                  Kind="Empty" Title="Aucune instance connectée"
+                                  Message="FrameForge fonctionne sans instance ; renseignez une URL pour synchroniser des données déclaratives."/>
             <TextBlock Text="{Binding InstanceStatus}" TextWrapping="Wrap" Classes="caption muted"
                        AutomationProperties.LiveSetting="Polite"/>
             <TextBlock Text="Lecture seule de données déclaratives vers un cache local borné ; aucune recette téléchargée n’est exécutée."

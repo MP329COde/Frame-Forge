@@ -90,9 +90,9 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </ScrollViewer>
-            <TextBlock IsVisible="{Binding HasNoFrameworkSearchResults}"
-                       Text="Aucun framework générable ne correspond à cette recherche."
-                       Classes="muted" TextWrapping="Wrap"/>
+            <controls:StateNotice IsVisible="{Binding HasNoFrameworkSearchResults}" Kind="Empty"
+                                  Title="Aucun framework trouvé"
+                                  Message="Aucun framework générable ne correspond à cette recherche."/>
             <Border IsVisible="{Binding HasSelectedPreset}" Classes="panel" Padding="{StaticResource Space12}">
               <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="Modèle enregistré appliqué" Classes="caption muted"/>
@@ -372,6 +372,10 @@
             Autoriser explicitement l'accès réseau
           </CheckBox>
           <controls:HelpHint Topic="network-consent" IsVisible="{Binding IsNetworkTemplate}"/>
+          <StackPanel IsVisible="{Binding IsNetworkTemplate}">
+            <controls:StateNotice IsVisible="{Binding !AllowNetworkAccess}" Kind="Offline" Title="Réseau non autorisé"
+                                  Message="Sans autorisation, aucun accès réseau n’a lieu : la génération reste locale."/>
+          </StackPanel>
           <Button Classes="primary" HorizontalAlignment="Left"
                   Command="{Binding PreviewProjectPlanCommand}"
                   IsEnabled="{Binding CanPreviewProjectPlan}">
@@ -411,8 +415,8 @@
                     IsVisible="{Binding HasPlanPreview}">
             J'ai vérifié la destination et j'approuve ce plan
           </CheckBox>
-          <TextBlock IsVisible="{Binding IsGenerating}" Text="Génération en cours…"
-                     AutomationProperties.LiveSetting="Polite"/>
+          <controls:StateNotice IsVisible="{Binding IsGenerating}" Kind="Loading" Title="Génération en cours"
+                            Message="Les fichiers sont écrits localement ; vous pouvez annuler."/>
           <TextBlock IsVisible="{Binding HasGenerationMessage}"
                      Text="{Binding GenerationMessage}" TextWrapping="Wrap"
                      AutomationProperties.LiveSetting="Polite"/>

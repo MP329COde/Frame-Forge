@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              xmlns:infrastructure="using:FrameForge.Infrastructure"
              x:Class="FrameForge.Desktop.Views.DescriptionView"
@@ -202,10 +203,10 @@
           </StackPanel>
         </Border>
       </Grid>
-      <Border IsVisible="{Binding !HasAnalysisMessage}" Classes="card">
-        <TextBlock Text="La proposition s'affiche ici après l'analyse."
-                   Classes="muted"/>
-      </Border>
+      <controls:StateNotice IsVisible="{Binding !HasAnalysisMessage}" Kind="Empty" Title="Aucune analyse pour l’instant"
+                            Message="Décrivez votre projet puis lancez l’analyse : les recommandations du catalogue local s’affichent ici."/>
+      <controls:StateNotice IsVisible="{Binding IsCheckingMachinePrerequisites}" Kind="Loading"
+                            Title="Vérification des prérequis locaux" Message="{Binding MachinePrerequisiteMessage}"/>
     </StackPanel>
   </Grid>
 </UserControl>

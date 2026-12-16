@@ -62,9 +62,8 @@
                 AutomationProperties.Name="Réinitialiser les filtres">Tout effacer</Button>
       </Grid>
 
-      <Border IsVisible="{Binding HasCatalogError}" Classes="error-card">
-        <TextBlock Text="{Binding CatalogError}" TextWrapping="Wrap"/>
-      </Border>
+      <controls:StateNotice IsVisible="{Binding HasCatalogError}" Kind="Error" Title="Catalogue illisible"
+                            Message="{Binding CatalogError}"/>
 
       <Border Classes="panel compare-bar" IsVisible="{Binding Shell.CompareScreen.HasComparisons}">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Gap8}">
@@ -207,18 +206,14 @@
         <Button Classes="secondary" Command="{Binding NextCatalogPageCommand}">Suivant</Button>
       </StackPanel>
 
-      <Border IsVisible="{Binding HasNoSearchResults}" Classes="card empty-state">
-        <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource Gap8}">
-          <TextBlock Text="Aucun framework trouvé" Classes="section-title"
-                     HorizontalAlignment="Center"/>
-          <TextBlock Text="Réinitialisez les filtres pour revoir tout le catalogue."
-                     Classes="muted"/>
-          <Button Classes="primary" Command="{Binding ResetCatalogFiltersCommand}"
-                  HorizontalAlignment="Center">
-            Réinitialiser les filtres
-          </Button>
-        </StackPanel>
-      </Border>
+      <controls:StateNotice IsVisible="{Binding HasNoSearchResults}" Kind="Empty" Title="Aucun framework trouvé"
+                            Message="Aucun framework ne correspond à ces filtres."
+                            Icon="{StaticResource IconGridGeometry}"/>
+      <Button Classes="primary" HorizontalAlignment="Left" IsVisible="{Binding HasNoSearchResults}"
+              Command="{Binding ResetCatalogFiltersCommand}">Réinitialiser les filtres</Button>
+      <controls:StateNotice IsVisible="{Binding !HasCatalog}" Kind="Empty" Title="Catalogue indisponible"
+                            Message="Aucun catalogue de frameworks n’a pu être chargé."
+                            Icon="{StaticResource IconGridGeometry}"/>
     </StackPanel>
   </Grid>
 </UserControl>

@@ -90,9 +90,8 @@
         <TextBlock Text="{Binding FilePathError}" Classes="caption muted"
                    IsVisible="{Binding HasFilePathError}" AutomationProperties.LiveSetting="Assertive"/>
         <TextBlock Text="{Binding FileStatus}" Classes="caption muted" TextWrapping="Wrap"/>
-        <TextBlock IsVisible="{Binding HasNoFiles}"
-                   Text="Aucun chemin de fichier dans ce brouillon."
-                   Classes="muted" TextWrapping="Wrap"/>
+        <controls:StateNotice IsVisible="{Binding HasNoFiles}" Kind="Empty" Title="Aucun fichier dans ce brouillon"
+                              Message="Ajoutez un chemin relatif pour décrire un fichier généré par la recette."/>
         <ItemsControl ItemsSource="{Binding Files}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>

@@ -4,76 +4,70 @@
              xmlns:controls="using:FrameForge.Desktop.Controls"
              x:Class="FrameForge.Desktop.Views.DocumentationView"
              x:CompileBindings="False">
-  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Aide intégrée à l’application, consultable sans réseau. Les commandes affichées ne sont jamais exécutées ici et les liens externes ne sont pas ouverts."
-               Classes="muted" TextWrapping="Wrap"/>
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Par où commencer ?" Classes="section-title"/>
-        <WrapPanel>
-          <Button Classes="primary" Command="{Binding OpenGuideCommand}" CommandParameter="DEMARRAGE.md"
-                  Margin="{StaticResource SpaceBelow8}">Prise en main en 5 minutes</Button>
-          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="GLOSSAIRE.md"
-                  Margin="{StaticResource SpaceBelow8}">Glossaire</Button>
-          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="ECRANS.md"
-                  Margin="{StaticResource SpaceBelow8}">Guide des écrans</Button>
-          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="CLI.md"
-                  Margin="{StaticResource SpaceBelow8}">Guide de la ligne de commande</Button>
-          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="FAQ.md"
-                  Margin="{StaticResource SpaceBelow8}">Questions fréquentes</Button>
-          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="DEPANNAGE.md"
-                  Margin="{StaticResource SpaceBelow8}">Dépannage</Button>
-          <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="CONFIDENTIALITE.md"
-                  Margin="{StaticResource SpaceBelow8}">Confidentialité</Button>
-        </WrapPanel>
-      </StackPanel>
-    </Border>
-    <Border IsVisible="{Binding HasLoadError}" Classes="error-card">
-      <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap"/>
-    </Border>
-    <TextBlock IsVisible="{Binding HasNoDocuments}" Text="Aucun document n’est embarqué dans cette version."
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap12}">
+    <TextBlock Text="Aide intégrée, consultable sans réseau. Les commandes affichées ne sont jamais exécutées ici et les liens externes ne sont pas ouverts."
                Classes="muted" TextWrapping="Wrap"/>
     <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              PlaceholderText="Rechercher un mot dans toute l’aide (accents et majuscules ignorés)"
              AutomationProperties.Name="Rechercher dans la documentation"/>
-    <StackPanel IsVisible="{Binding IsSearching}" Spacing="{StaticResource Gap8}">
-      <TextBlock Text="{Binding SearchResults.Count, StringFormat='Sections trouvées : {0}'}"
-                 Classes="muted" AutomationProperties.LiveSetting="Polite"/>
-      <TextBlock IsVisible="{Binding HasNoResults}" Text="Aucune section ne correspond à cette recherche."
-                 Classes="muted" TextWrapping="Wrap"/>
-      <ItemsControl ItemsSource="{Binding SearchResults}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <Button Classes="secondary" Content="{Binding Label}" HorizontalAlignment="Stretch"
-                    Command="{Binding $parent[Window].DataContext.DocumentationScreen.OpenSearchResultCommand}"
-                    CommandParameter="{Binding}"/>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </StackPanel>
-    <Border Classes="card">
-      <StackPanel Spacing="{StaticResource Gap12}">
-        <TextBlock Text="Document affiché" Classes="section-title"/>
-        <ComboBox ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
-                  HorizontalAlignment="Stretch" AutomationProperties.Name="Document hors ligne">
-          <ComboBox.ItemTemplate>
+    <WrapPanel ItemSpacing="{StaticResource Gap4}" LineSpacing="{StaticResource Gap4}">
+      <Button Classes="secondary" Command="{Binding OpenGuideCommand}" CommandParameter="DEMARRAGE.md">Prise en main en 5 minutes</Button>
+      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="GLOSSAIRE.md">Glossaire</Button>
+      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="ECRANS.md">Guide des écrans</Button>
+      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="CLI.md">Ligne de commande</Button>
+      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="FAQ.md">Questions fréquentes</Button>
+      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="DEPANNAGE.md">Dépannage</Button>
+      <Button Classes="ghost" Command="{Binding OpenGuideCommand}" CommandParameter="CONFIDENTIALITE.md">Confidentialité</Button>
+    </WrapPanel>
+    <controls:StateNotice IsVisible="{Binding HasLoadError}" Kind="Error" Title="Documentation illisible"
+                          Message="{Binding LoadError}"/>
+    <controls:StateNotice IsVisible="{Binding HasNoDocuments}" Kind="Empty" Title="Aucun document embarqué"
+                          Message="Cette version ne contient aucun document d’aide."
+                          Icon="{StaticResource IconBookGeometry}"/>
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap24}">
+      <StackPanel Width="{StaticResource DocNavWidth}" Spacing="{StaticResource Gap8}" VerticalAlignment="Top">
+        <TextBlock Text="Documents" Classes="field-label"/>
+        <ListBox Classes="register section-nav" ItemsSource="{Binding Documents}"
+                 SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
+                 AutomationProperties.Name="Document hors ligne">
+          <ListBox.ItemTemplate>
             <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <TextBlock Text="Aller à une section" Classes="section-title"/>
-        <ComboBox ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
-                  PlaceholderText="Tout le document" HorizontalAlignment="Stretch"
-                  AutomationProperties.Name="Section du document">
-          <ComboBox.ItemTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="Dans ce document" Classes="field-label"/>
+        <ListBox Classes="register section-nav" ItemsSource="{Binding Sections}"
+                 SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+                 AutomationProperties.Name="Section du document">
+          <ListBox.ItemTemplate>
             <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <Button Classes="secondary" Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Classes="ghost" Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
           Afficher tout le document
         </Button>
-        <controls:MarkdownText x:Name="Reader" Markdown="{Binding DisplayContent}"
-                               AutomationProperties.Name="Contenu de la documentation"/>
       </StackPanel>
-    </Border>
+      <StackPanel Grid.Column="1" Spacing="{StaticResource Gap12}">
+        <StackPanel IsVisible="{Binding IsSearching}" Spacing="{StaticResource Gap4}">
+          <TextBlock Text="{Binding SearchResults.Count, StringFormat='Sections trouvées : {0}'}"
+                     Classes="field-label" AutomationProperties.LiveSetting="Polite"/>
+          <controls:StateNotice IsVisible="{Binding HasNoResults}" Kind="Empty" Title="Aucun résultat"
+                                Message="Aucune section ne correspond à cette recherche."/>
+          <ItemsControl ItemsSource="{Binding SearchResults}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="ghost" Content="{Binding Label}" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Command="{Binding $parent[Window].DataContext.DocumentationScreen.OpenSearchResultCommand}"
+                        CommandParameter="{Binding}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Border Classes="panel">
+          <controls:MarkdownText x:Name="Reader" Markdown="{Binding DisplayContent}"
+                                 AutomationProperties.Name="Contenu de la documentation"/>
+        </Border>
+      </StackPanel>
+    </Grid>
   </StackPanel>
 </UserControl>

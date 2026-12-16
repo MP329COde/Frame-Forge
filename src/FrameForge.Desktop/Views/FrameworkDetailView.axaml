@@ -135,8 +135,15 @@
               Vérifier sur cet appareil
             </Button>
           </Grid>
+          <controls:StateNotice IsVisible="{Binding IsCheckingSelectedFrameworkPrerequisites}" Kind="Loading"
+                                Title="Vérification en cours" Message="{Binding SelectedFrameworkPrerequisiteMessage}"/>
+          <StackPanel IsVisible="{Binding !IsCheckingSelectedFrameworkPrerequisites}">
+            <controls:StateNotice IsVisible="{Binding !HasSelectedFrameworkPrerequisites}" Kind="Empty"
+                                  Title="Prérequis non vérifiés"
+                                  Message="{Binding SelectedFrameworkPrerequisiteMessage}"/>
+          </StackPanel>
           <TextBlock Text="{Binding SelectedFrameworkPrerequisiteMessage}" Classes="caption muted"
-                     TextWrapping="Wrap"/>
+                     TextWrapping="Wrap" IsVisible="{Binding HasSelectedFrameworkPrerequisites}"/>
           <ItemsControl ItemsSource="{Binding SelectedFrameworkPrerequisites}"
                         IsVisible="{Binding HasSelectedFrameworkPrerequisites}">
             <ItemsControl.ItemTemplate>

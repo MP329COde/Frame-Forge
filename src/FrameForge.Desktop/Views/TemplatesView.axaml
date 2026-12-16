@@ -13,13 +13,10 @@
             AutomationProperties.Name="Importer un modèle depuis un fichier JSON">
       Importer un fichier JSON
     </Button>
-    <Border IsVisible="{Binding !HasStore}" Classes="error-card">
-      <TextBlock Text="Le stockage local des modèles n’est pas disponible." TextWrapping="Wrap"/>
-    </Border>
-    <Border IsVisible="{Binding Shell.HasSavedProjectTemplateError}" Classes="error-card">
-      <TextBlock Text="{Binding Shell.SavedProjectTemplateError}" TextWrapping="Wrap"
-                 AutomationProperties.LiveSetting="Assertive"/>
-    </Border>
+    <controls:StateNotice IsVisible="{Binding !HasStore}" Kind="Error" Title="Stockage des modèles indisponible"
+                          Message="Le stockage local des modèles n’est pas disponible sur cet appareil."/>
+    <controls:StateNotice IsVisible="{Binding Shell.HasSavedProjectTemplateError}" Kind="Error"
+                          Title="Lecture des modèles impossible" Message="{Binding Shell.SavedProjectTemplateError}"/>
     <Border Classes="card">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Enregistrer la sélection actuelle" Classes="section-title"/>
@@ -39,18 +36,9 @@
       <TextBlock Text="Modèles enregistrés" Classes="section-title"/>
       <controls:HelpHint Topic="preset"/>
     </StackPanel>
-    <Border IsVisible="{Binding HasNoPresets}" Classes="empty-state">
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap16}">
-        <Path Classes="lucide-icon" Data="{StaticResource IconTemplatesGeometry}"
-              Width="{StaticResource PageIconGlyph}" Height="{StaticResource PageIconGlyph}"
-              Stroke="{DynamicResource MutedTextBrush}"/>
-        <StackPanel Grid.Column="1" Spacing="{StaticResource Gap4}" VerticalAlignment="Center">
-          <TextBlock Text="Aucun modèle local" Classes="section-title"/>
-          <TextBlock Text="Enregistrez les choix de l’assistant « Nouveau projet » pour les retrouver et les réutiliser ici."
-                     Classes="muted" TextWrapping="Wrap"/>
-        </StackPanel>
-      </Grid>
-    </Border>
+    <controls:StateNotice IsVisible="{Binding HasNoPresets}" Kind="Empty" Title="Aucun modèle local"
+                          Message="Enregistrez les choix de l’assistant « Nouveau projet » pour les réutiliser ici."
+                          Icon="{StaticResource IconTemplatesGeometry}"/>
     <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Presets}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="core:ProjectTemplatePreset">
