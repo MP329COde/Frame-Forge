@@ -82,6 +82,9 @@
       </Border>
 
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap16}" IsVisible="{Binding HasCatalog}">
+        <StackPanel Spacing="{StaticResource Gap6}">
+        <TextBlock Classes="caption muted" TextWrapping="Wrap"
+                   Text="Vérifié : généré et testé sur Windows, macOS et Linux. Expérimental : génération fonctionnelle, pas encore vérifiée partout. Référence : fiche informative, FrameForge ne génère pas ce projet."/>
         <ListBox Classes="register" motion:Motion.Stagger="True" ItemsSource="{Binding PagedFrameworks}"
                  SelectedItem="{Binding PaneFramework, Mode=TwoWay}" Grid.IsSharedSizeScope="True"
                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
@@ -109,12 +112,10 @@
                   <TextBlock Text="{Binding Framework.Description}" Classes="caption muted"
                              TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <Border Grid.Column="2" Classes="tag row-meta">
-                  <TextBlock Text="{Binding Framework.Language}" Classes="caption"
-                             FontFamily="{StaticResource CodeFontFamily}"/>
-                </Border>
+                <TextBlock Grid.Column="2" Text="{Binding Framework.Language}" Classes="caption muted row-meta"
+                           FontFamily="{StaticResource CodeFontFamily}" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding SupportLabel}" Classes="caption row-meta"
-                           VerticalAlignment="Center"/>
+                           VerticalAlignment="Center" ToolTip.Tip="{Binding SupportDescription}"/>
                 <Button Grid.Column="4" Classes="ghost" Width="{StaticResource ControlMedium}"
                         Padding="{StaticResource Space4}"
                         Command="{Binding $parent[Window].DataContext.ToggleFavoriteCommand}"
@@ -132,6 +133,7 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        </StackPanel>
 
         <Border Grid.Column="1" Classes="panel" Width="{StaticResource DetailPaneWidth}" VerticalAlignment="Top"
                 IsVisible="{Binding HasPaneFramework}">

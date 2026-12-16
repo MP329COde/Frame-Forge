@@ -14,6 +14,22 @@ public sealed class DependenciesScreenViewModelTests : IDisposable
     public DependenciesScreenViewModelTests() => Directory.CreateDirectory(directory);
 
     [Fact]
+    public async Task PreselectionSkipsProjectsWhoseFolderIsMissing()
+    {
+        var existing = CreateDirectory("existing");
+        Write(existing, "package.json", """{"dependencies":{"beta":"2"}}""");
+        var history = new LocalProjectHistoryStore(Path.Combine(directory, "history.db"));
+        await history.LoadAsync([]);
+        await history.RecordAsync(Project("existing", existing));
+        await history.RecordAsync(Project("gone", Path.Combine(directory, "gone")) with { GeneratedAt = DateTimeOffset.UtcNow.AddHours(1) });
+        var shell = CreateShell(history);
+
+        await shell.ProjectsScreen.LoadProjectHistoryAsync();
+
+        Assert.Equal(existing, shell.DependenciesScreen.SelectedProject?.ProjectPath);
+    }
+
+    [Fact]
     public async Task SelectionInventoriesAllLocalEcosystemsAndPreservesSources()
     {
         var first = CreateDirectory("first");

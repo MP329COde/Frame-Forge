@@ -24,7 +24,8 @@
       <Button Grid.Column="1" Classes="secondary" Command="{Binding RefreshCommand}"
               IsEnabled="{Binding HasSelectedProject}">Actualiser</Button>
     </Grid>
-    <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock Text="{Binding InventoryStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+               IsVisible="{Binding ShowInventoryStatus}"/>
     <CheckBox IsChecked="{Binding NetworkConsentGranted}" AutomationProperties.Name="Autoriser les consultations réseau"
               AutomationProperties.HelpText="Le nom et la version du paquet sélectionné seront envoyés au registre officiel et à OSV.">
       Autoriser une consultation publique pour le paquet sélectionné (nom et version envoyés au registre officiel et à OSV, aucun fichier du projet).

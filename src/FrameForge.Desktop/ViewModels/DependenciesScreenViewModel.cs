@@ -91,6 +91,8 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
 
     public bool HasNoSelectedProject => SelectedProject is null;
 
+    public bool ShowInventoryStatus => HasSelectedProject && !HasNoDependencies;
+
     public bool HasNoDependencies => HasSelectedProject && Dependencies.Count == 0;
 
     public bool IsNetworkOffline => HasSelectedDependency && !NetworkConsentGranted;
@@ -171,6 +173,7 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
             }
 
             SelectedProject = Projects.FirstOrDefault(project => project.ProjectPath == path)
+                ?? Projects.FirstOrDefault(project => Directory.Exists(project.ProjectPath))
                 ?? Projects.FirstOrDefault();
         }
     }
@@ -188,6 +191,7 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(HasSelectedProject));
         OnPropertyChanged(nameof(HasNoSelectedProject));
         OnPropertyChanged(nameof(HasNoDependencies));
+        OnPropertyChanged(nameof(ShowInventoryStatus));
         if (SelectedProject is null)
         {
             InventoryStatus = "Choisissez un projet de l’historique local ou ajoutez-en un dans Projets.";
@@ -277,6 +281,7 @@ public sealed partial class DependenciesScreenViewModel : ScreenViewModel
             : $"{Dependencies.Count} dépendance(s) déclarée(s) lue(s) localement. Les analyses en erreur peuvent rendre cet inventaire incomplet.";
         RefreshVisibleDependencies();
         OnPropertyChanged(nameof(HasNoDependencies));
+        OnPropertyChanged(nameof(ShowInventoryStatus));
     }
 
     [RelayCommand]

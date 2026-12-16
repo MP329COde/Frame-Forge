@@ -450,6 +450,7 @@
     <Setter Property="Padding" Value="0" />
   </Style>
   <Style Selector="ListBox.register > ListBoxItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="MinHeight" Value="{StaticResource RowDense}" />
     <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
     <Setter Property="CornerRadius" Value="0" />
