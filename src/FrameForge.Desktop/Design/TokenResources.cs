@@ -72,6 +72,8 @@ public sealed class TokenResources : ResourceDictionary
             }
         }
 
+        AddFluentBrandOverrides(themes);
+
         foreach (var token in Tokens(root, "spacing"))
         {
             var name = RequiredString(token, "name");
@@ -211,6 +213,59 @@ public sealed class TokenResources : ResourceDictionary
                 Add(prefix + "LineHeight", Pixels(RequiredString(style, "lineHeight")));
                 Add(prefix + "FontWeight", (FontWeight)style.GetProperty("fontWeight").GetInt32());
             }
+        }
+    }
+
+    /// <summary>
+    /// Redirige les ressources d'accent du thème Fluent vers la braise de la marque, pour que cases, interrupteurs,
+    /// boutons radio, sélections de texte et barres de progression n'affichent jamais le bleu système.
+    /// </summary>
+    private static void AddFluentBrandOverrides(IReadOnlyDictionary<string, ResourceDictionary> themes)
+    {
+        foreach (var resources in themes.Values)
+        {
+            static SolidColorBrush Brush(ResourceDictionary resources, string token) =>
+                (SolidColorBrush)resources["TokenColor" + Pascal(token)]!;
+            var brandBrush = Brush(resources, "brand");
+            var overrides = new Dictionary<string, string>
+            {
+                ["AccentFillColorDefaultBrush"] = "brand",
+                ["AccentFillColorSecondaryBrush"] = "brand-hover",
+                ["AccentFillColorTertiaryBrush"] = "brand-active",
+                ["TextOnAccentFillColorPrimaryBrush"] = "on-brand",
+                ["TextOnAccentFillColorSecondaryBrush"] = "on-brand",
+                ["SystemControlHighlightAccentBrush"] = "brand",
+                ["SystemControlForegroundAccentBrush"] = "brand-text",
+                ["ControlStrongStrokeColorDefaultBrush"] = "border-strong",
+                ["ControlStrongStrokeColorDisabledBrush"] = "border",
+                ["FocusStrokeColorOuterBrush"] = "focus-ring"
+            };
+            foreach (var control in new[] { "CheckBoxCheckBackground{0}Checked", "CheckBoxCheckBackground{0}Indeterminate", "ToggleSwitchFillOn", "RadioButtonOuterEllipseChecked{0}" })
+            {
+                foreach (var (state, token) in new[] { ("", "brand"), ("PointerOver", "brand-hover"), ("Pressed", "brand-active") })
+                {
+                    if (!control.Contains("{0}", StringComparison.Ordinal))
+                    {
+                        overrides[control + state] = token;
+                        continue;
+                    }
+                    foreach (var part in new[] { "Fill", "Stroke" })
+                    {
+                        overrides[string.Format(Invariant, control, part) + state] = token;
+                    }
+                }
+            }
+            foreach (var (key, token) in overrides)
+            {
+                resources[key] = Brush(resources, token);
+            }
+            resources["SystemAccentColor"] = brandBrush.Color;
+            resources["SystemAccentColorLight1"] = Brush(resources, "brand-hover").Color;
+            resources["SystemAccentColorLight2"] = Brush(resources, "brand-hover").Color;
+            resources["SystemAccentColorLight3"] = Brush(resources, "brand-hover").Color;
+            resources["SystemAccentColorDark1"] = Brush(resources, "brand-active").Color;
+            resources["SystemAccentColorDark2"] = Brush(resources, "brand-active").Color;
+            resources["SystemAccentColorDark3"] = Brush(resources, "brand-active").Color;
         }
     }
 
