@@ -2,6 +2,7 @@
              xmlns:motion="using:FrameForge.Desktop.Design"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:FrameForge.Desktop.Controls"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
              x:Class="FrameForge.Desktop.Views.SetupWizardView"
              x:CompileBindings="False">
   <ScrollViewer>
@@ -60,7 +61,7 @@
                  Text="Choisissez une méthode par outil ou ignorez-le. Le plan exact (commandes, réseau, éléments modifiés) s’affiche avant toute action, et votre confirmation est requise."/>
       <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding AttentionTools}">
         <ItemsControl.ItemTemplate>
-          <DataTemplate>
+          <DataTemplate x:DataType="vm:SetupToolItemViewModel">
             <Border Classes="panel" Margin="{StaticResource SpaceBelow8}" AutomationProperties.Name="{Binding AutomationName}">
               <StackPanel Spacing="{StaticResource Gap8}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
@@ -79,7 +80,7 @@
                   <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
                            IsVisible="{Binding HasOptions}" AutomationProperties.Name="Méthodes d’installation disponibles">
                     <ListBox.ItemTemplate>
-                      <DataTemplate>
+                      <DataTemplate x:DataType="vm:SetupMethodOptionViewModel">
                         <StackPanel Spacing="{StaticResource Gap4}" AutomationProperties.Name="{Binding AutomationName}">
                           <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
                             <Border Classes="pill" Classes.pill-success="{Binding IsAutomated}"><TextBlock Classes="caption" Text="{Binding RankLabel}"/></Border>
@@ -92,7 +93,7 @@
                   </ListBox>
                   <ContentControl IsVisible="{Binding SelectedOption, Converter={x:Static ObjectConverters.IsNotNull}}"
                                   Content="{Binding SelectedOption}">
-                   <ContentControl.ContentTemplate><DataTemplate>
+                   <ContentControl.ContentTemplate><DataTemplate x:DataType="vm:SetupMethodOptionViewModel">
                   <StackPanel Spacing="{StaticResource Gap4}">
                     <TextBlock Text="{Binding ModifiesText}" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding AdminText}" TextWrapping="Wrap"/>
