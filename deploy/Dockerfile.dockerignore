@@ -1,0 +1,15 @@
+**
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!src/
+!src/FrameForge.Core/
+!src/FrameForge.Core/**
+!src/FrameForge.Infrastructure/
+!src/FrameForge.Infrastructure/**
+!src/FrameForge.Server/
+!src/FrameForge.Server/**
+!catalog/
+!catalog/**
+**/bin/
+**/obj/

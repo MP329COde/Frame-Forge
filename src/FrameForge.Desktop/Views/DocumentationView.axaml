@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
+             x:Class="FrameForge.Desktop.Views.DocumentationView"
+             x:CompileBindings="False">
+  <!-- La page ne défile pas : la navigation et le texte ont chacun leur propre défilement. -->
+  <Grid IsVisible="{Binding IsActive}" RowDefinitions="Auto,*" RowSpacing="{StaticResource Gap12}">
+  <StackPanel Spacing="{StaticResource Gap12}">
+    <TextBlock Text="Aide intégrée, consultable sans réseau. Les commandes affichées ne sont jamais exécutées ici et les liens externes ne sont pas ouverts."
+               Classes="muted" TextWrapping="Wrap"/>
+    <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             PlaceholderText="Rechercher un mot dans toute l’aide (accents et majuscules ignorés)"
+             AutomationProperties.Name="Rechercher dans la documentation"/>
+    <controls:StateNotice IsVisible="{Binding HasLoadError}" Kind="Error" Title="Documentation illisible"
+                          Message="{Binding LoadError}"/>
+    <controls:StateNotice IsVisible="{Binding HasNoDocuments}" Kind="Empty" Title="Aucun document embarqué"
+                          Message="Cette version ne contient aucun document d’aide."
+                          Icon="{StaticResource IconBookGeometry}"/>
+  </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap24}">
+      <ScrollViewer x:Name="NavigationScroll" HorizontalScrollBarVisibility="Disabled"
+                    AutomationProperties.Name="Documents et sections">
+      <StackPanel Width="{StaticResource DocNavWidth}" Spacing="{StaticResource Gap8}">
+        <TextBlock Text="Documents" Classes="field-label"/>
+        <ListBox Classes="register section-nav" ItemsSource="{Binding ListedDocuments}"
+                 SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
+                 AutomationProperties.Name="Document hors ligne">
+          <ListBox.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="Dans ce document" Classes="field-label"/>
+        <ListBox Classes="register section-nav" ItemsSource="{Binding Sections}"
+                 SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+                 AutomationProperties.Name="Section du document">
+          <ListBox.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Classes="ghost" Command="{Binding ShowWholeDocumentCommand}" HorizontalAlignment="Left">
+          Afficher tout le document
+        </Button>
+      </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="ReaderScroll" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
+                    AutomationProperties.Name="Texte de la documentation">
+      <StackPanel Spacing="{StaticResource Gap12}">
+        <StackPanel IsVisible="{Binding IsSearching}" Spacing="{StaticResource Gap4}">
+          <TextBlock Text="{Binding SearchResults.Count, StringFormat='Sections trouvées : {0}'}"
+                     Classes="field-label" AutomationProperties.LiveSetting="Polite"/>
+          <controls:StateNotice IsVisible="{Binding HasNoResults}" Kind="Empty" Title="Aucun résultat"
+                                Message="Aucune section ne correspond à cette recherche."/>
+          <ItemsControl ItemsSource="{Binding SearchResults}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="ghost" Content="{Binding Label}" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Command="{Binding $parent[Window].DataContext.DocumentationScreen.OpenSearchResultCommand}"
+                        CommandParameter="{Binding}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Border x:Name="ReaderPanel" Classes="panel">
+          <controls:MarkdownText x:Name="Reader" Markdown="{Binding DisplayContent}"
+                                 AutomationProperties.Name="Contenu de la documentation"/>
+        </Border>
+      </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

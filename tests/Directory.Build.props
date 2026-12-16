@@ -1,0 +1,6 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/TestDataIsolation.cs" Link="TestDataIsolation.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:motion="using:FrameForge.Desktop.Design"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             x:Class="FrameForge.Desktop.Views.SetupWizardView"
+             x:CompileBindings="False">
+  <ScrollViewer>
+  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}" HorizontalAlignment="Stretch">
+    <StackPanel Spacing="{StaticResource Gap8}">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+        <TextBlock Text="{Binding StepNumber, StringFormat='Étape {0} sur 4'}" Classes="field-label" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding StepTitle}" FontWeight="{StaticResource FontWeightSemiBold}" VerticalAlignment="Center"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <controls:HelpHint Topic="setup"/>
+      </StackPanel>
+      <controls:RuleGauge Value="{Binding StepNumber}" Maximum="4" Graduations="4"
+                          AutomationProperties.Name="Progression de l’assistant"/>
+      <TextBlock TextWrapping="Wrap" Classes="muted"
+                 Text="Tout est facultatif : rien n’est installé sans votre confirmation, outil par outil. Si vous refusez un outil, seules certaines recettes sont limitées, et l’écran le dit."/>
+    </StackPanel>
+
+    <Border Classes="toast toast-info" IsVisible="{Binding HasReminder}">
+      <TextBlock Text="{Binding ReminderText}" TextWrapping="Wrap"/>
+    </Border>
+    <controls:StateNotice IsVisible="{Binding HasError}" Kind="Error" Title="Analyse impossible"
+                          Message="{Binding ErrorMessage}"/>
+
+    <!-- Étape 1 : analyse -->
+    <StackPanel IsVisible="{Binding IsAnalysisStep}" Spacing="{StaticResource Gap12}">
+      <controls:StateNotice IsVisible="{Binding IsAnalyzing}" Kind="Loading" Title="Analyse de votre poste"
+                            Message="Détection réelle des outils installés. Aucun fichier n’est modifié et rien n’est téléchargé."/>
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Tools}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="register-row" AutomationProperties.Name="{Binding AutomationName}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                <StackPanel Spacing="{StaticResource Gap2}">
+                  <TextBlock Text="{Binding Name}" FontWeight="{StaticResource FontWeightMedium}"/>
+                  <TextBlock Text="{Binding Purpose}" Classes="muted caption" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Border Grid.Column="1" Classes="tag">
+                  <TextBlock Text="{Binding StateText}" Classes="caption"/>
+                </Border>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+        <Button Classes="primary" Command="{Binding ContinueToChoicesCommand}" IsEnabled="{Binding !IsAnalyzing}">Continuer</Button>
+        <Button Classes="secondary" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding !IsAnalyzing}">Relancer l’analyse</Button>
+        <Button Classes="secondary" Command="{Binding IgnoreForNowCommand}">Ignorer pour l’instant</Button>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Étape 2 : choix des méthodes -->
+    <StackPanel IsVisible="{Binding IsChoiceStep}" Spacing="{StaticResource Gap12}">
+      <TextBlock TextWrapping="Wrap" Classes="muted"
+                 Text="Choisissez une méthode par outil ou ignorez-le. Le plan exact (commandes, réseau, éléments modifiés) s’affiche avant toute action, et votre confirmation est requise."/>
+      <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding AttentionTools}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SetupToolItemViewModel">
+            <Border Classes="panel" Margin="{StaticResource SpaceBelow8}" AutomationProperties.Name="{Binding AutomationName}">
+              <StackPanel Spacing="{StaticResource Gap8}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+                  <TextBlock Text="{Binding Name}" Classes="section-title"/>
+                  <Border Grid.Column="1" Classes="pill pill-warning"><TextBlock Classes="caption" Text="{Binding DecisionText}"/></Border>
+                </Grid>
+                <TextBlock Text="{Binding LimitationText}" TextWrapping="Wrap" Classes="muted"
+                           AutomationProperties.Name="Conséquence si cet outil n’est pas installé"/>
+                <StackPanel IsVisible="{Binding IsSkipped}" Spacing="{StaticResource Gap8}">
+                  <TextBlock Text="Cet outil est ignoré : rien ne sera installé et l’application reste utilisable." TextWrapping="Wrap"/>
+                  <Button Classes="secondary" HorizontalAlignment="Left"
+                          Command="{Binding $parent[UserControl].DataContext.RestoreToolCommand}" CommandParameter="{Binding}">Reproposer cet outil</Button>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding !IsSkipped}" Spacing="{StaticResource Gap8}">
+                  <TextBlock IsVisible="{Binding HasNoOption}" Text="{Binding ManualFallbackText}" TextWrapping="Wrap"/>
+                  <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                           IsVisible="{Binding HasOptions}" AutomationProperties.Name="Méthodes d’installation disponibles">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SetupMethodOptionViewModel">
+                        <StackPanel Spacing="{StaticResource Gap4}" AutomationProperties.Name="{Binding AutomationName}">
+                          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                            <Border Classes="pill" Classes.pill-success="{Binding IsAutomated}"><TextBlock Classes="caption" Text="{Binding RankLabel}"/></Border>
+                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                          </StackPanel>
+                          <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Classes="muted caption"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <ContentControl IsVisible="{Binding SelectedOption, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                  Content="{Binding SelectedOption}">
+                   <ContentControl.ContentTemplate><DataTemplate x:DataType="vm:SetupMethodOptionViewModel">
+                  <StackPanel Spacing="{StaticResource Gap4}">
+                    <TextBlock Text="{Binding ModifiesText}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding AdminText}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding NetworkText}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding DurationText}"/>
+                    <TextBlock Text="{Binding CommandsHeading}" FontWeight="SemiBold" Margin="{StaticResource SpaceAbove8}"/>
+                    <SelectableTextBlock Text="{Binding CommandsText}" Classes="mono" TextWrapping="Wrap"/>
+                    <Button Classes="secondary" HorizontalAlignment="Left" Content="Copier la commande"
+                            Command="{Binding $parent[UserControl].DataContext.Shell.CopyTextCommand}" CommandParameter="{Binding CommandsText}"/>
+                    <TextBlock Text="{Binding UninstallText}" TextWrapping="Wrap" Classes="muted caption"/>
+                    <TextBlock Text="{Binding BlockedText}" IsVisible="{Binding IsBlocked}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                   </DataTemplate></ContentControl.ContentTemplate>
+                  </ContentControl>
+                  <CheckBox IsVisible="{Binding HasAutomatedSelection}" IsChecked="{Binding NetworkConsent, Mode=TwoWay}"
+                            Content="J’autorise l’accès réseau indiqué dans le plan, pour cette installation seulement."/>
+                  <CheckBox IsVisible="{Binding HasAutomatedSelection}" IsChecked="{Binding Confirmed, Mode=TwoWay}"
+                            Content="J’ai lu le plan et je confirme cette méthode."/>
+                  <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+                    <Button Classes="primary" IsEnabled="{Binding CanQueue}"
+                            Command="{Binding $parent[UserControl].DataContext.QueueToolCommand}" CommandParameter="{Binding}">Ajouter à l’installation</Button>
+                    <Button Classes="secondary" IsVisible="{Binding IsQueued}"
+                            Command="{Binding $parent[UserControl].DataContext.UnqueueToolCommand}" CommandParameter="{Binding}">Retirer</Button>
+                    <Button Classes="secondary"
+                            Command="{Binding $parent[UserControl].DataContext.SkipToolCommand}" CommandParameter="{Binding}">Ignorer cet outil</Button>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+        <Button Classes="primary" Command="{Binding StartInstallCommand}" IsEnabled="{Binding HasQueue}" Content="{Binding QueueButtonText}"/>
+        <Button Classes="secondary" Command="{Binding FinishWithoutInstallingCommand}" Content="{Binding FinishWithoutInstallingText}"/>
+        <Button Classes="secondary" Command="{Binding IgnoreForNowCommand}">Ignorer pour l’instant</Button>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Étape 3 : progression réelle -->
+    <StackPanel IsVisible="{Binding IsProgressStep}" Spacing="{StaticResource Gap12}">
+      <controls:StateNotice IsVisible="{Binding IsInstalling}" Kind="Loading" Title="Installation en cours"
+                            Message="{Binding CurrentActionText}"/>
+      <controls:RuleGauge Value="{Binding ProgressValue}" Maximum="100" Graduations="10"
+                          AutomationProperties.Name="Progression de l’installation"/>
+      <Border Classes="panel">
+        <ScrollViewer MaxHeight="{StaticResource PaletteMaxHeight}">
+          <ItemsControl ItemsSource="{Binding Log}" AutomationProperties.Name="Journal de l’installation"
+                        AutomationProperties.LiveSetting="Polite">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding}" Classes="mono caption" TextWrapping="Wrap"/></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+      <Button Classes="danger" HorizontalAlignment="Left" Command="{Binding CancelInstallCommand}"
+              IsEnabled="{Binding IsInstalling}">Annuler</Button>
+    </StackPanel>
+
+    <!-- Étape 4 : récapitulatif -->
+    <StackPanel IsVisible="{Binding IsSummaryStep}" Spacing="{StaticResource Gap12}">
+      <Border Classes="panel">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Ce qui s’est passé" Classes="section-title"/>
+          <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <TextBlock TextWrapping="Wrap" Classes="muted"
+                     Text="Si un outil installé n’apparaît pas encore, ouvrez un nouveau terminal ou redémarrez FrameForge pour que le PATH soit relu, puis relancez l’analyse."/>
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding AttentionTools}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="panel" Margin="{StaticResource SpaceBelow8}" IsVisible="{Binding HasResult}">
+              <StackPanel Spacing="{StaticResource Gap4}">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap"/>
+                <StackPanel IsVisible="{Binding HasProfileOffer}" Spacing="{StaticResource Gap4}">
+                  <TextBlock Text="{Binding ProfileMessage}" TextWrapping="Wrap"/>
+                  <SelectableTextBlock Text="{Binding ProfilePreview}" Classes="mono caption" TextWrapping="Wrap"/>
+                  <Button Classes="secondary" HorizontalAlignment="Left"
+                          Command="{Binding $parent[UserControl].DataContext.AcceptProfileCommand}" CommandParameter="{Binding}">Ajouter ces lignes à mon profil shell (sauvegarde créée)</Button>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+        <Button Classes="primary" Command="{Binding FinishCommand}">Terminer</Button>
+        <Button Classes="secondary" Command="{Binding AnalyzeCommand}">Relancer l’analyse</Button>
+        <Button Classes="secondary" Command="{Binding ClearChoicesCommand}">Effacer mes refus mémorisés</Button>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+  </ScrollViewer>
+</UserControl>

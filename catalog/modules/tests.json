@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "tests",
+  "name": "Tests",
+  "description": "Ajoute un projet xUnit qui vérifie le manifeste du projet généré.",
+  "supportedFrameworkIds": ["asp-net-core", "avalonia"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "FrameForge.sln",
+      "value": "Microsoft Visual Studio Solution File, Format Version 12.00\n# Visual Studio Version 17\nVisualStudioVersion = 17.0.31903.59\nMinimumVisualStudioVersion = 10.0.40219.1\nProject(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"{{projectName}}\", \"{{projectName}}.csproj\", \"{D6A352AF-58D2-4F4F-9B9A-0C4AE8E7CA31}\"\nEndProject\nProject(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"FrameForge.Tests\", \"tests/FrameForge.Tests/FrameForge.Tests.csproj\", \"{73556CD9-7490-4C48-8D42-A1CB685768D2}\"\nEndProject\nGlobal\n\tGlobalSection(SolutionConfigurationPlatforms) = preSolution\n\t\tDebug|Any CPU = Debug|Any CPU\n\t\tRelease|Any CPU = Release|Any CPU\n\tEndGlobalSection\n\tGlobalSection(ProjectConfigurationPlatforms) = postSolution\n\t\t{D6A352AF-58D2-4F4F-9B9A-0C4AE8E7CA31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU\n\t\t{D6A352AF-58D2-4F4F-9B9A-0C4AE8E7CA31}.Debug|Any CPU.Build.0 = Debug|Any CPU\n\t\t{D6A352AF-58D2-4F4F-9B9A-0C4AE8E7CA31}.Release|Any CPU.ActiveCfg = Release|Any CPU\n\t\t{D6A352AF-58D2-4F4F-9B9A-0C4AE8E7CA31}.Release|Any CPU.Build.0 = Release|Any CPU\n\t\t{73556CD9-7490-4C48-8D42-A1CB685768D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU\n\t\t{73556CD9-7490-4C48-8D42-A1CB685768D2}.Debug|Any CPU.Build.0 = Debug|Any CPU\n\t\t{73556CD9-7490-4C48-8D42-A1CB685768D2}.Release|Any CPU.ActiveCfg = Release|Any CPU\n\t\t{73556CD9-7490-4C48-8D42-A1CB685768D2}.Release|Any CPU.Build.0 = Release|Any CPU\n\tEndGlobalSection\nEndGlobal\n"
+    },
+          {
+            "kind": "createFile",
+            "target": "Directory.Build.targets",
+            "value": "<Project>\n  <ItemGroup>\n    <Compile Remove=\"tests/**/*.cs\" />\n  </ItemGroup>\n</Project>\n"
+          },
+    {
+      "kind": "createFile",
+      "target": "tests/FrameForge.Tests/FrameForge.Tests.csproj",
+      "value": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <IsPackable>false</IsPackable>\n    <IsTestProject>true</IsTestProject>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.12.0\" />\n    <PackageReference Include=\"xunit\" Version=\"2.9.3\" />\n    <PackageReference Include=\"xunit.runner.visualstudio\" Version=\"4.0.2\" />\n  </ItemGroup>\n  <ItemGroup>\n    <Using Include=\"Xunit\" />\n  </ItemGroup>\n</Project>\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "tests/FrameForge.Tests/GeneratedProjectTests.cs",
+      "value": "using System.Text.Json;\n\nnamespace FrameForge.Tests;\n\npublic sealed class GeneratedProjectTests\n{\n    [Fact]\n    public void ManifestContainsTheGeneratedProjectName()\n    {\n        var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, \"../../../../../\"));\n        var manifestPath = Path.Combine(projectRoot, \"frameforge.json\");\n        using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));\n\n        Assert.Equal(\n            \"{{projectName}}\",\n            document.RootElement.GetProperty(\"variables\").GetProperty(\"projectName\").GetString());\n    }\n}\n"
+    }
+  ]
+}

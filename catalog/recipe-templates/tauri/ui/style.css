@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  padding: 3rem;
+  font-family: system-ui, sans-serif;
+  color: #172033;
+  background: #f5f7fb;
+}
+
+main {
+  max-width: 40rem;
+  margin: auto;
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "docker",
+  "name": "Docker",
+  "description": "Ajoute un Dockerfile multi-étape et un fichier .dockerignore pour ASP.NET Core.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "Dockerfile",
+      "value": "FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet restore \"./{{projectName}}.csproj\"\nRUN dotnet publish \"./{{projectName}}.csproj\" --configuration Release --output /app/publish --no-restore\nFROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7\nWORKDIR /app\nCOPY --from=build /app/publish .\nENV ASPNETCORE_HTTP_PORTS=8080\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"{{projectName}}.dll\"]\n"
+    },
+    {
+      "kind": "createFile",
+      "target": ".dockerignore",
+      "value": "**/bin/\n**/obj/\n.git/\n.vs/\n.vscode/\n**/.env\n**/.env.*\n**/*.env\n**/*.pem\n**/*.key\n**/*.pfx\n**/*.p12\n**/*.snk\n**/secrets.json\n**/appsettings.Development.json\n**/credentials.json\n**/serviceAccountKey.json\n"
+    }
+  ]
+}

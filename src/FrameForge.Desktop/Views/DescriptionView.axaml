@@ -1,0 +1,212 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:FrameForge.Desktop.Controls"
+             xmlns:vm="using:FrameForge.Desktop.ViewModels"
+             xmlns:infrastructure="using:FrameForge.Infrastructure"
+             x:Class="FrameForge.Desktop.Views.DescriptionView"
+             x:CompileBindings="False">
+  <Grid IsVisible="{Binding IsActive}">
+    <StackPanel Spacing="{StaticResource Gap16}">
+      <Border Classes="panel">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <TextBlock Text="Décrivez votre projet avec vos mots" Classes="section-title"/>
+          <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   AcceptsReturn="True" TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}"
+                   AutomationProperties.Name="Description du projet"
+                   PlaceholderText="Exemple : une application de bureau C# qui fonctionne hors ligne"/>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="{StaticResource Gap8}">
+            <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
+                    Command="{Binding UseExampleCommand}"
+                    CommandParameter="Une API C# avec comptes utilisateurs et Docker">
+              API C# + Docker
+            </Button>
+            <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
+                    Command="{Binding UseExampleCommand}"
+                    CommandParameter="Une application Bureau Avalonia hors ligne">
+              Bureau hors ligne
+            </Button>
+            <Button Classes="secondary" Padding="{StaticResource InsetCompactButton}"
+                    Command="{Binding UseExampleCommand}"
+                    CommandParameter="Une interface web React accessible">
+              Interface web React
+            </Button>
+          </WrapPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap12}">
+            <TextBlock Text="Analyse locale par mots-clés : rien ne quitte votre machine."
+                       Classes="caption muted" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Classes="primary"
+                    Command="{Binding AnalyzeDescriptionCommand}"
+                    IsEnabled="{Binding CanAnalyze}">
+              Analyser la description
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Classes="panel" IsVisible="{Binding CanRefineWithAi}">
+        <StackPanel Spacing="{StaticResource Gap8}">
+          <TextBlock Text="Affiner avec l’IA" Classes="section-title"/>
+          <TextBlock Text="Optionnel. Seul le texte de la description est envoyé ; les réponses sont validées contre le catalogue local et rien n’est exécuté."
+                     TextWrapping="Wrap" Classes="caption muted"/>
+          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RefineWithAiCommand}"
+                  IsEnabled="{Binding !IsAiBusy}">Affiner avec l’IA</Button>
+          <StackPanel IsVisible="{Binding IsAiConfirmationPending}" Spacing="{StaticResource Gap8}">
+            <TextBox Text="{Binding AiPreview, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                     TextWrapping="Wrap" Height="{StaticResource DescriptionInputHeight}" AutomationProperties.Name="Texte exact qui sera envoyé"/>
+            <WrapPanel>
+              <Button Classes="primary" Command="{Binding RefineWithAiCommand}">Confirmer l’envoi</Button>
+              <Button Classes="secondary" Command="{Binding CancelAiConfirmationCommand}">Annuler</Button>
+            </WrapPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding AiMessage}" IsVisible="{Binding HasAiMessage}" TextWrapping="Wrap"
+                     Classes="caption muted" AutomationProperties.LiveSetting="Polite"/>
+          <ItemsControl ItemsSource="{Binding AiSuggestionLines}" IsVisible="{Binding HasAiSuggestions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border IsVisible="{Binding HasAnalysisMessage}" Classes="panel">
+        <StackPanel Spacing="{StaticResource Gap12}">
+          <TextBlock Text="Proposition locale" Classes="section-title"/>
+          <TextBlock Text="{Binding AnalysisMessage}" TextWrapping="Wrap"/>
+          <Button Classes="primary" HorizontalAlignment="Left"
+                  Command="{Binding Shell.NavigateToCatalogCommand}">
+            Voir le catalogue
+          </Button>
+          <ItemsControl ItemsSource="{Binding DescriptionRecommendations}"
+                        IsVisible="{Binding HasDescriptionRecommendations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
+                <Border Classes="register-row">
+                  <StackPanel Spacing="{StaticResource Gap8}">
+                    <StackPanel Spacing="{StaticResource Gap4}">
+                      <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Reason}" Classes="caption" TextWrapping="Wrap"/>
+                      <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap4}"
+                                  IsVisible="{Binding HasAlternatives}">
+                        <TextBlock Text="Alternatives :" Classes="caption muted"/>
+                        <TextBlock Text="{Binding AlternativesSummary}" Classes="caption muted"
+                                   TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding CreationCommand}" FontFamily="{StaticResource CodeFontFamily}"
+                                 Classes="caption muted" TextWrapping="Wrap"
+                                 IsVisible="{Binding HasCreationCommand}"/>
+                    </StackPanel>
+                    <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
+                      <Button Classes="primary" IsVisible="{Binding IsSelected}"
+                              Command="{Binding ToggleSelectionCommand}">
+                        Retenu
+                      </Button>
+                      <Button Classes="secondary" IsVisible="{Binding !IsSelected}"
+                              Command="{Binding ToggleSelectionCommand}">
+                        Retenir
+                      </Button>
+                    <Button Classes="secondary" VerticalAlignment="Center"
+                            Command="{Binding $parent[Window].DataContext.ShowFrameworkPreviewCommand}"
+                            CommandParameter="{Binding FrameworkCard}">
+                      Aperçu
+                    </Button>
+                    <Button Classes="primary" VerticalAlignment="Center"
+                            Command="{Binding $parent[Window].DataContext.GenerateFromDescriptionCommand}"
+                            CommandParameter="{Binding}"
+                            IsVisible="{Binding CanCreateProject}">
+                      Générer ce projet
+                    </Button>
+                    <Button Classes="secondary" VerticalAlignment="Center"
+                            Command="{Binding $parent[Window].DataContext.CopyTextCommand}"
+                            CommandParameter="{Binding CreationCommand}"
+                            IsVisible="{Binding HasCreationCommand}">
+                      Copier la commande
+                    </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Grid IsVisible="{Binding HasAnalysisMessage}" ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Gap12}">
+        <Border Classes="panel">
+          <StackPanel Spacing="{StaticResource Gap8}">
+            <TextBlock Text="Mots compris" Classes="section-title"/>
+            <TextBlock IsVisible="{Binding !HasRecognizedTerms}"
+                       Text="Aucun terme reconnu." Classes="caption muted"/>
+            <ItemsControl ItemsSource="{Binding RecognizedTerms}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="{StaticResource Gap6}" LineSpacing="{StaticResource Gap6}"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="tag" Padding="{StaticResource InsetSmallBadge}">
+                    <TextBlock Text="{Binding}" Classes="caption"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="panel">
+          <StackPanel Spacing="{StaticResource Gap8}">
+            <TextBlock Text="Services à démarrer" Classes="section-title"/>
+            <TextBlock IsVisible="{Binding !HasServicesToStart}"
+                       Text="Aucun service explicitement reconnu." Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding ServicesToStart}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DescriptionServiceViewModel">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="1" Text="{Binding IntentLabel}" Classes="caption muted"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="panel">
+          <StackPanel Spacing="{StaticResource Gap8}">
+            <TextBlock Text="Prérequis sur la machine" Classes="section-title"/>
+            <TextBlock Text="{Binding MachinePrerequisiteMessage}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <TextBlock IsVisible="{Binding HasMachinePrerequisiteError}"
+                       Text="{Binding MachinePrerequisiteError}" Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <TextBlock IsVisible="{Binding HasNoMachinePrerequisites}"
+                       Text="Aucun outil requis déclaré par les recettes." Classes="caption muted"
+                       TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding MachinePrerequisites}"
+                          IsVisible="{Binding HasMachinePrerequisites}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MachinePrerequisiteViewModel">
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderBottom1}"
+                          Padding="{StaticResource InsetScriptRow}">
+                    <StackPanel Spacing="{StaticResource Gap3}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="caption muted"/>
+                      </Grid>
+                      <TextBlock Text="{Binding FrameworkName}" Classes="caption muted"/>
+                      <TextBlock Text="{Binding Details}" Classes="caption muted"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <controls:StateNotice IsVisible="{Binding !HasAnalysisMessage}" Kind="Empty" Title="Aucune analyse pour l’instant"
+                            Message="Décrivez votre projet puis lancez l’analyse : les recommandations du catalogue local s’affichent ici."/>
+      <controls:StateNotice IsVisible="{Binding IsCheckingMachinePrerequisites}" Kind="Loading"
+                            Title="Vérification des prérequis locaux" Message="{Binding MachinePrerequisiteMessage}"/>
+    </StackPanel>
+  </Grid>
+</UserControl>

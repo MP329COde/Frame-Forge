@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/FrameForge.Desktop/FrameForge.Desktop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../FrameForge.Infrastructure.Tests/Fixtures/DependencyInventory/npm-missing-lock/package.json"
+             Link="fixtures/npm-missing-lock/package.json"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../design/FrameForgeLogoDark.svg"
+             Link="brand-assets/FrameForgeLogoDark.svg"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../design/FrameForgeLogoLight.svg"
+             Link="brand-assets/FrameForgeLogoLight.svg"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../design/FrameForgeMark.svg"
+             Link="brand-assets/FrameForgeMark.svg"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../design/FrameForgeAppIcon.png"
+             Link="brand-assets/FrameForgeAppIcon.png"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/FrameForge.Desktop/MainWindow.axaml"
+             Link="brand-assets/MainWindow.axaml"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/FrameForge.Desktop/MainWindow.axaml.cs"
+             Link="brand-assets/MainWindow.axaml.cs"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/FrameForge.Desktop/Views/*.axaml"
+             Link="brand-assets/views/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../src/FrameForge.Desktop/Design/FrameForgeTheme.axaml"
+             Link="brand-assets/FrameForgeTheme.axaml"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

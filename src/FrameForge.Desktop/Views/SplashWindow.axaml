@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svg="clr-namespace:Avalonia.Svg;assembly=Svg.Controls.Avalonia"
+        x:Class="FrameForge.Desktop.Views.SplashWindow"
+        Title="FrameForge"
+        Width="{StaticResource SplashWidth}"
+        Height="{StaticResource SplashHeight}"
+        CanResize="False"
+        WindowDecorations="None"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}"
+        AutomationProperties.Name="FrameForge démarre">
+  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{StaticResource BorderThickness1}">
+    <StackPanel x:Name="SplashContent" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Spacing="{StaticResource Gap16}">
+      <svg:Svg Path="avares://FrameForge.Desktop/Assets/FrameForgeMark.svg"
+               Width="{StaticResource SplashMarkSize}" Height="{StaticResource SplashMarkSize}" Stretch="Uniform" HorizontalAlignment="Center"/>
+      <TextBlock Text="FrameForge" Classes="section-title" HorizontalAlignment="Center"/>
+      <TextBlock Text="Chargement du catalogue et de la configuration…" Classes="caption muted"
+                 HorizontalAlignment="Center"/>
+    </StackPanel>
+  </Border>
+</Window>

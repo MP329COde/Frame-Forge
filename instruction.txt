@@ -1,0 +1,327 @@
+# PROMPT — CRÉATION INTÉGRALE DE FRAMEFORGE AVEC GITHUB COPILOT CLOUD
+
+**Agent :** GitHub Copilot Cloud / Coding Agent
+**Projet :** FrameForge
+**Langue de l'interface et de la documentation :** français
+**Langue du code, des identifiants et des noms techniques :** anglais
+**Licence :** MIT
+
+## 1. Mission
+
+Crée dans ce dépôt GitHub un véritable projet open source nommé **FrameForge**, depuis un dépôt neuf ou presque vide. FrameForge est une boîte à outils pour développeurs permettant de choisir des frameworks, créer des projets, gérer outils, dépendances et services locaux, puis partager des catalogues et modèles via une instance auto-hébergée.
+
+Le dépôt doit réunir quatre produits partageant le même domaine métier, les mêmes formats et les mêmes règles :
+1. application de bureau Windows, macOS et Linux ;
+2. CLI `frameforge` ;
+3. serveur auto-hébergeable pour catalogue, recettes et modèles partagés ;
+4. site web statique de présentation et de consultation du catalogue.
+
+Ne produis pas une simple maquette, une architecture théorique ou des fichiers vides. Écris le code, configure les projets, compile, teste, corrige et documente. Les fonctionnalités non implémentées ne doivent pas apparaître comme opérationnelles.
+
+## 2. Fonctionnement avec GitHub Copilot Cloud
+
+Ce dépôt est créé depuis GitHub avec le parcours **New repository** et son champ **Prompt**. Tu peux donc initialiser le contenu du dépôt et préparer la Pull Request générée par GitHub. Ne prétends pas pouvoir modifier les paramètres du compte, les permissions ou les secrets GitHub si ces droits ne te sont pas fournis.
+
+- Travaille uniquement dans le dépôt et sur la branche attribuée à ta tâche.
+- Ne modifie pas directement la branche principale.
+- N'utilise ni `git push`, ni `git push --force`, ni fusion manuelle. Laisse l'intégration GitHub/Copilot gérer la branche et la Pull Request.
+- Ne fusionne jamais la Pull Request et ne publie aucun package, binaire ou déploiement sans demande explicite de Matthew.
+- N'invente aucun secret, compte, URL de dépôt, identifiant ou résultat de CI.
+- N'installe rien sur une infrastructure externe et ne lance aucune action sur un serveur réel.
+- Vérifie les outils disponibles, les versions, les commandes et les options dans les documentations officielles ou avec `--help`.
+- N'ajoute pas de dépendance sans nécessité ; vérifie sa maintenance, sa licence et sa compatibilité.
+- Si une information manque, prends la décision réversible la plus raisonnable et consigne-la. Ne bloque pas sur des questions non essentielles.
+
+Une session Copilot Cloud est limitée en durée (maximum documenté : 59 minutes). Le projet est trop vaste pour supposer qu'il sera terminé en une session. Découpe le travail en étapes cohérentes, laisse un dépôt compilable autant que possible et conserve un état de reprise précis. Ne prétends jamais qu'une phase entière est terminée si ses critères ne sont pas validés.
+
+Crée `AGENTS.md` et `.github/copilot-instructions.md` pour conserver les règles, l'architecture et les commandes de développement. Mets-les à jour si l'architecture évolue.
+
+Le fichier `.github/workflows/copilot-setup-steps.yml` est **conditionnel** : crée-le seulement si l'environnement Copilot utilisé repose sur GitHub Actions et si une préparation spécifique est utile. Ce workflow ne configure pas les sessions exécutées dans un cloud sandbox. S'il est créé, respecte le format officiel GitHub : un seul job nommé `copilot-setup-steps`, permissions minimales et durée compatible avec la limite de la plateforme. Ne le présente pas comme indispensable au fonctionnement de FrameForge.
+
+## 3. Règles de réalisation
+
+- Aucune fonctionnalité simulée, aucune fausse donnée, aucun faux compteur, aucun bouton inactif.
+- N'affiche que les fonctions réellement disponibles ; inscris le reste dans `docs/AVANCEMENT.md`.
+- Pas de télémétrie, de compte cloud obligatoire ni d'appel réseau non déclaré.
+- Les fonctions locales doivent rester utilisables sans serveur distant.
+- Toute action longue doit être asynchrone, suivie et annulable lorsque techniquement possible.
+- Après chaque étape : formate, compile, lance les tests adaptés, corrige les erreurs et actualise l'avancement.
+- Les commits, lorsque le flux de Copilot en crée, suivent Conventional Commits.
+- N'affirme jamais qu'une commande, un test, une compilation ou une plateforme a été vérifié si ce n'est pas le cas.
+
+## 4. Références fournies
+
+Inspecte les ressources si elles existent dans le dépôt :
+
+| Chemin | Usage |
+|---|---|
+| `reference/prototype/Main.dc.html` | Parcours, écrans, textes et logique de la maquette |
+| `reference/data/catalogue-prototype.json` | Catalogue initial (65 fiches annoncées ; versions et commandes à vérifier) |
+| `reference/design-system/` | Tokens, règles graphiques, composants, CSS et polices |
+| `reference/logo/` | Logos et identité visuelle |
+
+Ces fichiers sont des références, pas du code de production. Si un dossier est absent, ne prétends pas l'avoir consulté : documente l'absence et utilise des choix visuels cohérents. Les versions et commandes du catalogue ne sont jamais considérées comme vérifiées par défaut. Si une information ne peut pas être vérifiée, marque la fiche `reference`.
+
+## 5. Pile technique
+
+- **Socle :** .NET 10 LTS, C#, SDK verrouillé dans `global.json`.
+- **Bureau :** Avalonia 12.2.x, CommunityToolkit.Mvvm, MVVM et bindings compilés. Vérifie la dernière version stable compatible de la branche demandée avant de la figer.
+- **CLI :** System.CommandLine et Spectre.Console.
+- **Serveur :** ASP.NET Core Minimal API, EF Core, SQLite par défaut, PostgreSQL en option, OpenAPI.
+- **Local :** SQLite pour historique/cache ; fichiers JSON lisibles pour la configuration.
+- **Site :** générateur statique écrit en .NET ; sortie HTML/CSS/JavaScript natif, sans framework lourd.
+- **Tests :** xUnit, Avalonia.Headless et WebApplicationFactory.
+- **Qualité :** `Directory.Packages.props`, nullable activé, avertissements traités comme erreurs, `.editorconfig` et formatage automatisé.
+- **Licence :** MIT pour le projet ; vérifie la compatibilité des dépendances et documente les exceptions éventuelles.
+
+Évite les versions flottantes. Fige les versions testées et vérifie que tous les packages ciblent bien .NET 10.
+
+## 6. Structure cible
+
+```text
+FrameForge/
+├── src/
+│   ├── FrameForge.Core/             # Domaine indépendant de l'UI et du réseau
+│   ├── FrameForge.Infrastructure/   # Processus, fichiers, SQLite, trousseau, HTTP
+│   ├── FrameForge.Contracts/        # DTO et contrats partagés
+│   ├── FrameForge.Cli/
+│   ├── FrameForge.Desktop/
+│   ├── FrameForge.Server/
+│   └── FrameForge.Site/             # Générateur statique
+├── catalog/
+│   ├── schema/
+│   ├── frameworks/
+│   ├── modules/
+│   └── recipes/
+├── design/                          # Tokens, composants, générateurs Avalonia/CSS
+├── tests/
+│   ├── FrameForge.Core.Tests/
+│   ├── FrameForge.Infrastructure.Tests/
+│   ├── FrameForge.Cli.Tests/
+│   ├── FrameForge.Desktop.Tests/
+│   ├── FrameForge.Server.Tests/
+│   ├── FrameForge.Site.Tests/
+│   └── FrameForge.Recipes.Tests/
+├── deploy/                          # Dockerfile, compose, proxy, sauvegardes
+├── docs/                            # Architecture, ADR, guides, AVANCEMENT.md
+├── .github/
+│   ├── workflows/                   # CI, sécurité, site, release, setup si utile
+│   ├── ISSUE_TEMPLATE/
+│   ├── PULL_REQUEST_TEMPLATE/
+│   └── copilot-instructions.md
+├── AGENTS.md
+├── FrameForge.sln
+├── global.json
+├── Directory.Build.props
+├── Directory.Packages.props
+├── .editorconfig
+├── .gitignore
+├── README.md
+├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CHANGELOG.md
+└── CODE_OF_CONDUCT.md
+```
+
+Tu peux adapter cette structure si une raison technique concrète le justifie. Documente les décisions structurantes dans `docs/adr/`.
+
+## 7. Modèle métier et catalogue
+
+### Framework
+
+Chaque fiche contient : `id`, nom, langage, catégorie, description, cas d'usage, points forts, limites, documentation officielle, commande officielle de démarrage et niveau de support.
+
+Niveaux :
+- `verified` : recette générée, compilée et testée en CI sur Windows, macOS et Linux ;
+- `experimental` : recette partiellement testée ou pas encore validée sur les trois systèmes ;
+- `reference` : fiche informative seulement, aucune génération FrameForge.
+
+Le niveau de support doit être visible partout. Ne promeus pas une fiche au niveau supérieur sans preuves de tests.
+
+### Module
+
+Un module possède un identifiant, un nom, une description, des dépendances, conflits, frameworks compatibles et opérations. Résous automatiquement les dépendances transitives ; explique les ajouts. Un conflit bloque le plan et indique sa cause.
+
+### Recette
+
+Format versionné et validé par schéma. Une recette déclare le framework, les plages de versions, les outils requis, les variables, les fichiers modèles et les étapes ordonnées.
+
+Étapes autorisées uniquement :
+1. lancer un exécutable explicitement déclaré avec une liste d'arguments ;
+2. copier un gabarit ;
+3. modifier un fichier structuré JSON, XML, YAML ou TOML ;
+4. ajouter un paquet via un gestionnaire déclaré ;
+5. initialiser Git.
+
+Pas de script arbitraire, de commande shell construite depuis une entrée utilisateur ni d'exécution libre d'une recette distante.
+
+### Plan et exécution
+
+Le moteur Core calcule un plan avant toute action : destination, commandes et arguments exacts, fichiers créés/modifiés, paquets, outils manquants, variables et risques. Le bureau et la CLI utilisent exactement le même planificateur et le même moteur.
+
+Génération transactionnelle : vérifier la cible, refuser un dossier non vide, travailler dans un dossier temporaire voisin, exécuter les étapes autorisées, valider le résultat, déplacer vers la cible seulement en cas de réussite et nettoyer en cas d'échec. Fournir journal, progression et annulation. Ne jamais écraser silencieusement des fichiers.
+
+Chaque projet généré contient `frameforge.json` avec l'identité de la recette, sa version, les modules et les variables non secrètes. Aucun secret dans ce fichier.
+
+## 8. Sécurité obligatoire
+
+- Lancer les processus via `ProcessStartInfo` et des arguments séparés ; ne jamais composer une chaîne shell.
+- Maintenir une liste d'exécutables autorisés, valider arguments, chemins, codes de retour et délais ; permettre l'annulation.
+- Bloquer traversées de chemins, sorties du dossier cible, liens symboliques dangereux et écrasements non confirmés.
+- Toute recette distante est non fiable : validation stricte, contrôle des opérations, plan complet affiché, confirmation avant exécution et nouvelle confirmation si l'empreinte du contenu change.
+- `--yes` ne contourne jamais les protections indispensables.
+- Secrets uniquement dans le trousseau natif : Windows Credential Manager, macOS Keychain ou Linux Secret Service. Si indisponible, avertir et ne rien stocker en clair sans accord explicite.
+- Masquer les secrets dans logs, exceptions, interface et sorties de processus.
+- Aucune élévation de privilèges silencieuse, aucune télémétrie et aucun accès réseau non déclaré.
+- Ajouter des tests ciblés pour ces règles, y compris les chemins malveillants, liens symboliques, arguments, journaux et recettes hostiles.
+
+## 9. CLI `frameforge`
+
+Implémente l'aide, les codes de sortie documentés, `--json` pour les commandes de lecture, la complétion shell, le mode non interactif, `NO_COLOR`, les confirmations destructrices et des erreurs exploitables.
+
+Commandes attendues :
+
+```bash
+frameforge new <name> --template <id>[@version] [--with a,b] [--dir <path>] [--dry-run] [--yes]
+frameforge describe "<description>"
+frameforge catalog list|search|show
+frameforge template list|save|export|import
+frameforge project list|add|remove|run <script>
+frameforge deps check|update <project> [--dry-run]
+frameforge tools list|add|update|use <tool>[@version]
+frameforge services list|up|down|logs <service>
+frameforge doctor [--fix] [--dry-run]
+frameforge instance login <url>|status|sync|logout
+frameforge config get|set
+```
+
+La clé d'instance est saisie via une invite masquée ou stdin, jamais comme argument visible. N'affiche pas une commande qui n'est pas réellement implémentée.
+
+## 10. Application de bureau Avalonia
+
+Créer une interface complète, cohérente, française et utilisable sur Windows, macOS et Linux. Écrans requis :
+
+1. **Accueil :** saisie « Que voulez-vous construire ? », vrais compteurs, projets récents, favoris et démarrage rapide.
+2. **Décrire un projet :** analyse locale déterministe par mots-clés, sans IA obligatoire ; proposition de framework justifiée, alternatives, modules/services et compréhension des négations (ex. « sans Docker »).
+3. **Catalogue :** recherche, filtres catégories/langages, tri, grille/liste, favoris, pagination et aperçu latéral.
+4. **Fiche framework :** description, forces, limites, commande officielle, documentation, support et recettes.
+5. **Comparer :** comparaison côte à côte de frameworks.
+6. **Nouveau projet :** assistant en quatre étapes (framework, modules, configuration, plan/génération), aperçu du plan, journal en direct et annulation.
+7. **Nouveau framework :** identité, fichiers, éditeur, variables, aperçu, validation et export de recette.
+8. **Modèles :** enregistrer, dupliquer, réordonner avec Monter/Descendre, importer/exporter.
+9. **Diagnostic :** outils absents, dépendances en retard et incompatibilités ; commandes visibles avant action. « Tout corriger » n'installe pas un outil absent sans décision explicite.
+10. **Projets :** ajout de dossiers existants, scripts, variables d'environnement et état Git.
+11. **Dépendances :** NuGet, npm, pip/uv et Cargo ; version actuelle/disponible, majeures signalées, compatibilité, mise à jour sélective et diff.
+12. **Outils :** détection/versions et intégration des gestionnaires officiels (SDK .NET, fnm, uv, rustup, Node.js, Python, Git, Docker, Podman).
+13. **Services :** PostgreSQL, Redis, serveur mail de test et MinIO via Docker/Podman ; expliquer clairement si le runtime est absent ; vérifier maintenance et licence des images.
+14. **Terminal :** exécuter uniquement les commandes FrameForge ; ne pas créer un terminal système arbitraire.
+15. **Activité :** historique réel, filtrable et effaçable.
+16. **Documentation :** consulter hors ligne les fichiers `docs/`.
+17. **Paramètres :** apparence, général, éditeur/terminal, paquets et mises à jour, instance, raccourcis et données.
+
+### Ergonomie et accessibilité
+
+- En-tête, navigation latérale et barre d'état persistants ; seul le contenu central défile. Revenir en haut au changement de page.
+- Minimum 900 × 600 ; barre latérale groupée en Créer, Gérer, Système, repliable et automatiquement réduite en fenêtre étroite.
+- Navigation précédent/suivant, palette `Ctrl/Cmd+K` et raccourcis documentés.
+- Thèmes sombre (défaut), clair, contraste élevé et suivi du système.
+- Lucide, traits de 1,5 px, icônes non remplies ; Paramètres utilise un engrenage.
+- Une action primaire par vue ; casse de phrase ; aucun emoji ni point d'exclamation décoratif.
+- États vide, chargement, erreur et hors ligne sur chaque écran. Une erreur explique quoi, pourquoi et comment agir.
+- Pas d'opération longue sur le thread UI.
+- WCAG 2.2 AA, navigation clavier complète, noms accessibles et respect de la réduction des animations.
+- Aucune couleur ou dimension codée en dur dans les vues : utiliser les ressources générées depuis `tokens.json`.
+
+## 11. Serveur auto-hébergeable
+
+Aucun compte utilisateur. Accès par URL d'instance et clé d'accès créée par une commande d'administration. Clés aléatoires à forte entropie, affichées une seule fois, stockées sous forme hachée, avec portée `read`/`write`, expiration et révocation.
+
+API versionnée `/api/v1` : santé, catalogue, frameworks, recettes, modèles partagés (lecture, publication, versions) et synchronisation incrémentale. Fournir OpenAPI.
+
+Sécurité : limitation de débit, taille maximale des envois, validation stricte, audit sans secret, HTTPS obligatoire hors localhost, contrôle des droits et protection des endpoints. **Le serveur n'exécute jamais de recette.**
+
+Livrer Dockerfile et `deploy/compose.yaml`, exécution non-root, volumes persistants, configuration sans secret intégré, exemple de reverse proxy et procédures testables de sauvegarde/restauration. SQLite par défaut, PostgreSQL optionnel. L'application et la CLI restent entièrement utilisables sans instance.
+
+## 12. Site web statique
+
+Générer plusieurs pages : présentation, catalogue filtrable, une page par framework, compositeur de projet, documentation, téléchargements et confidentialité.
+
+Le compositeur permet de choisir soi-même système, framework, outils et modules ; sans IA. Il produit une seule ligne de commande réellement disponible, adaptée au système, et indique les prérequis. Pour les fiches `reference`, afficher uniquement la commande officielle. Afficher : « Vos choix sont conservés uniquement en local dans votre navigateur. »
+
+Site responsive, clair/sombre, sans traceur ni ressource externe obligatoire. Lien GitHub configuré via une valeur centrale à compléter. Aucun écran de connexion à une instance.
+
+## 13. CI, qualité et distribution
+
+Créer des workflows GitHub Actions distincts et vérifiables pour build/tests, format/analyse, sécurité/dépendances, génération du site et préparation des releases. Utiliser des permissions minimales et épingler les actions tierces à des références immuables lorsque possible.
+
+- Compiler toute la solution et exécuter tests unitaires, intégration, sécurité, interface headless et recettes.
+- Valider les schémas du catalogue, identifiants uniques, dépendances, conflits et liens en CI.
+- Tester sur Windows, macOS et Linux lorsque les runners disponibles le permettent ; signaler toute plateforme non testée.
+- Chaque recette `verified` doit générer le projet, le compiler et exécuter ses tests sur les trois systèmes. Sinon, elle reste `experimental`.
+- Préparer les distributions `win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64`, `linux-arm64`, la CLI en outil .NET et l'application de bureau autonome.
+- Fournir les sommes SHA-256. Documenter signature et notarisation sans prétendre qu'elles ont été effectuées.
+- Les releases sont déclenchées explicitement par Matthew ; aucun package ni binaire ne doit être publié durant cette mission.
+
+## 14. Documentation à livrer
+
+- `README.md` : présentation, fonctions réelles, prérequis, installation, démarrage en cinq minutes, architecture, build, tests, captures uniquement réelles et liens.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
+- Architecture, flux et responsabilités des projets.
+- ADR pour les décisions structurantes.
+- Guides de développement, d'écriture/validation de recettes, de CLI, d'hébergement, de sauvegarde et de restauration.
+- `AGENTS.md` et `.github/copilot-instructions.md` avec les commandes exactes du dépôt.
+
+## 15. Plan de réalisation obligatoire
+
+Termine et valide chaque étape avant de considérer la suivante comme commencée. Si une session se termine, laisse un état reprenable.
+
+| Étape | Livrable | Critère de validation |
+|---|---|---|
+| 0 | Solution, structure, SDK, CI minimale, licence, docs et avancement | restore/build/test réussis |
+| 1 | Core, formats, schémas, résolution des modules, plan et exécution sûre | tests métier et sécurité verts |
+| 2 | CLI `new`, `catalog`, `doctor`, `describe` et 3 recettes | ASP.NET Core, Avalonia et React générés et compilables |
+| 3 | Design system, tokens, thèmes et coquille Avalonia | navigation et thèmes testés |
+| 4 | Accueil, description, catalogue, fiches, comparaison et assistant | génération réelle depuis l'UI |
+| 5 | Projets, dépendances, outils, services et diagnostic | tests sur projets réels de test |
+| 6 | Éditeur de frameworks, modèles, terminal, activité, docs et paramètres | écrans opérationnels |
+| 7 | Serveur, clés, API et synchronisation | tests API et Compose réussis |
+| 8 | Site statique et compositeur | génération, liens et responsive vérifiés |
+| 9 | Recettes FastAPI, Next.js, Tauri, packaging et finition | critères de livraison remplis |
+
+Les étapes 0 à 2 constituent la première version utile et prioritaire. Ne crée pas des coquilles d'écrans pour annoncer une progression artificielle. En cas de limite de session, termine une unité cohérente, mets à jour l'avancement et indique précisément la tâche suivante.
+
+## 16. État de projet et reprise obligatoire
+
+Créer et tenir à jour `docs/AVANCEMENT.md`. Pour chaque étape, préciser : statut, fonctions achevées, éléments manquants, problèmes connus, décisions, commandes exécutées, résultats des tests, systèmes réellement testés et prochaine tâche. Ne marque « terminé » que si les critères sont satisfaits.
+
+À chaque nouvelle session :
+1. lire `AGENTS.md`, `.github/copilot-instructions.md` et `docs/AVANCEMENT.md` ;
+2. inspecter le dépôt, les changements existants et l'état de la Pull Request ;
+3. lancer les vérifications rapides nécessaires ;
+4. reprendre la première tâche inachevée sans réécrire le travail validé ;
+5. mettre à jour les documents et tests.
+
+## 17. Définition de terminé
+
+Le projet est terminé seulement si :
+- un clone neuf peut être restauré, compilé et testé avec les seules instructions du README ;
+- la CLI, l'application bureau, le serveur et le site ont des fonctions réellement opérationnelles ;
+- `frameforge new demo --template asp-net-core --with db,docker,tests` génère un projet compilable si les prérequis sont installés ;
+- aucune vue ne contient de fausse donnée ou d'action sans effet ;
+- la sécurité, les tests, le catalogue, les recettes et les documents sont vérifiés ;
+- les limitations et plateformes non testées sont déclarées.
+
+## 18. Rapport de livraison et instruction finale
+
+Dans la Pull Request, fournir :
+1. résumé des changements et fichiers majeurs ;
+2. architecture et décisions prises ;
+3. commandes de build et tests exécutés avec résultats ;
+4. plateformes réellement testées ;
+5. fonctionnalités réellement disponibles ;
+6. éléments non terminés et problèmes connus ;
+7. prochaine étape ;
+8. actions qui nécessitent Matthew (approbations, secrets, signature, publication ou déploiement).
+
+**Commence maintenant :** inspecte le dépôt et les références disponibles, initialise la solution et réalise l'étape 0. Continue ensuite dans l'ordre tant que la session le permet. Implémente au lieu de te limiter à expliquer. Préserve le code fonctionnel. Ne fusionne pas la Pull Request, ne publie rien et ne déploie rien. Sois précis et honnête sur l'état réel du travail.

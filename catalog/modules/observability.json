@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "observability",
+  "name": "Observabilité",
+  "description": "Active les journaux d’hébergement ASP.NET Core sans télémétrie distante.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "setConfigurationValue",
+      "target": "Logging:LogLevel:Microsoft.AspNetCore",
+      "value": "Information"
+    },
+    {
+      "kind": "setConfigurationValue",
+      "target": "Logging:LogLevel:Microsoft.Hosting.Lifetime",
+      "value": "Information"
+    }
+  ]
+}

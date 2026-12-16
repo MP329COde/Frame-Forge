@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "storybook",
+  "name": "Storybook",
+  "description": "Ajoute Storybook 11 (React et Vite) en dépendances de développement épinglées, les scripts storybook et build-storybook, sa configuration sans télémétrie et une première story. Aucune commande storybook init n'est exécutée.",
+  "supportedFrameworkIds": [
+    "react"
+  ],
+  "dependencies": [],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "addDevPackageReference",
+      "target": "storybook",
+      "value": "11.0.6"
+    },
+    {
+      "kind": "addDevPackageReference",
+      "target": "@storybook/react-vite",
+      "value": "11.0.6"
+    },
+    {
+      "kind": "addDevPackageReference",
+      "target": "@storybook/addon-docs",
+      "value": "11.0.6"
+    },
+    {
+      "kind": "addDevPackageReference",
+      "target": "@storybook/addon-a11y",
+      "value": "11.0.6"
+    },
+    {
+      "kind": "setConfigurationValue",
+      "target": "scripts:storybook",
+      "value": "storybook dev -p 6006 --disable-telemetry"
+    },
+    {
+      "kind": "setConfigurationValue",
+      "target": "scripts:build-storybook",
+      "value": "storybook build --disable-telemetry -o dist/storybook"
+    },
+    {
+      "kind": "createFile",
+      "target": ".storybook/main.ts",
+      "value": "import { defineMain } from '@storybook/react-vite/node';\n\nexport default defineMain({\n  stories: ['../src/**/*.stories.@(ts|tsx)'],\n  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],\n  framework: '@storybook/react-vite',\n  core: {\n    disableTelemetry: true,\n    enableCrashReports: false,\n  },\n});\n"
+    },
+    {
+      "kind": "createFile",
+      "target": ".storybook/preview.ts",
+      "value": "import { definePreview } from '@storybook/react-vite';\n\nexport default definePreview({\n  addons: [],\n  parameters: {\n    controls: {\n      matchers: {\n        color: /(background|color)$/i,\n        date: /Date$/i,\n      },\n    },\n  },\n});\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "src/stories/StoryButton.tsx",
+      "value": "import type { ReactNode } from 'react';\n\nexport interface StoryButtonProps {\n  children: ReactNode;\n  onClick?: () => void;\n}\n\nexport function StoryButton({ children, onClick }: StoryButtonProps) {\n  return (\n    <button type=\"button\" onClick={onClick}>\n      {children}\n    </button>\n  );\n}\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "src/stories/StoryButton.stories.tsx",
+      "value": "import preview from '../../.storybook/preview';\nimport { StoryButton } from './StoryButton';\n\nconst meta = preview.meta({\n  title: 'Exemples/StoryButton',\n  component: StoryButton,\n  tags: ['autodocs'],\n});\n\nexport const Default = meta.story({\n  args: {\n    children: 'Bouton',\n  },\n});\n"
+    }
+  ]
+}

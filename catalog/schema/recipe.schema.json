@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FrameForge recipe",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "frameworkId",
+    "name",
+    "supportLevel",
+    "requiredTools",
+    "variables",
+    "modules",
+    "generator",
+    "templates",
+    "steps"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "version": { "$ref": "#/$defs/version" },
+    "frameworkId": { "$ref": "#/$defs/id" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "metadata": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["description", "language"],
+          "properties": {
+            "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "language": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "supportLevel": { "enum": ["verified", "experimental", "reference"] },
+    "requiredTools": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/toolRequirement" }
+    },
+    "variables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/variable" }
+    },
+    "modules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "generator": {
+      "description": "Le générateur de base s'exécute avant les étapes ordonnées.",
+      "oneOf": [
+        { "$ref": "#/$defs/dotnetGenerator" },
+        { "$ref": "#/$defs/viteGenerator" },
+        { "$ref": "#/$defs/declarativeFilesGenerator" }
+      ]
+    },
+    "templates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/template" }
+    },
+    "steps": {
+      "description": "Étapes déclaratives exécutées dans l'ordre du tableau après le générateur.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/runExecutableStep" },
+          { "$ref": "#/$defs/copyTemplateStep" },
+          { "$ref": "#/$defs/createFileStep" },
+          { "$ref": "#/$defs/setStructuredValueStep" },
+          { "$ref": "#/$defs/addPackageReferenceStep" },
+          { "$ref": "#/$defs/initializeGitStep" }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "declarativeFilesGenerator": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "const": "declarative-files" } },
+      "additionalProperties": false
+    },
+    "createFileStep": {
+      "type": "object",
+      "required": ["kind", "filePath", "content"],
+      "properties": {
+        "kind": { "const": "create-file" },
+        "filePath": { "$ref": "#/$defs/projectNameRelativePath" },
+        "content": { "type": "string", "maxLength": 64000, "not": { "pattern": "\\u0000" } }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "numericVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "versionRange": {
+      "type": "object",
+      "required": ["minimumVersion", "maximumVersion", "includeMinimum", "includeMaximum"],
+      "properties": {
+        "minimumVersion": { "anyOf": [{ "$ref": "#/$defs/numericVersion" }, { "type": "null" }] },
+        "maximumVersion": { "anyOf": [{ "$ref": "#/$defs/numericVersion" }, { "type": "null" }] },
+        "includeMinimum": { "type": "boolean" },
+        "includeMaximum": { "type": "boolean" }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "properties": { "minimumVersion": { "type": "string" } } },
+        { "properties": { "maximumVersion": { "type": "string" } } }
+      ]
+    },
+    "toolRequirement": {
+      "type": "object",
+      "required": ["tool", "versionRanges"],
+      "properties": {
+        "tool": { "enum": ["dotnet", "npm", "git", "node"] },
+        "versionRanges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/versionRange" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "safeRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 260,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\\\)[^:]+$",
+      "not": {
+        "anyOf": [
+          { "pattern": "[\\u0000-\\u001F\\u007F*?\"<>|]" },
+          { "pattern": "[.\\s](?:/|$)" },
+          { "pattern": "(?:^|/)[.]([gG][iI][tT])(?:/|$)" },
+          { "pattern": "(?:^|/)(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:[.]|/|$)" }
+        ]
+      }
+    },
+    "relativePath": {
+      "allOf": [
+        { "$ref": "#/$defs/safeRelativePath" },
+        { "not": { "pattern": "[{}]" } }
+      ]
+    },
+    "projectNameRelativePath": {
+      "allOf": [
+        { "$ref": "#/$defs/safeRelativePath" },
+        { "pattern": "^(?:[^{}]|\\{projectName\\})+$" }
+      ]
+    },
+    "variable": {
+      "type": "object",
+      "required": ["id", "description", "required", "secret"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "maxLength": 64 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "required": { "type": "boolean" },
+        "secret": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "templateFile": {
+      "type": "object",
+      "required": ["sourcePath", "destinationPath"],
+      "properties": {
+        "sourcePath": {
+          "allOf": [
+            { "$ref": "#/$defs/relativePath" },
+            { "not": { "pattern": "[{}]" } }
+          ]
+        },
+        "destinationPath": { "$ref": "#/$defs/projectNameRelativePath" }
+      },
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "object",
+      "required": ["id", "files"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/templateFile" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "dotnetGenerator": {
+      "type": "object",
+      "required": ["kind", "templateName", "targetFramework", "expectedFiles"],
+      "properties": {
+        "kind": { "const": "dotnet-template" },
+        "templateName": { "enum": ["webapi", "avalonia.app"] },
+        "targetFramework": { "type": "string", "pattern": "^net[0-9]+(?:\\.[0-9]+)*$" },
+        "expectedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/projectNameRelativePath" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "viteGenerator": {
+      "type": "object",
+      "required": ["kind", "packageVersion", "templateName", "expectedFiles"],
+      "properties": {
+        "kind": { "const": "create-vite" },
+        "packageVersion": { "$ref": "#/$defs/version" },
+        "templateName": { "const": "react-ts" },
+        "expectedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/relativePath" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "runExecutableStep": {
+      "type": "object",
+      "required": ["kind", "tool", "arguments", "timeoutSeconds", "requiresNetwork"],
+      "properties": {
+        "kind": { "const": "run-executable" },
+        "tool": { "enum": ["dotnet", "npm", "git", "node"] },
+        "arguments": {
+          "type": "array",
+          "maxItems": 128,
+          "items": { "type": "string", "maxLength": 2048 }
+        },
+        "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "requiresNetwork": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "copyTemplateStep": {
+      "type": "object",
+      "required": ["kind", "templateId", "destinationPath"],
+      "properties": {
+        "kind": { "const": "copy-template" },
+        "templateId": { "$ref": "#/$defs/id" },
+        "destinationPath": { "$ref": "#/$defs/projectNameRelativePath" }
+      },
+      "additionalProperties": false
+    },
+    "setStructuredValueStep": {
+      "type": "object",
+      "required": ["kind", "filePath", "format", "key", "value"],
+      "properties": {
+        "kind": { "const": "set-structured-value" },
+        "filePath": { "$ref": "#/$defs/relativePath" },
+        "format": { "enum": ["json", "xml", "yaml", "toml"] },
+        "key": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "value": { "type": "string", "maxLength": 4096 }
+      },
+      "additionalProperties": false
+    },
+    "addPackageReferenceStep": {
+      "type": "object",
+      "required": ["kind", "manager", "packageId", "version"],
+      "properties": {
+        "kind": { "const": "add-package-reference" },
+        "manager": { "enum": ["dotnet", "npm"] },
+        "packageId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "maxLength": 100 },
+        "version": { "$ref": "#/$defs/version" }
+      },
+      "additionalProperties": false
+    },
+    "initializeGitStep": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "const": "initialize-git" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

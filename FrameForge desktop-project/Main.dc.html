@@ -1,0 +1,995 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--bg:#0f1115;--surface:#171a21;--surface-raised:#1f232c;--border:#2a2f3a;--text:#e8eaee;--text-muted:#9aa1ae;--text-disabled:#646b79;--border-strong:#6c7384;--brand:#ff7a3d;--brand-hover:#ff8b57;--brand-active:#ff6923;--on-brand:#0f1115;--brand-bg:#372725;--brand-text:#ff7a3d;--info:#5aa9ff;--info-bg:#202e40;--info-text:#5aa9ff;--focus-ring:#5aa9ff;--success:#3dd68c;--success-bg:#1c3430;--success-text:#3dd68c;--warning:#f5b83d;--warning-bg:#363025;--warning-text:#f5b83d;--danger:#ff5c6c;--danger-bg:#37232c;--danger-text:#ff5c6c;--danger-hover:#ff7683;--on-danger:#0f1115;--violet:#b79cff;--violet-bg:#2d2c40;--violet-text:#b79cff;--cyan:#4fd1e8;--cyan-bg:#1f343d;--cyan-text:#4fd1e8;--pink:#ff7ab6;--pink-bg:#372736;--pink-text:#ff7ab6;--lime:#a6e22e;--lime-bg:#2b3623;--lime-text:#a6e22e;--diff-add:#12351f;--diff-add-strong:#1e5a35;--diff-del:#3a161c;--diff-del-strong:#6a2531;--state-hover:#ffffff0d;--state-active:#ffffff17;--scrim:#00000099;--syntax-keyword:#ff8f5c;--syntax-string:#7ee0a8;--syntax-number:#f5b83d;--syntax-function:#5aa9ff;--syntax-type:#b79cff;--syntax-variable:#ff7ab6;--syntax-operator:#4fd1e8;--syntax-comment:#9098a5;--shadow-float:0 8px 24px 0 rgba(0, 0, 0, 0.5);--shadow-modal:0 16px 48px 0 rgba(0, 0, 0, 0.6);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-full:9999px;--control-sm:28px;--control-md:32px;--control-lg:40px;--icon-sm:16px;--icon-md:20px;--icon-lg:24px;--sidebar-width:240px;--sidebar-width-collapsed:48px;--dialog-width:440px;--toast-width:360px;--palette-width:560px;--gutter-width:40px;--border-1:1px;--border-2:2px;--icon-stroke:1.5px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-16:16px;--fs-20:20px;--fs-24:24px;--fs-32:32px;--lh-12:16px;--lh-13:20px;--lh-14:20px;--lh-16:24px;--lh-20:28px;--lh-24:32px;--lh-32:40px;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--duration-fast:120ms;--duration-base:160ms;--duration-slow:200ms;--ease-standard:cubic-bezier(0.2, 0, 0, 1);--ease-exit:cubic-bezier(0.4, 0, 1, 1);--opacity-disabled:0.5;--opacity-skeleton:0.6;--z-sticky:10;--z-dropdown:100;--z-modal:200;--z-toast:300;--ember:linear-gradient(135deg, #FF7A3D 0%, #FF4D6D 100%);--spectrum:linear-gradient(90deg, #FF7A3D 0%, #FF7AB6 35%, #B79CFF 68%, #4FD1E8 100%);--font-sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;--font-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;--text-caption:500 12px/16px var(--font-sans);--text-small:400 13px/20px var(--font-sans);--text-body:400 14px/20px var(--font-sans);--text-label:500 14px/20px var(--font-sans);--text-lead:400 16px/24px var(--font-sans);--text-heading-3:600 20px/28px var(--font-sans);--text-heading-2:600 24px/32px var(--font-sans);--text-heading-1:600 32px/40px var(--font-sans);--text-code:400 13px/20px var(--font-mono);--text-code-sm:400 12px/16px var(--font-mono);}}</style>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>FrameForge — application desktop</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/frameforge/tokens.css">
+<link rel="stylesheet" href="ds/frameforge/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0;overflow:hidden}a{color:#5AA9FF}a:hover{color:#E8EAEE}main>*,nav.ff-sidebar>*,aside[role=dialog]>*{flex-shrink:0}@media (max-width:760px){nav.ff-sidebar{width:var(--sidebar-width-collapsed)}nav.ff-sidebar .ff-navlabel,nav.ff-sidebar .ff-navcount,nav.ff-sidebar .ff-navsection{display:none}}</style>
+</helmet>
+<div data-theme="{{ theme }}" style="position: relative; height: 100vh; min-height: 480px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-14)">
+
+  <div class="ff-spectrum" aria-hidden="true"></div>
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-1) var(--space-3); background: var(--surface); border-bottom: 1px solid var(--border)">
+    <sc-if value="{{ isMac }}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" style="display: flex; gap: var(--space-2); margin-right: var(--space-2)">
+        <span style="width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--danger)"></span>
+        <span style="width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--warning)"></span>
+        <span style="width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--success)"></span>
+      </div>
+    </sc-if>
+    <button type="button" class="ff-btn ff-btn-ghost ff-btn-icon" aria-label="Replier la navigation" onClick="{{ toggleSide }}"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16"></path></svg></button>
+    <button type="button" class="ff-btn ff-btn-ghost ff-btn-icon" aria-label="Page précédente" aria-disabled="{{ noBack }}" onClick="{{ goBack }}"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+    <button type="button" class="ff-btn ff-btn-ghost ff-btn-icon" aria-label="Page suivante" aria-disabled="{{ noFwd }}" onClick="{{ goFwd }}"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+    <sc-if value="{{ logoDark }}" hint-placeholder-val="{{ true }}"><img src="./assets/a0fa256365131a40ad4447ae128e32fd.svg" alt="FrameForge" style="height: 28px; width: 143px"></sc-if>
+    <sc-if value="{{ logoLight }}" hint-placeholder-val="{{ false }}"><img src="./assets/ca4dfbc4d50797d355ddfb832150c810.svg" alt="FrameForge" style="height: 28px; width: 143px"></sc-if>
+    <span class="ff-badge" data-hue="violet">{{ crumb }}</span>
+    <button type="button" class="ff-btn ff-btn-secondary" onClick="{{ openPalette }}" style="margin: 0 auto; flex: 0 1 380px; min-width: 0; overflow: hidden; white-space: nowrap; justify-content: space-between; color: var(--text-muted)">
+      <span>Rechercher un framework, une action…</span><span class="ff-kbd">{{ modK }}</span>
+    </button>
+    <div class="ff-seg" role="group" aria-label="Thème">
+      <sc-for list="{{ themeSeg }}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+    </div>
+    <sc-if value="{{ notMac }}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="display: flex; gap: var(--space-4); color: var(--text-muted); padding-left: var(--space-2)"><span>—</span><span>▢</span><span>✕</span></div>
+    </sc-if>
+  </header>
+
+  <div style="display: flex; align-items: stretch; flex: 1; min-height: 0">
+    <nav class="ff-sidebar" aria-label="Navigation principale" data-collapsed="{{ collapsed }}" style="border-radius: 0; border-width: 0 1px 0 0; flex: 0 0 auto; min-height: 0; overflow-y: auto">
+      <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="3">
+        <div class="ff-navsection">{{ g.title }}</div>
+        <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="4">
+          <button type="button" class="ff-nav" aria-current="{{ n.current }}" aria-label="{{ n.label }}" onClick="{{ n.go }}">
+            <svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ n.icon }}"></path></svg>
+            <span class="ff-navlabel">{{ n.label }}</span><span class="ff-navcount">{{ n.count }}</span>
+          </button>
+        </sc-for>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: {{ gap }}; padding: {{ pad }}">
+
+      <div class="ff-spread" style="flex-wrap: wrap">
+        <div><span class="ff-eyebrow">{{ eyebrow }}</span><h1 class="heading-2" style="margin: 0">{{ pageTitle }}</h1><div class="ff-muted">{{ pageSub }}</div></div>
+        <sc-if value="{{ hasPrimary }}" hint-placeholder-val="{{ true }}"><button type="button" class="ff-btn ff-btn-primary ff-btn-lg" onClick="{{ primary }}">{{ primaryLabel }}</button></sc-if>
+      </div>
+
+      <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 2px; border-radius: var(--radius-lg); background: var(--spectrum)">
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; padding: var(--space-6); border-radius: var(--radius-md); background: var(--surface)">
+            <img src="./assets/4721f855ef75c1f5e06595e6413c1d72.svg" alt="" style="width: 64px; height: 64px">
+            <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2)">
+              <label for="idea-home" class="heading-3">Que voulez-vous construire ?</label>
+              <div class="ff-row" style="flex-wrap: nowrap"><input id="idea-home" class="ff-input ff-grow" style="height: var(--control-lg)" placeholder="Une API en C# avec comptes utilisateurs et Docker" value="{{ idea }}" onChange="{{ onIdea }}" onKeyDown="{{ onIdeaKey }}"><button type="button" class="ff-btn ff-btn-secondary ff-btn-lg" onClick="{{ analyse }}">Analyser</button></div>
+              <div class="ff-row"><sc-for list="{{ examples }}" as="e" hint-placeholder-count="3"><button type="button" class="ff-tag" data-interactive="true" onClick="{{ e.pick }}">{{ e.label }}</button></sc-for></div>
+            </div>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3)">
+          <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+            <button type="button" class="ff-stat" data-hue="{{ s.hue }}" onClick="{{ s.go }}" style="font: inherit; text-align: left; cursor: pointer; align-items: flex-start"><span class="ff-muted">{{ s.label }}</span><span class="ff-stat-val">{{ s.value }}</span><span class="ff-hint">{{ s.hint }}</span></button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+          <div class="ff-queue" style="flex: 2 1 480px; min-width: 0">
+            <div class="ff-qgroup">Projets récents</div>
+            <sc-for list="{{ recent }}" as="p" hint-placeholder-count="4">
+              <div class="ff-qrow">
+                <span class="ff-tile" data-hue="{{ p.hue }}" style="width: 20px; height: 20px; font-size: var(--fs-12)"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ p.glyph }}"></path></svg></span>
+                <div style="min-width: 0"><div class="ff-mono ff-strong">{{ p.name }}</div><div class="ff-qmeta"><span>{{ p.stack }}</span><span>{{ p.branch }}</span><span>{{ p.when }}</span></div></div>
+                <div class="ff-row"><span class="ff-badge {{ p.cls }}">{{ p.state }}</span><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ p.open }}">Ouvrir</button></div>
+              </div>
+            </sc-for>
+          </div>
+          <div class="ff-col" style="flex: 1 1 300px; min-width: 0">
+            <div class="ff-card">
+              <h2 class="ff-card-title">Démarrage rapide</h2>
+              <sc-for list="{{ quick }}" as="q" hint-placeholder-count="4">
+                <button type="button" class="ff-btn ff-btn-secondary ff-btn-lg" onClick="{{ q.use }}" style="justify-content: space-between"><span>{{ q.name }}</span><span class="ff-hint">{{ q.stack }}</span></button>
+              </sc-for>
+            </div>
+            <div class="ff-term"><div class="ff-term-bar"><span class="ff-hint ff-grow">frameforge doctor</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ goTools }}">Corriger</button></div><pre class="ff-term-body"><span class="t-ok">OK</span>    .NET SDK, Git, Docker
+<span class="t-warn">MAJ</span>   Node.js, Python
+<span class="t-info">INFO</span>  Rust non installé</pre></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: stretch">
+          <div class="ff-card" style="flex: 2 1 440px"><h2 class="ff-card-title">Vos favoris</h2><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-2)"><sc-for list="{{ favList }}" as="f" hint-placeholder-count="3"><button type="button" class="ff-mod" onClick="{{ f.peek }}" style="font: inherit; color: var(--text); text-align: left; cursor: pointer"><span class="ff-tile" data-hue="{{ f.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ f.glyph }}"></path></svg></span><span class="ff-grow"><span class="ff-strong ff-ellipsis" style="display: block">{{ f.name }}</span><span class="ff-hint">{{ f.lang }}</span></span></button></sc-for></div></div>
+          <div class="ff-card" style="flex: 1 1 280px"><h2 class="ff-card-title">Prise en main</h2><sc-for list="{{ checklist }}" as="c" hint-placeholder-count="4"><button type="button" class="ff-btn ff-btn-ghost" onClick="{{ c.go }}" style="justify-content: space-between"><span>{{ c.label }}</span><span class="ff-badge {{ c.cls }}">{{ c.state }}</span></button></sc-for></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCatalog }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-row">
+          <input class="ff-input" type="search" aria-label="Filtrer les frameworks" placeholder="Nom, langage, usage…" value="{{ query }}" onChange="{{ onQuery }}" style="max-width: 300px">
+          <div class="ff-seg" role="group" aria-label="Tri"><sc-for list="{{ sortSeg }}" as="t" hint-placeholder-count="2"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
+          <div class="ff-seg" role="group" aria-label="Affichage"><sc-for list="{{ viewSeg }}" as="t" hint-placeholder-count="2"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
+          <button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ favOnly }}" onClick="{{ toggleFavOnly }}">Favoris seulement · {{ favCount }}</button>
+        </div>
+        <div class="ff-row"><sc-for list="{{ cats }}" as="c" hint-placeholder-count="9"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
+        <div class="ff-row"><sc-for list="{{ langs }}" as="c" hint-placeholder-count="10"><button type="button" class="ff-tag" data-interactive="true" data-hue="{{ c.hue }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
+        <div style="display: grid; grid-template-columns: {{ catColumns }}; gap: var(--space-3)">
+          <sc-for list="{{ cards }}" as="f" hint-placeholder-count="12">
+            <div class="ff-card" style="gap: var(--space-2)">
+              <div class="ff-card-head">
+                <span class="ff-tile" data-hue="{{ f.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ f.glyph }}"></path></svg></span>
+                <div class="ff-grow"><h2 class="ff-card-title ff-ellipsis">{{ f.name }}</h2><div class="ff-card-meta"><span>{{ f.lang }}</span><span class="ff-mono">{{ f.ver }}</span></div></div>
+                <button type="button" class="ff-btn ff-btn-ghost ff-btn-icon ff-btn-sm" aria-label="{{ f.favLabel }}" aria-pressed="{{ f.fav }}" onClick="{{ f.toggleFav }}" style="color: {{ f.starColor }}"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"></path></svg></button>
+              </div>
+              <button type="button" class="ff-btn ff-btn-ghost" onClick="{{ f.peek }}" style="height: auto; min-height: 44px; padding: var(--space-1); justify-content: flex-start; text-align: left; white-space: normal; color: var(--text-muted); font-weight: var(--fw-regular); font-size: var(--fs-13)">{{ f.desc }}</button>
+              <div class="ff-row"><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ f.use }}">Créer</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ f.peek }}">Aperçu</button><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ f.cmp }}" onClick="{{ f.toggleCmp }}">Comparer</button><span class="ff-badge">{{ f.cat }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noResult }}" hint-placeholder-val="{{ false }}"><div class="ff-empty"><h4>Aucun framework trouvé</h4><p>Réinitialisez les filtres pour revoir tout le catalogue.</p><button type="button" class="ff-btn ff-btn-secondary" onClick="{{ resetFilters }}">Réinitialiser les filtres</button></div></sc-if>
+        <div class="ff-spread"><span class="ff-hint">{{ resultText }}</span><div class="ff-pager"><sc-for list="{{ pages }}" as="g" hint-placeholder-count="5"><button type="button" class="ff-pbtn" aria-current="{{ g.current }}" onClick="{{ g.go }}">{{ g.n }}</button></sc-for></div></div>
+      </sc-if>
+
+      <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-row"><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ goCatalog }}">Retour au catalogue</button><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ d.fav }}" onClick="{{ d.toggleFav }}">{{ d.favText }}</button></div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+          <div class="ff-col" style="flex: 2 1 460px; min-width: 0">
+            <div class="ff-card">
+              <div class="ff-card-head"><span class="ff-tile" data-hue="{{ d.hue }}" style="width: 64px; height: 64px; font-size: var(--fs-20)"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ d.glyph }}"></path></svg></span><div><h2 class="heading-3" style="margin: 0">{{ d.name }}</h2><div class="ff-muted">{{ d.desc }}</div><div class="ff-row" style="margin-top: var(--space-2)"><span class="ff-badge" data-hue="{{ d.hue }}">{{ d.lang }}</span><span class="ff-badge">{{ d.cat }}</span><span class="ff-badge ff-ver-ok">Stable {{ d.ver }}</span></div></div></div>
+            </div>
+            <div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Une ligne pour démarrer</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ d.copy }}">Copier</button></div><pre class="ff-term-body"><span class="ff-prompt">{{ d.command }}</span></pre></div>
+            <div class="ff-card"><h2 class="ff-card-title">Idéal pour</h2><div>{{ d.ideal }}</div><h2 class="ff-card-title">Points forts</h2><sc-for list="{{ d.strengths }}" as="x" hint-placeholder-count="3"><div class="ff-row" style="flex-wrap: nowrap"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--success-text)"><path d="M20 6L9 17l-5-5"></path></svg><span>{{ x }}</span></div></sc-for><div class="ff-callout" data-tone="warning"><div><strong>À savoir</strong><div>{{ d.limit }}</div></div></div></div>
+            <div class="ff-card"><h2 class="ff-card-title">Premiers pas sans FrameForge</h2><div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Outil officiel</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ d.copyScaffold }}">Copier</button></div><pre class="ff-term-body">{{ d.scaffold }}</pre></div><a class="ff-link" href="{{ d.doc }}" target="_blank" rel="noreferrer">Ouvrir la documentation officielle</a></div>
+            <div class="ff-card"><h2 class="ff-card-title">Structure générée</h2><pre class="ff-mono" style="margin: 0">{{ d.tree }}</pre></div>
+          </div>
+          <div class="ff-col" style="flex: 1 1 300px; min-width: 0">
+            <div class="ff-card"><h2 class="ff-card-title">Version à utiliser</h2><div class="ff-row"><sc-for list="{{ d.versions }}" as="v" hint-placeholder-count="3"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}">{{ v.label }}</button></sc-for></div></div>
+            <div class="ff-card"><h2 class="ff-card-title">Prérequis</h2><sc-for list="{{ d.reqs }}" as="r" hint-placeholder-count="2"><div class="ff-spread"><span>{{ r.name }}</span><span class="ff-badge {{ r.cls }}">{{ r.status }}</span></div></sc-for></div>
+            <div class="ff-card"><h2 class="ff-card-title">Souvent associé</h2><sc-for list="{{ d.related }}" as="r" hint-placeholder-count="3"><button type="button" class="ff-btn ff-btn-ghost" onClick="{{ r.open }}" style="justify-content: space-between"><span>{{ r.name }}</span><span class="ff-hint">{{ r.lang }}</span></button></sc-for></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+        <ol class="ff-steps" style="flex-wrap: wrap"><sc-for list="{{ steps }}" as="s" hint-placeholder-count="4"><li class="ff-step" aria-current="{{ s.current }}" data-s="{{ s.state }}"><span class="ff-step-n">{{ s.n }}</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ s.go }}">{{ s.label }}</button></li></sc-for></ol>
+        <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}">
+          <div class="ff-row"><label class="ff-field" style="width: 320px"><span class="ff-flabel">Nom du projet</span><input class="ff-input" value="{{ projectName }}" onChange="{{ onName }}"></label><label class="ff-field" style="width: 320px"><span class="ff-flabel">Chercher un framework</span><input class="ff-input" type="search" value="{{ wizQuery }}" onChange="{{ onWizQuery }}" placeholder="Tapez pour filtrer"></label></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-3)">
+            <sc-for list="{{ choices }}" as="c" hint-placeholder-count="12"><button type="button" class="ff-mod" role="radio" aria-checked="{{ c.on }}" onClick="{{ c.pick }}" style="font: inherit; color: var(--text); text-align: left; cursor: pointer"><span class="ff-tile" data-hue="{{ c.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ c.glyph }}"></path></svg></span><span><span class="ff-strong" style="display: block">{{ c.name }}</span><span class="ff-hint">{{ c.lang }} · {{ c.cat }}</span></span></button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+          <div class="ff-muted">{{ modSummary }} Les dépendances requises s'ajoutent automatiquement.</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3)">
+            <sc-for list="{{ modules }}" as="m" hint-placeholder-count="12"><button type="button" class="ff-mod" role="checkbox" aria-checked="{{ m.on }}" onClick="{{ m.toggle }}" style="font: inherit; color: var(--text); text-align: left; cursor: pointer"><span class="ff-grow"><span class="ff-strong" style="display: block">{{ m.label }}</span><span class="ff-hint">{{ m.desc }}</span></span><span class="ff-badge">{{ m.status }}</span></button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ step3 }}" hint-placeholder-val="{{ false }}">
+          <label class="ff-field" style="max-width: 480px"><span class="ff-flabel">Dossier de destination</span><input class="ff-input ff-mono" value="{{ folder }}" onChange="{{ onFolder }}"></label>
+          <sc-for list="{{ configRows }}" as="r" hint-placeholder-count="4"><div class="ff-spread" style="flex-wrap: wrap; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border)"><div><div class="ff-strong">{{ r.label }}</div><div class="ff-hint">{{ r.desc }}</div></div><div class="ff-row"><sc-for list="{{ r.options }}" as="o" hint-placeholder-count="3"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div></sc-for>
+        </sc-if>
+        <sc-if value="{{ step4 }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+            <div class="ff-card" style="flex: 1 1 260px"><h2 class="ff-card-title">Récapitulatif</h2><sc-for list="{{ summary }}" as="s" hint-placeholder-count="5"><div class="ff-spread"><span class="ff-muted">{{ s.k }}</span><span class="ff-mono">{{ s.v }}</span></div></sc-for></div>
+            <div class="ff-col" style="flex: 2 1 460px; min-width: 0">
+              <div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Commande équivalente</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ copy }}">Copier</button></div><pre class="ff-term-body"><span class="ff-prompt">{{ command }}</span></pre></div>
+              <sc-if value="{{ generating }}" hint-placeholder-val="{{ false }}"><div class="ff-progress" aria-live="polite"><div class="ff-spread"><span class="ff-strong">{{ genTitle }}</span><span class="ff-mono">{{ percent }}</span></div><div class="ff-bar"><i style="width: {{ percent }}"></i></div><div class="ff-log"><sc-for list="{{ logs }}" as="g" hint-placeholder-count="3"><div><span class="t">{{ g.t }}</span><span class="lv-ok">OK</span><span>{{ g.msg }}</span></div></sc-for></div></div></sc-if>
+            </div>
+          </div>
+        </sc-if>
+        <div class="ff-spread" style="border-top: 1px solid var(--border); padding-top: var(--space-3)"><button type="button" class="ff-btn ff-btn-secondary ff-btn-lg" onClick="{{ prev }}">Retour</button><span class="ff-hint">{{ wizHint }}</span></div>
+      </sc-if>
+
+      <sc-if value="{{ isProjects }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+          <div class="ff-col" style="flex: 1 1 280px; min-width: 0">
+            <input class="ff-input" type="search" aria-label="Filtrer les projets" placeholder="Filtrer les projets" value="{{ projQuery }}" onChange="{{ onProjQuery }}">
+            <sc-for list="{{ projList }}" as="p" hint-placeholder-count="5"><button type="button" class="ff-card" aria-selected="{{ p.on }}" onClick="{{ p.pick }}" style="font: inherit; color: var(--text); text-align: left; cursor: pointer; gap: var(--space-1)"><span class="ff-spread"><span class="ff-mono ff-strong">{{ p.name }}</span><span class="ff-badge" data-hue="{{ p.hue }}">{{ p.lang }}</span></span><span class="ff-hint">{{ p.stack }} · {{ p.running }}</span></button></sc-for>
+          </div>
+          <div class="ff-col" style="flex: 3 1 520px; min-width: 0">
+            <div class="ff-card"><div class="ff-spread" style="flex-wrap: wrap"><div><h2 class="heading-3 ff-mono" style="margin: 0">{{ cur.name }}</h2><div class="ff-hint">{{ cur.path }} · branche {{ cur.branch }}</div></div><div class="ff-row"><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ cur.editor }}">Ouvrir dans {{ editorName }}</button><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ cur.deps }}">Dépendances</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ cur.remove }}" style="color: var(--danger-text)">Retirer</button></div></div></div>
+            <div class="ff-tabs" role="tablist"><sc-for list="{{ projTabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="ff-tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
+            <sc-if value="{{ tabScripts }}" hint-placeholder-val="{{ true }}">
+              <div class="ff-queue"><sc-for list="{{ scripts }}" as="s" hint-placeholder-count="4"><div class="ff-qrow"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ s.icon }}"></path></svg><div><div class="ff-strong">{{ s.name }}</div><div class="ff-qmeta"><span class="ff-mono">{{ s.cmd }}</span></div></div><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ s.run }}" style="min-width: 96px">{{ s.action }}</button></div></sc-for></div>
+              <div class="ff-term"><div class="ff-term-bar"><span class="ff-hint ff-grow">Sortie</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ clearOut }}">Effacer</button></div><pre class="ff-term-body" style="min-height: 100px">{{ output }}</pre></div>
+            </sc-if>
+            <sc-if value="{{ tabEnv }}" hint-placeholder-val="{{ false }}">
+              <div class="ff-card"><sc-for list="{{ envs }}" as="e" hint-placeholder-count="3"><div class="ff-row"><span class="ff-mono" style="width: 200px">{{ e.key }}</span><input class="ff-input ff-mono ff-grow" aria-label="{{ e.key }}" type="{{ e.type }}" value="{{ e.value }}" onChange="{{ e.change }}"></div></sc-for><div class="ff-row"><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ toggleSecrets }}">{{ secretsLabel }}</button><span class="ff-hint">Fichier .env local, jamais synchronisé</span></div></div>
+            </sc-if>
+            <sc-if value="{{ tabGit }}" hint-placeholder-val="{{ false }}">
+              <ul class="ff-commits"><sc-for list="{{ commits }}" as="c" hint-placeholder-count="4"><li class="ff-commit" data-lane="{{ c.lane }}"><span class="ff-graph"><i></i></span><span class="ff-mono ff-sha">{{ c.sha }}</span><span class="ff-grow ff-ellipsis">{{ c.msg }}</span><span class="ff-hint">{{ c.when }}</span></li></sc-for></ul>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isDeps }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-row"><sc-for list="{{ depProjects }}" as="t" hint-placeholder-count="4"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.name }}</button></sc-for></div>
+        <div class="ff-spread" style="flex-wrap: wrap"><div class="ff-seg" role="group" aria-label="Filtre"><sc-for list="{{ depFilters }}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div><div class="ff-row"><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ selectAll }}">Tout sélectionner</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ selectNone }}">Tout désélectionner</button></div></div>
+        <div class="ff-queue">
+          <sc-for list="{{ deps }}" as="d" hint-placeholder-count="6">
+            <div class="ff-qrow" aria-selected="{{ d.sel }}"><input type="checkbox" aria-label="{{ d.aria }}" checked="{{ d.checked }}" disabled="{{ d.disabled }}" onChange="{{ d.toggle }}"><div><div class="ff-mono ff-strong">{{ d.name }}</div><div class="ff-qmeta"><span class="ff-mono">{{ d.versions }}</span><span>{{ d.kind }}</span><span>{{ d.note }}</span></div></div><span class="ff-badge {{ d.cls }}">{{ d.status }}</span></div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noDeps }}" hint-placeholder-val="{{ false }}"><div class="ff-empty"><h4>Rien à afficher</h4><p>Aucun paquet ne correspond à ce filtre.</p></div></sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isTools }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3)">
+          <sc-for list="{{ tools }}" as="o" hint-placeholder-count="12">
+            <div class="ff-card" style="gap: var(--space-2)"><div class="ff-card-head"><span class="ff-tile" data-hue="{{ o.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ o.glyph }}"></path></svg></span><div class="ff-grow"><h2 class="ff-card-title">{{ o.name }}</h2><div class="ff-hint">{{ o.manager }}</div></div><span class="ff-badge {{ o.cls }}">{{ o.status }}</span></div><div class="ff-row" style="min-height: 28px"><sc-for list="{{ o.versions }}" as="v" hint-placeholder-count="2"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}">{{ v.label }}</button></sc-for></div><div class="ff-row"><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ o.act }}">{{ o.action }}</button></div></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-3)">
+          <sc-for list="{{ services }}" as="s" hint-placeholder-count="6">
+            <div class="ff-card"><div class="ff-card-head"><span class="ff-tile" data-hue="{{ s.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ s.glyph }}"></path></svg></span><div class="ff-grow"><h2 class="ff-card-title">{{ s.name }}</h2><div class="ff-hint ff-mono">localhost:{{ s.port }}</div></div><button type="button" role="switch" class="ff-switch" aria-checked="{{ s.on }}" aria-label="{{ s.name }}" onClick="{{ s.toggle }}"><span class="ff-switch-track"><span class="ff-switch-thumb"></span></span></button></div><div class="ff-spread"><span class="ff-badge {{ s.cls }}">{{ s.status }}</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ s.copy }}">Copier l'URL</button></div></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isTemplates }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-row"><input class="ff-input" aria-label="Nom du nouveau modèle" placeholder="Nom du nouveau modèle" value="{{ tplName }}" onChange="{{ onTplName }}" style="max-width: 320px"><span class="ff-hint">Reprend le framework et les modules choisis dans l'assistant</span></div>
+        <div class="ff-col">
+          <sc-for list="{{ templates }}" as="t" hint-placeholder-count="4">
+            <div class="ff-qb-item"><span class="ff-tile" data-hue="{{ t.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ t.glyph }}"></path></svg></span><div class="ff-qb-body"><div class="ff-strong">{{ t.name }}</div><div class="ff-row"><span class="ff-badge" data-hue="{{ t.hue }}">{{ t.fwName }}</span><sc-for list="{{ t.mods }}" as="m" hint-placeholder-count="3"><span class="ff-badge">{{ m }}</span></sc-for></div></div><div class="ff-row"><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ t.up }}">Monter</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ t.down }}">Descendre</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ t.dup }}">Dupliquer</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ t.remove }}" style="color: var(--danger-text)">Supprimer</button><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ t.use }}">Utiliser</button></div></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isTerminal }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-row"><sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="5"><button type="button" class="ff-tag ff-mono" data-interactive="true" onClick="{{ s.run }}">{{ s.cmd }}</button></sc-for></div>
+        <div class="ff-term"><div class="ff-term-bar"><span class="ff-hint ff-grow">{{ shell }} · {{ folder }}</span></div><pre class="ff-term-body" style="min-height: 440px; max-height: 520px; font-size: {{ termSize }}">{{ termText }}</pre></div>
+        <div class="ff-row"><input class="ff-input ff-mono ff-grow" aria-label="Commande" placeholder="Tapez help puis Entrée" value="{{ termInput }}" onChange="{{ onTermInput }}" onKeyDown="{{ onTermKey }}"><button type="button" class="ff-btn ff-btn-secondary" onClick="{{ runTerm }}">Exécuter</button></div>
+      </sc-if>
+
+      <sc-if value="{{ isActivity }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-queue"><sc-for list="{{ activity }}" as="a" hint-placeholder-count="8"><div class="ff-qrow"><svg class="ff-icon ff-qs-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg><div><div>{{ a.msg }}</div><div class="ff-qmeta"><span>{{ a.type }}</span></div></div><span class="ff-hint">{{ a.when }}</span></div></sc-for></div>
+      </sc-if>
+
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+          <div class="ff-col" role="tablist" aria-label="Sections" style="flex: 0 0 220px; gap: var(--space-1)"><sc-for list="{{ setTabs }}" as="t" hint-placeholder-count="7"><button type="button" class="ff-nav" aria-current="{{ t.current }}" onClick="{{ t.pick }}">{{ t.label }}</button></sc-for></div>
+          <div class="ff-card" style="flex: 1 1 520px; gap: var(--space-4)">
+            <h2 class="heading-3" style="margin: 0">{{ setTitle }}</h2>
+            <sc-for list="{{ choiceRows }}" as="r" hint-placeholder-count="3"><div class="ff-spread" style="flex-wrap: wrap; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border)"><div><div class="ff-strong">{{ r.label }}</div><div class="ff-hint">{{ r.desc }}</div></div><div class="ff-row"><sc-for list="{{ r.options }}" as="o" hint-placeholder-count="3"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div></sc-for>
+            <sc-for list="{{ textRows }}" as="r" hint-placeholder-count="1"><label class="ff-field" style="max-width: 480px"><span class="ff-flabel">{{ r.label }}</span><input class="ff-input ff-mono" type="{{ r.type }}" placeholder="{{ r.placeholder }}" value="{{ r.value }}" onChange="{{ r.change }}"><span class="ff-hint">{{ r.desc }}</span></label></sc-for>
+            <sc-for list="{{ switchRows }}" as="r" hint-placeholder-count="2"><div class="ff-spread" style="padding-bottom: var(--space-3); border-bottom: 1px solid var(--border)"><div><div class="ff-strong">{{ r.label }}</div><div class="ff-hint">{{ r.desc }}</div></div><button type="button" role="switch" class="ff-switch" aria-checked="{{ r.on }}" aria-label="{{ r.label }}" onClick="{{ r.toggle }}"><span class="ff-switch-track"><span class="ff-switch-thumb"></span></span></button></div></sc-for>
+            <sc-if value="{{ showKeys }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="6"><div class="ff-sc"><span class="ff-grow">{{ k.label }}</span><span class="ff-kbd">{{ k.keys }}</span></div></sc-for></sc-if>
+            <sc-if value="{{ hasActions }}" hint-placeholder-val="{{ false }}"><div class="ff-row"><sc-for list="{{ setActions }}" as="a" hint-placeholder-count="2"><button type="button" class="ff-btn ff-btn-secondary" onClick="{{ a.run }}">{{ a.label }}</button></sc-for></div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+    
+      <sc-if value="{{ isDescribe }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-card"><label for="idea" class="ff-flabel">Décrivez votre projet avec vos mots</label><textarea id="idea" class="ff-input" rows="3" style="height: auto; padding: var(--space-3); font-size: var(--fs-16); line-height: var(--lh-16)" placeholder="Exemple : une application de bureau en C# qui fonctionne hors ligne, avec traduction et tests" value="{{ idea }}" onChange="{{ onIdea }}"></textarea><div class="ff-row"><sc-for list="{{ examples }}" as="e" hint-placeholder-count="4"><button type="button" class="ff-tag" data-interactive="true" onClick="{{ e.pick }}">{{ e.label }}</button></sc-for></div><span class="ff-hint">Analyse locale par mots-clés : rien ne quitte votre machine.</span></div>
+        <sc-if value="{{ noIdea }}" hint-placeholder-val="{{ false }}"><div class="ff-empty"><h4>La proposition s'affiche ici</h4><p>Indiquez le type de projet, le langage souhaité et les besoins : comptes, base de données, Docker, tests.</p></div></sc-if>
+        <sc-if value="{{ hasIdea }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+            <div class="ff-col" style="flex: 2 1 480px; min-width: 0">
+              <div class="ff-card"><span class="ff-eyebrow">proposition</span><div class="ff-card-head"><span class="ff-tile" data-hue="{{ r.hue }}" style="width: 64px; height: 64px"><svg class="ff-icon ff-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ r.glyph }}"></path></svg></span><div class="ff-grow"><h2 class="heading-3" style="margin: 0">{{ r.name }}</h2><div class="ff-muted">{{ r.why }}</div></div><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ r.peek }}">Aperçu</button></div><div class="ff-row"><span class="ff-hint">Autres choix :</span><sc-for list="{{ r.alts }}" as="a" hint-placeholder-count="2"><button type="button" class="ff-tag" data-interactive="true" onClick="{{ a.pick }}">{{ a.name }}</button></sc-for></div></div>
+              <div class="ff-card"><h2 class="ff-card-title">Éléments retenus</h2><span class="ff-hint">Cliquez sur un élément pour l'ajouter ou le retirer.</span><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2)"><sc-for list="{{ r.mods }}" as="m" hint-placeholder-count="6"><button type="button" class="ff-mod" role="checkbox" aria-checked="{{ m.on }}" onClick="{{ m.toggle }}" style="font: inherit; color: var(--text); text-align: left; cursor: pointer"><span class="ff-grow"><span class="ff-strong" style="display: block">{{ m.label }}</span><span class="ff-hint">{{ m.reason }}</span></span></button></sc-for></div></div>
+              <div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Une ligne pour tout mettre en place</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ r.copy }}">Copier</button></div><pre class="ff-term-body"><span class="ff-prompt">{{ r.command }}</span></pre></div>
+            </div>
+            <div class="ff-col" style="flex: 1 1 260px; min-width: 0">
+              <div class="ff-card"><h2 class="ff-card-title">Mots compris</h2><div class="ff-row"><sc-for list="{{ r.words }}" as="w" hint-placeholder-count="5"><span class="ff-badge" data-hue="cyan">{{ w }}</span></sc-for></div></div>
+              <div class="ff-card"><h2 class="ff-card-title">Services à démarrer</h2><sc-for list="{{ r.services }}" as="v" hint-placeholder-count="2"><div class="ff-spread"><span>{{ v }}</span><span class="ff-badge ff-ver-info">Local</span></div></sc-for><span class="ff-hint">{{ r.serviceHint }}</span></div>
+              <div class="ff-card"><h2 class="ff-card-title">Prérequis sur la machine</h2><sc-for list="{{ r.reqs }}" as="q" hint-placeholder-count="2"><div class="ff-spread"><span>{{ q.name }}</span><span class="ff-badge {{ q.cls }}">{{ q.status }}</span></div></sc-for></div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isCompare }}" hint-placeholder-val="{{ false }}">
+        <div class="ff-row"><span class="ff-hint">Jusqu'à 3 frameworks. Ajoutez-les depuis le catalogue avec « Comparer ».</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ goCatalog }}">Ouvrir le catalogue</button></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-3)">
+          <sc-for list="{{ compared }}" as="x" hint-placeholder-count="3">
+            <div class="ff-card"><div class="ff-card-head"><span class="ff-tile" data-hue="{{ x.hue }}"><svg class="ff-icon ff-icon-md" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ x.glyph }}"></path></svg></span><div class="ff-grow"><h2 class="ff-card-title">{{ x.name }}</h2><div class="ff-card-meta"><span>{{ x.lang }}</span><span>{{ x.cat }}</span><span class="ff-mono">{{ x.ver }}</span></div></div><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ x.toggleCmp }}">Retirer</button></div><div><div class="ff-hint">Idéal pour</div><div>{{ x.ideal }}</div></div><div><div class="ff-hint">Points forts</div><sc-for list="{{ x.strengths }}" as="y" hint-placeholder-count="3"><div>· {{ y }}</div></sc-for></div><div><div class="ff-hint">À savoir</div><div>{{ x.limit }}</div></div><button type="button" class="ff-btn ff-btn-secondary" onClick="{{ x.use }}">Créer avec ce framework</button></div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noCompare }}" hint-placeholder-val="{{ false }}"><div class="ff-empty"><h4>Aucun framework à comparer</h4><p>Ajoutez-en depuis le catalogue.</p></div></sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isBuilder }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+          <div class="ff-col" style="flex: 1 1 300px; min-width: 0">
+            <div class="ff-card"><h2 class="ff-card-title">1 · Identité</h2><label class="ff-field"><span class="ff-flabel">Nom</span><input class="ff-input" value="{{ b.name }}" onChange="{{ b.onName }}" placeholder="mon-framework"></label><label class="ff-field"><span class="ff-flabel">Description</span><input class="ff-input" value="{{ b.desc }}" onChange="{{ b.onDesc }}" placeholder="À quoi sert ce framework"></label><div class="ff-hint">Langage</div><div class="ff-row"><sc-for list="{{ b.langs }}" as="l" hint-placeholder-count="5"><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ l.on }}" onClick="{{ l.pick }}">{{ l.label }}</button></sc-for></div></div>
+            <div class="ff-card"><h2 class="ff-card-title">2 · Fichiers</h2><sc-for list="{{ b.files }}" as="f" hint-placeholder-count="3"><div class="ff-li" aria-selected="{{ f.on }}"><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm ff-grow ff-mono" onClick="{{ f.pick }}" style="justify-content: flex-start">{{ f.path }}</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ f.up }}">Monter</button><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ f.remove }}">Retirer</button></div></sc-for><div class="ff-row" style="flex-wrap: nowrap"><input class="ff-input ff-mono ff-grow" aria-label="Chemin du nouveau fichier" placeholder="src/config.json" value="{{ b.newPath }}" onChange="{{ b.onNewPath }}"><button type="button" class="ff-btn ff-btn-secondary" onClick="{{ b.addFile }}">Ajouter</button></div></div>
+          </div>
+          <div class="ff-col" style="flex: 2 1 480px; min-width: 0">
+            <div class="ff-card"><h2 class="ff-card-title">3 · Contenu de <span class="ff-mono">{{ b.path }}</span></h2><textarea class="ff-input ff-mono" aria-label="Contenu du fichier" rows="12" style="height: auto; padding: var(--space-3); line-height: var(--lh-13)" value="{{ b.content }}" onChange="{{ b.onContent }}"></textarea><span class="ff-hint">La variable <span class="ff-mono">${nom}</span> est remplacée par le nom du projet.</span></div>
+            <div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Aperçu avec le projet « mon-projet »</span></div><pre class="ff-term-body">{{ b.preview }}</pre></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isDoctor }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ allGood }}" hint-placeholder-val="{{ false }}">
+          <div class="ff-callout" data-tone="success"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg><div><strong>Rien à corriger</strong><div>Les outils installés et les dépendances de vos projets sont à jour.</div></div></div>
+        </sc-if>
+        <sc-if value="{{ hasPlan }}" hint-placeholder-val="{{ true }}">
+          <div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Commandes que « Tout corriger » exécutera</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ copyPlan }}">Copier</button></div><pre class="ff-term-body">{{ doctorPlan }}</pre></div>
+        </sc-if>
+        <sc-if value="{{ hasChecks }}" hint-placeholder-val="{{ true }}">
+          <div class="ff-queue"><sc-for list="{{ checks }}" as="c" hint-placeholder-count="6"><div class="ff-qrow"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ c.icon }}"></path></svg><div style="min-width: 0"><div class="ff-strong">{{ c.title }}</div><div class="ff-qmeta"><span>{{ c.text }}</span></div><div class="ff-hint ff-mono">{{ c.cmd }}</div></div><div class="ff-row"><span class="ff-badge {{ c.cls }}">{{ c.status }}</span><button type="button" class="ff-btn ff-btn-secondary ff-btn-sm" onClick="{{ c.fix }}">{{ c.action }}</button></div></div></sc-for></div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ isDocs }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start">
+          <div class="ff-col" style="flex: 0 0 260px; gap: var(--space-1)"><input class="ff-input" type="search" aria-label="Chercher dans la documentation" placeholder="Chercher dans la documentation" value="{{ docQuery }}" onChange="{{ onDocQuery }}"><sc-for list="{{ articles }}" as="a" hint-placeholder-count="8"><button type="button" class="ff-nav" aria-current="{{ a.current }}" onClick="{{ a.pick }}">{{ a.title }}</button></sc-for></div>
+          <article class="ff-card" style="flex: 1 1 520px; gap: var(--space-4); padding: var(--space-8)"><h2 class="heading-2" style="margin: 0">{{ doc.title }}</h2><div class="lead ff-muted">{{ doc.intro }}</div><sc-for list="{{ doc.sections }}" as="x" hint-placeholder-count="3"><section class="ff-col" style="gap: var(--space-2)"><h3 class="heading-3" style="margin: 0">{{ x.title }}</h3><div>{{ x.text }}</div><sc-if value="{{ x.code }}" hint-placeholder-val="{{ false }}"><div class="ff-codeblock"><pre class="ff-cb-body">{{ x.code }}</pre></div></sc-if></section></sc-for></article>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+
+  <footer class="ff-status" style="flex: none"><span>Mode local · aucun compte</span><span>{{ platform }}</span><span>{{ runningCount }}</span><span style="margin-left: auto">Données d'exemple</span></footer>
+
+  <sc-if value="{{ peeking }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 150; background: var(--scrim); display: flex; justify-content: flex-end">
+      <aside role="dialog" aria-label="Aperçu du framework" style="width: 460px; max-width: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); background: var(--surface-raised); border-left: 1px solid var(--border); box-shadow: var(--shadow-modal)">
+        <div class="ff-card-head"><span class="ff-tile" data-hue="{{ pk.hue }}" style="width: 64px; height: 64px"><svg class="ff-icon ff-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ pk.glyph }}"></path></svg></span><div class="ff-grow"><h2 class="heading-3" style="margin: 0">{{ pk.name }}</h2><div class="ff-card-meta"><span>{{ pk.lang }}</span><span>{{ pk.cat }}</span><span class="ff-mono">{{ pk.ver }}</span></div></div><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ closePeek }}">Fermer</button></div>
+        <div>{{ pk.desc }}</div>
+        <div><div class="ff-hint">Idéal pour</div><div>{{ pk.ideal }}</div></div>
+        <div><div class="ff-hint">Points forts</div><sc-for list="{{ pk.strengths }}" as="y" hint-placeholder-count="3"><div>· {{ y }}</div></sc-for></div>
+        <div class="ff-callout" data-tone="warning"><div><strong>À savoir</strong><div>{{ pk.limit }}</div></div></div>
+        <div class="ff-term"><div class="ff-term-bar"><span class="ff-grow ff-hint">Démarrage officiel</span><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ pk.copyScaffold }}">Copier</button></div><pre class="ff-term-body">{{ pk.scaffold }}</pre></div>
+        <a class="ff-link" href="{{ pk.doc }}" target="_blank" rel="noreferrer">Documentation officielle</a>
+        <div class="ff-row"><button type="button" class="ff-btn ff-btn-primary ff-btn-lg" onClick="{{ pk.use }}">Créer un projet</button><button type="button" class="ff-btn ff-btn-secondary ff-btn-lg" onClick="{{ pk.open }}">Fiche complète</button><button type="button" class="ff-tag" data-interactive="true" aria-pressed="{{ pk.cmp }}" onClick="{{ pk.toggleCmp }}">Comparer</button></div>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ palette }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 200; background: var(--scrim); display: flex; justify-content: center; align-items: flex-start; padding: 96px var(--space-4)">
+      <div class="ff-palette" role="dialog" aria-label="Palette de commandes">
+        <div class="ff-palette-in"><input aria-label="Rechercher" placeholder="Que voulez-vous faire ?" value="{{ palQuery }}" onChange="{{ onPalQuery }}"><button type="button" class="ff-btn ff-btn-ghost ff-btn-sm" onClick="{{ closePalette }}">Fermer</button></div>
+        <div class="ff-palette-list" style="max-height: 60vh; overflow-y: auto"><sc-for list="{{ commands }}" as="k" hint-placeholder-count="8"><button type="button" class="ff-btn ff-btn-ghost ff-btn-lg" onClick="{{ k.run }}" style="justify-content: space-between"><span>{{ k.label }}</span><span class="ff-hint">{{ k.kind }}</span></button></sc-for></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 200; background: var(--scrim); display: flex; justify-content: center; align-items: flex-start; padding: 160px var(--space-4)">
+      <div class="ff-dialog" role="alertdialog" aria-label="{{ confirmTitle }}"><h3>{{ confirmTitle }}</h3><div class="ff-muted">{{ confirmText }}</div><div class="ff-dialog-foot"><button type="button" class="ff-btn ff-btn-secondary" onClick="{{ cancelConfirm }}">Annuler</button><button type="button" class="ff-btn ff-btn-danger" onClick="{{ doConfirm }}">{{ confirmVerb }}</button></div></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; right: var(--space-4); top: 64px; z-index: 300; width: 360px; max-width: 90%"><div class="ff-toast" data-tone="success"><svg class="ff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg><div class="ff-toast-body">{{ toast }}</div></div></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"plateforme":{"editor":"enum","options":["macOS","Windows","Linux"],"default":"macOS"},"$preview":{"width":1440,"height":1200}}'>
+// Catalogue : nom|langage|catégorie|version d'exemple|description
+const RAW = `ASP.NET Core|C#|Back-end|9.0|API et applications web .NET
+Avalonia|C#|Desktop|11.2|Interfaces desktop multiplateformes
+React|TypeScript|Front-end|19.0|Interfaces web par composants
+Next.js|TypeScript|Full stack|15.1|React avec rendu serveur
+Tauri|Rust|Desktop|2.1|Applications desktop légères
+FastAPI|Python|Back-end|0.115|API typées et documentées
+Blazor|C#|Full stack|9.0|Interfaces web écrites en C#
+.NET MAUI|C#|Mobile|9.0|Mobile et desktop depuis .NET
+Vue|TypeScript|Front-end|3.5|Framework web progressif
+Angular|TypeScript|Front-end|19.0|Applications web structurées
+Svelte|TypeScript|Front-end|5.1|Interfaces compilées et légères
+SolidJS|TypeScript|Front-end|1.9|Réactivité fine sans DOM virtuel
+Astro|TypeScript|Front-end|5.0|Sites de contenu rapides
+Qwik|TypeScript|Front-end|1.10|Chargement progressif du JavaScript
+Preact|JavaScript|Front-end|10.25|Alternative compacte à React
+Nuxt|TypeScript|Full stack|3.14|Vue avec rendu serveur
+SvelteKit|TypeScript|Full stack|2.9|Applications Svelte complètes
+Remix|TypeScript|Full stack|2.15|Web fondé sur les standards
+NestJS|TypeScript|Back-end|10.4|Serveur Node modulaire
+Express|JavaScript|Back-end|5.0|Serveur HTTP minimal
+Fastify|TypeScript|Back-end|5.1|Serveur Node performant
+Hono|TypeScript|Back-end|4.6|API légères pour edge et serveur
+Django|Python|Full stack|5.1|Web complet avec administration
+Flask|Python|Back-end|3.1|Micro-framework web
+Litestar|Python|Back-end|2.13|API asynchrones structurées
+Streamlit|Python|Données et IA|1.40|Applications de données
+Gradio|Python|Données et IA|5.7|Démos de modèles
+LangChain|Python|Données et IA|0.3|Applications à base de LLM
+PyTorch|Python|Données et IA|2.5|Apprentissage profond
+Typer|Python|CLI et outils|0.15|Outils en ligne de commande
+Axum|Rust|Back-end|0.8|Services HTTP asynchrones
+Actix Web|Rust|Back-end|4.9|Serveur web rapide
+Leptos|Rust|Full stack|0.7|Web réactif en Rust
+Bevy|Rust|Jeux|0.15|Moteur de jeu orienté données
+Clap|Rust|CLI et outils|4.5|Analyse d'arguments
+Gin|Go|Back-end|1.10|API HTTP simples
+Echo|Go|Back-end|4.13|Serveur web minimaliste
+Fiber|Go|Back-end|2.52|API inspirées d'Express
+Cobra|Go|CLI et outils|1.8|Interfaces en ligne de commande
+Wails|Go|Desktop|2.9|Desktop avec interface web
+Spring Boot|Java|Back-end|3.4|Services Java prêts à déployer
+Quarkus|Java|Back-end|3.17|Java pour conteneurs
+Micronaut|Java|Back-end|4.7|Microservices à démarrage rapide
+Ktor|Kotlin|Back-end|3.0|Serveurs et clients asynchrones
+Jetpack Compose|Kotlin|Mobile|1.7|Interfaces Android natives
+Compose Multiplatform|Kotlin|Desktop|1.7|Interfaces partagées
+SwiftUI|Swift|Mobile|6.0|Interfaces Apple natives
+Vapor|Swift|Back-end|4.108|Serveur web en Swift
+Flutter|Dart|Mobile|3.27|Une base pour mobile et desktop
+React Native|TypeScript|Mobile|0.76|Applications mobiles natives
+Expo|TypeScript|Mobile|52.0|Outillage autour de React Native
+Ionic|TypeScript|Mobile|8.4|Mobile avec technologies web
+Electron|TypeScript|Desktop|33.2|Desktop avec Chromium et Node
+Qt|C++|Desktop|6.8|Interfaces natives en C++
+Laravel|PHP|Full stack|11.34|Web PHP complet
+Symfony|PHP|Back-end|7.2|Composants PHP robustes
+Ruby on Rails|Ruby|Full stack|8.0|Web par convention
+Phoenix|Elixir|Full stack|1.7|Web temps réel
+Godot|C#|Jeux|4.3|Moteur 2D et 3D libre
+MonoGame|C#|Jeux|3.8|Jeux 2D en .NET
+Phaser|JavaScript|Jeux|3.86|Jeux 2D dans le navigateur
+Terraform|HCL|DevOps|1.10|Infrastructure déclarative
+Ansible|YAML|DevOps|11.0|Automatisation des serveurs
+Helm|YAML|DevOps|3.16|Paquets Kubernetes
+Pulumi|TypeScript|DevOps|3.142|Infrastructure en code`;
+const HUES = { 'C#':'violet', 'TypeScript':'info', 'JavaScript':'warning', 'Rust':'brand', 'Python':'lime', 'Go':'cyan', 'Java':'danger', 'Kotlin':'pink', 'Swift':'brand', 'Dart':'cyan', 'C++':'info', 'PHP':'violet', 'Ruby':'danger', 'Elixir':'violet', 'HCL':'violet', 'YAML':'cyan' };
+const FW = RAW.split('\n').map(l => { const [name, lang, cat, ver, desc] = l.split('|'); return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, lang, cat, ver, desc, hue: HUES[lang], mark: name.replace(/[^A-Za-z]/g, '').slice(0, 2) }; });
+const MODS = [['db','PostgreSQL','Base relationnelle'],['sqlite','SQLite','Base embarquée'],['redis','Redis','Cache et files'],['auth','Authentification','Requiert PostgreSQL','db'],['orm','ORM et migrations','Requiert PostgreSQL','db'],['docker','Docker','Dockerfile et compose'],['k8s','Kubernetes','Requiert Docker','docker'],['ci','CI GitLab','Build et test'],['gha','GitHub Actions','Build et test'],['tests','Tests','Projet de tests prêt'],['lint','Qualité du code','Formatage et analyse'],['docs','Documentation','Site de documentation'],['obs','Observabilité','Journaux et métriques'],['i18n','Internationalisation','Fichiers de langues']];
+const TOOLS = [['dotnet','.NET SDK','Installeur officiel',['9.0.1','8.0.11'],'ok','violet'],['node','Node.js','fnm',['23.3.0','22.11.0','20.18.1'],'late','lime'],['python','Python','uv',['3.13.0','3.12.7'],'late','info'],['rust','Rust','rustup',['1.83.0'],'missing','brand'],['go','Go','Installeur officiel',['1.23.4','1.22.10'],'ok','cyan'],['java','JDK','SDKMAN',['21.0.5','17.0.13'],'ok','danger'],['docker','Docker','Système',['27.4.0'],'ok','info'],['git','Git','Système',['2.47.1'],'ok','brand'],['kubectl','kubectl','Système',['1.32.0'],'late','violet'],['pnpm','pnpm','corepack',['9.14.4'],'ok','warning'],['flutter','Flutter SDK','fvm',['3.27.0'],'missing','cyan'],['terraform','Terraform','tfenv',['1.10.1'],'missing','violet']];
+const SVC = [['pg','PostgreSQL 17',5432,'info','Pg','postgresql://localhost:5432'],['redis','Redis 7',6379,'danger','Rd','redis://localhost:6379'],['mongo','MongoDB 8',27017,'success','Mg','mongodb://localhost:27017'],['rabbit','RabbitMQ',5672,'brand','Rb','amqp://localhost:5672'],['mail','Serveur mail de test',8025,'violet','Ma','http://localhost:8025'],['minio','MinIO',9000,'pink','Mi','http://localhost:9000']];
+
+const GLYPH = { 'Front-end':'M3 4h18v13H3zM3 9h18M8 21h8M12 17v4', 'Back-end':'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01', 'Full stack':'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5', 'Desktop':'M3 5h18v14H3zM3 9h18M6 7h.01M9 7h.01', 'Mobile':'M7 2h10v20H7zM11 18h2', 'Données et IA':'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', 'Jeux':'M7 8h10a5 5 0 0 1 4 8c-2 3-4 0-6-1H9c-2 1-4 4-6 1a5 5 0 0 1 4-8zM7 11v3M5.5 12.5h3M16 12h.01', 'CLI et outils':'M4 17l6-5-6-5M12 19h8', 'DevOps':'M6 8c5 0 7 8 12 8a4 4 0 0 0 0-8c-5 0-7 8-12 8a4 4 0 0 1 0-8z', 'Personnel':'M12 3l9 5v8l-9 5-9-5V8zM12 8v8M8 12h8' };
+FW.forEach(f => { f.glyph = GLYPH[f.cat]; });
+// id|idéal pour|points forts|à savoir|commande officielle|documentation
+const INFO = String.raw`asp-net-core|API et services web d'entreprise|Très bonnes performances;Injection de dépendances intégrée;Outillage .NET complet|Écosystème surtout centré sur .NET|dotnet new webapi -n mon-projet|https://learn.microsoft.com/aspnet/core
+avalonia|Logiciels de bureau Windows, macOS et Linux en C#|XAML et modèle MVVM;Rendu identique partout;Open source|Installer les modèles avant la première création|dotnet new install Avalonia.Templates\ndotnet new avalonia.mvvm -n mon-projet|https://docs.avaloniaui.net
+react|Interfaces web riches et réutilisables|Écosystème très vaste;Composants déclaratifs;Nombreuses ressources|Routage et données à choisir séparément|npm create vite@latest mon-projet -- --template react-ts|https://react.dev
+next-js|Sites et applications web avec référencement|Rendu serveur et statique;Routage par fichiers;API intégrées|Les modes de rendu demandent de l'apprentissage|npx create-next-app@latest mon-projet|https://nextjs.org/docs
+tauri|Applications de bureau légères avec interface web|Binaires compacts;Cœur en Rust;Permissions explicites|Le moteur web diffère selon le système|npm create tauri-app@latest|https://tauri.app
+fastapi|API Python documentées automatiquement|Validation par les types;Documentation OpenAPI;Asynchrone|Structure de projet laissée à votre choix|uv add "fastapi[standard]"\nuv run fastapi dev main.py|https://fastapi.tiangolo.com
+blazor|Applications web quand l'équipe écrit en C#|Composants Razor;Code partagé client et serveur;Intégré à .NET|Choisir le mode de rendu dès le départ|dotnet new blazor -n mon-projet|https://learn.microsoft.com/aspnet/core/blazor
+net-maui|Applications mobiles et desktop depuis .NET|Une base de code;Accès aux API natives;XAML|Pas de cible Linux officielle|dotnet workload install maui\ndotnet new maui -n mon-projet|https://learn.microsoft.com/dotnet/maui
+vue|Interfaces web faciles à prendre en main|Courbe d'apprentissage douce;Réactivité claire;Bonne documentation|Deux styles d'écriture coexistent|npm create vue@latest|https://vuejs.org
+angular|Grandes applications d'équipe|Cadre complet;TypeScript natif;Outils en ligne de commande|Plus de concepts à apprendre|npx @angular/cli new mon-projet|https://angular.dev
+svelte|Interfaces rapides et petites|Compilation;Peu de code;Styles locaux|Écosystème plus petit que celui de React|npx sv create mon-projet|https://svelte.dev
+solidjs|Interfaces très réactives|Réactivité fine;Syntaxe JSX;Léger|Communauté encore modeste|npm create solid@latest|https://docs.solidjs.com
+astro|Sites vitrines, blogs et documentation|Peu de JavaScript envoyé;Composants de plusieurs bibliothèques;Contenu en Markdown|Moins adapté aux applications très interactives|npm create astro@latest|https://docs.astro.build
+qwik|Sites sensibles au temps de chargement|Reprise sans hydratation;Chargement à la demande;JSX|Écosystème jeune|npm create qwik@latest|https://qwik.dev
+preact|Widgets et pages légères|Très petit;API proche de React;Rapide|Compatibilité React à vérifier|npm create preact@latest|https://preactjs.com
+nuxt|Applications Vue avec rendu serveur|Conventions claires;Modules prêts;Rendu hybride|Beaucoup de comportements automatiques|npm create nuxt@latest mon-projet|https://nuxt.com
+sveltekit|Applications web complètes en Svelte|Routage par fichiers;Adaptateurs de déploiement;Léger|Moins de bibliothèques prêtes à l'emploi|npx sv create mon-projet|https://svelte.dev/docs/kit
+remix|Applications web proches des standards|Chargement de données par route;Formulaires natifs;Rendu serveur|Évolue désormais autour de React Router|npx create-react-router@latest mon-projet|https://reactrouter.com
+nestjs|API Node structurées|Modules et injection;TypeScript;Inspiré d'Angular|Verbeux pour un petit service|npx @nestjs/cli new mon-projet|https://docs.nestjs.com
+express|Petits serveurs et prototypes|Minimal;Très répandu;Nombreux intergiciels|Peu de structure imposée|npm init -y\nnpm install express|https://expressjs.com
+fastify|API Node performantes|Validation par schémas;Système de plugins;Journalisation intégrée|Modèle de plugins à comprendre|npm init fastify|https://fastify.dev
+hono|API pour edge et plusieurs environnements|Très léger;Standards web;Types partagés|Écosystème récent|npm create hono@latest|https://hono.dev
+django|Sites avec comptes et administration|Administration intégrée;ORM et migrations;Sécurité par défaut|Plus lourd pour une simple API|django-admin startproject mon_projet|https://docs.djangoproject.com
+flask|Petits services web Python|Minimal;Flexible;Facile à apprendre|Les briques sont à assembler|uv add flask\nuv run flask run|https://flask.palletsprojects.com
+litestar|API Python structurées|Typage;Injection de dépendances;Asynchrone|Communauté plus petite|uv add "litestar[standard]"|https://docs.litestar.dev
+streamlit|Tableaux de bord de données|Interface en Python pur;Graphiques rapides;Prototypage|Mise en page limitée|uv add streamlit\nuv run streamlit hello|https://docs.streamlit.io
+gradio|Démonstrations de modèles d'IA|Interface en quelques lignes;Composants médias;Partage facile|Pensé pour des démos|uv add gradio|https://www.gradio.app/docs
+langchain|Assistants et agents à base de LLM|Nombreux connecteurs;Chaînes composables;Modèles locaux possibles|API qui évolue vite|uv add langchain|https://python.langchain.com
+pytorch|Recherche et entraînement de modèles|Souple;Accélération GPU;Très répandu|Installation selon votre matériel|uv add torch|https://pytorch.org/docs
+typer|Outils en ligne de commande Python|Types comme interface;Aide automatique;Simple|Centré sur le terminal|uv add typer|https://typer.tiangolo.com
+axum|Services Rust fiables|Basé sur Tokio;Typage fort;Compatible Tower|Temps de compilation|cargo new mon-projet\ncargo add axum tokio --features tokio/full|https://docs.rs/axum
+actix-web|Serveurs Rust à fort débit|Performant;Mature;Intergiciels|Courbe d'apprentissage de Rust|cargo new mon-projet\ncargo add actix-web|https://actix.rs/docs
+leptos|Web complet en Rust|Réactivité fine;Rendu serveur;WebAssembly|Écosystème jeune|cargo install cargo-leptos\ncargo leptos new|https://book.leptos.dev
+bevy|Jeux en Rust|Architecture ECS;Open source;2D et 3D|API encore changeante|cargo new mon-jeu\ncargo add bevy|https://bevyengine.org/learn
+clap|Outils en ligne de commande Rust|Analyse complète;Dérivation par macros;Aide générée|Seulement les arguments|cargo add clap --features derive|https://docs.rs/clap
+gin|API Go simples|Rapide;Intergiciels;Très répandu|Le reste de l'architecture est libre|go mod init mon-projet\ngo get github.com/gin-gonic/gin|https://gin-gonic.com/docs
+echo|API Go minimalistes|Routage clair;Intergiciels;Léger|Écosystème plus petit que Gin|go get github.com/labstack/echo/v4|https://echo.labstack.com
+fiber|Développeurs venant d'Express|API familière;Rapide;Intergiciels|Ne repose pas sur net/http|go get github.com/gofiber/fiber/v2|https://docs.gofiber.io
+cobra|Outils en ligne de commande Go|Sous-commandes;Autocomplétion;Très utilisé|Un peu de code répétitif|go install github.com/spf13/cobra-cli@latest\ncobra-cli init|https://cobra.dev
+wails|Applications de bureau en Go|Interface web;Binaire natif;Liaison Go et JavaScript|Dépend du moteur web du système|go install github.com/wailsapp/wails/v2/cmd/wails@latest\nwails init -n mon-projet|https://wails.io/docs
+spring-boot|Services Java d'entreprise|Écosystème très riche;Configuration automatique;Mature|Démarrage et mémoire plus élevés|Générer sur start.spring.io|https://spring.io/projects/spring-boot
+quarkus|Java en conteneurs|Démarrage rapide;Compilation native;Rechargement à chaud|La compilation native demande du temps|quarkus create app|https://quarkus.io/guides
+micronaut|Microservices Java|Injection à la compilation;Faible mémoire;Natif possible|Communauté plus petite|mn create-app mon-projet|https://docs.micronaut.io
+ktor|Serveurs et clients Kotlin|Coroutines;Modulaire;Léger|Moins de briques prêtes|Générer sur start.ktor.io|https://ktor.io/docs
+jetpack-compose|Applications Android natives|Interface déclarative;Aperçus;Kotlin|Android uniquement|Nouveau projet dans Android Studio|https://developer.android.com/compose
+compose-multiplatform|Interfaces Kotlin partagées|Code partagé;Desktop et mobile;Proche de Compose|Certaines cibles sont plus mûres|Générer sur kmp.jetbrains.com|https://www.jetbrains.com/compose-multiplatform
+swiftui|Applications Apple natives|Déclaratif;Aperçus;Intégration système|Plateformes Apple uniquement|Nouveau projet dans Xcode|https://developer.apple.com/swiftui
+vapor|Serveurs en Swift|Swift partout;Asynchrone;ORM Fluent|Communauté restreinte|vapor new mon-projet|https://docs.vapor.codes
+flutter|Applications mobiles et desktop|Rendu cohérent;Rechargement à chaud;Une base de code|Le langage Dart est à apprendre|flutter create mon_projet|https://docs.flutter.dev
+react-native|Applications mobiles avec React|Composants natifs;Connaissances React;Grand écosystème|Modules natifs parfois nécessaires|npx create-expo-app@latest mon-projet|https://reactnative.dev
+expo|Démarrer vite en mobile|Outillage complet;Mises à jour à distance;Pas de configuration native|Certains modules demandent un build dédié|npx create-expo-app@latest mon-projet|https://docs.expo.dev
+ionic|Applications mobiles à partir du web|Composants prêts;Compatible Angular, React, Vue;Capacitor|Rendu dans une vue web|npm install -g @ionic/cli\nionic start|https://ionicframework.com/docs
+electron|Applications de bureau en technologies web|Rendu identique;Écosystème Node;Éprouvé|Applications volumineuses|npx create-electron-app@latest mon-projet|https://www.electronjs.org/docs
+qt|Logiciels natifs et embarqués|Très complet;Multiplateforme;Performant|Vérifier la licence choisie|Nouveau projet dans Qt Creator|https://doc.qt.io
+laravel|Applications web PHP|Productif;ORM Eloquent;Files et tâches|Demande PHP et Composer|composer create-project laravel/laravel mon-projet|https://laravel.com/docs
+symfony|Applications PHP durables|Composants réutilisables;Stable;Configurable|Mise en place plus longue|composer create-project symfony/skeleton mon-projet|https://symfony.com/doc
+ruby-on-rails|Produits web à livrer vite|Conventions;Générateurs;Tout inclus|Beaucoup de comportements implicites|rails new mon-projet|https://guides.rubyonrails.org
+phoenix|Applications temps réel|LiveView;Concurrence Erlang;Robuste|Elixir est à apprendre|mix phx.new mon_projet|https://hexdocs.pm/phoenix
+godot|Jeux indépendants 2D et 3D|Libre;Léger;Éditeur intégré|C# demande l'édition .NET de l'éditeur|Nouveau projet dans l'éditeur Godot|https://docs.godotengine.org
+monogame|Jeux 2D en C#|Contrôle fin;Multiplateforme;.NET|Pas d'éditeur visuel|dotnet new install MonoGame.Templates.CSharp\ndotnet new mgdesktopgl -n mon-jeu|https://docs.monogame.net
+phaser|Jeux dans le navigateur|Simple;Physique intégrée;Nombreux exemples|Surtout 2D|npm create @phaserjs/game@latest|https://docs.phaser.io
+terraform|Décrire une infrastructure|Nombreux fournisseurs;Plan avant application;Modules|Licence BSL depuis 2023|terraform init|https://developer.hashicorp.com/terraform
+ansible|Configurer des serveurs|Sans agent;YAML lisible;Idempotence|Lent sur de très grands parcs|ansible-galaxy init mon_role|https://docs.ansible.com
+helm|Déployer sur Kubernetes|Paquets réutilisables;Valeurs par environnement;Retour arrière|Les gabarits deviennent vite complexes|helm create mon-chart|https://helm.sh/docs
+pulumi|Infrastructure avec un langage généraliste|Vrais langages;Tests;Multicloud|Gestion de l'état à choisir|pulumi new|https://www.pulumi.com/docs`;
+const DETAILS = Object.fromEntries(INFO.split('\n').map(l => { const [id, ideal, st, limit, scaffold, doc] = l.split('|'); return [id, { ideal, strengths: st.split(';'), limit, scaffold: scaffold.split('\\n').join('\n'), doc }]; }));
+
+// Moteur de description : règles locales
+const norm = t => ' ' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[,;:!?()]/g, ' ').replace(/\.(\s|$)/g, ' ').replace(/\s+/g, ' ') + ' ';
+const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hit = (t, words) => words.find(w => new RegExp('(^|[ -])' + esc(w) + 's?(?=[ -]|$)').test(t));
+const negated = (t, w) => new RegExp('(sans|pas de|pas d) (de )?' + esc(w)).test(t);
+const TYPES = [['game',['jeu','jeux','game']],['mobile',['mobile','android','ios','iphone','telephone','smartphone']],['desktop',['bureau','desktop','logiciel','windows','mac','macos','linux']],['cli',['cli','ligne de commande','script','terminal']],['data',['ia','llm','chatbot','assistant','machine learning','modele','tableau de bord','donnees analyse']],['devops',['infrastructure','deploiement','automatiser','provisionner','serveurs']],['api',['api','backend','back-end','microservice','rest','service']],['static',['vitrine','blog','portfolio','documentation en ligne']],['fullstack',['boutique','e-commerce','saas','application web','appli web','plateforme','intranet']],['front',['site','interface','front','web']]];
+const LANGS = [['C#',['c#','csharp','.net','dotnet']],['TypeScript',['typescript','javascript','node','nodejs','js','ts']],['Python',['python']],['Rust',['rust']],['Go',['go ','golang','en go']],['Java',['java']],['Kotlin',['kotlin']],['Swift',['swift']],['PHP',['php']],['Ruby',['ruby']],['Dart',['dart']]];
+const PICK = { game:['godot','bevy','phaser','monogame'], mobile:['flutter','expo','net-maui','jetpack-compose','swiftui'], desktop:['avalonia','tauri','electron','wails','qt','compose-multiplatform'], cli:['typer','clap','cobra'], data:['langchain','streamlit','gradio','pytorch'], devops:['ansible','terraform','pulumi','helm'], api:['asp-net-core','fastapi','nestjs','axum','gin','spring-boot','ktor','vapor','symfony'], static:['astro','nuxt','next-js'], fullstack:['next-js','blazor','django','laravel','ruby-on-rails','nuxt','sveltekit'], front:['react','vue','svelte','angular','blazor'] };
+const TYPE_LABEL = { game:'un jeu', mobile:'une application mobile', desktop:'une application de bureau', cli:'un outil en ligne de commande', data:'un projet de données ou d\'IA', devops:'de l\'infrastructure', api:'une API', static:'un site de contenu', fullstack:'une application web complète', front:'une interface web' };
+const MOD_WORDS = { db:['base de donnees','postgres','postgresql','bdd','sauvegarder des donnees'], sqlite:['sqlite','hors ligne','hors-ligne','base locale'], redis:['redis','cache','file d attente'], auth:['authentification','connexion','compte','utilisateur','login','inscription','mot de passe'], orm:['orm','migration'], docker:['docker','conteneur'], k8s:['kubernetes','k8s'], ci:['gitlab','ci','pipeline'], gha:['github'], tests:['test','teste'], lint:['lint','qualite','formatage'], docs:['documentation','documente'], obs:['logs','journaux','supervision','monitoring','metriques'], i18n:['traduction','multilingue','langues','international','traduit'] };
+const SERVICE_WORDS = { 'Serveur mail de test':['mail','email','e-mail','courriel'], 'MinIO':['fichiers','upload','images','televersement'], 'MongoDB 8':['mongo','mongodb'], 'RabbitMQ':['rabbitmq','messages asynchrones'] };
+function understand(text) {
+  const t = norm(text);
+  const words = [];
+  const take = w => { if (w && !words.includes(w.trim())) words.push(w.trim()); };
+  let type = null;
+  for (const [k, list] of TYPES) { const w = hit(t, list); if (w) { type = k; take(w); break; } }
+  let lang = null;
+  for (const [k, list] of LANGS) { const w = list.map(x => x.trim()).find(x => x === 'go' ? / en go /.test(t) : hit(t, [x])); if (w) { lang = k; take(w); break; } }
+  const named = FW.find(f => hit(t, [norm(f.name).trim()]));
+  if (named) take(named.name);
+  const mods = {};
+  Object.entries(MOD_WORDS).forEach(([id, list]) => { const w = hit(t, list); if (w && !negated(t, w)) { mods[id] = w; take(w); } });
+  const services = [];
+  Object.entries(SERVICE_WORDS).forEach(([name, list]) => { const w = hit(t, list); if (w && !negated(t, w)) { services.push(name); take(w); } });
+  if ((mods.auth || mods.orm) && !mods.db && !mods.sqlite) mods[type === 'desktop' || type === 'mobile' ? 'sqlite' : 'db'] = 'requis';
+  if (mods.k8s && !mods.docker) mods.docker = 'requis';
+  const pool = PICK[type || (lang ? 'api' : 'fullstack')];
+  const byId = id => FW.find(f => f.id === id);
+  let ranked = pool.map(byId).filter(f => !lang || f.lang === lang);
+  if (!ranked.length) ranked = [...FW.filter(f => f.lang === lang && pool.includes(f.id)), ...FW.filter(f => f.lang === lang)];
+  const exact = !lang || ranked.some(f => pool.includes(f.id));
+  const main = named || ranked[0] || byId(pool[0]);
+  const alts = [...ranked, ...pool.map(byId)].filter((f, i, a) => f.id !== main.id && a.indexOf(f) === i).slice(0, 3);
+  if (mods.db) services.unshift('PostgreSQL 17');
+  if (mods.redis) services.push('Redis 7');
+  const why = named ? 'Vous avez cité ' + named.name + '.' : (type ? 'Adapté à ' + TYPE_LABEL[type] : 'Choix par défaut, précisez le type de projet') + (lang ? (exact ? ' en ' + lang : ' ; aucun choix ' + lang + ' dédié à cet usage dans le catalogue') : '') + '.';
+  return { main, alts, mods, services, words, why };
+}
+const EXAMPLES = [['API C# avec comptes','Une API en C# avec comptes utilisateurs, Docker et tests'],['Logiciel de bureau','Une application de bureau en C# hors ligne avec traduction'],['Boutique en ligne','Une boutique en ligne avec connexion, envoi d\'e-mail et images'],['Assistant IA','Un assistant IA en Python avec cache et documentation']];
+
+const ART = [
+  ['Démarrer','Créer un premier projet en moins d\'une minute.',[['Décrire','Ouvrez « Décrire un projet », écrivez votre besoin, puis ajustez les éléments proposés.',''],['Choisir à la main','Le catalogue permet de filtrer par catégorie et par langage, puis de lancer l\'assistant.',''],['En une ligne','Chaque proposition donne la commande équivalente.','frameforge new mon-api --template asp-net-core --with db,auth,docker']]],
+  ['Décrire un projet','Comment le texte libre est interprété.',[['Ce qui est reconnu','Le type (API, bureau, mobile, jeu, site), le langage, le nom d\'un framework et les besoins.',''],['Négation','Écrivez « sans Docker » pour exclure un élément.','une API Python avec base de données sans Docker'],['Limite','Il s\'agit de règles par mots-clés, pas d\'une IA. Vérifiez la proposition avant de générer.','']]],
+  ['Catalogue et favoris','Trouver et comparer des frameworks.',[['Aperçu','Cliquez sur la description d\'une carte pour ouvrir le panneau latéral.',''],['Comparaison','Ajoutez jusqu\'à trois frameworks avec « Comparer ».',''],['Favoris','L\'étoile garde un framework à portée de main sur l\'accueil.','']]],
+  ['Créer un framework','Transformer vos habitudes en point de départ réutilisable.',[['Identité','Donnez un nom, une description et un langage.',''],['Fichiers','Ajoutez les fichiers et leur contenu. La variable de nom est remplacée à la génération.','# ${nom}'],['Publication','Une fois enregistré, il apparaît dans le catalogue sous « Personnel ».','']]],
+  ['Référence CLI','Commandes prévues pour l\'outil en ligne de commande.',[['Projets','Créer et lister.','frameforge new <nom> --template <id> --with <modules>\nframeforge list'],['Catalogue','Chercher un framework.','frameforge search rust'],['Diagnostic','Vérifier les outils installés.','frameforge doctor']]],
+  ['Fichier frameforge.yml','La description du projet, à versionner avec le code.',[['Exemple','Le fichier permet de recréer la même structure sur une autre machine.','name: mon-api\ntemplate: asp-net-core\nmodules:\n  - db\n  - auth\n  - docker']]],
+  ['Modules','Les briques ajoutées à un projet.',[['Dépendances','Authentification et ORM ajoutent PostgreSQL. Kubernetes ajoute Docker.',''],['Disponibles','PostgreSQL, SQLite, Redis, authentification, ORM, Docker, Kubernetes, CI, tests, qualité, documentation, observabilité, traduction.','']]],
+  ['Questions fréquentes','Données, comptes et fonctionnement.',[['Faut-il un compte ?','Non. Une instance distante se rejoint avec une URL et une clé d\'accès.',''],['Où sont mes données ?','En mode local, sur votre machine uniquement.',''],['Cette version fonctionne-t-elle vraiment ?','Ceci est un prototype : les installations et générations sont simulées.','']]]
+];
+const START_FILES = [{ path: 'README.md', content: '# ${nom}\n\nProjet créé avec FrameForge.' }, { path: 'src/main.cs', content: 'Console.WriteLine("Bonjour depuis ${nom}");' }, { path: '.gitignore', content: 'bin/\nobj/\n.env' }];
+const PAGES = {
+  doctor: ['Diagnostic','santé de la machine','Ce qui demande votre attention, avec la commande exacte avant d\'agir.',''],
+  describe: ['Décrire un projet','texte libre','Écrivez ce que vous voulez, FrameForge propose les éléments','Générer ce projet'],
+  compare: ['Comparer','frameworks','Côte à côte avant de choisir',''],
+  builder: ['Nouveau framework','création','Fabriquez votre propre point de départ','Enregistrer le framework'],
+  docs: ['Documentation','guide','Tout comprendre sans quitter l\'application',''],
+  home: ['Accueil','atelier','Vos projets et ce qui demande votre attention','Nouveau projet'],
+  catalog: ['Catalogue','frameworks', FW.length + ' frameworks, outils et moteurs',''],
+  detail: ['Fiche framework','frameworks','Versions, prérequis et commande de démarrage','Créer un projet'],
+  new: ['Nouveau projet','assistant','Quatre étapes, ou la même chose en une ligne','Continuer'],
+  projects: ['Projets','local','Lancer, configurer et suivre vos projets','Nouveau projet'],
+  deps: ['Dépendances','maintenance','Mises à jour et alertes, projet par projet','Mettre à jour'],
+  tools: ['Outils et versions','machine','SDK installés et version active','Tout mettre à jour'],
+  services: ['Services locaux','conteneurs','Bases et services pour le développement','Tout démarrer'],
+  templates: ['Modèles','recettes','Vos combinaisons réutilisables','Enregistrer le modèle'],
+  terminal: ['Terminal','cli','La même puissance au clavier',''],
+  activity: ['Activité','journal','Tout ce que FrameForge a fait sur cette machine',''],
+  settings: ['Paramètres','préférences','Enregistrés sur cette machine uniquement','']
+};
+class Component extends DCLogic {
+  state = {
+    idea: '', ideaFw: null, ideaMods: {}, peek: null, cmp: ['asp-net-core','fastapi'], custom: [], doc: 'Démarrer', docQuery: '',
+    bName: '', bDesc: '', bLang: 'C#', bFiles: START_FILES, bSel: 0, bPath: '',
+    back: [], fwd: [],
+    screen: null, theme: null, collapsed: false, palette: false, palQuery: '', toast: '', confirm: null,
+    query: '', cat: 'Tout', lang: 'Tous', sort: 'Populaires', view: 'Grille', page: 1, favOnly: false,
+    favs: { 'asp-net-core': true, 'avalonia': true, 'react': true }, detail: 'asp-net-core', detailVer: {},
+    step: 1, fw: 'asp-net-core', name: 'mon-projet', wizQuery: '', mods: { docker: true, tests: true }, folder: '~/code', progress: -1,
+    cfg: { pm: 'Auto', license: 'MIT', git: 'Oui', arch: 'Simple' },
+    projects: [
+      { name: 'boutique-api', fw: 'asp-net-core', branch: 'main', when: 'il y a 12 min' },
+      { name: 'portail-web', fw: 'react', branch: 'feat/panier', when: 'il y a 2 h' },
+      { name: 'scan-service', fw: 'fastapi', branch: 'main', when: 'hier' },
+      { name: 'agent-bureau', fw: 'tauri', branch: 'develop', when: 'il y a 3 j' }
+    ],
+    sel: 'boutique-api', projQuery: '', tab: 'Scripts', running: {}, output: 'Choisissez un script à lancer.', env: {}, secrets: false,
+    depFilter: 'Tous', unchecked: {}, updated: {},
+    toolActive: {}, toolDone: {}, toolRemoved: {}, svc: { pg: true, mail: true },
+    templates: [
+      { id: 1, name: 'API .NET prête pour la production', fw: 'asp-net-core', mods: ['db','auth','docker','ci','tests'] },
+      { id: 2, name: 'Application desktop', fw: 'avalonia', mods: ['sqlite','tests','i18n'] },
+      { id: 3, name: 'Site React documenté', fw: 'react', mods: ['lint','tests','docs'] },
+      { id: 4, name: 'Service Python conteneurisé', fw: 'fastapi', mods: ['db','docker','obs'] }
+    ], tplName: '',
+    term: ['FrameForge CLI · tapez help'], termInput: '',
+    activity: [['Dépendances analysées dans 4 projets','Dépendances','il y a 12 min'],['Service PostgreSQL démarré','Services','il y a 1 h'],['Projet agent-bureau créé','Projet','il y a 3 j'],['Go 1.23.4 installé','Outils','il y a 5 j']],
+    setTab: 'Apparence', url: '', key: '',
+    opts: { density: 'Confortable', language: 'Français', start: 'Accueil', editor: 'VS Code', shell: 'zsh', termSize: '13 px', pm: 'Auto', channel: 'Stable', instance: 'Local' },
+    sw: { autostart: false, tray: true, notify: true, confirmDel: true, autoCheck: true, preRelease: false, gitInit: true, telemetry: false }
+  };
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.toastTimer); }
+  say(toast) { clearTimeout(this.toastTimer); this.setState({ toast }); this.toastTimer = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  log(msg, type) { this.setState(s => ({ activity: [[msg, type, 'à l\'instant'], ...s.activity].slice(0, 12) })); }
+  copyText(t) { if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); this.say('Copié dans le presse-papiers'); }
+  go(screen) { this.setState({ screen, palette: false }); }
+  current() { return this.state.screen ?? this.props.startPage ?? 'home'; }
+  setState(update, done) {
+    if (update && typeof update === 'object' && update.screen) {
+      const from = this.current();
+      if (update.screen !== from) {
+        if (!('back' in update)) update = { ...update, back: [...this.state.back, from].slice(-30), fwd: [] };
+        this.toTop();
+      }
+    }
+    super.setState(update, done);
+  }
+  toTop() { if (typeof document !== 'undefined') setTimeout(() => { const m = document.querySelector('main'); if (m) m.scrollTop = 0; }, 0); }
+  step_(from, to) {
+    const list = this.state[from]; if (!list.length) return;
+    this.setState({ screen: list[list.length - 1], palette: false, peek: null, [from]: list.slice(0, -1), [to]: [...this.state[to], this.current()], back: from === 'back' ? list.slice(0, -1) : [...this.state.back, this.current()] });
+  }
+  doctor(tools) {
+    const items = [];
+    tools.forEach(t => {
+      if (t.st === 'late') items.push({ title: t.name + ' n\'est pas à jour', text: 'Géré par ' + t.manager, level: 'late', cmd: 'frameforge tools update ' + t.id, fix: t.act, action: 'Mettre à jour' });
+      if (t.st === 'missing') items.push({ title: t.name + ' est absent', text: 'À installer seulement si un projet en a besoin', level: 'info', cmd: 'frameforge tools add ' + t.id, fix: t.act, action: 'Installer' });
+    });
+    this.state.projects.forEach(p => {
+      const late = this.lateOf(p.name); if (!late.length) return;
+      items.push({ title: p.name + ' : ' + late.length + ' dépendance' + (late.length > 1 ? 's' : '') + ' en retard', text: late.map(d => d[0]).join(', '), level: 'late', cmd: 'frameforge deps update ' + p.name, action: 'Mettre à jour',
+        fix: () => { const updated = { ...this.state.updated }; late.forEach(d => { updated[p.name + d[0]] = true; }); this.setState({ updated }); this.log('Dépendances de ' + p.name + ' mises à jour', 'Dépendances'); this.say(p.name + ' est à jour'); } });
+    });
+    return items.map(x => ({ ...x, status: x.level === 'late' ? 'À corriger' : 'Facultatif', cls: x.level === 'late' ? 'ff-ver-late' : 'ff-ver-info', icon: x.level === 'late' ? 'M12 3l10 18H2zM12 10v4M12 17h.01' : 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 11v6M12 7h.01' }));
+  }
+  fixAll(tools) {
+    const late = tools.filter(t => t.st === 'late');
+    const updated = { ...this.state.updated };
+    this.state.projects.forEach(p => this.lateOf(p.name).forEach(d => { updated[p.name + d[0]] = true; }));
+    this.setState({ updated, toolDone: { ...this.state.toolDone, ...Object.fromEntries(late.map(t => [t.id, true])) }, toolActive: { ...this.state.toolActive, ...Object.fromEntries(late.map(t => [t.id, TOOLS.find(x => x[0] === t.id)[3][0]])) } });
+    this.log('Diagnostic : corrections appliquées', 'Outils'); this.say('Tout ce qui devait l\'être est à jour');
+  }
+  startNew(fw, mods) { clearInterval(this.timer); this.setState({ screen: 'new', step: fw ? 2 : 1, fw: fw || this.state.fw, mods: mods || this.state.mods, progress: -1, palette: false }); }
+  all() { return [...this.state.custom, ...FW]; }
+  fwOf(id) { return this.all().find(f => f.id === id) || FW[0]; }
+  info(f) { return DETAILS[f.id] || { ideal: f.desc, strengths: ['Structure définie par vous','Réutilisable d\'un projet à l\'autre','Disponible hors ligne'], limit: 'Framework personnel : à vous de le maintenir.', scaffold: 'frameforge new mon-projet --template ' + f.id, doc: '#' }; }
+  rich(f) {
+    const inCmp = this.state.cmp.includes(f.id);
+    const info = this.info(f);
+    return { ...f, ...info, cmp: inCmp ? 'true' : 'false',
+      peek: () => this.setState({ peek: f.id, palette: false }),
+      use: () => { this.setState({ peek: null }); this.startNew(f.id, {}); },
+      open: () => this.setState({ screen: 'detail', detail: f.id, peek: null }),
+      copyScaffold: () => this.copyText(info.scaffold),
+      toggleCmp: () => { const c = this.state.cmp; if (c.includes(f.id)) this.setState({ cmp: c.filter(x => x !== f.id) }); else if (c.length >= 3) this.say('Trois frameworks au maximum : retirez-en un'); else { this.setState({ cmp: [...c, f.id] }); this.say(f.name + ' ajouté à la comparaison'); } } };
+  }
+  extra(s, screen, theme, tools) {
+    const set = p => this.setState(p);
+    const text = s.idea.trim();
+    const u = understand(text || 'une application web');
+    const main = s.ideaFw ? this.fwOf(s.ideaFw) : u.main;
+    const selected = MODS.filter(m => s.ideaMods[m[0]] ?? !!u.mods[m[0]]).map(m => m[0]);
+    const ideaCmd = this.command('mon-projet', main.id, selected, '');
+    const reqIds = { 'C#':['dotnet','git'], 'TypeScript':['node','git'], 'JavaScript':['node','git'], 'Python':['python','git'], 'Rust':['rust','git'], 'Go':['go','git'], 'Java':['java','git'], 'Kotlin':['java','git'], 'Dart':['flutter','git'], 'HCL':['terraform','git'] }[main.lang] || ['git'];
+    const reqs = [...reqIds, ...(selected.includes('docker') ? ['docker'] : [])].map(id => tools.find(t => t.id === id));
+    const r = { ...this.rich(main), why: s.ideaFw ? 'Choisi par vous.' : u.why, command: ideaCmd, copy: () => this.copyText(ideaCmd),
+      alts: [u.main, ...u.alts].filter(f => f.id !== main.id).slice(0, 3).map(f => ({ name: f.name + ' · ' + f.lang, pick: () => set({ ideaFw: f.id }) })),
+      mods: MODS.map(([id, label, desc]) => { const on = selected.includes(id); return { label, on: on ? 'true' : 'false', reason: u.mods[id] ? (u.mods[id] === 'requis' ? 'Ajouté car requis' : 'Compris : « ' + u.mods[id] + ' »') : desc, toggle: () => set({ ideaMods: { ...this.state.ideaMods, [id]: !on } }) }; }).sort((a, b) => (b.on === 'true') - (a.on === 'true')),
+      words: u.words, services: u.services, serviceHint: u.services.length ? 'À activer dans la page Services' : 'Aucun service nécessaire', reqs };
+    const onIdea = e => set({ idea: e.target.value, ideaFw: null, ideaMods: {} });
+    const analyse = () => set({ screen: 'describe' });
+
+    const q = s.docQuery.trim().toLowerCase();
+    const shown = ART.filter(a => !q || JSON.stringify(a).toLowerCase().includes(q));
+    const art = ART.find(a => a[0] === s.doc) || ART[0];
+
+    const bi = Math.min(s.bSel, s.bFiles.length - 1);
+    const file = s.bFiles[bi] || { path: 'aucun fichier', content: '' };
+    const b = { name: s.bName, desc: s.bDesc, newPath: s.bPath, path: file.path, content: file.content,
+      onName: e => set({ bName: e.target.value }), onDesc: e => set({ bDesc: e.target.value }), onNewPath: e => set({ bPath: e.target.value }),
+      onContent: e => set({ bFiles: this.state.bFiles.map((f, i) => i === bi ? { ...f, content: e.target.value } : f) }),
+      langs: this.opts(['C#','TypeScript','Python','Rust','Go','Java'], s.bLang, v => set({ bLang: v })),
+      files: s.bFiles.map((f, i) => ({ path: f.path, on: i === bi ? 'true' : 'false', pick: () => set({ bSel: i }),
+        up: () => { if (!i) return; const l = [...this.state.bFiles]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; set({ bFiles: l, bSel: i - 1 }); },
+        remove: () => set({ bFiles: this.state.bFiles.filter((_, j) => j !== i), bSel: 0 }) })),
+      addFile: () => { const path = this.state.bPath.trim(); if (!path) { this.say('Saisissez un chemin de fichier'); return; } set({ bFiles: [...this.state.bFiles, { path, content: '' }], bSel: this.state.bFiles.length, bPath: '' }); },
+      preview: s.bFiles.map(f => f.path).join('\n') + '\n\n--- ' + file.path + ' ---\n' + file.content.split('${nom}').join('mon-projet') };
+
+    const pk = this.rich(this.fwOf(s.peek || 'asp-net-core'));
+    const compared = s.cmp.map(id => this.rich(this.fwOf(id)));
+    const used = s.projects.length;
+    const out = {
+      logoDark: theme !== 'light', logoLight: theme === 'light',
+      isDescribe: screen === 'describe', isCompare: screen === 'compare', isBuilder: screen === 'builder', isDocs: screen === 'docs',
+      idea: s.idea, onIdea, onIdeaKey: e => { if (e.key === 'Enter') analyse(); }, analyse,
+      examples: EXAMPLES.map(([label, t]) => ({ label, pick: () => set({ idea: t, ideaFw: null, ideaMods: {}, screen: 'describe' }) })),
+      hasIdea: !!text, noIdea: !text, r,
+      peeking: !!s.peek, pk, closePeek: () => set({ peek: null }),
+      compared, noCompare: !compared.length,
+      favList: this.all().filter(f => s.favs[f.id]).slice(0, 8).map(f => this.rich(f)),
+      checklist: [['Décrire un premier projet', !!text, 'describe'], ['Avoir un projet', used > 0, 'projects'], ['Créer un framework', s.custom.length > 0, 'builder'], ['Lire la documentation', false, 'docs']].map(([label, ok, page]) => ({ label, state: ok ? 'Fait' : 'À faire', cls: ok ? 'ff-ver-ok' : 'ff-ver-info', go: () => this.go(page) })),
+      docQuery: s.docQuery, onDocQuery: e => set({ docQuery: e.target.value }),
+      articles: shown.map(a => ({ title: a[0], current: a[0] === art[0] ? 'page' : 'false', pick: () => set({ doc: a[0] }) })),
+      doc: { title: art[0], intro: art[1], sections: art[2].map(([title, t, code]) => ({ title, text: t, code })) },
+      b
+    };
+    if (screen === 'describe') Object.assign(out, { hasPrimary: !!text, primaryLabel: 'Générer ce projet', primary: () => { this.startNew(main.id, Object.fromEntries(selected.map(m => [m, true]))); set({ step: 4 }); } });
+    if (screen === 'builder') Object.assign(out, { primary: () => {
+      const name = this.state.bName.trim();
+      if (!name) { this.say('Donnez un nom au framework'); return; }
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'framework';
+      if (this.all().some(f => f.id === id)) { this.say('Ce nom existe déjà dans le catalogue'); return; }
+      set({ custom: [{ id, name, lang: this.state.bLang, cat: 'Personnel', ver: '0.1.0', desc: this.state.bDesc || 'Framework personnel', hue: HUES[this.state.bLang], glyph: GLYPH['Personnel'], mark: name.slice(0, 2) }, ...this.state.custom], bName: '', bDesc: '', screen: 'catalog', cat: 'Personnel', lang: 'Tous', query: '', favOnly: false, page: 1 });
+      this.log('Framework ' + name + ' créé', 'Création'); this.say('Framework enregistré dans le catalogue');
+    } });
+    return out;
+  }
+  opts(list, value, set) { return list.map(label => ({ label, on: value === label ? 'true' : 'false', pick: () => set(label) })); }
+  chosenMods() { const m = this.state.mods; return MODS.filter(x => m[x[0]] || MODS.some(y => y[3] === x[0] && m[y[0]])).map(x => x[0]); }
+  command(name, id, mods, ver) { return 'frameforge new ' + (name || 'mon-projet') + ' --template ' + id + (ver ? '@' + ver : '') + (mods.length ? ' --with ' + mods.join(',') : ''); }
+  generate() {
+    clearInterval(this.timer);
+    this.setState({ progress: 0 });
+    this.timer = setInterval(() => {
+      const p = Math.min(100, this.state.progress + 20);
+      this.setState({ progress: p });
+      if (p < 100) return;
+      clearInterval(this.timer);
+      const name = this.state.name || 'mon-projet';
+      if (!this.state.projects.some(x => x.name === name)) this.setState({ projects: [{ name, fw: this.state.fw, branch: 'main', when: 'à l\'instant' }, ...this.state.projects] });
+      this.setState({ sel: name });
+      this.log('Projet ' + name + ' créé', 'Projet');
+      this.say('Projet ' + name + ' prêt');
+    }, 450);
+  }
+  deps(p) {
+    const project = this.state.projects.find(x => x.name === p);
+    const lang = project ? this.fwOf(project.fw).lang : 'C#';
+    const sets = {
+      'C#': [['Npgsql','8.0.3','9.0.1','majeure'],['Serilog','3.1.1','4.2.0','majeure'],['Dapper','2.1.35','2.1.35',''],['FluentValidation','11.9.0','11.11.0','mineure'],['System.Text.Json','8.0.4','8.0.5','sécurité'],['xunit','2.9.2','2.9.2','']],
+      'TypeScript': [['react','18.3.1','19.0.0','majeure'],['vite','6.0.1','6.0.3','correctif'],['typescript','5.7.2','5.7.2',''],['zod','3.23.8','3.24.1','mineure'],['cross-spawn','7.0.3','7.0.6','sécurité']],
+      'Python': [['fastapi','0.115.6','0.115.6',''],['pydantic','2.9.2','2.10.3','mineure'],['uvicorn','0.34.0','0.34.0',''],['jinja2','3.1.4','3.1.5','sécurité']],
+      'Rust': [['tauri','2.0.6','2.1.1','mineure'],['serde','1.0.215','1.0.215',''],['tokio','1.41.0','1.42.0','mineure']]
+    };
+    return sets[lang] || [['runtime','1.0.0','1.1.0','mineure'],['outils','2.3.0','2.3.0','']];
+  }
+  lateOf(p) { return this.deps(p).filter(d => d[1] !== d[2] && !this.state.updated[p + d[0]]); }
+  exec(raw) {
+    const cmd = raw.trim(); if (!cmd) return;
+    const [a, b, c] = cmd.split(/\s+/);
+    let out;
+    if (cmd === 'clear') { this.setState({ term: [], termInput: '' }); return; }
+    if (a === 'help') out = 'help · list · search <mot> · new <framework> · doctor · theme <dark|light|contrast> · open <page> · clear';
+    else if (a === 'list') out = this.state.projects.map(p => p.name + '  ' + this.fwOf(p.fw).name).join('\n');
+    else if (a === 'search') out = FW.filter(f => (f.name + f.lang + f.cat).toLowerCase().includes((b || '').toLowerCase())).slice(0, 12).map(f => f.id + '  ' + f.lang).join('\n') || 'Aucun résultat';
+    else if (a === 'doctor') { this.go('doctor'); this.setState({ termInput: '' }); return; }
+    else if (a === 'new') { if (FW.some(f => f.id === b)) { this.startNew(b, {}); return; } out = 'Framework inconnu. Essayez : search ' + (b || 'react'); }
+    else if (a === 'theme' && ['dark','light','contrast'].includes(b)) { this.setState({ theme: b }); out = 'Thème appliqué : ' + b; }
+    else if (a === 'open' && PAGES[b]) { this.go(b); return; }
+    else out = 'Commande inconnue. Tapez help.';
+    this.setState(s => ({ term: [...s.term, '$ ' + cmd, out].slice(-24), termInput: '' }));
+  }
+  renderVals() {
+    const s = this.state;
+    const screen = s.screen ?? this.props.startPage ?? 'home';
+    const theme = s.theme ?? this.props.startTheme ?? 'dark';
+    const platform = this.props.plateforme ?? 'macOS';
+    const isMac = platform === 'macOS';
+    const mod = isMac ? '⌘' : 'Ctrl';
+    const set = (patch) => this.setState(patch);
+    const lateCount = s.projects.reduce((n, p) => n + this.lateOf(p.name).length, 0);
+
+    const tools = TOOLS.map(([id, name, manager, versions, state, hue]) => {
+      const st = s.toolRemoved[id] ? 'missing' : s.toolDone[id] ? 'ok' : state;
+      const active = s.toolActive[id] ?? (state === 'late' && !s.toolDone[id] && versions[1] ? versions[1] : versions[0]);
+      return { id, name, manager, hue, glyph: 'M14 7a4 4 0 0 0 5 5l-9 9-4-4 9-9zM14 7l3-4 4 4-2 2', mark: name.replace(/[^A-Za-z]/g, '').slice(0, 2), st,
+        status: st === 'ok' ? 'À jour' : st === 'late' ? 'Mise à jour' : 'Absent',
+        cls: st === 'ok' ? 'ff-ver-ok' : st === 'late' ? 'ff-ver-late' : 'ff-ver-info',
+        action: st === 'ok' ? 'Désinstaller' : st === 'late' ? 'Mettre à jour' : 'Installer',
+        versions: st === 'missing' ? [] : this.opts(versions, active, v => { set({ toolActive: { ...this.state.toolActive, [id]: v } }); this.say(name + ' ' + v + ' activé'); }),
+        act: () => {
+          if (st === 'ok') { set({ confirm: { title: 'Désinstaller ' + name + ' ?', text: 'Les projets qui en dépendent ne pourront plus être lancés.', verb: 'Désinstaller', run: () => { set({ toolRemoved: { ...this.state.toolRemoved, [id]: true } }); this.log(name + ' désinstallé', 'Outils'); } } }); return; }
+          set({ toolDone: { ...this.state.toolDone, [id]: true }, toolRemoved: { ...this.state.toolRemoved, [id]: false }, toolActive: { ...this.state.toolActive, [id]: versions[0] } });
+          this.log(name + ' ' + versions[0] + ' installé', 'Outils'); this.say(name + ' est à jour');
+        } };
+    });
+
+    const checks = this.doctor(tools);
+    const toFix = checks.filter(c => c.level === 'late');
+    const nav = (id, label, icon, count) => ({ label, icon, count: count === undefined ? '' : String(count), current: (screen === id || (id === 'catalog' && screen === 'detail')) ? 'page' : 'false', go: () => id === 'new' ? this.startNew() : this.go(id) });
+    const navGroups = [
+      { title: 'Créer', items: [nav('home','Accueil','M3 11l9-8 9 8v10H4z'), nav('describe','Décrire un projet','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'), nav('catalog','Catalogue','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', FW.length), nav('compare','Comparer','M12 3v18M5 7h4M5 12h4M15 7h4M15 12h4', s.cmp.length), nav('new','Nouveau projet','M12 5v14M5 12h14'), nav('builder','Nouveau framework','M12 3l9 5v8l-9 5-9-5V8zM12 8v8M8 12h8'), nav('templates','Modèles','M8 8h12v12H8zM4 16V4h12', s.templates.length)] },
+      { title: 'Gérer', items: [nav('doctor','Diagnostic','M22 12h-4l-3 9L9 3l-3 9H2', checks.filter(c => c.level === 'late').length), nav('projects','Projets','M3 6h6l2 2h10v11H3z', s.projects.length), nav('deps','Dépendances','M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10', lateCount), nav('tools','Outils','M14 7a4 4 0 0 0 5 5l-9 9-4-4 9-9z', tools.filter(t => t.st !== 'ok').length), nav('services','Services','M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01')] },
+      { title: 'Système', items: [nav('docs','Documentation','M4 4h7a1 1 0 0 1 1 1v15a2 2 0 0 0-2-2H4zM20 4h-7a1 1 0 0 0-1 1v15a2 2 0 0 1 2-2h6z'), nav('terminal','Terminal','M4 17l6-5-6-5M12 19h8'), nav('activity','Activité','M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2'), nav('settings','Paramètres','M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')] }
+    ];
+
+    const favToggle = (id) => () => set({ favs: { ...this.state.favs, [id]: !this.state.favs[id] } });
+    const q = s.query.trim().toLowerCase();
+    let found = this.all().filter(f => (s.cat === 'Tout' || f.cat === s.cat) && (s.lang === 'Tous' || f.lang === s.lang) && (!s.favOnly || s.favs[f.id]) && (!q || (f.name + ' ' + f.lang + ' ' + f.cat + ' ' + f.desc).toLowerCase().includes(q)));
+    if (s.sort === 'A à Z') found = [...found].sort((a, b) => a.name.localeCompare(b.name));
+    const perPage = 12;
+    const pageCount = Math.max(1, Math.ceil(found.length / perPage));
+    const page = Math.min(s.page, pageCount);
+    const openDetail = (id) => () => set({ screen: 'detail', detail: id, palette: false });
+    const cards = found.slice((page - 1) * perPage, page * perPage).map(f => ({ ...this.rich(f), fav: s.favs[f.id] ? 'true' : 'false', starColor: s.favs[f.id] ? 'var(--warning-text)' : 'var(--text-muted)', favLabel: (s.favs[f.id] ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + f.name, toggleFav: favToggle(f.id), use: () => this.startNew(f.id, {}), open: openDetail(f.id) }));
+
+    const df = this.fwOf(s.detail);
+    const major = parseInt(df.ver, 10);
+    const verList = [df.ver, major > 0 ? (major - 1) + '.0' : '0.' + Math.max(0, parseInt(df.ver.split('.')[1], 10) - 1), 'preview'];
+    const dver = s.detailVer[df.id] ?? df.ver;
+    const reqMap = { 'C#':['dotnet','git'], 'TypeScript':['node','git'], 'JavaScript':['node','git'], 'Python':['python','git'], 'Rust':['rust','git'], 'Go':['go','git'], 'Java':['java','git'], 'Kotlin':['java','git'], 'Dart':['flutter','git'], 'HCL':['terraform','git'] };
+    const ext = { 'C#':'cs', 'TypeScript':'ts', 'JavaScript':'js', 'Python':'py', 'Rust':'rs', 'Go':'go', 'Java':'java', 'Kotlin':'kt', 'Swift':'swift', 'Dart':'dart', 'C++':'cpp', 'PHP':'php', 'Ruby':'rb', 'Elixir':'ex', 'HCL':'tf', 'YAML':'yml' }[df.lang];
+    const dcmd = this.command('mon-projet', df.id, [], dver === df.ver ? '' : dver);
+    const detail = { ...this.rich(df), fav: s.favs[df.id] ? 'true' : 'false', favText: s.favs[df.id] ? 'Dans vos favoris' : 'Ajouter aux favoris', toggleFav: favToggle(df.id), command: dcmd, copy: () => this.copyText(dcmd),
+      tree: 'mon-projet/\n├── src/\n│   └── main.' + ext + '\n├── tests/\n├── .gitignore\n├── README.md\n└── frameforge.yml',
+      versions: this.opts(verList, dver, v => set({ detailVer: { ...this.state.detailVer, [df.id]: v } })),
+      reqs: (reqMap[df.lang] || ['git']).map(id => tools.find(t => t.id === id)),
+      related: FW.filter(f => f.lang === df.lang && f.id !== df.id).slice(0, 4).map(f => ({ name: f.name, lang: f.cat, open: openDetail(f.id) })) };
+
+    const wfw = this.fwOf(s.fw);
+    const chosen = this.chosenMods();
+    const cmd = this.command(s.name, s.fw, chosen, '');
+    const wq = s.wizQuery.trim().toLowerCase();
+    const choiceList = (wq ? this.all().filter(f => (f.name + f.lang + f.cat).toLowerCase().includes(wq)) : [wfw, ...this.all().filter(f => f.id !== wfw.id)]).slice(0, 16);
+    const done = s.progress === 100;
+    const msgs = ['Structure du projet créée', 'Modèle ' + wfw.name + ' appliqué', 'Modules : ' + (chosen.join(', ') || 'aucun'), 'Dépendances installées', s.cfg.git === 'Oui' ? 'Dépôt Git initialisé' : 'Configuration écrite'];
+    const cfgRow = (k, label, desc, list) => ({ label, desc, options: this.opts(list, s.cfg[k], v => set({ cfg: { ...this.state.cfg, [k]: v }, progress: -1 })) });
+
+    const pq = s.projQuery.trim().toLowerCase();
+    const cp = s.projects.find(p => p.name === s.sel) || s.projects[0] || { name: 'aucun-projet', fw: 'asp-net-core', branch: '—' };
+    const cl = this.fwOf(cp.fw).lang;
+    const base = cl === 'C#' ? ['dotnet run','dotnet test','dotnet build','dotnet format'] : cl === 'Python' ? ['uv run app','uv run pytest','uv build','uv run ruff format'] : cl === 'Rust' ? ['cargo run','cargo test','cargo build','cargo fmt'] : ['pnpm dev','pnpm test','pnpm build','pnpm format'];
+    const scripts = ['Démarrer','Tester','Compiler','Formater'].map((name, i) => {
+      const key = cp.name + i;
+      const on = !!s.running[key];
+      return { name, cmd: base[i], icon: on ? 'M6 6h12v12H6z' : 'M7 4l13 8-13 8z', action: on ? 'Arrêter' : 'Lancer',
+        run: () => {
+          if (i === 0) { set({ running: { ...this.state.running, [key]: !on }, output: on ? '$ ' + base[0] + '\nProcessus arrêté.' : '$ ' + base[0] + '\nÉcoute sur http://localhost:5000\nPrêt.' }); return; }
+          set({ output: '$ ' + base[i] + '\n' + (i === 1 ? '42 tests réussis, 0 échec.' : i === 2 ? 'Compilation réussie.' : 'Fichiers formatés.') });
+          this.log(name + ' : ' + cp.name, 'Projet');
+        } };
+    });
+    const envDefs = [['APP_ENV','development',false],['DATABASE_URL','postgresql://localhost:5432/' + cp.name,true],['API_KEY','cle-exemple',true]];
+
+    const allDeps = this.deps(cp.name).map(([name, cur, next, kind]) => {
+      const key = cp.name + name;
+      const late = cur !== next && !s.updated[key];
+      const checked = late && !s.unchecked[key];
+      const sec = late && kind === 'sécurité';
+      return { name, key, late, sec, checked, disabled: !late, sel: checked ? 'true' : 'false', aria: 'Sélectionner ' + name,
+        versions: late ? cur + ' → ' + next : (s.updated[key] ? next : cur), kind: late ? 'Mise à jour ' + kind : 'Stable',
+        note: late && kind === 'majeure' ? 'Vérifier les changements cassants' : sec ? 'Correctif de sécurité' : '',
+        status: sec ? 'Alerte' : late ? 'En retard' : 'À jour', cls: sec ? 'ff-ver-old' : late ? 'ff-ver-late' : 'ff-ver-ok',
+        toggle: () => set({ unchecked: { ...this.state.unchecked, [key]: !this.state.unchecked[key] } }) };
+    });
+    const shownDeps = allDeps.filter(d => s.depFilter === 'Tous' || (s.depFilter === 'En retard' ? d.late : d.sec));
+    const selected = allDeps.filter(d => d.checked);
+
+    const services = SVC.map(([id, name, port, hue, mark, url]) => { const on = !!s.svc[id]; return { name, port, hue, mark, glyph: 'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0', on: on ? 'true' : 'false', status: on ? 'En marche' : 'Arrêté', cls: on ? 'ff-ver-ok' : 'ff-ver-info', copy: () => this.copyText(url), toggle: () => { set({ svc: { ...this.state.svc, [id]: !on } }); this.log(name + (on ? ' arrêté' : ' démarré'), 'Services'); } }; });
+    const running = SVC.filter(x => s.svc[x[0]]).length;
+
+    const move = (i, d) => () => { const t = [...this.state.templates]; const j = i + d; if (j < 0 || j >= t.length) return; [t[i], t[j]] = [t[j], t[i]]; set({ templates: t }); };
+    const templates = s.templates.map((t, i) => { const f = this.fwOf(t.fw); return { name: t.name, glyph: f.glyph, hue: f.hue, mark: f.mark, fwName: f.name, mods: t.mods.map(m => MODS.find(x => x[0] === m)[1]),
+      up: move(i, -1), down: move(i, 1), dup: () => set({ templates: [...this.state.templates, { ...t, id: Date.now(), name: t.name + ' (copie)' }] }),
+      use: () => this.startNew(t.fw, Object.fromEntries(t.mods.map(m => [m, true]))),
+      remove: () => { const run = () => set({ templates: this.state.templates.filter(x => x.id !== t.id) }); if (this.state.sw.confirmDel) set({ confirm: { title: 'Supprimer le modèle ?', text: t.name, verb: 'Supprimer', run } }); else run(); } }; });
+
+    const o = (k, label, desc, list) => ({ label, desc, options: this.opts(list, s.opts[k], v => set({ opts: { ...this.state.opts, [k]: v } })) });
+    const sw = (k, label, desc) => ({ label, desc, on: s.sw[k] ? 'true' : 'false', toggle: () => set({ sw: { ...this.state.sw, [k]: !this.state.sw[k] } }) });
+    const themeNames = { dark: 'Sombre', light: 'Clair', contrast: 'Contraste' };
+    const themeSeg = Object.keys(themeNames).map(k => ({ label: themeNames[k], on: theme === k ? 'true' : 'false', pick: () => set({ theme: k }) }));
+    const tab = s.setTab;
+    let choiceRows = [], switchRows = [], textRows = [], setActions = [];
+    if (tab === 'Apparence') { choiceRows = [{ label: 'Thème', desc: 'S\'applique immédiatement', options: themeSeg }, o('density','Densité','Espacement des pages',['Compacte','Confortable'])]; switchRows = [{ label: 'Navigation repliée', desc: 'Icônes seules dans la barre latérale', on: s.collapsed ? 'true' : 'false', toggle: () => set({ collapsed: !this.state.collapsed }) }]; }
+    if (tab === 'Général') { choiceRows = [o('language','Langue','Langue de l\'interface',['Français','English']), o('start','Page d\'ouverture','Affichée au lancement',['Accueil','Projets','Catalogue'])]; switchRows = [sw('autostart','Lancer à l\'ouverture de session','Démarre avec le système'), sw('tray','Garder dans la barre système','Reste actif après fermeture'), sw('notify','Notifications','Fin de génération et alertes'), sw('confirmDel','Confirmer les suppressions','Demander avant de supprimer un modèle')]; }
+    if (tab === 'Éditeur et terminal') choiceRows = [o('editor','Éditeur par défaut','Utilisé par « Ouvrir dans »',['VS Code','Rider','Visual Studio','Neovim','Zed']), o('shell','Shell','Pour les scripts',platform === 'Windows' ? ['PowerShell','cmd','bash'] : ['zsh','bash','fish']), o('termSize','Taille du texte','Terminal intégré',['12 px','13 px','14 px','16 px'])];
+    if (tab === 'Paquets et mises à jour') { choiceRows = [o('pm','Gestionnaire JavaScript','Pour les nouveaux projets',['Auto','pnpm','npm','yarn','bun']), o('channel','Canal de FrameForge','Mises à jour de l\'application',['Stable','Bêta'])]; switchRows = [sw('autoCheck','Vérifier les dépendances au démarrage','Analyse locale des projets'), sw('preRelease','Proposer les préversions','Versions non stables'), sw('gitInit','Initialiser Git','Dans chaque nouveau projet')]; }
+    if (tab === 'Instance') { choiceRows = [o('instance','Type d\'instance','Pour partager vos modèles',['Local','Auto-hébergée','Cloud'])]; if (s.opts.instance !== 'Local') { textRows = [{ label: 'URL de l\'instance', type: 'url', placeholder: 'https://frameforge.exemple.fr', value: s.url, desc: 'Aucun compte : une URL et une clé suffisent', change: e => set({ url: e.target.value }) }, { label: 'Clé d\'accès', type: 'password', placeholder: 'Collez votre clé', value: s.key, desc: 'Conservée dans le trousseau du système', change: e => set({ key: e.target.value }) }]; setActions = [{ label: 'Tester la connexion', run: () => this.say(this.state.url && this.state.key ? 'Connexion simulée réussie' : 'Renseignez l\'URL et la clé') }]; } }
+    if (tab === 'Données') { switchRows = [sw('telemetry','Statistiques d\'usage anonymes','Désactivées par défaut')]; setActions = [{ label: 'Exporter la configuration', run: () => this.copyText(JSON.stringify({ options: this.state.opts, interrupteurs: this.state.sw }, null, 2)) }, { label: 'Effacer le journal', run: () => set({ confirm: { title: 'Effacer le journal ?', text: 'L\'historique d\'activité sera perdu.', verb: 'Effacer', run: () => set({ activity: [] }) } }) }]; }
+
+    const pal = s.palQuery.trim().toLowerCase();
+    const commands = [
+      ...Object.keys(PAGES).filter(k => k !== 'detail').map(k => ({ label: 'Ouvrir : ' + PAGES[k][0], kind: 'Page', run: () => k === 'new' ? this.startNew() : this.go(k) })),
+      { label: 'Basculer clair ou sombre', kind: 'Action', run: () => set({ theme: theme === 'light' ? 'dark' : 'light', palette: false }) },
+      ...(pal ? FW.map(f => ({ label: f.name, kind: f.lang, run: openDetail(f.id) })) : [])
+    ].filter(c => !pal || (c.label + c.kind).toLowerCase().includes(pal)).slice(0, 9);
+
+    const info = PAGES[screen];
+    let primaryLabel = info[3];
+    if (screen === 'new') primaryLabel = s.step < 4 ? 'Continuer' : done ? 'Ouvrir le projet' : s.progress >= 0 ? 'Génération…' : 'Générer le projet';
+    if (screen === 'deps') primaryLabel = selected.length ? 'Mettre à jour (' + selected.length + ')' : 'Tout est traité';
+    if (screen === 'doctor') primaryLabel = toFix.length ? 'Tout corriger (' + toFix.length + ')' : '';
+    const primary = () => {
+      if (screen === 'doctor') { this.fixAll(tools); return; }
+      if (screen === 'home' || screen === 'projects') this.startNew();
+      else if (screen === 'detail') this.startNew(df.id, {});
+      else if (screen === 'new') { if (s.step < 4) set({ screen: 'new', step: s.step + 1 }); else if (done) set({ screen: 'projects', tab: 'Scripts' }); else if (s.progress < 0) this.generate(); }
+      else if (screen === 'deps') { if (!selected.length) return; const updated = { ...this.state.updated }; selected.forEach(d => { updated[d.key] = true; }); set({ updated }); this.log(selected.length + ' paquets mis à jour dans ' + cp.name, 'Dépendances'); this.say('Dépendances mises à jour'); }
+      else if (screen === 'tools') { set({ toolDone: { ...this.state.toolDone, ...Object.fromEntries(tools.filter(t => t.st === 'late').map(t => [t.id, true])) }, toolActive: { ...this.state.toolActive, ...Object.fromEntries(tools.filter(t => t.st === 'late').map(t => [t.id, TOOLS.find(x => x[0] === t.id)[3][0]])) } }); this.say('Outils mis à jour'); }
+      else if (screen === 'services') { set({ svc: Object.fromEntries(SVC.map(x => [x[0], true])) }); this.say('Tous les services sont démarrés'); }
+      else if (screen === 'templates') { const name = this.state.tplName.trim(); if (!name) { this.say('Saisissez d\'abord un nom'); return; } set({ templates: [{ id: Date.now(), name, fw: s.fw, mods: chosen }, ...this.state.templates], tplName: '' }); this.say('Modèle enregistré'); }
+    };
+
+    return {
+      noBack: s.back.length ? 'false' : 'true', noFwd: s.fwd.length ? 'false' : 'true', goBack: () => this.step_('back', 'fwd'), goFwd: () => this.step_('fwd', 'back'),
+      isDoctor: screen === 'doctor', checks, hasChecks: checks.length > 0, allGood: toFix.length === 0,
+      doctorPlan: toFix.map(c => c.cmd).join('\n'), hasPlan: toFix.length > 0, copyPlan: () => this.copyText(toFix.map(c => c.cmd).join('\n')),
+      theme, platform, isMac, notMac: !isMac, modK: mod + ' K', crumb: info[0],
+      gap: s.opts.density === 'Compacte' ? 'var(--space-3)' : 'var(--space-4)', pad: s.opts.density === 'Compacte' ? 'var(--space-4)' : 'var(--space-6)',
+      collapsed: s.collapsed ? 'true' : 'false', toggleSide: () => set({ collapsed: !this.state.collapsed }), themeSeg, navGroups,
+      pageTitle: info[0], eyebrow: info[1], pageSub: info[2], hasPrimary: !!primaryLabel, primaryLabel, primary,
+      isHome: screen === 'home', isCatalog: screen === 'catalog', isDetail: screen === 'detail', isNew: screen === 'new', isProjects: screen === 'projects', isDeps: screen === 'deps', isTools: screen === 'tools', isServices: screen === 'services', isTemplates: screen === 'templates', isTerminal: screen === 'terminal', isActivity: screen === 'activity', isSettings: screen === 'settings',
+      stats: [
+        { label: 'Projets', value: s.projects.length, hint: 'sur cette machine', hue: 'info', go: () => this.go('projects') },
+        { label: 'À mettre à jour', value: lateCount, hint: 'dépendances', hue: 'warning', go: () => this.go('deps') },
+        { label: 'Outils prêts', value: tools.filter(t => t.st === 'ok').length + '/' + tools.length, hint: 'SDK et utilitaires', hue: 'violet', go: () => this.go('tools') },
+        { label: 'Services actifs', value: running, hint: 'sur ' + SVC.length, hue: 'success', go: () => this.go('services') }
+      ],
+      recent: s.projects.slice(0, 5).map(p => { const f = this.fwOf(p.fw); const n = this.lateOf(p.name).length; return { ...p, stack: f.name, glyph: f.glyph, hue: f.hue, mark: f.mark, state: n ? n + ' en retard' : 'À jour', cls: n ? 'ff-ver-late' : 'ff-ver-ok', open: () => set({ screen: 'projects', sel: p.name }) }; }),
+      quick: s.templates.slice(0, 4).map((t, i) => ({ name: t.name, stack: this.fwOf(t.fw).name, use: templates[i].use })),
+      goTools: () => this.go('tools'), goCatalog: () => this.go('catalog'),
+      query: s.query, onQuery: e => set({ query: e.target.value, page: 1 }),
+      sortSeg: this.opts(['Populaires','A à Z'], s.sort, v => set({ sort: v, page: 1 })), viewSeg: this.opts(['Grille','Liste'], s.view, v => set({ view: v })),
+      catColumns: s.view === 'Liste' ? 'minmax(0, 1fr)' : 'repeat(auto-fill, minmax(270px, 1fr))',
+      favOnly: s.favOnly ? 'true' : 'false', favCount: Object.values(s.favs).filter(Boolean).length, toggleFavOnly: () => set({ favOnly: !this.state.favOnly, page: 1 }),
+      cats: this.opts(['Tout','Front-end','Back-end','Full stack','Desktop','Mobile','Données et IA','Jeux','CLI et outils','DevOps','Personnel'], s.cat, v => set({ cat: v, page: 1 })),
+      langs: this.opts(['Tous','C#','TypeScript','JavaScript','Python','Rust','Go','Java','Kotlin','Swift','Dart','PHP'], s.lang, v => set({ lang: v, page: 1 })).map(l => ({ ...l, hue: HUES[l.label] || 'info' })),
+      cards, noResult: found.length === 0, resultText: found.length + ' résultats · page ' + page + ' sur ' + pageCount,
+      resetFilters: () => set({ query: '', cat: 'Tout', lang: 'Tous', favOnly: false, page: 1 }),
+      pages: Array.from({ length: pageCount }, (_, i) => ({ n: i + 1, current: page === i + 1 ? 'page' : 'false', go: () => set({ page: i + 1 }) })),
+      d: detail,
+      steps: ['Framework','Modules','Configuration','Génération'].map((label, i) => ({ n: i + 1, label, current: s.step === i + 1 ? 'step' : 'false', state: s.step > i + 1 ? 'done' : '', go: () => set({ screen: 'new', step: i + 1 }) })),
+      step1: s.step === 1, step2: s.step === 2, step3: s.step === 3, step4: s.step === 4,
+      projectName: s.name, onName: e => set({ name: e.target.value.replace(/[^a-zA-Z0-9._-]/g, '-'), progress: -1 }), wizQuery: s.wizQuery, onWizQuery: e => set({ wizQuery: e.target.value }),
+      choices: choiceList.map(f => ({ ...f, on: s.fw === f.id ? 'true' : 'false', pick: () => set({ fw: f.id, progress: -1 }) })),
+      modSummary: chosen.length + ' modules sélectionnés pour ' + wfw.name + '.',
+      modules: MODS.map(([id, label, desc, dep]) => { const req = MODS.some(m => m[3] === id && s.mods[m[0]]); const on = !!s.mods[id] || req; return { label, desc, on: on ? 'true' : 'false', status: req ? 'Requis' : on ? 'Ajouté' : 'Ajouter', toggle: () => { if (req) return; const mods = { ...this.state.mods, [id]: !this.state.mods[id] }; if (dep && mods[id]) mods[dep] = true; set({ mods, progress: -1 }); } }; }),
+      folder: s.folder, onFolder: e => set({ folder: e.target.value }),
+      configRows: [cfgRow('pm','Gestionnaire de paquets','Auto choisit selon le langage',['Auto','pnpm','npm','uv','NuGet']), cfgRow('arch','Architecture','Organisation des dossiers',['Simple','En couches','Modulaire']), cfgRow('license','Licence','Fichier LICENSE ajouté',['MIT','Apache 2.0','GPL 3.0','Aucune']), cfgRow('git','Dépôt Git','Premier commit inclus',['Oui','Non'])],
+      summary: [{ k: 'Nom', v: s.name }, { k: 'Framework', v: wfw.name }, { k: 'Dossier', v: s.folder }, { k: 'Architecture', v: s.cfg.arch }, { k: 'Licence', v: s.cfg.license }, { k: 'Modules', v: chosen.length }],
+      command: cmd, copy: () => this.copyText(cmd),
+      generating: s.progress >= 0, percent: Math.max(0, s.progress) + '%', genTitle: done ? 'Projet prêt' : 'Génération en cours',
+      logs: msgs.slice(0, Math.max(0, s.progress / 20)).map((msg, i) => ({ t: '00:0' + (i + 1), msg })),
+      prev: () => { clearInterval(this.timer); if (s.step === 1) this.go('home'); else set({ screen: 'new', step: s.step - 1, progress: -1 }); },
+      wizHint: 'Étape ' + s.step + ' sur 4 · ' + wfw.name,
+      projQuery: s.projQuery, onProjQuery: e => set({ projQuery: e.target.value }),
+      projList: s.projects.filter(p => !pq || p.name.includes(pq)).map(p => { const f = this.fwOf(p.fw); return { name: p.name, lang: f.lang, stack: f.name, hue: f.hue, mark: f.mark, on: cp.name === p.name ? 'true' : 'false', running: s.running[p.name + 0] ? 'en marche' : 'arrêté', pick: () => set({ sel: p.name, output: 'Choisissez un script à lancer.' }) }; }),
+      cur: { ...cp, path: s.folder + '/' + cp.name, editor: () => this.say(cp.name + ' ouvert dans ' + s.opts.editor), deps: () => set({ screen: 'deps', sel: cp.name }), remove: () => set({ confirm: { title: 'Retirer le projet ?', text: cp.name + ' sera retiré de la liste. Les fichiers restent sur le disque.', verb: 'Retirer', run: () => set({ projects: this.state.projects.filter(p => p.name !== cp.name), sel: '' }) } }) },
+      editorName: s.opts.editor,
+      projTabs: ['Scripts','Environnement','Git'].map(label => ({ label, on: s.tab === label ? 'true' : 'false', pick: () => set({ tab: label }) })),
+      tabScripts: s.tab === 'Scripts', tabEnv: s.tab === 'Environnement', tabGit: s.tab === 'Git',
+      scripts, output: s.output, clearOut: () => set({ output: '' }),
+      envs: envDefs.map(([key, def, secret]) => ({ key, type: secret && !s.secrets ? 'password' : 'text', value: s.env[cp.name + key] ?? def, change: e => set({ env: { ...this.state.env, [cp.name + key]: e.target.value } }) })),
+      toggleSecrets: () => set({ secrets: !this.state.secrets }), secretsLabel: s.secrets ? 'Masquer les secrets' : 'Afficher les secrets',
+      commits: [['a41f9c2','Ajouter la validation des commandes','il y a 12 min',0],['7be02d1','Mettre à jour la configuration CI','il y a 3 h',1],['c93aa10','Corriger la pagination','hier',1],['1d5e8b7','Initialiser le projet','il y a 6 j',0]].map(([sha, msg, when, lane]) => ({ sha, msg, when, lane: String(lane) })),
+      depProjects: s.projects.map(p => ({ name: p.name, on: cp.name === p.name ? 'true' : 'false', pick: () => set({ sel: p.name }) })),
+      depFilters: this.opts(['Tous','En retard','Alertes'], s.depFilter, v => set({ depFilter: v })),
+      selectAll: () => { const u = { ...this.state.unchecked }; allDeps.forEach(d => { u[d.key] = false; }); set({ unchecked: u }); },
+      selectNone: () => { const u = { ...this.state.unchecked }; allDeps.forEach(d => { u[d.key] = true; }); set({ unchecked: u }); },
+      deps: shownDeps, noDeps: shownDeps.length === 0,
+      tools, services, runningCount: running + ' services actifs',
+      templates, tplName: s.tplName, onTplName: e => set({ tplName: e.target.value }),
+      suggestions: ['help','list','search rust','doctor','theme light','clear'].map(c => ({ cmd: c, run: () => this.exec(c) })),
+      shell: s.opts.shell, termSize: s.opts.termSize.replace(' ', ''), termText: s.term.join('\n'), termInput: s.termInput, onTermInput: e => set({ termInput: e.target.value }), onTermKey: e => { if (e.key === 'Enter') this.exec(e.target.value); }, runTerm: () => this.exec(this.state.termInput),
+      activity: s.activity.map(([msg, type, when]) => ({ msg, type, when })),
+      setTabs: ['Apparence','Général','Éditeur et terminal','Paquets et mises à jour','Instance','Raccourcis','Données'].map(label => ({ label, current: tab === label ? 'page' : 'false', pick: () => set({ setTab: label }) })),
+      setTitle: tab, choiceRows, switchRows, textRows, setActions, hasActions: setActions.length > 0, showKeys: tab === 'Raccourcis',
+      keys: [['Palette de commandes','K'],['Nouveau projet','N'],['Catalogue','P'],['Terminal','J'],['Replier la navigation','B'],['Paramètres',',']].map(([label, k]) => ({ label, keys: mod + ' ' + k })),
+      palette: s.palette, palQuery: s.palQuery, onPalQuery: e => set({ palQuery: e.target.value }), openPalette: () => set({ palette: true, palQuery: '' }), closePalette: () => set({ palette: false }), commands,
+      confirming: !!s.confirm, confirmTitle: s.confirm ? s.confirm.title : '', confirmText: s.confirm ? s.confirm.text : '', confirmVerb: s.confirm ? s.confirm.verb : '',
+      cancelConfirm: () => set({ confirm: null }), doConfirm: () => { const run = this.state.confirm.run; set({ confirm: null }); run(); },
+      hasToast: !!s.toast, toast: s.toast,
+      ...this.extra(s, screen, theme, tools)
+    };
+  }
+}
+</script>
+</body>
+</html>

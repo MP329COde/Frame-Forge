@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "nextjs",
+  "version": "1.0.0",
+  "frameworkId": "nextjs",
+  "name": "Application Next.js et TypeScript",
+  "supportLevel": "verified",
+  "requiredTools": [],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": [], "licenses": ["MIT"] },
+  "generator": { "kind": "declarative-files" },
+  "templates": [
+    {
+      "id": "app",
+      "files": [
+        { "sourcePath": "layout.tsx", "destinationPath": "layout.tsx" },
+        { "sourcePath": "page.tsx", "destinationPath": "page.tsx" },
+        { "sourcePath": "globals.css", "destinationPath": "globals.css" }
+      ]
+    },
+    {
+      "id": "launcher",
+      "files": [
+        { "sourcePath": "next.mjs", "destinationPath": "next.mjs" }
+      ]
+    }
+  ],
+  "steps": [
+    { "kind": "copy-template", "templateId": "app", "destinationPath": "app" },
+    { "kind": "copy-template", "templateId": "launcher", "destinationPath": "launcher" },
+    {
+      "kind": "create-file",
+      "filePath": "package.json",
+      "content": "{\n  \"name\": \"frameforge-next-app\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"node launcher/next.mjs dev\",\n    \"build\": \"node launcher/next.mjs build\",\n    \"start\": \"node launcher/next.mjs start\"\n  },\n  \"dependencies\": {\n    \"next\": \"16.5.1\",\n    \"react\": \"19.3.1\",\n    \"react-dom\": \"19.3.1\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"24.19.4\",\n    \"@types/react\": \"19.3.3\",\n    \"@types/react-dom\": \"19.3.0\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n"
+    },
+    {
+      "kind": "create-file",
+      "filePath": "tsconfig.json",
+      "content": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2017\",\n    \"lib\": [\"dom\", \"dom.iterable\", \"esnext\"],\n    \"allowJs\": true,\n    \"skipLibCheck\": true,\n    \"strict\": true,\n    \"noEmit\": true,\n    \"esModuleInterop\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"jsx\": \"react-jsx\",\n    \"incremental\": true,\n    \"plugins\": [{ \"name\": \"next\" }]\n  },\n  \"include\": [\"next-env.d.ts\", \".next/types/**/*.ts\", \".next/dev/types/**/*.ts\", \"**/*.ts\", \"**/*.tsx\"],\n  \"exclude\": [\"node_modules\"]\n}\n"
+    },
+    {
+      "kind": "create-file",
+      "filePath": ".gitignore",
+      "content": "node_modules/\n.next/\n*.tsbuildinfo\nnext-env.d.ts\n"
+    },
+    {
+      "kind": "create-file",
+      "filePath": "README.md",
+      "content": "# {{projectName}}\n\nApplication Next.js minimale avec App Router et TypeScript. La génération est hors ligne ; Node.js 20.9 ou ultérieur et npm sont nécessaires pour l'installation et l'exécution.\n\nDepuis ce dossier, installez les dépendances avec `npm install --prefix . --workspaces=false --ignore-scripts --no-audit --no-fund` : l'installation nécessite un accès au registre et produit un verrou local. Les versions directes sont épinglées ; les dépendances transitives ne sont verrouillées qu'après installation.\n\nLancez `npm run dev --prefix . --workspaces=false --ignore-scripts`, puis ouvrez http://localhost:3000. Pour la production, exécutez `npm run build --prefix . --workspaces=false --ignore-scripts`, puis `npm run start --prefix . --workspaces=false --ignore-scripts`. Les scripts de pré/post-installation sont désactivés ; les commandes dev/build/start lancent explicitement Next.js avec sa télémétrie désactivée. Si vous lancez Next.js directement, désactivez aussi sa télémétrie avec `NEXT_TELEMETRY_DISABLED=1` dans l'environnement.\n"
+    }
+  ]
+}

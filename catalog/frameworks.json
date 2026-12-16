@@ -1,0 +1,1833 @@
+[
+  {
+    "id": "asp-net-core",
+    "name": "ASP.NET Core",
+    "language": "C#",
+    "category": "Web API",
+    "description": "Framework multiplateforme .NET pour créer des applications web et des API.",
+    "documentationUrl": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore-10.0",
+    "creationCommand": "dotnet new webapi",
+    "supportLevel": "verified",
+    "useCases": [
+      "Créer des API HTTP et des applications web",
+      "Développer des applications temps réel avec SignalR"
+    ],
+    "strengths": [
+      "Pipeline HTTP modulaire et multiplateforme",
+      "Injection de dépendances et configuration par environnement intégrées",
+      "Prise en charge des API, de MVC, de Razor, de SignalR et de gRPC"
+    ],
+    "limitations": [
+      "Le déploiement nécessite le runtime .NET ou une publication autonome",
+      "La persistance et l’authentification doivent être choisies et configurées pour le projet"
+    ],
+    "prerequisites": [
+      "SDK .NET 10"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": [
+      "asp-net-core"
+    ]
+  },
+  {
+    "id": "avalonia",
+    "name": "Avalonia UI",
+    "language": "C#",
+    "category": "Bureau",
+    "description": "Framework d'interface utilisateur .NET multiplateforme pour les applications de bureau.",
+    "documentationUrl": "https://docs.avaloniaui.net/docs/get-started/install-avalonia",
+    "creationCommand": "dotnet new avalonia.app -o TestApp",
+    "supportLevel": "verified",
+    "useCases": [
+      "Créer des applications de bureau pour Windows, macOS et Linux"
+    ],
+    "strengths": [
+      "Développer des interfaces .NET à partir d’une base de code multiplateforme",
+      "Aucun workload supplémentaire n’est requis pour les cibles de bureau"
+    ],
+    "limitations": [
+      "Les intégrations et capacités disponibles varient selon la plateforme ciblée"
+    ],
+    "prerequisites": [
+      "SDK .NET 10",
+      "Modèles Avalonia.Templates installés pour générer le projet"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": [
+      "avalonia"
+    ]
+  },
+  {
+    "id": "react",
+    "name": "React",
+    "language": "TypeScript",
+    "category": "Interface web",
+    "description": "Bibliothèque JavaScript pour construire des interfaces utilisateur web.",
+    "documentationUrl": "https://react.dev/learn/build-a-react-app-from-scratch",
+    "creationCommand": "npm create vite@latest my-app -- --template react-ts",
+    "supportLevel": "verified",
+    "useCases": [
+      "Créer des interfaces web interactives",
+      "Composer des interfaces à partir de composants réutilisables"
+    ],
+    "strengths": [
+      "Modèle déclaratif centré sur les composants",
+      "Peut s’intégrer progressivement à une application existante"
+    ],
+    "limitations": [
+      "React seul ne fournit pas de solution intégrée au routage, au chargement des données ou au rendu serveur"
+    ],
+    "prerequisites": [
+      "Node.js 20.19+ ou 22.12+",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "asp-net-core"
+    ],
+    "recipeIds": [
+      "react"
+    ]
+  },
+  {
+    "id": "nextjs",
+    "name": "Next.js",
+    "language": "TypeScript",
+    "category": "Application web",
+    "description": "Framework React pour créer des applications web avec routage, rendu serveur et génération statique.",
+    "documentationUrl": "https://nextjs.org/docs/app/getting-started/installation",
+    "creationCommand": "npx create-next-app@latest my-app",
+    "supportLevel": "verified",
+    "useCases": [
+      "Créer des applications web React avec rendu serveur ou statique",
+      "Construire des sites avec routage intégré"
+    ],
+    "strengths": [
+      "Fournit un cadre de routage et de rendu au-dessus de React",
+      "Prend en charge plusieurs modes de rendu et de déploiement"
+    ],
+    "limitations": [
+      "Le rendu serveur et les fonctions associées dépendent des conventions et du runtime Next.js",
+      "Le squelette est minimal ; les dépendances transitives ne sont pas verrouillées avant installation"
+    ],
+    "prerequisites": [
+      "Node.js 20.9 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": ["nextjs"]
+  },
+  {
+    "id": "vue",
+    "name": "Vue",
+    "language": "JavaScript, TypeScript",
+    "category": "Interface web",
+    "description": "Framework progressif pour construire des interfaces utilisateur à partir de composants.",
+    "documentationUrl": "https://vuejs.org/guide/quick-start.html",
+    "creationCommand": "npm create vue@latest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web interactives",
+      "Ajouter progressivement une interface à une application existante"
+    ],
+    "strengths": [
+      "Syntaxe déclarative à composants et intégration progressive",
+      "Outil officiel de création qui propose les options courantes du projet"
+    ],
+    "limitations": [
+      "Le routage et la gestion d’état avancée demandent des outils complémentaires selon le projet"
+    ],
+    "prerequisites": [
+      "Node.js 22.18 ou ultérieur, ou 24.12 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "angular",
+    "name": "Angular",
+    "language": "TypeScript",
+    "category": "Application web",
+    "description": "Framework web avec composants, outils de ligne de commande et conventions intégrés.",
+    "documentationUrl": "https://angular.dev/installation",
+    "creationCommand": "ng new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications web structurées en composants",
+      "Construire des applications avec le routage et les outils du framework"
+    ],
+    "strengths": [
+      "Fournit un ensemble cohérent d’outils et de conventions",
+      "La CLI officielle génère et gère la structure du projet"
+    ],
+    "limitations": [
+      "La structure et les outils Angular demandent l’apprentissage de conventions propres au framework"
+    ],
+    "prerequisites": [
+      "Node.js 22.22.3 ou ultérieur",
+      "Angular CLI et npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "svelte",
+    "name": "Svelte",
+    "language": "JavaScript, TypeScript",
+    "category": "Interface web",
+    "description": "Framework d’interface qui compile les composants Svelte pendant la construction.",
+    "documentationUrl": "https://svelte.dev/docs/svelte/overview",
+    "creationCommand": "npm create vite@latest my-app -- --template svelte-ts",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web à partir de composants compilés",
+      "Développer des applications monopages avec Vite"
+    ],
+    "strengths": [
+      "La compilation transforme les composants en JavaScript ciblé pour l’application",
+      "Vite fournit un modèle Svelte avec prise en charge TypeScript"
+    ],
+    "limitations": [
+      "Les composants et outils s’appuient sur la syntaxe et le modèle de compilation propres à Svelte"
+    ],
+    "prerequisites": [
+      "Node.js 20.19 ou ultérieur, ou 22.12 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "solidjs",
+    "name": "SolidJS",
+    "language": "TypeScript",
+    "category": "Interface web",
+    "description": "Bibliothèque réactive à composants pour construire des interfaces web.",
+    "documentationUrl": "https://docs.solidjs.com/getting-started/quick-start/",
+    "creationCommand": "npm create vite@latest my-app -- --template solid-ts",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web réactives",
+      "Développer des applications monopages avec composants"
+    ],
+    "strengths": [
+      "Modèle réactif finement ciblé et composants sans virtual DOM",
+      "Modèle de démarrage Vite officiel pour JavaScript ou TypeScript"
+    ],
+    "limitations": [
+      "Les composants et bibliothèques React ne sont pas directement interchangeables avec Solid"
+    ],
+    "prerequisites": [
+      "Version récente de Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "astro",
+    "name": "Astro",
+    "language": "JavaScript, TypeScript",
+    "category": "Site web",
+    "description": "Framework web orienté contenu qui réduit le JavaScript envoyé par défaut et peut intégrer des composants d’interface.",
+    "documentationUrl": "https://docs.astro.build/en/install-and-setup/",
+    "creationCommand": "npm create astro@latest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des sites de contenu et des sites statiques",
+      "Combiner des composants issus de plusieurs frameworks d’interface"
+    ],
+    "strengths": [
+      "Architecture en îlots pour charger l’interactivité à la demande",
+      "Prise en charge d’intégrations React, Vue, Svelte, Solid et Preact"
+    ],
+    "limitations": [
+      "Une application très interactive peut nécessiter des îlots clients et davantage de JavaScript"
+    ],
+    "prerequisites": [
+      "Node.js 22.23.4 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react",
+      "vue",
+      "svelte",
+      "solidjs",
+      "preact"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "qwik",
+    "name": "Qwik",
+    "language": "TypeScript",
+    "category": "Application web",
+    "description": "Framework web basé sur la résumabilité pour différer l’exécution JavaScript côté client.",
+    "documentationUrl": "https://qwik.dev/docs/getting-started/",
+    "creationCommand": "npm create qwik@latest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web qui reprennent leur exécution côté client à la demande",
+      "Construire des sites avec Qwik City et son routage"
+    ],
+    "strengths": [
+      "La résumabilité évite l’hydratation initiale classique de l’application",
+      "Le CLI officiel génère des projets Qwik et Qwik City"
+    ],
+    "limitations": [
+      "Le modèle de résumabilité impose des conventions spécifiques aux événements et à la sérialisation"
+    ],
+    "prerequisites": [
+      "Node.js 18.17 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "preact",
+    "name": "Preact",
+    "language": "JavaScript, TypeScript",
+    "category": "Interface web",
+    "description": "Bibliothèque légère à composants pour construire des interfaces web compatibles avec des modèles React.",
+    "documentationUrl": "https://preactjs.com/guide/v11/getting-started/",
+    "creationCommand": "npm init preact",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web à composants avec une petite bibliothèque",
+      "Développer des interfaces avec Vite et le CLI Preact"
+    ],
+    "strengths": [
+      "API familière et compatibilité React disponible via preact/compat",
+      "Prise en charge du rendu serveur et de l’hydratation"
+    ],
+    "limitations": [
+      "Certaines bibliothèques React nécessitent preact/compat et ne sont pas automatiquement compatibles"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "blazor",
+    "name": "Blazor",
+    "language": "C#",
+    "category": "Interface web",
+    "description": "Framework .NET pour créer des interfaces web interactives avec des composants Razor.",
+    "documentationUrl": "https://learn.microsoft.com/en-us/aspnet/core/blazor/?view=aspnetcore-10.0",
+    "creationCommand": "dotnet new blazor -o BlazorApp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web interactives en C#",
+      "Construire des interfaces web avec rendu serveur et interactivité côté client"
+    ],
+    "strengths": [
+      "Partage le langage et l’écosystème .NET avec le serveur",
+      "Prend en charge plusieurs modes de rendu et d’interactivité"
+    ],
+    "limitations": [
+      "Les modes WebAssembly et serveur ont des contraintes de démarrage et d’hébergement différentes"
+    ],
+    "prerequisites": [
+      "SDK .NET 10"
+    ],
+    "associatedFrameworkIds": [
+      "asp-net-core"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "nuxt",
+    "name": "Nuxt",
+    "language": "JavaScript, TypeScript",
+    "category": "Application web",
+    "description": "Framework Vue full-stack pour créer des applications web avec rendu serveur, routes et génération statique.",
+    "documentationUrl": "https://nuxt.com/docs/4.x/getting-started/installation",
+    "creationCommand": "npm create nuxt@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications Vue avec routage et rendu serveur",
+      "Générer des sites statiques ou des applications web déployées côté serveur"
+    ],
+    "strengths": [
+      "Ajoute conventions et fonctionnalités full-stack à Vue",
+      "Prend en charge le rendu serveur et la génération statique"
+    ],
+    "limitations": [
+      "Les fonctionnalités serveur dépendent de l’adaptateur et de la plateforme de déploiement choisis"
+    ],
+    "prerequisites": [
+      "Node.js 22 ou ultérieur",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "vue"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "sveltekit",
+    "name": "SvelteKit",
+    "language": "JavaScript, TypeScript",
+    "category": "Application web",
+    "description": "Framework d’application Svelte avec routage, rendu serveur et outils de déploiement.",
+    "documentationUrl": "https://svelte.dev/docs/kit/creating-a-project",
+    "creationCommand": "npx sv create my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des applications web complètes avec Svelte",
+      "Créer des sites rendus côté serveur ou pré-rendus"
+    ],
+    "strengths": [
+      "Fournit routage et chargement de données dans le framework Svelte",
+      "Permet de choisir des adaptateurs selon la cible de déploiement"
+    ],
+    "limitations": [
+      "Le rendu et le déploiement dépendent de l’adaptateur choisi"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "svelte"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "remix",
+    "name": "Remix (React Router)",
+    "language": "JavaScript, TypeScript",
+    "category": "Application web",
+    "description": "Framework full-stack React axé sur les routes, les formulaires et les interfaces pilotées par les données.",
+    "documentationUrl": "https://reactrouter.com/start/framework/installation",
+    "creationCommand": "npx create-react-router@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications React rendues côté serveur",
+      "Gérer les mutations et le chargement des données au niveau des routes"
+    ],
+    "strengths": [
+      "Associe les routes à des mécanismes de chargement et de mutation de données",
+      "S’appuie sur les primitives web et React"
+    ],
+    "limitations": [
+      "Remix a évolué vers le mode Framework de React Router v7 ; les anciens tutoriels Remix peuvent décrire une configuration antérieure"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "django",
+    "name": "Django",
+    "language": "Python",
+    "category": "Application web",
+    "description": "Framework web Python complet qui fournit les briques courantes d’un site et d’une application web.",
+    "documentationUrl": "https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+    "creationCommand": "django-admin startproject mysite",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des sites et applications web Python",
+      "Développer des applications avec administration et accès aux données"
+    ],
+    "strengths": [
+      "Inclut un ORM, une interface d’administration et des composants web intégrés",
+      "Fournit une structure et des conventions complètes pour les applications"
+    ],
+    "limitations": [
+      "Le framework est centré sur Python et son modèle de projet complet peut dépasser les besoins d’un simple service"
+    ],
+    "prerequisites": [
+      "Python 3.12 ou ultérieur pour Django 6.1"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "laravel",
+    "name": "Laravel",
+    "language": "PHP",
+    "category": "Application web",
+    "description": "Framework PHP progressif pour créer des applications web complètes et des API.",
+    "documentationUrl": "https://laravel.com/docs/13.x/installation",
+    "creationCommand": "laravel new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web full-stack en PHP",
+      "Développer des API et des applications métier"
+    ],
+    "strengths": [
+      "Fournit injection de dépendances, abstraction de données, files de tâches et tests",
+      "Conventions documentées et CLI officielle de création"
+    ],
+    "limitations": [
+      "Nécessite l’écosystème PHP et Composer ; les fonctionnalités et versions sont liées à la version de Laravel"
+    ],
+    "prerequisites": [
+      "PHP",
+      "Composer et Laravel CLI",
+      "Node.js et npm ou Bun pour compiler les ressources frontend"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "ruby-on-rails",
+    "name": "Ruby on Rails",
+    "language": "Ruby",
+    "category": "Application web",
+    "description": "Framework web Ruby full-stack fondé sur les conventions et l’architecture MVC.",
+    "documentationUrl": "https://guides.rubyonrails.org/getting_started.html",
+    "creationCommand": "rails new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web Ruby complètes",
+      "Développer des applications MVC avec accès aux données"
+    ],
+    "strengths": [
+      "Conventions cohérentes réduisant la configuration répétitive",
+      "Générateurs intégrés pour créer les structures courantes"
+    ],
+    "limitations": [
+      "Le framework est volontairement opinionated ; s’écarter de ses conventions peut demander davantage de configuration"
+    ],
+    "prerequisites": [
+      "Ruby 3.2 ou ultérieur",
+      "Rails 8.1 ou ultérieur"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "language": "Elixir",
+    "category": "Application web",
+    "description": "Framework web Elixir pour les applications web et les interfaces interactives en temps réel.",
+    "documentationUrl": "https://hexdocs.pm/phoenix/installation.html",
+    "creationCommand": "mix phx.new my_app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web et des API en Elixir",
+      "Construire des interfaces interactives avec Phoenix LiveView"
+    ],
+    "strengths": [
+      "Utilise la machine virtuelle Erlang et l’écosystème concurrent d’Elixir",
+      "Intègre des outils pour les vues HTML, les ressources frontend et les fonctions temps réel"
+    ],
+    "limitations": [
+      "Requiert l’apprentissage d’Elixir, de l’écosystème BEAM et des conventions Phoenix"
+    ],
+    "prerequisites": [
+      "Elixir 1.17 ou ultérieur",
+      "Erlang/OTP 25 ou ultérieur",
+      "Générateur Phoenix phx_new installé"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "leptos",
+    "name": "Leptos",
+    "language": "Rust",
+    "category": "Application web",
+    "description": "Framework Rust réactif pour les interfaces WebAssembly côté client et les applications web rendues côté serveur.",
+    "documentationUrl": "https://book.leptos.dev/getting_started/index.html",
+    "creationCommand": "cargo leptos new",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces web Rust compilées en WebAssembly",
+      "Construire des applications full-stack avec rendu côté serveur"
+    ],
+    "strengths": [
+      "Permet de partager Rust entre interface et serveur",
+      "Propose des modes CSR et SSR avec des compromis documentés"
+    ],
+    "limitations": [
+      "Le SSR exige la compilation du serveur et de WebAssembly ; l’hydratation et les builds croisés augmentent la complexité"
+    ],
+    "prerequisites": [
+      "Toolchain Rust",
+      "Cible wasm32-unknown-unknown pour le rendu client",
+      "cargo-leptos pour le générateur et les projets SSR"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "fastapi",
+    "name": "FastAPI",
+    "language": "Python",
+    "category": "Web API",
+    "description": "Framework Python pour créer des API avec validation des données et documentation OpenAPI générée.",
+    "documentationUrl": "https://fastapi.tiangolo.com/tutorial/",
+    "creationCommand": "uv init my-app --bare && cd my-app && uv add \"fastapi[standard]\"",
+    "supportLevel": "verified",
+    "useCases": [
+      "Développer des API HTTP en Python",
+      "Créer des services asynchrones avec documentation OpenAPI"
+    ],
+    "strengths": [
+      "Génère la documentation OpenAPI à partir des routes et des modèles",
+      "Valide et sérialise les données avec les annotations de types Python"
+    ],
+    "limitations": [
+      "Le squelette FrameForge est minimal et ne contient pas d'application métier complète",
+      "Les dépendances transitives ne sont pas verrouillées et leur installation est séparée de la génération"
+    ],
+    "prerequisites": [
+      "Python 3.10 à 3.13 et pip pour installer et exécuter le projet généré"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": ["fastapi"]
+  },
+  {
+    "id": "nestjs",
+    "name": "NestJS",
+    "language": "TypeScript",
+    "category": "Web API",
+    "description": "Framework Node.js structuré pour créer des applications serveur et des API en TypeScript.",
+    "documentationUrl": "https://docs.nestjs.com/first-steps",
+    "creationCommand": "nest new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des API et services serveur Node.js",
+      "Organiser une application avec modules, contrôleurs et fournisseurs injectés"
+    ],
+    "strengths": [
+      "Fournit une architecture modulaire et l’injection de dépendances",
+      "Peut utiliser Express ou Fastify comme plateforme HTTP"
+    ],
+    "limitations": [
+      "Son architecture et ses abstractions apportent davantage de structure qu’un micro-framework"
+    ],
+    "prerequisites": [
+      "Node.js compatible avec la version de NestJS et de sa CLI",
+      "npm",
+      "NestJS CLI"
+    ],
+    "associatedFrameworkIds": [
+      "express",
+      "fastify"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "express",
+    "name": "Express",
+    "language": "JavaScript, TypeScript",
+    "category": "Web API",
+    "description": "Framework web minimaliste pour Node.js, basé sur des routes et un middleware composable.",
+    "documentationUrl": "https://expressjs.com/en/starter/generator/",
+    "creationCommand": "npx express-generator my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des serveurs HTTP et des API Node.js",
+      "Ajouter des routes et du middleware à une application web"
+    ],
+    "strengths": [
+      "Noyau léger et écosystème étendu de middleware",
+      "Le générateur officiel crée un squelette configurable"
+    ],
+    "limitations": [
+      "La validation, l’accès aux données et les conventions d’architecture reposent sur des choix complémentaires"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "fastify",
+    "name": "Fastify",
+    "language": "JavaScript, TypeScript",
+    "category": "Web API",
+    "description": "Framework web Node.js conçu pour des serveurs HTTP rapides avec validation par schémas.",
+    "documentationUrl": "https://fastify.dev/docs/latest/Guides/Getting-Started/",
+    "creationCommand": "npm init fastify",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API et serveurs HTTP Node.js",
+      "Construire des services avec validation et sérialisation par schéma"
+    ],
+    "strengths": [
+      "Architecture à plugins et validation des échanges basée sur des schémas",
+      "Le générateur Fastify Create initialise un projet"
+    ],
+    "limitations": [
+      "Les plugins et conventions sont propres à Fastify et doivent être choisis selon les besoins du projet"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "hono",
+    "name": "Hono",
+    "language": "JavaScript, TypeScript",
+    "category": "Web API",
+    "description": "Framework web léger fondé sur les standards Web et compatible avec plusieurs runtimes JavaScript.",
+    "documentationUrl": "https://hono.dev/docs/guides/create-hono",
+    "creationCommand": "npm create hono@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API légères pour Node.js et les runtimes edge",
+      "Partager des routes entre plusieurs environnements JavaScript compatibles"
+    ],
+    "strengths": [
+      "S’appuie sur les standards Web et propose des adaptateurs pour plusieurs runtimes",
+      "Générateur officiel avec choix de modèles de déploiement"
+    ],
+    "limitations": [
+      "Les API disponibles et les capacités de déploiement varient selon le runtime et l’adaptateur"
+    ],
+    "prerequisites": [
+      "Node.js et npm pour le modèle Node.js",
+      "Runtime compatible avec le modèle choisi"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "flask",
+    "name": "Flask",
+    "language": "Python",
+    "category": "Web API",
+    "description": "Micro-framework Python pour créer des applications web et des API avec un noyau minimal.",
+    "documentationUrl": "https://flask.palletsprojects.com/en/stable/quickstart/",
+    "creationCommand": "python -m pip install Flask",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web et des API Python de petite ou moyenne taille",
+      "Ajouter des routes et des extensions selon les besoins"
+    ],
+    "strengths": [
+      "Noyau simple et extensible",
+      "Permet de choisir séparément les extensions et composants complémentaires"
+    ],
+    "limitations": [
+      "Le routage, la persistance et les autres composants avancés nécessitent des choix ou extensions supplémentaires"
+    ],
+    "prerequisites": [
+      "Python",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "litestar",
+    "name": "Litestar",
+    "language": "Python",
+    "category": "Web API",
+    "description": "Framework ASGI Python pour créer des API et des applications web asynchrones.",
+    "documentationUrl": "https://docs.litestar.dev/latest/",
+    "creationCommand": "python -m pip install \"litestar[standard]\"",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP asynchrones en Python",
+      "Créer des applications avec injection de dépendances, middleware et génération OpenAPI"
+    ],
+    "strengths": [
+      "Prend en charge les gestionnaires de routes fonctionnels et orientés contrôleurs",
+      "Fournit injection de dépendances, primitives de sécurité et génération OpenAPI"
+    ],
+    "limitations": [
+      "L’application et sa structure doivent être définies par le projet ; l’installation seule ne génère pas de squelette métier"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de Litestar choisie",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "symfony",
+    "name": "Symfony",
+    "language": "PHP",
+    "category": "Application web",
+    "description": "Framework PHP modulaire pour créer des applications web, des API et des services.",
+    "documentationUrl": "https://symfony.com/doc/current/setup.html",
+    "creationCommand": "symfony new my-project --webapp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications web PHP complètes",
+      "Développer des API et services à partir de composants modulaires"
+    ],
+    "strengths": [
+      "Composants réutilisables et intégration flexible",
+      "Outils officiels pour créer des applications et gérer les dépendances"
+    ],
+    "limitations": [
+      "Les versions du framework imposent des exigences PHP précises et les choix d’architecture restent à configurer"
+    ],
+    "prerequisites": [
+      "Version de PHP compatible avec la version de Symfony retenue",
+      "Composer",
+      "Symfony CLI pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "axum",
+    "name": "Axum",
+    "language": "Rust",
+    "category": "Web API",
+    "description": "Bibliothèque HTTP Rust pour le routage et le traitement des requêtes, intégrée à l’écosystème Tokio et Tower.",
+    "documentationUrl": "https://docs.rs/axum/latest/axum/",
+    "creationCommand": "cargo new my-api",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des API et services HTTP asynchrones en Rust",
+      "Composer des routes avec des extracteurs de requête et des services Tower"
+    ],
+    "strengths": [
+      "Utilise les abstractions de service et le middleware de l’écosystème Tower",
+      "Propose une gestion déclarative des routes et des types de requête/réponse"
+    ],
+    "limitations": [
+      "La commande crée un projet Cargo ; les dépendances Axum et Tokio doivent être ajoutées séparément",
+      "Axum est conçu pour fonctionner avec Tokio et Hyper"
+    ],
+    "prerequisites": [
+      "Toolchain Rust avec Cargo",
+      "Dépendances Axum et Tokio ajoutées au projet"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "actix-web",
+    "name": "Actix Web",
+    "language": "Rust",
+    "category": "Web API",
+    "description": "Framework Rust asynchrone pour créer des applications web et des API HTTP.",
+    "documentationUrl": "https://actix.rs/docs/getting-started/",
+    "creationCommand": "cargo new my-api && cd my-api && cargo add actix-web",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP et des serveurs web en Rust",
+      "Créer des applications avec gestionnaires asynchrones et routage typé"
+    ],
+    "strengths": [
+      "Fournit un serveur HTTP, un routeur et des mécanismes d’extraction et de réponse",
+      "S’intègre à Cargo et aux types asynchrones de Rust"
+    ],
+    "limitations": [
+      "Nécessite l’apprentissage du modèle de propriété Rust et des API asynchrones"
+    ],
+    "prerequisites": [
+      "Toolchain Rust compatible avec la version Actix Web retenue",
+      "Cargo"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "gin",
+    "name": "Gin",
+    "language": "Go",
+    "category": "Web API",
+    "description": "Framework web Go pour créer des API HTTP avec routage, middleware et liaison des données.",
+    "documentationUrl": "https://gin-gonic.com/en/docs/quickstart/",
+    "creationCommand": "go mod init my-api && go get github.com/gin-gonic/gin",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API REST et des services HTTP en Go",
+      "Organiser des routes et des middleware dans un serveur web"
+    ],
+    "strengths": [
+      "Routeur HTTP et middleware intégrés",
+      "Liaison et validation des données de requête"
+    ],
+    "limitations": [
+      "Les abstractions et conventions propres à Gin ne sont pas directement interchangeables avec net/http seul"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version de Gin retenue"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "echo",
+    "name": "Echo",
+    "language": "Go",
+    "category": "Web API",
+    "description": "Framework web Go minimaliste avec routeur, middleware et gestion des échanges HTTP.",
+    "documentationUrl": "https://echo.labstack.com/guide/quickstart/",
+    "creationCommand": "go mod init my-api && go get github.com/labstack/echo/v4",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API et applications web en Go",
+      "Composer routes et middleware autour d’un serveur HTTP"
+    ],
+    "strengths": [
+      "API de routage compacte avec gestion centralisée du contexte de requête",
+      "Middleware fourni pour les besoins courants"
+    ],
+    "limitations": [
+      "L’application et son architecture restent à assembler à partir des composants du framework"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version d’Echo retenue"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "fiber",
+    "name": "Fiber",
+    "language": "Go",
+    "category": "Web API",
+    "description": "Framework web Go inspiré d’Express et construit sur le moteur HTTP fasthttp.",
+    "documentationUrl": "https://docs.gofiber.io/",
+    "creationCommand": "go mod init my-api && go get github.com/gofiber/fiber/v3",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API et services web en Go",
+      "Développer des routes et middleware avec une API familière aux utilisateurs d’Express"
+    ],
+    "strengths": [
+      "API de routage et middleware inspirée d’Express",
+      "Construit sur fasthttp et propose une configuration compacte"
+    ],
+    "limitations": [
+      "Basé sur fasthttp plutôt que net/http ; certaines bibliothèques et conventions Go standard ne sont pas compatibles directement"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version de Fiber retenue"
+    ],
+    "associatedFrameworkIds": [
+      "express"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "spring-boot",
+    "name": "Spring Boot",
+    "language": "Java, Kotlin",
+    "category": "Web API",
+    "description": "Cadre Spring pour créer des applications JVM autonomes avec configuration et serveurs embarqués.",
+    "documentationUrl": "https://spring.io/quickstart/",
+    "creationCommand": "spring init --dependencies=web my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API, applications web et services JVM",
+      "Déployer une application Spring comme processus autonome"
+    ],
+    "strengths": [
+      "Auto-configuration et serveurs web intégrés",
+      "Écosystème étendu de dépendances et d’intégrations Spring"
+    ],
+    "limitations": [
+      "L’auto-configuration et l’écosystème peuvent augmenter la complexité et la consommation de ressources"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version de Spring Boot retenue",
+      "Spring Boot CLI pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "quarkus",
+    "name": "Quarkus",
+    "language": "Java, Kotlin",
+    "category": "Web API",
+    "description": "Framework Java orienté cloud-native avec outils de développement et options de déploiement JVM ou natif.",
+    "documentationUrl": "https://quarkus.io/guides/getting-started/",
+    "creationCommand": "quarkus create app org.acme:my-app --extension=rest",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des API REST et des services Java",
+      "Déployer des applications sur la JVM ou en exécutable natif"
+    ],
+    "strengths": [
+      "Mode de développement avec rechargement à chaud et extensions intégrées",
+      "Prise en charge des déploiements JVM et natifs"
+    ],
+    "limitations": [
+      "Les extensions, versions du JDK et options de compilation doivent être compatibles entre elles"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version Quarkus retenue",
+      "Apache Maven ou Gradle pour le build",
+      "CLI Quarkus pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "micronaut",
+    "name": "Micronaut",
+    "language": "Java, Kotlin, Groovy",
+    "category": "Web API",
+    "description": "Framework JVM pour créer des microservices et applications avec injection de dépendances à la compilation.",
+    "documentationUrl": "https://guides.micronaut.io/latest/creating-your-first-micronaut-app-gradle-java.html",
+    "creationCommand": "mn create-app my-app --build=gradle --lang=java",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des microservices et API sur la JVM",
+      "Créer des applications adaptées aux démarrages rapides et aux environnements contraints"
+    ],
+    "strengths": [
+      "Traite une partie de l’injection de dépendances à la compilation",
+      "CLI et générateur d’applications avec plusieurs langages et systèmes de build"
+    ],
+    "limitations": [
+      "Les processeurs d’annotations et choix de build doivent être configurés selon le langage et les extensions utilisés"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version Micronaut retenue",
+      "Micronaut CLI pour la commande de création"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "ktor",
+    "name": "Ktor",
+    "language": "Kotlin",
+    "category": "Web API",
+    "description": "Framework Kotlin asynchrone pour créer des serveurs et clients HTTP modulaires.",
+    "documentationUrl": "https://ktor.io/docs/server-create-a-new-project.html",
+    "creationCommand": "ktor new my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des services HTTP et des API en Kotlin",
+      "Créer des applications serveur configurées avec des plugins"
+    ],
+    "strengths": [
+      "Architecture modulaire à plugins et options de configuration flexibles",
+      "Générateur de projet avec plusieurs systèmes de build et moteurs serveur"
+    ],
+    "limitations": [
+      "La configuration serveur et les plugins doivent être sélectionnés selon le projet"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version de Ktor retenue",
+      "Ktor CLI ou accès au générateur officiel"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "vapor",
+    "name": "Vapor",
+    "language": "Swift",
+    "category": "Web API",
+    "description": "Framework serveur Swift pour créer des API, applications web et services HTTP.",
+    "documentationUrl": "https://docs.vapor.codes/getting-started/hello-world/",
+    "creationCommand": "vapor new my-app -n",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des API HTTP et services backend en Swift",
+      "Partager les modèles et outils Swift entre serveur et autres applications Apple"
+    ],
+    "strengths": [
+      "Outils Swift natifs avec dépendances gérées par Swift Package Manager",
+      "Toolbox officielle pour créer un projet de démarrage"
+    ],
+    "limitations": [
+      "L’écosystème serveur Swift est plus restreint que les écosystèmes JVM, Node.js ou .NET"
+    ],
+    "prerequisites": [
+      "Toolchain Swift compatible avec le modèle Vapor",
+      "Vapor Toolbox"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "tauri",
+    "name": "Tauri",
+    "language": "Rust, JavaScript, TypeScript",
+    "category": "Bureau",
+    "description": "Framework pour créer des applications de bureau à partir d’un frontend web et d’un backend Rust.",
+    "documentationUrl": "https://v2.tauri.app/start/create-project/",
+    "creationCommand": "npm create tauri-app@latest my-tauri-app",
+    "supportLevel": "verified",
+    "useCases": [
+      "Créer des applications de bureau multiplateformes avec une interface web",
+      "Associer un frontend JavaScript ou TypeScript à des commandes natives Rust"
+    ],
+    "strengths": [
+      "Utilise le WebView système plutôt qu’un navigateur Chromium embarqué complet",
+      "Expose des commandes natives avec un modèle de permissions configurable"
+    ],
+    "limitations": [
+      "La compilation nécessite des dépendances système spécifiques à chaque plateforme",
+      "Les mises à jour et intégrations natives doivent tenir compte des différences entre systèmes"
+    ],
+    "prerequisites": [
+      "Rust et Cargo ; recette locale compilée avec Rust 1.97.1",
+      "Aucun outil Node requis pour la recette locale à interface HTML",
+      "Dépendances natives requises par la plateforme cible"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": [
+      "tauri"
+    ]
+  },
+  {
+    "id": "wails",
+    "name": "Wails",
+    "language": "Go, JavaScript, TypeScript",
+    "category": "Bureau",
+    "description": "Framework pour créer des applications de bureau Go avec une interface web et des liaisons vers le code Go.",
+    "documentationUrl": "https://v2.wails.io/docs/gettingstarted/firstproject/",
+    "creationCommand": "wails init -n my-app -t vanilla-ts",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications de bureau multiplateformes en Go",
+      "Relier une interface web aux fonctions du backend Go"
+    ],
+    "strengths": [
+      "Utilise les WebView natifs et génère des liaisons entre frontend et backend",
+      "CLI et modèles frontend pour initialiser un projet"
+    ],
+    "limitations": [
+      "La construction dépend des bibliothèques et outils système propres à chaque plateforme",
+      "Les API de WebView et leur comportement varient selon le système"
+    ],
+    "prerequisites": [
+      "Toolchain Go",
+      "Wails CLI",
+      "Node.js et npm pour le modèle TypeScript",
+      "Dépendances natives de la plateforme ciblée"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "compose-multiplatform",
+    "name": "Compose Multiplatform",
+    "language": "Kotlin",
+    "category": "Bureau",
+    "description": "Framework d’interface déclarative Kotlin pour partager des écrans entre bureau, mobile et autres cibles prises en charge.",
+    "documentationUrl": "https://kotlinlang.org/docs/multiplatform/quickstart.html",
+    "creationCommand": "Assistant de projet : https://kmp.jetbrains.com",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces de bureau, Android et iOS en Kotlin",
+      "Partager l’interface et la logique entre plusieurs plateformes"
+    ],
+    "strengths": [
+      "Modèle déclaratif commun fondé sur Kotlin et Compose",
+      "Assistant officiel permettant de choisir les plateformes et de télécharger un projet Gradle"
+    ],
+    "limitations": [
+      "Les plateformes disponibles et les prérequis natifs diffèrent selon les cibles choisies",
+      "Les interfaces partagées peuvent nécessiter des intégrations spécifiques à chaque plateforme"
+    ],
+    "prerequisites": [
+      "JDK compatible avec la version de Kotlin et Compose Multiplatform retenue",
+      "Gradle, généré avec le projet ou fourni par l’environnement de développement",
+      "SDK natifs requis pour les plateformes sélectionnées, notamment Android SDK ou Xcode"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "electron",
+    "name": "Electron",
+    "language": "JavaScript, TypeScript",
+    "category": "Bureau",
+    "description": "Framework pour créer des applications de bureau avec les technologies web et un runtime Chromium/Node.js embarqué.",
+    "documentationUrl": "https://www.electronforge.io/",
+    "creationCommand": "npx create-electron-app@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications de bureau avec HTML, CSS et JavaScript",
+      "Réutiliser des compétences et composants web dans une application installable"
+    ],
+    "strengths": [
+      "Même environnement web sur les plateformes prises en charge",
+      "Accès aux API système et à l’écosystème npm"
+    ],
+    "limitations": [
+      "Embarque Chromium et Node.js, ce qui augmente la taille mémoire et disque",
+      "Les processus principal et renderer nécessitent une séparation de sécurité rigoureuse"
+    ],
+    "prerequisites": [
+      "Node.js compatible avec Electron Forge",
+      "npm ou un autre gestionnaire de paquets pris en charge",
+      "Git pour les flux de travail recommandés"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "qt",
+    "name": "Qt",
+    "language": "C++, QML",
+    "category": "Bureau",
+    "description": "Framework multiplateforme et bibliothèque de composants pour créer des interfaces et applications natives.",
+    "documentationUrl": "https://doc.qt.io/qt-6/create-your-first-applications.html",
+    "creationCommand": "Créer un projet avec l’assistant de Qt Creator",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications de bureau multiplateformes en C++",
+      "Créer des interfaces déclaratives avec Qt Quick et QML"
+    ],
+    "strengths": [
+      "Large ensemble de bibliothèques et composants d’interface",
+      "Qt Creator fournit des assistants de création et des outils de conception intégrés"
+    ],
+    "limitations": [
+      "L’installation des kits, compilateurs et licences dépend des plateformes et composants choisis",
+      "Qt Creator crée le squelette par assistant graphique ; cette fiche ne fournit pas de commande CLI de génération"
+    ],
+    "prerequisites": [
+      "Qt SDK et composants correspondant à la plateforme cible",
+      "Compilateur C++ et système de build compatible",
+      "Qt Creator pour utiliser l’assistant de projet"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "dotnet-maui",
+    "name": ".NET MAUI",
+    "language": "C#",
+    "category": "Mobile",
+    "description": "Framework .NET pour créer des applications natives Android, iOS, macOS et Windows à partir d’un projet partagé.",
+    "documentationUrl": "https://dotnet.microsoft.com/en-us/learn/maui/first-app-tutorial/create",
+    "creationCommand": "dotnet new maui -n MyApp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications mobiles et de bureau en C#",
+      "Partager l’interface et la logique métier entre plateformes compatibles"
+    ],
+    "strengths": [
+      "S’appuie sur .NET et permet de partager le code entre plusieurs plateformes",
+      "Expose des contrôles d’interface adaptés aux plateformes cibles"
+    ],
+    "limitations": [
+      "La compilation et les tests nécessitent les SDK natifs correspondants",
+      "Le développement iOS nécessite macOS et Xcode"
+    ],
+    "prerequisites": [
+      "SDK .NET avec workload .NET MAUI",
+      "SDK et outils natifs propres à chaque plateforme ciblée"
+    ],
+    "associatedFrameworkIds": [
+      "asp-net-core"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "jetpack-compose",
+    "name": "Jetpack Compose",
+    "language": "Kotlin",
+    "category": "Mobile",
+    "description": "Boîte à outils déclarative Kotlin pour créer des interfaces natives Android.",
+    "documentationUrl": "https://developer.android.com/develop/ui/compose/setup",
+    "creationCommand": "Android Studio : Nouveau projet > modèle prenant en charge Compose",
+    "supportLevel": "reference",
+    "useCases": [
+      "Construire des interfaces Android natives en Kotlin",
+      "Décrire les écrans avec des fonctions composables"
+    ],
+    "strengths": [
+      "Modèle déclaratif intégré à l’écosystème Android",
+      "Prévisualisations et modèles de projet disponibles dans Android Studio"
+    ],
+    "limitations": [
+      "Cible Android et s’intègre au système de build Android",
+      "La création initiale du projet se fait via Android Studio plutôt qu’une commande CLI dédiée"
+    ],
+    "prerequisites": [
+      "Android Studio et Android SDK",
+      "Kotlin et JDK configurés par l’environnement Android"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "swiftui",
+    "name": "SwiftUI",
+    "language": "Swift",
+    "category": "Mobile",
+    "description": "Framework déclaratif Apple pour construire des interfaces sur iOS, macOS, watchOS, tvOS et visionOS.",
+    "documentationUrl": "https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app",
+    "creationCommand": "Xcode : Nouveau projet > App > Interface SwiftUI",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des interfaces natives pour les plateformes Apple",
+      "Partager des vues et comportements entre plusieurs types d’appareils Apple"
+    ],
+    "strengths": [
+      "Syntaxe déclarative Swift intégrée aux outils et SDK Apple",
+      "Prévisualisations et modèles de projet intégrés à Xcode"
+    ],
+    "limitations": [
+      "Dépend des plateformes et versions de systèmes Apple prises en charge",
+      "Le développement requiert macOS et Xcode"
+    ],
+    "prerequisites": [
+      "macOS",
+      "Xcode et le SDK de la plateforme ciblée"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "flutter",
+    "name": "Flutter",
+    "language": "Dart",
+    "category": "Mobile",
+    "description": "Framework multiplateforme Dart pour créer des applications mobiles, web et de bureau à partir d’une base de code.",
+    "documentationUrl": "https://docs.flutter.dev/reference/create-new-app",
+    "creationCommand": "flutter create my_app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications mobiles Android et iOS",
+      "Partager l’interface et la logique sur plusieurs plateformes prises en charge"
+    ],
+    "strengths": [
+      "Rendu d’interface cohérent et modèle déclaratif à widgets",
+      "Outils intégrés de développement, test et compilation multiplateforme"
+    ],
+    "limitations": [
+      "Les SDK natifs et les réglages de publication restent spécifiques aux plateformes",
+      "Les intégrations natives peuvent nécessiter du code spécifique à chaque cible"
+    ],
+    "prerequisites": [
+      "Flutter SDK, incluant la toolchain Dart",
+      "SDK natifs correspondant aux plateformes ciblées"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "react-native",
+    "name": "React Native",
+    "language": "JavaScript, TypeScript",
+    "category": "Mobile",
+    "description": "Framework pour créer des applications mobiles natives avec React et des composants d’interface natifs.",
+    "documentationUrl": "https://reactnative.dev/docs/getting-started-without-a-framework",
+    "creationCommand": "npx @react-native-community/cli@latest init MyApp",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des applications iOS et Android avec React",
+      "Partager la logique et les composants entre plateformes mobiles"
+    ],
+    "strengths": [
+      "Utilise React et rend des composants d’interface natifs",
+      "Permet d’intégrer du code natif lorsque les besoins de plateforme l’exigent"
+    ],
+    "limitations": [
+      "La compilation native dépend de chaînes d’outils distinctes pour Android et iOS",
+      "L’interface et certaines intégrations peuvent nécessiter des adaptations par plateforme"
+    ],
+    "prerequisites": [
+      "Node.js et un gestionnaire de paquets",
+      "Android Studio, JDK et Android SDK pour Android",
+      "macOS, Xcode et CocoaPods pour iOS"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "expo",
+    "name": "Expo",
+    "language": "JavaScript, TypeScript",
+    "category": "Mobile",
+    "description": "Plateforme et ensemble d’outils React Native pour créer, tester et distribuer des applications mobiles.",
+    "documentationUrl": "https://docs.expo.dev/get-started/create-a-project/",
+    "creationCommand": "npx create-expo-app@latest my-app",
+    "supportLevel": "reference",
+    "useCases": [
+      "Démarrer une application React Native avec configuration et routage optionnels",
+      "Tester et distribuer des applications mobiles avec les outils Expo"
+    ],
+    "strengths": [
+      "Fournit un générateur de projet et des outils de développement multiplateformes",
+      "Peut commencer avec Expo Go puis utiliser des builds natifs lorsque nécessaire"
+    ],
+    "limitations": [
+      "L’accès aux API natives et le processus de compilation varient selon le mode de développement choisi"
+    ],
+    "prerequisites": [
+      "Node.js LTS",
+      "npm ou un gestionnaire de paquets compatible"
+    ],
+    "associatedFrameworkIds": [
+      "react-native"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "ionic",
+    "name": "Ionic",
+    "language": "JavaScript, TypeScript",
+    "category": "Mobile",
+    "description": "Boîte à outils d’interface web pour créer des applications mobiles multiplateformes avec des frameworks web.",
+    "documentationUrl": "https://ionicframework.com/docs/react/your-first-app",
+    "creationCommand": "ionic start my-app tabs --type=react",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des applications mobiles avec technologies web",
+      "Développer une interface commune pour web, iOS et Android"
+    ],
+    "strengths": [
+      "Composants et styles conçus pour les interfaces mobiles",
+      "Intégration à React, Angular et Vue, avec Capacitor pour les fonctions natives"
+    ],
+    "limitations": [
+      "L’accès natif et la distribution mobile nécessitent Capacitor et les outils de plateforme correspondants",
+      "Le rendu repose sur des technologies web dans une WebView"
+    ],
+    "prerequisites": [
+      "Node.js et npm",
+      "Ionic CLI",
+      "SDK natifs et Capacitor pour les builds mobiles"
+    ],
+    "associatedFrameworkIds": [
+      "react"
+    ],
+    "recipeIds": []
+  },
+  {
+    "id": "streamlit",
+    "name": "Streamlit",
+    "language": "Python",
+    "category": "Données",
+    "description": "Framework Python pour transformer des scripts de données en applications web interactives.",
+    "documentationUrl": "https://docs.streamlit.io/get-started/installation/command-line",
+    "creationCommand": "python -m pip install streamlit",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des tableaux de bord et outils d’exploration de données",
+      "Présenter des modèles de machine learning dans une interface web"
+    ],
+    "strengths": [
+      "Permet de construire une interface interactive directement depuis un script Python",
+      "Fournit des composants pour visualiser des données et gérer les interactions"
+    ],
+    "limitations": [
+      "Le modèle de réexécution des scripts et l’état des sessions diffèrent des architectures frontend classiques"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de Streamlit choisie",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "gradio",
+    "name": "Gradio",
+    "language": "Python",
+    "category": "IA",
+    "description": "Bibliothèque Python pour créer rapidement des interfaces web autour de fonctions, modèles et API.",
+    "documentationUrl": "https://www.gradio.app/guides/quickstart",
+    "creationCommand": "python -m pip install gradio",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des démonstrations interactives de modèles de machine learning",
+      "Exposer une fonction ou une API à travers une interface web"
+    ],
+    "strengths": [
+      "Composants d’interface prêts à l’emploi reliés à des fonctions Python",
+      "Mode de partage de démonstration intégré pour les essais"
+    ],
+    "limitations": [
+      "La publication d’une démonstration publique n’équivaut pas à un déploiement de production sécurisé"
+    ],
+    "prerequisites": [
+      "Python compatible avec la version de Gradio choisie",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "langchain",
+    "name": "LangChain",
+    "language": "Python, JavaScript, TypeScript",
+    "category": "IA",
+    "description": "Framework pour composer des applications à base de modèles de langage et d’intégrations de fournisseurs.",
+    "documentationUrl": "https://docs.langchain.com/oss/python/langchain/quickstart",
+    "creationCommand": "uv init my-app --bare && cd my-app && uv add langchain",
+    "supportLevel": "reference",
+    "useCases": [
+      "Composer des applications qui utilisent des modèles de langage",
+      "Relier modèles, outils, données et flux d’exécution"
+    ],
+    "strengths": [
+      "Abstractions et intégrations pour plusieurs fournisseurs de modèles",
+      "Composants réutilisables pour construire des flux d’application"
+    ],
+    "limitations": [
+      "Les intégrations de fournisseurs et les identifiants nécessaires s’installent séparément",
+      "Les abstractions ajoutent une couche qu’il faut évaluer face aux API directes des fournisseurs"
+    ],
+    "prerequisites": [
+      "Python 3.11 ou ultérieur pour la version courante documentée",
+      "uv",
+      "Dépendance d’intégration et identifiants du fournisseur de modèle utilisé"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "pytorch",
+    "name": "PyTorch",
+    "language": "Python, C++",
+    "category": "IA",
+    "description": "Bibliothèque de calcul tensoriel et d’apprentissage automatique avec prise en charge CPU et accélérateurs.",
+    "documentationUrl": "https://pytorch.org/get-started/locally/",
+    "creationCommand": "Choisir l’installation adaptée sur https://pytorch.org/get-started/locally/",
+    "supportLevel": "reference",
+    "useCases": [
+      "Entraîner et exécuter des modèles d’apprentissage profond",
+      "Construire des pipelines de calcul tensoriel et d’inférence"
+    ],
+    "strengths": [
+      "Calcul sur CPU et accélérateurs compatibles",
+      "Écosystème d’autograd, de tenseurs et d’outils d’entraînement"
+    ],
+    "limitations": [
+      "Le paquet et la commande d’installation dépendent du système, de Python et de la configuration CPU, CUDA ou ROCm"
+    ],
+    "prerequisites": [
+      "Version de Python et système pris en charge par la version choisie",
+      "Pilote et runtime compatibles pour l’accélération GPU"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "typer",
+    "name": "Typer",
+    "language": "Python",
+    "category": "CLI",
+    "description": "Bibliothèque Python pour créer des interfaces en ligne de commande à partir d’annotations de types.",
+    "documentationUrl": "https://typer.tiangolo.com/tutorial/",
+    "creationCommand": "python -m pip install typer",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des commandes et outils CLI Python",
+      "Exposer fonctions, options et arguments avec aide générée"
+    ],
+    "strengths": [
+      "Utilise les annotations de types Python pour décrire les paramètres",
+      "Génère les messages d’aide et complète les commandes"
+    ],
+    "limitations": [
+      "La bibliothèque fournit les mécanismes CLI mais ne crée pas à elle seule la logique métier de l’application"
+    ],
+    "prerequisites": [
+      "Python",
+      "pip"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "clap",
+    "name": "Clap",
+    "language": "Rust",
+    "category": "CLI",
+    "description": "Bibliothèque Rust pour définir, analyser et documenter les arguments et sous-commandes CLI.",
+    "documentationUrl": "https://docs.rs/clap/latest/clap/",
+    "creationCommand": "cargo add clap --features derive",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des outils CLI en Rust",
+      "Définir des options, arguments et sous-commandes typés"
+    ],
+    "strengths": [
+      "API derive qui génère l’analyse et l’aide depuis des structures Rust",
+      "Prend en charge validation, complétion et affichage des erreurs"
+    ],
+    "limitations": [
+      "La commande ajoute Clap à un projet Cargo existant ; elle ne génère pas une application complète"
+    ],
+    "prerequisites": [
+      "Toolchain Rust avec Cargo",
+      "Projet Cargo initialisé"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "cobra",
+    "name": "Cobra",
+    "language": "Go",
+    "category": "CLI",
+    "description": "Bibliothèque et générateur Go pour créer des CLI à commandes et sous-commandes.",
+    "documentationUrl": "https://cobra.dev/docs/tutorials/getting-started/",
+    "creationCommand": "cobra-cli init",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des outils CLI hiérarchiques en Go",
+      "Générer des commandes et options avec aide intégrée"
+    ],
+    "strengths": [
+      "Générateur de structure et modèle établi pour les sous-commandes",
+      "Intégration avec pflag et Viper"
+    ],
+    "limitations": [
+      "La CLI génératrice doit être installée et utilisée depuis un module Go initialisé"
+    ],
+    "prerequisites": [
+      "Toolchain Go compatible avec la version de Cobra choisie",
+      "Module Go initialisé",
+      "Générateur cobra-cli"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "bevy",
+    "name": "Bevy",
+    "language": "Rust",
+    "category": "Jeu",
+    "description": "Moteur de jeu Rust fondé sur une architecture ECS et un ensemble de plugins modulaires.",
+    "documentationUrl": "https://bevy.org/learn/quick-start/getting-started/",
+    "creationCommand": "cargo new my-game && cd my-game && cargo add bevy",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des jeux 2D et 3D en Rust",
+      "Construire des simulations interactives avec une architecture ECS"
+    ],
+    "strengths": [
+      "Moteur modulaire construit autour d’entités, composants et systèmes",
+      "Déclarer Bevy comme dépendance Cargo et ajouter uniquement les fonctionnalités nécessaires"
+    ],
+    "limitations": [
+      "L’écosystème et les interfaces de l’éditeur sont moins intégrés que ceux des moteurs établis",
+      "La compilation et l’exécution peuvent nécessiter des bibliothèques système selon la plateforme"
+    ],
+    "prerequisites": [
+      "Toolchain Rust avec Cargo",
+      "Dépendances système graphiques et audio requises par la plateforme"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "godot",
+    "name": "Godot",
+    "language": "GDScript, C#",
+    "category": "Jeu",
+    "description": "Moteur de jeu libre avec éditeur intégré pour créer des jeux 2D et 3D.",
+    "documentationUrl": "https://docs.godotengine.org/en/stable/getting_started/step_by_step/",
+    "creationCommand": "Créer un projet avec le gestionnaire de projets Godot",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des jeux 2D et 3D avec l’éditeur Godot",
+      "Développer des projets en GDScript ou C# selon la version choisie"
+    ],
+    "strengths": [
+      "Éditeur intégré avec scènes, ressources, animation et outils de débogage",
+      "Moteur 2D dédié et pipeline de rendu 3D"
+    ],
+    "limitations": [
+      "Les fonctionnalités et plateformes prises en charge diffèrent entre les projets GDScript et C#",
+      "Le squelette de projet est créé dans l’éditeur, sans commande CLI de génération déclarée ici"
+    ],
+    "prerequisites": [
+      "Éditeur Godot compatible avec la version de projet choisie",
+      "Éditeur .NET de Godot et SDK .NET pour les projets C#"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "monogame",
+    "name": "MonoGame",
+    "language": "C#",
+    "category": "Jeu",
+    "description": "Framework C# multiplateforme pour créer des jeux avec un contrôle direct de la boucle et du rendu.",
+    "documentationUrl": "https://docs.monogame.net/articles/tutorials/building_2d_games/02_getting_started/",
+    "creationCommand": "dotnet new mgdesktopgl -o MyGame",
+    "supportLevel": "reference",
+    "useCases": [
+      "Développer des jeux 2D et 3D en C#",
+      "Créer des jeux multiplateformes avec une architecture contrôlée par le développeur"
+    ],
+    "strengths": [
+      "Framework .NET avec pipeline de contenu et abstractions de jeu",
+      "Modèles de projet pour initialiser des cibles multiplateformes"
+    ],
+    "limitations": [
+      "Fournit moins d’outils d’édition intégrés qu’un moteur de jeu avec éditeur complet",
+      "Les plateformes de publication nécessitent leurs SDK et configurations propres"
+    ],
+    "prerequisites": [
+      "SDK .NET compatible avec MonoGame",
+      "Modèles MonoGame.Templates.CSharp installés"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "phaser",
+    "name": "Phaser",
+    "language": "JavaScript, TypeScript",
+    "category": "Jeu",
+    "description": "Framework HTML5 pour créer des jeux 2D qui s’exécutent dans les navigateurs et sur appareils mobiles.",
+    "documentationUrl": "https://docs.phaser.io/phaser/getting-started/set-up-dev-environment",
+    "creationCommand": "npm create @phaserjs/game@latest my-game",
+    "supportLevel": "reference",
+    "useCases": [
+      "Créer des jeux 2D web avec canvas ou WebGL",
+      "Développer des jeux accessibles dans les navigateurs modernes"
+    ],
+    "strengths": [
+      "API de scènes, entrées, animations, audio et rendu pour jeux 2D",
+      "Générateur officiel proposant des modèles de projet"
+    ],
+    "limitations": [
+      "Cible principalement le web et n’inclut pas un éditeur de scènes comparable aux moteurs de jeu complets"
+    ],
+    "prerequisites": [
+      "Node.js",
+      "npm"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "terraform",
+    "name": "Terraform",
+    "language": "HCL",
+    "category": "Infrastructure",
+    "description": "Outil déclaratif d’infrastructure as code pour définir et gérer des ressources via des fournisseurs.",
+    "documentationUrl": "https://developer.hashicorp.com/terraform/tutorials/cli/init",
+    "creationCommand": "terraform init",
+    "supportLevel": "reference",
+    "useCases": [
+      "Décrire des ressources d’infrastructure dans des fichiers de configuration",
+      "Planifier et appliquer des changements d’infrastructure reproductibles"
+    ],
+    "strengths": [
+      "Plan d’exécution avant application des changements",
+      "Écosystème de fournisseurs et modules pour différentes plateformes"
+    ],
+    "limitations": [
+      "terraform init initialise une configuration existante et n’en génère pas une",
+      "Les fournisseurs, identifiants et états doivent être configurés et protégés"
+    ],
+    "prerequisites": [
+      "Terraform CLI",
+      "Fichiers de configuration HCL et fournisseur correspondant à la cible"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "ansible",
+    "name": "Ansible",
+    "language": "YAML",
+    "category": "Infrastructure",
+    "description": "Outil d’automatisation et de gestion de configuration sans agent, piloté par des playbooks déclaratifs.",
+    "documentationUrl": "https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html",
+    "creationCommand": "ansible-galaxy init my_role",
+    "supportLevel": "reference",
+    "useCases": [
+      "Automatiser le provisionnement et la configuration de systèmes",
+      "Orchestrer des tâches sur des groupes de machines via SSH"
+    ],
+    "strengths": [
+      "Playbooks YAML lisibles et modèle d’exécution sans agent sur les nœuds gérés",
+      "Rôles et collections réutilisables"
+    ],
+    "limitations": [
+      "ansible-galaxy init génère un rôle, pas un playbook d’infrastructure complet",
+      "Les tâches et inventaires doivent être adaptés aux hôtes et à leurs permissions"
+    ],
+    "prerequisites": [
+      "Python et Ansible sur le nœud de contrôle",
+      "Accès réseau et authentification vers les nœuds gérés"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "helm",
+    "name": "Helm",
+    "language": "YAML",
+    "category": "Infrastructure",
+    "description": "Gestionnaire de paquets Kubernetes pour définir, versionner et installer des charts.",
+    "documentationUrl": "https://helm.sh/docs/helm/helm_create/",
+    "creationCommand": "helm create my-chart",
+    "supportLevel": "reference",
+    "useCases": [
+      "Regrouper des manifestes Kubernetes dans des charts configurables",
+      "Installer et mettre à niveau des applications sur un cluster Kubernetes"
+    ],
+    "strengths": [
+      "Templating et paramètres pour réutiliser les manifestes",
+      "Gestion de versions, dépendances et cycles d’installation des charts"
+    ],
+    "limitations": [
+      "helm create peut écraser les fichiers en conflit dans une destination déjà remplie ; vérifier que le dossier cible est vide",
+      "L’installation d’un chart nécessite un cluster et des accès Kubernetes valides"
+    ],
+    "prerequisites": [
+      "Helm CLI",
+      "Cluster Kubernetes et configuration d’accès pour installer un chart"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  },
+  {
+    "id": "pulumi",
+    "name": "Pulumi",
+    "language": "TypeScript, Python, Go, C#, Java",
+    "category": "Infrastructure",
+    "description": "Plateforme d’infrastructure as code qui décrit des ressources cloud avec des langages de programmation.",
+    "documentationUrl": "https://www.pulumi.com/docs/iac/cli/commands/pulumi_project_new/",
+    "creationCommand": "pulumi new",
+    "supportLevel": "reference",
+    "useCases": [
+      "Décrire et gérer de l’infrastructure avec des langages généralistes",
+      "Réutiliser des bibliothèques et abstractions de l’écosystème du langage choisi"
+    ],
+    "strengths": [
+      "Modèles officiels pour démarrer des projets avec différents langages et fournisseurs",
+      "Aperçu des changements avant leur déploiement"
+    ],
+    "limitations": [
+      "La commande est interactive et les identifiants du fournisseur sont nécessaires pour déployer, pas pour consulter la fiche",
+      "L’état de la pile doit être stocké et protégé selon le backend sélectionné"
+    ],
+    "prerequisites": [
+      "Pulumi CLI",
+      "Runtime du langage choisi",
+      "Fournisseur et identifiants pour les opérations de déploiement"
+    ],
+    "associatedFrameworkIds": [],
+    "recipeIds": []
+  }
+]

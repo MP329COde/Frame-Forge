@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "kubernetes",
+  "name": "Kubernetes",
+  "description": "Ajoute un exemple Kubernetes local pour une API ASP.NET Core conteneurisée.",
+  "supportedFrameworkIds": ["asp-net-core"],
+  "dependencies": ["docker"],
+  "conflictsWith": [],
+  "operations": [
+    {
+      "kind": "createFile",
+      "target": "kubernetes/deployment.yaml",
+      "value": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: frameforge-app\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: frameforge-app\n  template:\n    metadata:\n      labels:\n        app: frameforge-app\n    spec:\n      automountServiceAccountToken: false\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 1654\n        runAsGroup: 1654\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n        - name: app\n          image: frameforge-app:local\n          imagePullPolicy: Never\n          ports:\n            - name: http\n              containerPort: 8080\n              protocol: TCP\n          securityContext:\n            allowPrivilegeEscalation: false\n            readOnlyRootFilesystem: true\n            capabilities:\n              drop:\n                - ALL\n          resources:\n            requests:\n              cpu: 100m\n              memory: 128Mi\n            limits:\n              cpu: \"1\"\n              memory: 512Mi\n          readinessProbe:\n            tcpSocket:\n              port: http\n          livenessProbe:\n            tcpSocket:\n              port: http\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "kubernetes/service.yaml",
+      "value": "apiVersion: v1\nkind: Service\nmetadata:\n  name: frameforge-app\nspec:\n  type: ClusterIP\n  selector:\n    app: frameforge-app\n  ports:\n    - name: http\n      port: 8080\n      targetPort: http\n      protocol: TCP\n"
+    },
+    {
+      "kind": "createFile",
+      "target": "kubernetes/README.md",
+      "value": "# Exemple Kubernetes local\n\nCes fichiers décrivent un Deployment `apps/v1` et un Service `v1` de type ClusterIP pour l’API ASP.NET Core. Le module Docker est ajouté automatiquement. Ils ne créent ni cluster, ni volume, ni secret, et ne déploient rien automatiquement.\n\n## Image locale\n\nDepuis la racine du projet, construisez l’image à partir du Dockerfile généré :\n\n```sh\ndocker build -t frameforge-app:local .\n```\n\nLe Deployment utilise exactement `frameforge-app:local` avec `imagePullPolicy: Never` : chaque nœud qui exécute le Pod doit déjà posséder cette image. Une image présente dans Docker sur l’hôte n’est pas nécessairement disponible dans le runtime du cluster. Chargez-la manuellement selon votre environnement, par exemple `kind load docker-image frameforge-app:local --name <nom-du-cluster>` pour kind ou `minikube image load frameforge-app:local` pour minikube. Ces commandes ne sont pas exécutées par FrameForge.\n\n## Limites\n\nL’image `:local` est mutable : reconstruisez-la et rechargez-la après chaque modification, puis redémarrez les Pods si nécessaire. Pour un registre distant, choisissez un nom et un digest immuable et modifiez explicitement l’image et sa politique de téléchargement. Les noms `frameforge-app` sont fixes ; adaptez-les et les sélecteurs ensemble pour éviter les collisions entre projets.\n\nLe conteneur utilise l’UID et le GID 1654, sans privilèges et avec système de fichiers racine en lecture seule. Le Service n’expose le port 8080 qu’à l’intérieur du cluster ; l’accès externe, les certificats, les secrets, la persistance et la configuration applicative restent à définir selon votre environnement. Les sondes TCP vérifient seulement l’ouverture du port, pas la santé métier. Une validation de schéma ne remplace pas un test sur le cluster cible.\n"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "avalonia",
+  "version": "1.0.0",
+  "frameworkId": "avalonia",
+  "name": "Application Avalonia",
+  "supportLevel": "verified",
+  "requiredTools": [
+    {
+      "tool": "dotnet",
+      "versionRanges": [
+        {
+          "minimumVersion": "10.0.100",
+          "maximumVersion": "11.0.0",
+          "includeMinimum": true,
+          "includeMaximum": false
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "projectName",
+      "description": "Nom du projet à générer.",
+      "required": true,
+      "secret": false
+    }
+  ],
+  "modules": [],
+  "options": { "allowInitializeGit": true, "architectures": [], "licenses": ["MIT"] },
+  "generator": {
+    "kind": "dotnet-template",
+    "templateName": "avalonia.app",
+    "targetFramework": "net10.0",
+    "expectedFiles": [
+      "{projectName}.csproj",
+      "App.axaml",
+      "App.axaml.cs",
+      "MainWindow.axaml",
+      "MainWindow.axaml.cs",
+      "Program.cs",
+      "app.manifest"
+    ]
+  },
+  "templates": [],
+  "steps": []
+}

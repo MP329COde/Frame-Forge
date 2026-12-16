@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /
+      - /src/FrameForge.Cli
+      - /src/FrameForge.Core
+      - /src/FrameForge.Desktop
+      - /src/FrameForge.Infrastructure
+      - /src/FrameForge.Server
+      - /src/FrameForge.Site
+      - /tests/FrameForge.Cli.Tests
+      - /tests/FrameForge.Core.Tests
+      - /tests/FrameForge.Desktop.Tests
+      - /tests/FrameForge.Infrastructure.Tests
+      - /tests/FrameForge.Server.Tests
+      - /tests/FrameForge.Site.Tests
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /tests/FrameForge.Site.Tests
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

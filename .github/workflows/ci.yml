@@ -1,0 +1,268 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_recipe_validation:
+        description: Autoriser les téléchargements et compilations réels des six recettes sur les trois systèmes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+jobs:
+  build-and-test:
+    name: .NET et JavaScript (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Récupérer le dépôt (SHA-256)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
+        with:
+          dotnet-version: 10.0.404
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: dotnet restore FrameForge.sln
+      - run: dotnet build FrameForge.sln --no-restore
+      - name: Tester la solution et capturer le rendu Headless
+        env:
+          FRAMEFORGE_UI_CAPTURE_DIRECTORY: ${{ github.workspace }}/artifacts/ui-captures
+        run: dotnet test FrameForge.sln --no-build --no-restore
+      - name: Diagnostic et plan React sur le système réel (outils sans shell)
+        shell: bash
+        run: |
+          # doctor renvoie un code non nul si un outil requis manque (ex. modèle Avalonia) ; on contrôle Node.js et npm.
+          dotnet run --no-build --no-restore --project src/FrameForge.Cli -- doctor --json > doctor.json || true
+          node -e "const d=JSON.parse(require('fs').readFileSync('doctor.json','utf8'));let ko=false;for(const n of ['Node.js','npm']){const c=d.checks.find(x=>x.name===n);if(!c||!c.available){console.error(n+' non détecté');ko=true}else{console.log(n+' : '+c.details)}}process.exit(ko?1:0)"
+          dotnet run --no-build --no-restore --project src/FrameForge.Cli -- new demo --template react --dry-run
+      - name: Coffre de secrets natif réel (VM jetable)
+        shell: bash
+        env:
+          FRAMEFORGE_NATIVE_SECRET_TESTS: '1'
+        run: |
+          filter="FullyQualifiedName~NativeSecretStoreTests"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update -qq || true
+            sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-tools dbus-x11
+            export FILTER="$filter"
+            dbus-run-session -- bash -c 'printf "\n" | gnome-keyring-daemon --unlock --components=secrets >/dev/null; dotnet test tests/FrameForge.Infrastructure.Tests --no-build --no-restore --filter "$FILTER" --logger "console;verbosity=normal"'
+          else
+            dotnet test tests/FrameForge.Infrastructure.Tests --no-build --no-restore --filter "$filter" --logger "console;verbosity=normal"
+          fi
+      - name: Conserver les captures de rendu
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-captures-${{ matrix.os }}
+          path: artifacts/ui-captures
+          retention-days: 7
+          if-no-files-found: warn
+      - run: dotnet format FrameForge.sln --verify-no-changes --no-restore
+      - name: Générer le site sans publication
+        run: dotnet run --no-build --no-restore --project src/FrameForge.Site -- --output artifacts/site
+      - name: Tester le catalogue JavaScript
+        run: node tests/FrameForge.Site.Tests/catalogue.test.js artifacts/site/assets/site.js
+      - name: Tester le compositeur JavaScript
+        run: node tests/FrameForge.Site.Tests/composer.test.js artifacts/site
+      - run: python3 scripts/validate_catalog_links.py
+        if: runner.os == 'Linux'
+
+  recipes:
+    name: Recettes réelles (${{ matrix.os }})
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.full_recipe_validation)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      FRAMEFORGE_RECIPES_FULL: '1'
+      FRAMEFORGE_RECIPES_PYTHON: python
+      RUSTUP_TOOLCHAIN: 1.97.1
+    steps:
+      - name: Récupérer le dépôt (SHA-256)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
+        with:
+          dotnet-version: 10.0.404
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Installer les bibliothèques natives Tauri sur Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Préparer le compilateur Rust exact
+        run: rustup toolchain install 1.97.1 --profile minimal --no-self-update
+      - name: Générer, compiler et exercer les six recettes
+        run: dotnet test tests/FrameForge.Recipes.Tests/FrameForge.Recipes.Tests.csproj --logger "trx;LogFileName=recipes.trx"
+
+  postgresql:
+    name: Persistance PostgreSQL réelle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
+        env:
+          POSTGRES_DB: frameforge_test
+          POSTGRES_PASSWORD: frameforge-ci-tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d frameforge_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      FRAMEFORGE_TEST_POSTGRES_PORT: '5432'
+      PGPASSWORD: frameforge-ci-tests
+    steps:
+      - name: Récupérer le dépôt (SHA-256)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
+        with:
+          dotnet-version: 10.0.404
+      - run: dotnet test tests/FrameForge.Server.Tests/FrameForge.Server.Tests.csproj
+
+  installers:
+    name: Installateur (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            rid: osx-arm64
+          - os: ubuntu-latest
+            rid: linux-x64
+            deb_arch: amd64
+          - os: windows-latest
+            rid: win-x64
+            inno_arch: x64compatible
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      FRAMEFORGE_VERSION: 0.1.0
+    steps:
+      - name: Récupérer le dépôt (SHA-256)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v4.3.1
+        with:
+          dotnet-version: 10.0.404
+      - name: Publier la CLI et le Desktop autonomes
+        shell: bash
+        run: |
+          dotnet publish src/FrameForge.Cli/FrameForge.Cli.csproj -c Release -r "${{ matrix.rid }}" --self-contained true -o "$RUNNER_TEMP/cli"
+          dotnet publish src/FrameForge.Desktop/FrameForge.Desktop.csproj -c Release -r "${{ matrix.rid }}" --self-contained true -o "$RUNNER_TEMP/desktop"
+          mkdir -p "$RUNNER_TEMP/dist"
+
+      - name: Image disque macOS
+        if: runner.os == 'macOS'
+        run: |
+          bash tools/distribution/create-macos-dmg.sh "$RUNNER_TEMP/desktop" "$RUNNER_TEMP/dist/FrameForge-${FRAMEFORGE_VERSION}-${{ matrix.rid }}.dmg"
+          mkdir "$RUNNER_TEMP/mnt"
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt" "$RUNNER_TEMP/dist/FrameForge-${FRAMEFORGE_VERSION}-${{ matrix.rid }}.dmg"
+          test -x "$RUNNER_TEMP/mnt/FrameForge.app/Contents/MacOS/FrameForge.Desktop"
+          test -f "$RUNNER_TEMP/mnt/FrameForge.app/Contents/Resources/FrameForge.icns"
+          plutil -lint "$RUNNER_TEMP/mnt/FrameForge.app/Contents/Info.plist"
+          hdiutil detach -quiet "$RUNNER_TEMP/mnt"
+
+      - name: Paquet Debian
+        if: runner.os == 'Linux'
+        run: |
+          bash tools/distribution/create-linux-deb.sh "$RUNNER_TEMP/desktop" "$RUNNER_TEMP/cli" "${{ matrix.deb_arch }}" "$RUNNER_TEMP/dist/frameforge_${FRAMEFORGE_VERSION}_${{ matrix.deb_arch }}.deb"
+          dpkg-deb --info "$RUNNER_TEMP/dist/frameforge_${FRAMEFORGE_VERSION}_${{ matrix.deb_arch }}.deb"
+          # Un dépôt tiers du runner peut répondre 403 : la mise à jour de l'index n'est pas bloquante.
+          sudo apt-get update -qq || true
+          sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP/dist/frameforge_${FRAMEFORGE_VERSION}_${{ matrix.deb_arch }}.deb"
+          frameforge --version
+          frameforge catalog show asp-net-core
+          test -x /usr/bin/frameforge-desktop
+          test -f /usr/share/applications/frameforge.desktop
+          sudo apt-get remove -y frameforge
+          test ! -e /usr/bin/frameforge
+          test ! -e /opt/frameforge/cli/frameforge
+
+      - name: Installateur Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $env:FRAMEFORGE_ARCH = '${{ matrix.inno_arch }}'
+          $env:FRAMEFORGE_DESKTOP_DIR = "$env:RUNNER_TEMP\desktop"
+          $env:FRAMEFORGE_CLI_DIR = "$env:RUNNER_TEMP\cli"
+          $env:FRAMEFORGE_OUTPUT_DIR = "$env:RUNNER_TEMP\dist"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" tools\distribution\windows\FrameForge.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC a échoué" }
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\dist\FrameForge-Setup-*.exe" | Select-Object -First 1
+          $target = Join-Path $env:RUNNER_TEMP 'installed'
+          Start-Process -FilePath $setup.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=addtopath /DIR=`"$target`"" -Wait
+          & "$target\cli\frameforge.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "frameforge.exe installé ne démarre pas" }
+          & "$target\cli\frameforge.exe" catalog show asp-net-core
+          if (-not (Test-Path "$target\desktop\FrameForge.Desktop.exe")) { throw "Desktop absent" }
+          Start-Process -FilePath "$target\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path "$target\cli\frameforge.exe") { throw "La désinstallation a laissé des fichiers" }
+
+      - name: Conserver les installateurs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: installateur-${{ matrix.rid }}
+          path: ${{ runner.temp }}/dist
+          retention-days: 7
+          if-no-files-found: error
