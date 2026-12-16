@@ -97,7 +97,7 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.IsFrameworkDraftPage);
         Assert.True(viewModel.FrameworkDraftScreen.IsActive);
-        Assert.Equal("CRÉER", viewModel.CurrentPageSection);
+        Assert.Equal("Travailler", viewModel.CurrentPageSection);
         Assert.Equal("Nouveau framework", viewModel.CurrentPageTitle);
 
         viewModel.NavigateBackCommand.Execute(null);
@@ -200,9 +200,7 @@ public sealed class MainWindowViewModelTests
         Assert.All(screens, screen => Assert.Same(viewModel, screen.Shell));
         Assert.Equal(screens.Length, screens.Distinct().Count());
         Assert.True(viewModel.HomeScreen.IsActive);
-        Assert.Equal(4, viewModel.CreateNavigationCount);
-        Assert.Equal(5, viewModel.ManageNavigationCount);
-        Assert.Equal(6, viewModel.SystemNavigationCount);
+        Assert.Equal(11, viewModel.NavigationEntryCount);
 
         viewModel.NavigateToProjectsCommand.Execute(null);
 
@@ -753,7 +751,7 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.IsServicesPage);
         Assert.True(viewModel.ServicesScreen.IsActive);
-        Assert.Equal("GÉRER", viewModel.CurrentPageSection);
+        Assert.Equal("Mon poste", viewModel.CurrentPageSection);
         Assert.Contains(nameof(viewModel.IsServicesPage), changes);
         Assert.Equal(1, lifecycle.Reads);
         Assert.Equal(3, viewModel.ServicesScreen.Services.Count);
@@ -779,7 +777,7 @@ public sealed class MainWindowViewModelTests
             viewModel.FilteredPaletteEntries.Single(item => item.Label == "Détail : React"));
         Assert.True(viewModel.IsDetailPage);
         Assert.Equal("react", viewModel.SelectedFramework?.Framework.Id);
-        Assert.Equal("GÉRER", viewModel.CurrentPageSection);
+        Assert.Equal("Travailler", viewModel.CurrentPageSection);
         Assert.False(viewModel.IsPaletteOpen);
 
         viewModel.OpenPaletteCommand.Execute(null);
@@ -787,7 +785,7 @@ public sealed class MainWindowViewModelTests
             viewModel.FilteredPaletteEntries.Single(item => item.Label == "Créer : React"));
         Assert.True(viewModel.IsNewProjectPage);
         Assert.Equal("react", viewModel.NewProjectScreen.SelectedTemplate?.Framework.Id);
-        Assert.Equal("CRÉER", viewModel.CurrentPageSection);
+        Assert.Equal("Travailler", viewModel.CurrentPageSection);
         Assert.False(viewModel.IsPaletteOpen);
         viewModel.NavigateBackCommand.Execute(null);
         Assert.True(viewModel.IsDetailPage);
@@ -1760,8 +1758,7 @@ public sealed class MainWindowViewModelTests
 
         Assert.True(viewModel.HasCatalogError);
         Assert.False(viewModel.HasProjectTemplates);
-        Assert.Equal(2, viewModel.CreateNavigationCount);
-        Assert.Equal(3, viewModel.ManageNavigationCount);
+        Assert.Equal(9, viewModel.NavigationEntryCount);
         Assert.False(viewModel.DescriptionScreen.CanAnalyze);
         Assert.False(viewModel.CatalogScreen.HasNoSearchResults);
     }
@@ -1934,7 +1931,7 @@ public sealed class MainWindowViewModelTests
             viewModel.NavigateToProjectsCommand.Execute(null);
 
             Assert.True(viewModel.IsProjectsPage);
-            Assert.Equal("GÉRER", viewModel.CurrentPageSection);
+            Assert.Equal("Travailler", viewModel.CurrentPageSection);
             Assert.Equal([unknown, web, api], viewModel.ProjectsScreen.FilteredProjects);
             Assert.Equal(unknown, viewModel.ProjectsScreen.SelectedProject);
             Assert.False(viewModel.ProjectsScreen.ReuseSelectedProjectCommand.CanExecute(null));

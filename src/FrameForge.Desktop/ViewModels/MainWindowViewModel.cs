@@ -629,7 +629,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsSystemThemeSelected => SelectedTheme == "Système";
 
-    public double SidebarWidth => IsSidebarExpanded ? 240 : 48;
+    public double SidebarWidth => IsSidebarExpanded ? 232 : 56;
 
     public void ApplyResponsiveSidebarState(bool isExpanded)
     {
@@ -648,51 +648,23 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
-    public int CreateNavigationCount => 2 + (HasCatalog ? 1 : 0) + (HasProjectTemplates ? 1 : 0);
+    /// <summary>Nombre d'entrées visibles de la barre latérale (11 au plus, sous trois groupes et le pied).</summary>
+    public int NavigationEntryCount => 1 + (HasCatalog ? 1 : 0) + 1 + (HasProjectTemplates ? 1 : 0) + 3 + 3 + 1;
 
-    public int ManageNavigationCount => 3 + (HasCatalog ? 2 : 0) + (HasTemplateStore ? 1 : 0);
+    /// <summary>Raccourcis d'en-tête vers les pages qui n'ont plus d'entrée dans la barre latérale.</summary>
+    public bool ShowTemplatesShortcut => IsProjectsPage && HasTemplateStore;
 
-    public int SystemNavigationCount => 6;
+    public bool ShowDescriptionShortcut => IsNewProjectPage && HasCatalog;
 
-    public Geometry? CurrentPageIcon
-    {
-        get
-        {
-            var name = CurrentPage switch
-            {
-                HomePage => "IconHouseGeometry",
-                DescriptionPage => "IconPencilGeometry",
-                NewProjectPage => "IconPlusGeometry",
-                FrameworkDraftPage => "IconFrameworkGeometry",
-                CatalogPage or DetailPage => "IconGridGeometry",
-                ComparePage => "IconCompareGeometry",
-                ProjectsPage => "IconFolderGeometry",
-                DependenciesPage => "IconPackageGeometry",
-                TemplatesPage => "IconTemplatesGeometry",
-                ServicesScreenViewModel.PageName => "IconServicesGeometry",
-                ToolsPage or SetupWizardViewModel.PageName => "IconToolsGeometry",
-                DiagnosticsPage => "IconActivityPulseGeometry",
-                DocumentationPage => "IconBookGeometry",
-                TerminalPage => "IconTerminalGeometry",
-                ActivityPage => "IconHistoryGeometry",
-                SettingsPage => "IconSettingsGeometry",
-                _ => null
-            };
-            return name is not null
-                && Avalonia.Application.Current is { } application
-                && application.TryGetResource(name, null, out var resource)
-                ? resource as Geometry
-                : null;
-        }
-    }
-
+    /// <summary>Groupe de navigation de la page courante (Travailler, Mon poste, Avancé).</summary>
     public string CurrentPageSection => CurrentPage switch
     {
-        HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "CRÉER",
-        CatalogPage or DetailPage or ComparePage => "GÉRER",
-        ProjectsPage or DependenciesPage or TemplatesPage or ServicesScreenViewModel.PageName => "GÉRER",
-        SetupWizardViewModel.PageName or ToolsPage or DiagnosticsPage or DocumentationPage or TerminalPage or ActivityPage or SettingsPage => "SYSTÈME",
-        _ => "FRAMEFORGE"
+        HomePage or DescriptionPage or NewProjectPage or FrameworkDraftPage => "Travailler",
+        CatalogPage or DetailPage or ComparePage or ProjectsPage or TemplatesPage => "Travailler",
+        SetupWizardViewModel.PageName or ToolsPage or DiagnosticsPage or DependenciesPage or ServicesScreenViewModel.PageName => "Mon poste",
+        DocumentationPage or TerminalPage or ActivityPage => "Avancé",
+        SettingsPage => "Paramètres",
+        _ => "FrameForge"
     };
 
     internal FrameworkCardViewModel CreateFrameworkCard(FrameworkDefinition framework)
@@ -1374,7 +1346,8 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCatalogNavigationActive));
         OnPropertyChanged(nameof(CurrentPageTitle));
         OnPropertyChanged(nameof(CurrentPageSection));
-        OnPropertyChanged(nameof(CurrentPageIcon));
+        OnPropertyChanged(nameof(ShowTemplatesShortcut));
+        OnPropertyChanged(nameof(ShowDescriptionShortcut));
         StatusText = value;
     }
 

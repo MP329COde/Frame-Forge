@@ -164,7 +164,7 @@ public sealed class SettingsScreenViewModelTests
 
         Assert.True(viewModel.IsSettingsPage);
         Assert.True(viewModel.SettingsScreen.IsActive);
-        Assert.Equal("SYSTÈME", viewModel.CurrentPageSection);
+        Assert.Equal("Paramètres", viewModel.CurrentPageSection);
 
         viewModel.NavigateBackCommand.Execute(null);
         viewModel.OpenPaletteCommand.Execute(null);
@@ -172,7 +172,7 @@ public sealed class SettingsScreenViewModelTests
 
         Assert.Equal("Ouvrir : Paramètres",
             Assert.Single(viewModel.FilteredPaletteEntries).Label);
-        Assert.Equal(6, viewModel.SystemNavigationCount);
+        Assert.Equal(9, viewModel.NavigationEntryCount);
     }
 
     [Fact]

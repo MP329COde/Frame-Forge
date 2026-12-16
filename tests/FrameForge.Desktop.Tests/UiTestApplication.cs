@@ -78,6 +78,7 @@ internal static class UiTestApplication
             "Brouillon" => viewModel.NavigateToFrameworkDraftCommand,
             "Comparer" => viewModel.NavigateToCompareCommand,
             "Assistant" => viewModel.NavigateToNewProjectCommand,
+            "Préparer mon poste" => viewModel.NavigateToSetupCommand,
             "Catalogue" => viewModel.NavigateToCatalogCommand,
             "Documentation" => viewModel.NavigateToDocumentationCommand,
             "Terminal" => viewModel.NavigateToTerminalCommand,

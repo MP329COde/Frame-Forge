@@ -28,15 +28,17 @@
   <Geometry x:Key="IconTerminalGeometry">M4 5l6 6-6 6 M12 19h8</Geometry>
   <Geometry x:Key="IconHistoryGeometry">M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2</Geometry>
   <Geometry x:Key="IconSettingsGeometry">M12 3l2 1 2.5-.3 1 2.3 2.3 1-.3 2.5 1 2-1 2 .3 2.5-2.3 1-1 2.3L14 20l-2 1-2-1-2.5.3-1-2.3-2.3-1 .3-2.5-1-2 1-2-.3-2.5 2.3-1 1-2.3L10 4z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6</Geometry>
+  <Geometry x:Key="IconMoonGeometry">M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z</Geometry>
+  <Geometry x:Key="IconSunGeometry">M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4</Geometry>
+  <Geometry x:Key="IconContrastGeometry">M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 3v18 M12 3a9 9 0 0 1 0 18z</Geometry>
   <Geometry x:Key="IconServicesGeometry">M3 4h18v7H3z M3 13h18v7H3z M6 7.5h.01 M6 16.5h.01 M10 7.5h8 M10 16.5h8</Geometry>
 
-  <x:Double x:Key="HeaderHeight">48</x:Double>
+  <x:Double x:Key="HeaderHeight">44</x:Double>
   <x:Double x:Key="StatusBarHeight">28</x:Double>
   <x:Double x:Key="BrandMarkSize">22</x:Double>
       <x:Double x:Key="SplashWidth">360</x:Double>
       <x:Double x:Key="SplashHeight">240</x:Double>
       <x:Double x:Key="SplashMarkSize">72</x:Double>
-      <x:Double x:Key="NavIndicatorWidth">3</x:Double>
   <x:Double x:Key="ThemeSelectorWidth">170</x:Double>
   <x:Double x:Key="DefaultWindowWidth">1200</x:Double>
   <x:Double x:Key="DefaultWindowHeight">800</x:Double>

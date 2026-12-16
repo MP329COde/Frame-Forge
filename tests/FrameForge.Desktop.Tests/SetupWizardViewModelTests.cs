@@ -62,7 +62,7 @@ public sealed class SetupWizardViewModelTests : IDisposable
 
         Assert.True(shell.IsSetupPage);
         Assert.True(shell.SetupWizard.IsActive);
-        Assert.Equal("SYSTÈME", shell.CurrentPageSection);
+        Assert.Equal("Mon poste", shell.CurrentPageSection);
         Assert.Contains(shell.SetupWizard.Tools, tool => tool.Name == "Git" && tool.StateText == "Absent");
         Assert.True(shell.SetupWizard.HasAttentionTools);
         Assert.Equal(0, runner.Calls);

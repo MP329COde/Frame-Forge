@@ -134,18 +134,18 @@ public sealed class FrameForgeThemeTests
         {
 
             Assert.True(app.Resources.TryGetResource("HeaderHeight", ThemeVariant.Dark, out var headerHeight));
-            Assert.Equal(48d, headerHeight);
+            Assert.Equal(44d, headerHeight);
             Assert.True(app.Resources.TryGetResource("StatusBarHeight", ThemeVariant.Dark, out var statusBarHeight));
             Assert.Equal(28d, statusBarHeight);
             Assert.True(app.Resources.TryGetResource("GridHeaderRow", ThemeVariant.Dark, out var headerRow));
-            Assert.Equal(new GridLength(48), Assert.IsType<GridLength>(headerRow));
+            Assert.Equal(new GridLength(44), Assert.IsType<GridLength>(headerRow));
             Assert.True(app.Resources.TryGetResource("GridStatusRow", ThemeVariant.Dark, out var statusRow));
             Assert.Equal(new GridLength(28), Assert.IsType<GridLength>(statusRow));
 
             Assert.True(app.Resources.TryGetResource("Space64", ThemeVariant.Dark, out var spacing));
             Assert.Equal(new Thickness(64), spacing);
             Assert.True(app.Resources.TryGetResource("SidebarWidthCollapsed", ThemeVariant.Dark, out var width));
-            Assert.Equal(48d, width);
+            Assert.Equal(56d, width);
             Assert.True(app.Resources.TryGetResource("ControlMedium", ThemeVariant.Dark, out var height));
             Assert.Equal(32d, height);
             Assert.True(app.Resources.TryGetResource("RadiusLarge", ThemeVariant.Dark, out var radius));

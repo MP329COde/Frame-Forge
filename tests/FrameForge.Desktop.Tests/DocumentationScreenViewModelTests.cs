@@ -49,7 +49,7 @@ public sealed class DocumentationScreenViewModelTests
 
         shell.NavigateToDocumentationCommand.Execute(null);
         Assert.True(screen.IsActive);
-        Assert.Equal("SYSTÈME", shell.CurrentPageSection);
+        Assert.Equal("Avancé", shell.CurrentPageSection);
         var document = screen.Documents.Single(item => item.Path == "CLI.md");
         screen.SelectedDocument = document;
         var section = document.Sections.First(item => item.Title.Contains("Codes", StringComparison.OrdinalIgnoreCase));

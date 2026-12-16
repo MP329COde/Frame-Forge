@@ -120,7 +120,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Place l'indicateur de la barre latérale en face du bouton de navigation actif. Les transitions de
+    /// Place le fond de sélection de la barre latérale derrière le bouton de navigation actif. Les transitions de
     /// <c>Canvas.Top</c> et de <c>Height</c> (FrameForgeMotion.axaml) le font glisser d'une entrée à l'autre ;
     /// quand les animations sont réduites il saute directement à sa place.
     /// </summary>
@@ -151,7 +151,9 @@ public partial class MainWindow : Window
             NavIndicator.Transitions = null;
         }
 
+        Canvas.SetLeft(NavIndicator, origin.X);
         Canvas.SetTop(NavIndicator, top);
+        NavIndicator.Width = current.Bounds.Width;
         NavIndicator.Height = bottom - top;
         NavIndicator.Opacity = 1;
         if (firstPlacement)

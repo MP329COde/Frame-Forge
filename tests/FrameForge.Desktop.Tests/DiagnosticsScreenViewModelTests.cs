@@ -132,7 +132,7 @@ public sealed class DiagnosticsScreenViewModelTests
         var shell = CreateShell(runner);
         shell.NavigateToDiagnosticsCommand.Execute(null);
         Assert.True(shell.DiagnosticsScreen.IsActive);
-        Assert.Equal("SYSTÈME", shell.CurrentPageSection);
+        Assert.Equal("Mon poste", shell.CurrentPageSection);
         await shell.DiagnosticsScreen.RefreshCommand.ExecuteAsync(null);
 
         var screen = shell.DiagnosticsScreen;

@@ -301,7 +301,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         {
                             Assert.True(shell.IsServicesPage);
                             Assert.True(shell.ServicesScreen.IsActive);
-                            Assert.Equal("GÉRER", shell.CurrentPageSection);
+                            Assert.Equal("Mon poste", shell.CurrentPageSection);
                             Assert.Equal(3, shell.ServicesScreen.Services.Count);
                             Assert.All(shell.ServicesScreen.Services,
                                 service => Assert.Contains("test isolé", service.State, StringComparison.Ordinal));
@@ -519,8 +519,10 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                     var sidebar = Assert.Single(window.GetVisualDescendants().OfType<Border>(),
                         border => border.Classes.Contains("sidebar"));
                     var buttons = sidebar.GetVisualDescendants().OfType<Button>()
-                        .Where(button => button.IsEffectivelyVisible && button.Classes.Contains("nav")).ToArray();
-                    Assert.Equal(17, buttons.Length);
+                        .Where(button => button.IsEffectivelyVisible
+                            && (button.Classes.Contains("nav") || button.Classes.Contains("theme-option"))).ToArray();
+                    Assert.Equal(11, buttons.Count(button => button.Classes.Contains("nav")));
+                    Assert.Equal(width >= 1100 ? 3 : 0, buttons.Count(button => button.Classes.Contains("theme-option")));
                     var visited = new HashSet<Button>();
                     Assert.True(buttons[0].Focus(NavigationMethod.Tab));
                     for (var index = 0; index < 200 && visited.Count < buttons.Length; index++)
@@ -570,13 +572,11 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                     var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
                     foreach (var (name, page) in new[]
                     {
-                        ("Accueil", "Accueil"), ("Décrire", "Décrire un projet"),
-                        ("Nouveau projet", "Nouveau projet"), ("Nouveau framework", "Nouveau framework"),
-                        ("Catalogue", "Catalogue"), ("Comparer", "Comparer"), ("Projets", "Projets"),
-                        ("Dépendances", "Dépendances"), ("Modèles", "Modèles"), ("Services", "Services"),
-                        ("Outils", "Outils"), ("Diagnostic", "Diagnostic"),
-                        ("Documentation hors ligne", "Documentation"), ("Terminal FrameForge", "Terminal"),
-                        ("Journal d’activité", "Activité"), ("Paramètres", "Paramètres")
+                        ("Accueil", "Accueil"), ("Catalogue", "Catalogue"), ("Projets", "Projets"),
+                        ("Nouveau projet", "Nouveau projet"), ("Préparer mon poste", "Préparer mon poste"),
+                        ("Services", "Services"), ("Dépendances", "Dépendances"),
+                        ("Terminal FrameForge", "Terminal"), ("Journal d’activité", "Activité"),
+                        ("Documentation hors ligne", "Documentation"), ("Paramètres", "Paramètres")
                     })
                     {
                         Render(window);
@@ -589,6 +589,58 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         Render(window);
                         Assert.Equal(page, shell.CurrentPage);
                         Assert.Contains("nav-current", button.Classes);
+                    }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, CancellationToken.None);
+        }
+        finally
+        {
+            TestCleanup.DeleteDirectory(directory);
+        }
+    }
+
+    [Fact]
+    public async Task PagesWithoutSidebarEntryStayReachableFromHeaderShortcuts()
+    {
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-ui-shortcuts-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            using var session = HeadlessUnitTestSession.StartNew(
+                typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+            await session.Dispatch(() =>
+            {
+                var window = UiTestApplication.CreateWindow(directory);
+                try
+                {
+                    window.Width = 1440;
+                    window.Height = 900;
+                    window.Show();
+                    var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
+                    foreach (var (start, name, page) in new[]
+                    {
+                        ("Catalogue", "Comparer des frameworks", "Comparer"),
+                        ("Projets", "Ouvrir les modèles", "Modèles"),
+                        ("Assistant", "Décrire un projet", "Décrire un projet"),
+                        ("Assistant", "Nouveau framework", "Nouveau framework"),
+                        ("Préparer mon poste", "Outils", "Outils"),
+                        ("Préparer mon poste", "Diagnostic", "Diagnostic")
+                    })
+                    {
+                        UiTestApplication.Navigate(shell, start);
+                        Render(window);
+                        var header = Assert.Single(window.GetVisualDescendants().OfType<Border>(),
+                            border => border.Classes.Contains("page-header"));
+                        var button = Assert.Single(header.GetVisualDescendants().OfType<Button>(),
+                            candidate => candidate.IsEffectivelyVisible && AutomationProperties.GetName(candidate) == name);
+                        Assert.True(button.Focus(NavigationMethod.Tab), name);
+                        Press(window, Key.Space, RawInputModifiers.None, PhysicalKey.Space);
+                        Render(window);
+                        Assert.Equal(page, shell.CurrentPage);
                     }
                 }
                 finally
