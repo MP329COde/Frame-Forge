@@ -153,6 +153,8 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <TextBlock Text="{Binding HiddenMissingProjectsMessage}" IsVisible="{Binding HasHiddenMissingProjects}"
+                     Classes="caption muted" TextWrapping="Wrap"/>
         </StackPanel>
 
         <Border Grid.Column="1" Classes="panel" Width="{StaticResource DetailPaneWidth}" VerticalAlignment="Top">
@@ -166,7 +168,8 @@
             </Grid>
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
               <TextBlock Text="{Binding ToolsReadyValue}" Classes="key-figure"/>
-              <TextBlock Text="outils prêts" Classes="muted" VerticalAlignment="Bottom"/>
+              <TextBlock Text="prérequis de modèles prêts" Classes="muted" VerticalAlignment="Bottom"
+                         ToolTip.Tip="Outils exigés par les modèles du catalogue seulement. L’inventaire complet (tous les outils connus) est dans Préparer mon poste."/>
             </StackPanel>
             <controls:RuleGauge Value="{Binding ReadyToolCount}" Maximum="{Binding TotalToolCount}"
                                 IsVisible="{Binding HasToolReadinessReport}"

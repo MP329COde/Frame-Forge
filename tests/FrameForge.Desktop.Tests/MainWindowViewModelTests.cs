@@ -2047,6 +2047,48 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task RemovingMissingFolderEntriesKeepsExistingProjectsAndHidesThemFromHome()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var present = new RecentProject("Present", "react", Path.Combine(directory, "Present"), DateTimeOffset.UtcNow);
+            var gone = new RecentProject("Gone", "react", Path.Combine(directory, "Gone"), DateTimeOffset.UtcNow.AddMinutes(1));
+            Directory.CreateDirectory(present.ProjectPath);
+            var history = new LocalProjectHistoryStore(Path.Combine(directory, "history.db"));
+            await history.LoadAsync([]);
+            await history.RecordAsync(present);
+            await history.RecordAsync(gone);
+            var viewModel = new MainWindowViewModel(
+                CreateCatalog(), null, new FakeProjectGenerationService(), projectHistoryStore: history);
+            ConfirmationRequest? request = null;
+            viewModel.ConfirmationRequested += r =>
+            {
+                request = r;
+                return Task.FromResult(true);
+            };
+
+            await viewModel.ProjectsScreen.LoadProjectHistoryAsync();
+            await viewModel.HomeScreen.RecentProjectStatusRefresh;
+            Assert.Equal(present, Assert.Single(viewModel.HomeScreen.RecentProjectCards).Project);
+            Assert.Equal(1, viewModel.HomeScreen.HiddenMissingProjectCount);
+            Assert.Equal(1, viewModel.ProjectsScreen.MissingFolderProjectCount);
+
+            await viewModel.ProjectsScreen.RemoveMissingFolderProjectsCommand.ExecuteAsync(null);
+
+            Assert.NotNull(request);
+            Assert.Contains("Aucun fichier", request.Message, StringComparison.Ordinal);
+            Assert.Equal(present, Assert.Single(viewModel.ProjectsScreen.RecentProjects));
+            Assert.Equal(0, viewModel.ProjectsScreen.MissingFolderProjectCount);
+            Assert.True(Directory.Exists(present.ProjectPath));
+        }
+        finally
+        {
+            TestCleanup.DeleteDirectory(directory);
+        }
+    }
+
+    [Fact]
     public async Task ProjectHistoryRemovalRequiresConfirmationAndCanBeCancelled()
     {
         var directory = CreateTemporaryDirectory();

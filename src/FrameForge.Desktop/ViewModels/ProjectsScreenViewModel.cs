@@ -169,12 +169,71 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         }
 
         SelectedEditor = AvailableEditors.FirstOrDefault(editor => editor.Id == selectedId);
+        NotifyEditorStateChanged();
         EditorStatus = AvailableEditors.Count == 0
             ? "Aucun éditeur pris en charge n’a été trouvé. Installez Visual Studio Code ou VSCodium dans un emplacement reconnu, puis actualisez."
             : "Choisissez un éditeur pour ouvrir le projet.";
     }
 
-    [RelayCommand]
+    public bool CanOpenInEditor => SelectedEditor is not null && SelectedProject is not null;
+
+    public string OpenInEditorHint => AvailableEditors.Count == 0
+        ? "Indisponible : aucun éditeur pris en charge n’a été trouvé."
+        : SelectedEditor is null
+            ? "Choisissez d’abord un éditeur dans la liste."
+            : "Ouvre le dossier du projet dans l’éditeur choisi.";
+
+    public int MissingFolderProjectCount => RecentProjects.Count(project => !Directory.Exists(project.ProjectPath));
+
+    public bool CanRemoveMissingFolderProjects => MissingFolderProjectCount > 0
+        && !IsHistoryLoading && !HasProjectHistoryError && projectHistoryStore is not null;
+
+    public string RemoveMissingFolderProjectsLabel =>
+        $"Retirer les entrées au dossier manquant ({MissingFolderProjectCount})";
+
+    [RelayCommand(CanExecute = nameof(CanRemoveMissingFolderProjects))]
+    private async Task RemoveMissingFolderProjectsAsync()
+    {
+        if (projectHistoryStore is null)
+        {
+            return;
+        }
+
+        var missing = RecentProjects.Where(project => !Directory.Exists(project.ProjectPath)).ToArray();
+        if (missing.Length == 0)
+        {
+            return;
+        }
+
+        var confirmed = await Shell.RequestConfirmationAsync(new ConfirmationRequest(
+            "Retirer les entrées au dossier manquant ?",
+            $"{missing.Length} entrée(s) dont le dossier n’existe plus seront retirées de l’historique local. "
+            + "Aucun fichier n’est supprimé du disque.",
+            "Retirer de l’historique"));
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            IReadOnlyList<RecentProject>? remaining = null;
+            foreach (var project in missing)
+            {
+                remaining = await projectHistoryStore.RemoveAsync(project.ProjectPath);
+            }
+
+            ReplaceRecentProjects(remaining ?? RecentProjects.ToArray());
+            ProjectHistoryError = null;
+            Shell.ShowToast($"{missing.Length} entrée(s) retirée(s) de l’historique ; aucun fichier supprimé.", ToastSeverity.Success);
+        }
+        catch (ProjectHistoryException exception)
+        {
+            ProjectHistoryError = $"Impossible de retirer les entrées de l’historique local : {exception.Message}";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenInEditor))]
     private void OpenInEditor()
     {
         var result = editorLauncher.Open(SelectedEditor?.Id, SelectedProject?.ProjectPath);
@@ -367,6 +426,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
     partial void OnIsHistoryLoadingChanged(bool value)
     {
+        NotifyMissingFolderStateChanged();
         OnPropertyChanged(nameof(HasNoProjectResults));
         OnPropertyChanged(nameof(ProjectHistorySummary));
         OnPropertyChanged(nameof(IsProjectHistoryKnown));
@@ -387,8 +447,26 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(SelectedProjectUnavailableMessage));
         OnPropertyChanged(nameof(CanReuseSelectedProject));
         ReuseSelectedProjectCommand.NotifyCanExecuteChanged();
+        NotifyEditorStateChanged();
         OnPropertyChanged(nameof(CanRemoveSelectedProject));
         RemoveSelectedProjectCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSelectedEditorChanged(ProjectEditor? value) => NotifyEditorStateChanged();
+
+    private void NotifyEditorStateChanged()
+    {
+        OnPropertyChanged(nameof(CanOpenInEditor));
+        OnPropertyChanged(nameof(OpenInEditorHint));
+        OpenInEditorCommand.NotifyCanExecuteChanged();
+    }
+
+    private void NotifyMissingFolderStateChanged()
+    {
+        OnPropertyChanged(nameof(MissingFolderProjectCount));
+        OnPropertyChanged(nameof(CanRemoveMissingFolderProjects));
+        OnPropertyChanged(nameof(RemoveMissingFolderProjectsLabel));
+        RemoveMissingFolderProjectsCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnSelectedTerminalChanged(ProjectTerminal? value)
@@ -421,6 +499,7 @@ public sealed partial class ProjectsScreenViewModel : ScreenViewModel
 
         RefreshFilteredProjects();
         OnPropertyChanged(nameof(HasRecentProjects));
+        NotifyMissingFolderStateChanged();
     }
 
     private void RefreshFilteredProjects()

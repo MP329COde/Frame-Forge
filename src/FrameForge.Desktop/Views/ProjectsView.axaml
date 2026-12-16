@@ -15,12 +15,16 @@
           <TextBlock Text="{Binding ProjectHistorySummary}" Classes="caption muted"
                      AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
-        <Button Grid.Column="1" Classes="primary" VerticalAlignment="Top"
+        <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Top"
                 Command="{Binding AddExistingFolderCommand}"
                 IsEnabled="{Binding CanAddExistingFolder}">Ajouter un dossier</Button>
         <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Top"
                 Command="{Binding RefreshProjectHistoryCommand}" IsEnabled="{Binding !IsHistoryLoading}">Actualiser</Button>
       </Grid>
+      <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding RemoveMissingFolderProjectsCommand}"
+              IsVisible="{Binding CanRemoveMissingFolderProjects}"
+              ToolTip.Tip="Retire uniquement les entrées de l’historique dont le dossier n’existe plus ; aucun fichier n’est supprimé."
+              Content="{Binding RemoveMissingFolderProjectsLabel}"/>
       <controls:StateNotice IsVisible="{Binding IsHistoryLoading}" Kind="Loading"
                             Title="Lecture de l’historique local en cours"
                             Message="L’historique est lu sur cet appareil ; aucune donnée n’est envoyée."/>
@@ -83,7 +87,8 @@
                           PlaceholderText="Choisir un éditeur" HorizontalAlignment="Stretch"
                           AutomationProperties.Name="Éditeur du projet"/>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-                  <Button Classes="primary" Command="{Binding OpenInEditorCommand}">Ouvrir dans l’éditeur</Button>
+                  <Button Classes="secondary" Command="{Binding OpenInEditorCommand}"
+                          ToolTip.Tip="{Binding OpenInEditorHint}">Ouvrir dans l’éditeur</Button>
                   <Button Classes="secondary" Command="{Binding RefreshEditorsCommand}">Actualiser les éditeurs</Button>
                 </StackPanel>
                 <TextBlock Text="{Binding EditorStatus}" Classes="caption muted" TextWrapping="Wrap"/>
@@ -92,7 +97,7 @@
                   Ouvrir dans le terminal
                 </Button>
                 <TextBlock Text="{Binding TerminalStatus}" Classes="caption muted" TextWrapping="Wrap"/>
-                <Button Classes="primary" Command="{Binding ReuseSelectedProjectCommand}">
+                <Button Classes="secondary" Command="{Binding ReuseSelectedProjectCommand}">
                   Réutiliser la configuration
                 </Button>
                 <Button Classes="secondary" Command="{Binding RemoveSelectedProjectCommand}"

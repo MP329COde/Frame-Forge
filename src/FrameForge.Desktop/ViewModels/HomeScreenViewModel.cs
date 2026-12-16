@@ -43,6 +43,7 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     private string? localDiagnosticError;
 
     private readonly LocalEnvironmentDoctor environmentDoctor;
+    private int hiddenMissingProjectCount;
     private CancellationTokenSource? repositoryStatusCancellation;
 
     public HomeScreenViewModel(
@@ -91,6 +92,24 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
     public ObservableCollection<RecentProjectCardViewModel> RecentProjectCards { get; } = new();
 
     public ObservableCollection<LocalEnvironmentCheck> LocalDiagnosticChecks { get; } = new();
+
+    public int HiddenMissingProjectCount
+    {
+        get => hiddenMissingProjectCount;
+        private set
+        {
+            if (SetProperty(ref hiddenMissingProjectCount, value))
+            {
+                OnPropertyChanged(nameof(HasHiddenMissingProjects));
+                OnPropertyChanged(nameof(HiddenMissingProjectsMessage));
+            }
+        }
+    }
+
+    public bool HasHiddenMissingProjects => HiddenMissingProjectCount > 0;
+
+    public string HiddenMissingProjectsMessage =>
+        $"{HiddenMissingProjectCount} projet(s) au dossier manquant masqué(s). Gérez-les dans Projets.";
 
     public Task RecentProjectStatusRefresh { get; private set; } = Task.CompletedTask;
 
@@ -432,7 +451,9 @@ public sealed partial class HomeScreenViewModel : ScreenViewModel
         repositoryStatusCancellation?.Cancel();
         var cancellation = new CancellationTokenSource();
         repositoryStatusCancellation = cancellation;
-        var cards = ProjectsScreen.RecentProjects.Take(HomeRecentProjectLimit).Select(project =>
+        var existing = ProjectsScreen.RecentProjects.Where(project => Directory.Exists(project.ProjectPath)).ToArray();
+        HiddenMissingProjectCount = ProjectsScreen.RecentProjects.Count - existing.Length;
+        var cards = existing.Take(HomeRecentProjectLimit).Select(project =>
         {
             var framework = Shell.AvailableTemplates.FirstOrDefault(template =>
                 string.Equals(template.Framework.Id, project.TemplateId, StringComparison.Ordinal));
