@@ -895,17 +895,15 @@ public sealed class MainWindowViewModelTests
     {
         var viewModel = CreateViewModel();
 
-        viewModel.CatalogScreen.CategoryFilters.Single(filter => filter.Label == "Web")
-            .SelectCommand.Execute(null);
+        viewModel.CatalogScreen.SelectedCategory = "Web";
 
         Assert.Equal("Web", viewModel.CatalogScreen.SelectedCategory);
-        Assert.True(viewModel.CatalogScreen.CategoryFilters.Single(filter => filter.Label == "Web").IsSelected);
+        Assert.Equal("Catégorie : Web", Assert.Single(viewModel.CatalogScreen.ActiveFilters).Label);
         Assert.Equal("React", Assert.Single(viewModel.CatalogScreen.FilteredFrameworks).Framework.Name);
 
-        viewModel.CatalogScreen.LanguageFilters.Single(filter => filter.Label == "C#")
-            .SelectCommand.Execute(null);
+        viewModel.CatalogScreen.SelectedLanguage = "C#";
 
-        Assert.True(viewModel.CatalogScreen.LanguageFilters.Single(filter => filter.Label == "C#").IsSelected);
+        Assert.Equal(2, viewModel.CatalogScreen.ActiveFilters.Count);
         Assert.Empty(viewModel.CatalogScreen.FilteredFrameworks);
         Assert.True(viewModel.CatalogScreen.HasNoSearchResults);
 
@@ -1106,7 +1104,6 @@ public sealed class MainWindowViewModelTests
     {
         var viewModel = CreatePaginatedViewModel(25, 13);
         viewModel.CatalogScreen.ShowFavoritesOnly = true;
-        viewModel.CatalogScreen.ShowCatalogListCommand.Execute(null);
         viewModel.NavigateToCatalogCommand.Execute(null);
         viewModel.CatalogScreen.NextCatalogPageCommand.Execute(null);
         var lastFavorite = Assert.Single(viewModel.CatalogScreen.PagedFrameworks);
@@ -1114,7 +1111,6 @@ public sealed class MainWindowViewModelTests
         viewModel.NavigateBackCommand.Execute(null);
         Assert.True(viewModel.IsCatalogPage);
         Assert.Equal(2, viewModel.CatalogScreen.CatalogPageNumber);
-        Assert.False(viewModel.CatalogScreen.IsCatalogGridView);
 
         await viewModel.ToggleFavoriteCommand.ExecuteAsync(lastFavorite);
 
@@ -1123,36 +1119,36 @@ public sealed class MainWindowViewModelTests
         Assert.Equal(1, viewModel.CatalogScreen.CatalogPageNumber);
         Assert.Equal(12, viewModel.CatalogScreen.PagedFrameworks.Count);
         Assert.False(viewModel.CatalogScreen.HasNoSearchResults);
-        Assert.False(viewModel.CatalogScreen.IsCatalogGridView);
     }
 
     [Fact]
-    public void CatalogViewSelectionUpdatesLayoutAndPreservesResults()
+    public void CatalogPaneFollowsTheListAndComparisonBarCountsSelections()
     {
         var viewModel = CreateViewModel();
-        viewModel.CatalogScreen.SearchQuery = "react";
-        var notifications = new List<string?>();
-        viewModel.CatalogScreen.PropertyChanged += (_, args) => notifications.Add(args.PropertyName);
+        var catalog = viewModel.CatalogScreen;
+        Assert.True(catalog.HasPaneFramework);
+        Assert.Equal(catalog.PagedFrameworks[0].Framework.Id, catalog.PaneFramework!.Framework.Id);
 
-        Assert.True(viewModel.CatalogScreen.IsCatalogGridView);
-        viewModel.CatalogScreen.ShowCatalogListCommand.Execute(null);
-        Assert.False(viewModel.CatalogScreen.IsCatalogGridView);
-        Assert.True(viewModel.CatalogScreen.IsCatalogListView);
-        Assert.Equal(1, viewModel.CatalogScreen.CatalogColumns);
-        Assert.Equal(0, viewModel.CatalogScreen.CatalogCardMinHeight);
-        Assert.Contains(nameof(viewModel.CatalogScreen.CatalogColumns), notifications);
-        Assert.Contains(nameof(viewModel.CatalogScreen.IsCatalogListView), notifications);
-        Assert.Equal("react", Assert.Single(viewModel.CatalogScreen.FilteredFrameworks).Framework.Id);
+        catalog.SearchQuery = "react";
+        Assert.Equal("react", catalog.PaneFramework!.Framework.Id);
+        Assert.Equal("Recherche : react", Assert.Single(catalog.ActiveFilters).Label);
+        catalog.ActiveFilters[0].RemoveCommand.Execute(null);
+        Assert.Empty(catalog.ActiveFilters);
+        Assert.False(catalog.HasActiveFilters);
 
-        viewModel.NavigateToCatalogCommand.Execute(null);
-        viewModel.OpenFrameworkDetailsCommand.Execute(viewModel.CatalogScreen.FilteredFrameworks[0]);
-        viewModel.NavigateBackToCatalogCommand.Execute(null);
-        Assert.True(viewModel.CatalogScreen.IsCatalogListView);
-        viewModel.CatalogScreen.ShowCatalogGridCommand.Execute(null);
-        Assert.True(viewModel.CatalogScreen.IsCatalogGridView);
-        Assert.False(viewModel.CatalogScreen.IsCatalogListView);
-        Assert.Equal(3, viewModel.CatalogScreen.CatalogColumns);
-        Assert.Equal("react", Assert.Single(viewModel.CatalogScreen.FilteredFrameworks).Framework.Id);
+        var compare = viewModel.CompareScreen;
+        Assert.False(compare.HasComparisons);
+        Assert.Equal("Ajouter à la comparaison", catalog.PaneComparisonLabel);
+        compare.ToggleComparisonCommand.Execute(catalog.PaneFramework);
+        Assert.Equal("Retirer de la comparaison", catalog.PaneComparisonLabel);
+        Assert.True(compare.HasComparisons);
+        Assert.False(compare.CanOpenComparison);
+        compare.ToggleComparisonCommand.Execute(catalog.PagedFrameworks.First(card => card.Framework.Id != "react"));
+        Assert.True(compare.CanOpenComparison);
+        Assert.Contains(", ", compare.ComparisonSummary, StringComparison.Ordinal);
+        compare.ClearComparisonCommand.Execute(null);
+        Assert.False(compare.HasComparisons);
+        Assert.Equal("Ajouter à la comparaison", catalog.PaneComparisonLabel);
     }
 
     [Fact]
@@ -1234,7 +1230,7 @@ public sealed class MainWindowViewModelTests
         var wizard = viewModel.NewProjectScreen;
 
         Assert.Equal(1, wizard.CurrentWizardStep);
-        Assert.Equal(4, wizard.WizardSteps.Count);
+        Assert.Equal(4, wizard.WizardSteps.Length);
         Assert.False(wizard.CanGoToNextWizardStep);
 
         wizard.NewProjectName = "WizardProject";

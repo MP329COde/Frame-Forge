@@ -231,8 +231,6 @@
                 <TextBlock Text="{Binding StatusText}" Classes="muted" IsVisible="{Binding IsPageStatusVisible}"/>
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource Gap8}" VerticalAlignment="Top">
-                <Button Classes="ghost" Command="{Binding NavigateToCompareCommand}" IsVisible="{Binding IsCatalogNavigationActive}"
-                        AutomationProperties.Name="Comparer des frameworks">Comparer</Button>
                 <Button Classes="ghost" Command="{Binding NavigateToTemplatesCommand}" IsVisible="{Binding ShowTemplatesShortcut}"
                         AutomationProperties.Name="Ouvrir les modèles">Modèles</Button>
                 <Button Classes="ghost" Command="{Binding NavigateToDescriptionCommand}" IsVisible="{Binding ShowDescriptionShortcut}"

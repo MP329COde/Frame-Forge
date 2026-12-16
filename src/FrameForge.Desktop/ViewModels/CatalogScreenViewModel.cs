@@ -30,7 +30,7 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
     private string selectedCatalogSort = "Ordre du catalogue";
 
     [ObservableProperty]
-    private bool isCatalogGridView = true;
+    private FrameworkCardViewModel? paneFramework;
 
     public CatalogScreenViewModel(MainWindowViewModel shell, FrameworkCatalog? catalog)
         : base(shell)
@@ -38,8 +38,7 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         this.catalog = catalog;
         FilteredFrameworks = new ObservableCollection<FrameworkCardViewModel>();
         PagedFrameworks = new ObservableCollection<FrameworkCardViewModel>();
-        CategoryFilters = new ObservableCollection<CatalogFilterOptionViewModel>();
-        LanguageFilters = new ObservableCollection<CatalogFilterOptionViewModel>();
+        ActiveFilters = new ObservableCollection<CatalogActiveFilterViewModel>();
         RefreshCatalogOptions();
     }
 
@@ -55,18 +54,6 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
             .Distinct(StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(language => language, StringComparer.CurrentCultureIgnoreCase)
             .ToArray() ?? Array.Empty<string>()).ToArray());
-        CategoryFilters.Clear();
-        foreach (var category in CategoryOptions)
-        {
-            CategoryFilters.Add(new CatalogFilterOptionViewModel(
-                category, () => SelectedCategory = category, category == SelectedCategory));
-        }
-        LanguageFilters.Clear();
-        foreach (var language in LanguageOptions)
-        {
-            LanguageFilters.Add(new CatalogFilterOptionViewModel(
-                language, () => SelectedLanguage = language, language == SelectedLanguage));
-        }
         OnPropertyChanged(nameof(CategoryOptions));
         OnPropertyChanged(nameof(LanguageOptions));
     }
@@ -81,9 +68,20 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
     public IReadOnlyList<string> LanguageOptions { get; private set; } = [];
 
-    public ObservableCollection<CatalogFilterOptionViewModel> CategoryFilters { get; }
+    public ObservableCollection<CatalogActiveFilterViewModel> ActiveFilters { get; }
 
-    public ObservableCollection<CatalogFilterOptionViewModel> LanguageFilters { get; }
+    public bool HasActiveFilters => ActiveFilters.Count > 0;
+
+    public bool HasPaneFramework => PaneFramework is not null;
+
+    public bool HasNoPaneFramework => PaneFramework is null;
+
+    public string PaneComparisonLabel => PaneFramework is not null
+        && Shell.CompareScreen.IsCompared(PaneFramework.Framework.Id)
+            ? "Retirer de la comparaison"
+            : "Ajouter à la comparaison";
+
+    public bool HasPersonalRecipeError => !string.IsNullOrWhiteSpace(Shell.PersonalRecipeError);
 
     public string? CatalogError => Shell.CatalogError;
 
@@ -118,12 +116,6 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         ? "0 résultat · Page 0 / 0"
         : $"{CatalogResultCount} résultat(s) · Page {CatalogPageNumber} / {CatalogPageCount}";
 
-    public bool IsCatalogListView => !IsCatalogGridView;
-
-    public int CatalogColumns => IsCatalogGridView ? 3 : 1;
-
-    public double CatalogCardMinHeight => IsCatalogGridView ? 190 : 0;
-
     public bool HasNoSearchResults =>
         catalog is not null
         && (ShowFavoritesOnly || !string.IsNullOrWhiteSpace(SearchQuery)
@@ -138,6 +130,42 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
     }
 
     [RelayCommand]
+    private void CreatePaneProject()
+    {
+        if (PaneFramework is { CanCreate: true } card)
+        {
+            Shell.UseFrameworkForProjectCommand.Execute(card.Framework.Id);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenPaneDetails()
+    {
+        if (PaneFramework is not null)
+        {
+            Shell.OpenFrameworkDetailsCommand.Execute(PaneFramework);
+        }
+    }
+
+    [RelayCommand]
+    private void PreviewPane()
+    {
+        if (PaneFramework is not null)
+        {
+            Shell.ShowFrameworkPreviewCommand.Execute(PaneFramework);
+        }
+    }
+
+    [RelayCommand]
+    private void TogglePaneComparison()
+    {
+        if (PaneFramework is not null)
+        {
+            Shell.CompareScreen.ToggleComparisonCommand.Execute(PaneFramework);
+        }
+    }
+
+    [RelayCommand]
     private void ToggleFavoritesOnly() => ShowFavoritesOnly = !ShowFavoritesOnly;
 
     [RelayCommand]
@@ -148,12 +176,6 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         SelectedLanguage = "Tous";
         ShowFavoritesOnly = false;
     }
-
-    [RelayCommand]
-    private void ShowCatalogGrid() => IsCatalogGridView = true;
-
-    [RelayCommand]
-    private void ShowCatalogList() => IsCatalogGridView = false;
 
     [RelayCommand(CanExecute = nameof(CanGoToPreviousCatalogPage))]
     private void PreviousCatalogPage()
@@ -216,6 +238,7 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
             }
         }
 
+        RebuildActiveFilters();
         pageNumber = resetPage ? 1 : Math.Min(pageNumber, Math.Max(1, CatalogPageCount));
         OnPropertyChanged(nameof(CatalogResultCount));
         OnPropertyChanged(nameof(CatalogPageCount));
@@ -227,7 +250,6 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
     partial void OnSelectedCategoryChanged(string value)
     {
-        UpdateFilterSelection(CategoryFilters, value);
         RefreshFrameworks(resetPage: true);
     }
 
@@ -236,7 +258,6 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
     partial void OnSelectedLanguageChanged(string value)
     {
-        UpdateFilterSelection(LanguageFilters, value);
         RefreshFrameworks(resetPage: true);
     }
 
@@ -244,18 +265,24 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
 
     partial void OnSelectedCatalogSortChanged(string value) => RefreshFrameworks(resetPage: true);
 
-    partial void OnIsCatalogGridViewChanged(bool value)
+    partial void OnPaneFrameworkChanged(FrameworkCardViewModel? value)
     {
-        OnPropertyChanged(nameof(IsCatalogListView));
-        OnPropertyChanged(nameof(CatalogColumns));
-        OnPropertyChanged(nameof(CatalogCardMinHeight));
+        OnPropertyChanged(nameof(HasPaneFramework));
+        OnPropertyChanged(nameof(HasNoPaneFramework));
+        OnPropertyChanged(nameof(PaneComparisonLabel));
     }
+
+    public void NotifyComparisonChanged() => OnPropertyChanged(nameof(PaneComparisonLabel));
 
     protected override void OnShellPropertyChanged(PropertyChangedEventArgs eventArgs)
     {
         if (eventArgs.PropertyName == nameof(MainWindowViewModel.FavoriteCount))
         {
             OnPropertyChanged(nameof(FavoriteCount));
+        }
+        else if (eventArgs.PropertyName == nameof(MainWindowViewModel.PersonalRecipeError))
+        {
+            OnPropertyChanged(nameof(HasPersonalRecipeError));
         }
     }
 
@@ -274,43 +301,54 @@ public sealed partial class CatalogScreenViewModel : ScreenViewModel
         OnPropertyChanged(nameof(CatalogPageNumber));
         OnPropertyChanged(nameof(CatalogPageStatus));
         OnPropertyChanged(nameof(CatalogPages));
+        var previousId = PaneFramework?.Framework.Id;
+        PaneFramework = PagedFrameworks.FirstOrDefault(card => card.Framework.Id == previousId)
+            ?? PagedFrameworks.FirstOrDefault();
         PreviousCatalogPageCommand.NotifyCanExecuteChanged();
         NextCatalogPageCommand.NotifyCanExecuteChanged();
     }
 
-    private static void UpdateFilterSelection(
-        IEnumerable<CatalogFilterOptionViewModel> options,
-        string selectedValue)
+    private void RebuildActiveFilters()
     {
-        foreach (var option in options)
+        ActiveFilters.Clear();
+        if (!string.IsNullOrWhiteSpace(SearchQuery))
         {
-            option.IsSelected = string.Equals(option.Label, selectedValue, StringComparison.Ordinal);
+            ActiveFilters.Add(new($"Recherche : {SearchQuery.Trim()}", () => SearchQuery = string.Empty));
         }
+
+        if (SelectedCategory != "Toutes")
+        {
+            ActiveFilters.Add(new($"Catégorie : {SelectedCategory}", () => SelectedCategory = "Toutes"));
+        }
+
+        if (SelectedLanguage != "Tous")
+        {
+            ActiveFilters.Add(new($"Langage : {SelectedLanguage}", () => SelectedLanguage = "Tous"));
+        }
+
+        if (ShowFavoritesOnly)
+        {
+            ActiveFilters.Add(new("Favoris seulement", () => ShowFavoritesOnly = false));
+        }
+
+        OnPropertyChanged(nameof(HasActiveFilters));
     }
 }
 
-public sealed class CatalogFilterOptionViewModel : ObservableObject
+public sealed class CatalogActiveFilterViewModel
 {
-    private readonly Action select;
-    private bool isSelected;
-
-    public CatalogFilterOptionViewModel(string label, Action select, bool isSelected)
+    public CatalogActiveFilterViewModel(string label, Action remove)
     {
         Label = label;
-        this.select = select;
-        this.isSelected = isSelected;
-        SelectCommand = new RelayCommand(this.select);
+        RemoveCommand = new RelayCommand(remove);
+        RemoveName = $"Retirer le filtre {label}";
     }
 
     public string Label { get; }
 
-    public bool IsSelected
-    {
-        get => isSelected;
-        set => SetProperty(ref isSelected, value);
-    }
+    public string RemoveName { get; }
 
-    public ICommand SelectCommand { get; }
+    public ICommand RemoveCommand { get; }
 }
 
 public sealed record CatalogPageButtonViewModel(int PageNumber, bool IsCurrent, ICommand Command);

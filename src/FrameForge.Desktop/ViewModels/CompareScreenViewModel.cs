@@ -30,6 +30,24 @@ public sealed partial class CompareScreenViewModel : ScreenViewModel
             .Select(Shell.CreateFrameworkCard)
             .ToArray();
 
+    public bool HasComparisons => comparedFrameworkIds.Count > 0;
+
+    public bool CanOpenComparison => comparedFrameworkIds.Count >= 2;
+
+    public string ComparisonSummary => comparedFrameworkIds.Count == 0
+        ? string.Empty
+        : string.Join(", ", ComparedFrameworks.Select(card => card.Framework.Name));
+
+    public bool IsCompared(string frameworkId) => comparedFrameworkIds.Contains(frameworkId);
+
+    [RelayCommand]
+    private void ClearComparison()
+    {
+        comparedFrameworkIds.Clear();
+        NotifyComparisonChanged();
+        Shell.StatusText = "Comparaison vidée.";
+    }
+
     [RelayCommand]
     private void ToggleComparison(FrameworkCardViewModel? framework)
     {
@@ -50,10 +68,19 @@ public sealed partial class CompareScreenViewModel : ScreenViewModel
             comparedFrameworkIds.Add(id);
         }
 
+        NotifyComparisonChanged();
+        Shell.StatusText = $"{CompareCount} framework(s) sélectionné(s) pour la comparaison.";
+    }
+
+    private void NotifyComparisonChanged()
+    {
         OnPropertyChanged(nameof(ComparedFrameworks));
         OnPropertyChanged(nameof(CompareCount));
         OnPropertyChanged(nameof(CompareColumnCount));
         OnPropertyChanged(nameof(HasNoComparisons));
-        Shell.StatusText = $"{CompareCount} framework(s) sélectionné(s) pour la comparaison.";
+        OnPropertyChanged(nameof(HasComparisons));
+        OnPropertyChanged(nameof(CanOpenComparison));
+        OnPropertyChanged(nameof(ComparisonSummary));
+        Shell.CatalogScreen.NotifyComparisonChanged();
     }
 }

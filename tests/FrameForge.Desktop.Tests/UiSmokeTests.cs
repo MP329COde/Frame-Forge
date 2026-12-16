@@ -277,13 +277,8 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                             Assert.True(Application.Current!.TryGetResource("OnFrameworkBrush", window.ActualThemeVariant, out var markBrush));
                             Assert.All(marks, mark => Assert.Equal(Assert.IsType<SolidColorBrush>(markBrush).Color,
                                 Assert.IsType<SolidColorBrush>(mark.Foreground).Color));
-                            foreach (var filter in view.GetVisualDescendants().OfType<Button>()
-                                .Where(button => button.DataContext is CatalogFilterOptionViewModel))
-                            {
-                                var origin = Assert.IsType<Point>(filter.TranslatePoint(default, view));
-                                Assert.True(origin.X >= 0 && origin.X + filter.Bounds.Width <= view.Bounds.Width + 1,
-                                    "Les filtres doivent revenir à la ligne sans déborder du catalogue.");
-                            }
+                            Assert.Contains(view.GetVisualDescendants().OfType<ListBox>(),
+                                list => AutomationProperties.GetName(list) == "Liste des frameworks");
                         }
                         if (screen == "Personnel")
                         {
@@ -623,7 +618,6 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                     var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
                     foreach (var (start, name, page) in new[]
                     {
-                        ("Catalogue", "Comparer des frameworks", "Comparer"),
                         ("Projets", "Ouvrir les modèles", "Modèles"),
                         ("Assistant", "Décrire un projet", "Décrire un projet"),
                         ("Assistant", "Nouveau framework", "Nouveau framework"),
@@ -642,6 +636,82 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                         Render(window);
                         Assert.Equal(page, shell.CurrentPage);
                     }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }, CancellationToken.None);
+        }
+        finally
+        {
+            TestCleanup.DeleteDirectory(directory);
+        }
+    }
+
+    [Theory]
+    [InlineData(900, 600)]
+    [InlineData(1440, 900)]
+    public async Task CatalogListPaneAndComparisonBarStayInsideTheContent(int width, int height)
+    {
+        var directory = Path.Combine(Directory.GetCurrentDirectory(), $"frameforge-ui-catalog-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            using var session = HeadlessUnitTestSession.StartNew(
+                typeof(UiTestApplication), AvaloniaTestIsolationLevel.PerTest);
+            await session.Dispatch(() =>
+            {
+                var window = UiTestApplication.CreateWindow(directory);
+                try
+                {
+                    window.Width = width;
+                    window.Height = height;
+                    window.Show();
+                    var shell = Assert.IsType<MainWindowViewModel>(window.DataContext);
+                    UiTestApplication.Navigate(shell, "Catalogue");
+                    Render(window);
+                    var view = Assert.Single(window.GetVisualDescendants().OfType<FrameForge.Desktop.Views.CatalogView>());
+                    var list = Assert.Single(view.GetVisualDescendants().OfType<ListBox>(),
+                        candidate => AutomationProperties.GetName(candidate) == "Liste des frameworks");
+                    var rows = list.GetVisualDescendants().OfType<ListBoxItem>().ToArray();
+                    Assert.True(rows.Length >= 8, "Au moins huit lignes doivent exister.");
+                    var scroller = Assert.Single(window.GetVisualDescendants().OfType<ScrollViewer>(),
+                        candidate => candidate.Name == "ContentScrollViewer");
+                    var visibleRows = rows.Count(row =>
+                    {
+                        var top = row.TranslatePoint(default, scroller)!.Value.Y;
+                        return top >= 0 && top + row.Bounds.Height <= scroller.Bounds.Height;
+                    });
+                    if (height >= 900)
+                    {
+                        Assert.True(visibleRows >= 8, $"{visibleRows} ligne(s) visible(s) pour 8 attendues.");
+                    }
+
+                    var pane = Assert.Single(view.GetVisualDescendants().OfType<Border>(),
+                        candidate => candidate.Classes.Contains("panel") && !candidate.Classes.Contains("compare-bar")
+                            && candidate.IsEffectivelyVisible);
+                    var paneOrigin = pane.TranslatePoint(default, view)!.Value;
+                    Assert.True(paneOrigin.X + pane.Bounds.Width <= view.Bounds.Width + 1, "Le volet déborde du catalogue.");
+                    Assert.Contains(view.GetVisualDescendants().OfType<Button>(),
+                        button => AutomationProperties.GetName(button) == "Créer un projet avec ce framework"
+                            && button.IsEffectivelyVisible);
+
+                    Assert.DoesNotContain(view.GetVisualDescendants().OfType<Border>(),
+                        candidate => candidate.Classes.Contains("compare-bar") && candidate.IsEffectivelyVisible);
+                    foreach (var card in shell.CatalogScreen.PagedFrameworks.Take(2))
+                    {
+                        shell.CompareScreen.ToggleComparisonCommand.Execute(card);
+                    }
+
+                    Render(window);
+                    var compare = Assert.Single(view.GetVisualDescendants().OfType<Button>(),
+                        button => AutomationProperties.GetName(button) == "Comparer les frameworks choisis");
+                    Assert.True(compare.IsEffectivelyVisible && compare.IsEnabled);
+                    Assert.True(compare.Focus(NavigationMethod.Tab));
+                    Press(window, Key.Space, RawInputModifiers.None, PhysicalKey.Space);
+                    Render(window);
+                    Assert.Equal("Comparer", shell.CurrentPage);
                 }
                 finally
                 {

@@ -123,31 +123,32 @@
     <Setter Property="FontFamily" Value="Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
   </Style>
   <Style Selector="Border.step-number">
-    <Setter Property="Width" Value="{StaticResource ControlSmall}" />
-    <Setter Property="Height" Value="{StaticResource ControlSmall}" />
+    <Setter Property="Width" Value="{StaticResource StepCircle}" />
+    <Setter Property="Height" Value="{StaticResource StepCircle}" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusFull}" />
-    <Setter Property="Background" Value="{DynamicResource RaisedSurfaceBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SunkenBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}" />
     <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
   </Style>
-  <Style Selector="Border.step-current">
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="Background" Value="{DynamicResource AccentBackgroundBrush}" />
-  </Style>
-  <Style Selector="Border.step-current Border.step-number">
+  <Style Selector="Border.step-number.is-current">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
   </Style>
-  <Style Selector="Border.step-current TextBlock.step-number-text">
+  <Style Selector="Border.step-number.is-current TextBlock.step-number-text">
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
-  <Style Selector="Border.step-complete Border.step-number">
+  <Style Selector="Border.step-number.is-done">
     <Setter Property="Background" Value="{DynamicResource SuccessBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
   </Style>
-  <Style Selector="Border.step-complete TextBlock.step-number-text">
+  <Style Selector="Border.step-number.is-done TextBlock.step-number-text">
     <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}" />
+  </Style>
+  <Style Selector="Border.wizard-step">
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderBottom1}" />
+    <Setter Property="Padding" Value="0,16" />
   </Style>
   <Style Selector="Border.toast">
     <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
@@ -441,6 +442,41 @@
   </Style>
   <Style Selector="TextBlock.link">
     <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+  </Style>
+  <!-- DSGN-DA-06 : registre (liste dense), titre de panneau, barre de comparaison. -->
+  <Style Selector="TextBlock.panel-title">
+    <Setter Property="FontSize" Value="{StaticResource FontSize20}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
+  </Style>
+  <Style Selector="TextBlock.key-figure">
+    <Setter Property="FontSize" Value="{StaticResource FontSize32}" />
+    <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
+  </Style>
+  <Style Selector="ListBox.register">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.register > ListBoxItem">
+    <Setter Property="MinHeight" Value="{StaticResource RowDense}" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="{StaticResource BorderBottom1}" />
+  </Style>
+  <Style Selector="ListBox.register > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectBrush}" />
+  </Style>
+  <Style Selector="ListBox.register > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ListBox.register > ListBoxItem /template/ Rectangle#SelectionIndicator">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.compare-bar">
+    <Setter Property="BoxShadow" Value="{DynamicResource TokenShadowShadowFloat}" />
+    <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
   <Style Selector="Window.reduce-motion :is(Animatable)">
     <Setter Property="Transitions" Value="{x:Null}"/>

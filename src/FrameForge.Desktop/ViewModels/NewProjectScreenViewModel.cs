@@ -351,11 +351,13 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     public int CurrentWizardStep => currentWizardStep;
 
-    public IReadOnlyList<ProjectWizardStepViewModel> WizardSteps =>
+    public ProjectWizardStepViewModel[] WizardSteps =>
     [
-        new(1, "Projet", CurrentWizardStep == 1, CurrentWizardStep > 1),
-        new(2, "Modules", CurrentWizardStep == 2, CurrentWizardStep > 2),
-        new(3, "Destination", CurrentWizardStep == 3, CurrentWizardStep > 3),
+        new(1, "Projet", CurrentWizardStep == 1, CurrentWizardStep > 1,
+            $"{NewProjectName} · {SelectedTemplate?.Framework.Name}"),
+        new(2, "Modules", CurrentWizardStep == 2, CurrentWizardStep > 2,
+            SelectedModuleCount == 0 ? "Aucun module" : $"{SelectedModuleCount} module(s) : {SelectedModuleSummary}"),
+        new(3, "Destination", CurrentWizardStep == 3, CurrentWizardStep > 3, OutputDirectory),
         new(4, "Vérification", CurrentWizardStep == 4, false)
     ];
 
@@ -680,6 +682,15 @@ public sealed partial class NewProjectScreenViewModel : ScreenViewModel
 
     [RelayCommand(CanExecute = nameof(CanGoToPreviousWizardStep))]
     private void GoToPreviousWizardStep() => SetWizardStep(CurrentWizardStep - 1);
+
+    [RelayCommand]
+    private void EditWizardStep(int step)
+    {
+        if (step < CurrentWizardStep && !IsGenerating)
+        {
+            SetWizardStep(step);
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanGoToNextWizardStep))]
     private void GoToNextWizardStep() => SetWizardStep(CurrentWizardStep + 1);
@@ -1164,7 +1175,8 @@ public sealed record ProjectWizardStepViewModel(
     int Number,
     string Title,
     bool IsCurrent,
-    bool IsComplete);
+    bool IsComplete,
+    string Summary = "");
 
 public sealed record ProjectWizardArchitectureOption(string Id, string Label);
 
