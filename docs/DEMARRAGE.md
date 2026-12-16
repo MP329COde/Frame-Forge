@@ -20,7 +20,7 @@ dotnet run --no-build --project src/FrameForge.Desktop
 
 ## Étape 2 : vérifier vos outils
 
-Ouvrez **Diagnostic** dans le menu de gauche. L’écran liste les outils dont les recettes ont besoin (.NET, Node.js, npm, Git…) et dit lesquels sont présents. Un outil absent est une action manuelle : FrameForge ne l’installe jamais en silence. Voir le [dépannage](DEPANNAGE.md) si un outil manque.
+Ouvrez **Préparer mon poste** dans le menu de gauche, puis l’onglet **Diagnostic**. L’écran liste les outils dont les recettes ont besoin (.NET, Node.js, npm, Git…) et dit lesquels sont présents. Un outil absent est une action manuelle : FrameForge ne l’installe jamais en silence. Voir le [dépannage](DEPANNAGE.md) si un outil manque.
 
 ## Étape 3 : choisir quoi construire
 

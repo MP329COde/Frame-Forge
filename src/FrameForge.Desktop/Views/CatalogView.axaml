@@ -109,11 +109,11 @@
                   <TextBlock Text="{Binding Framework.Description}" Classes="caption muted"
                              TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <Border Grid.Column="2" Classes="tag">
+                <Border Grid.Column="2" Classes="tag row-meta">
                   <TextBlock Text="{Binding Framework.Language}" Classes="caption"
                              FontFamily="{StaticResource CodeFontFamily}"/>
                 </Border>
-                <TextBlock Grid.Column="3" Text="{Binding SupportLabel}" Classes="caption"
+                <TextBlock Grid.Column="3" Text="{Binding SupportLabel}" Classes="caption row-meta"
                            VerticalAlignment="Center"/>
                 <Button Grid.Column="4" Classes="ghost" Width="{StaticResource ControlMedium}"
                         Padding="{StaticResource Space4}"

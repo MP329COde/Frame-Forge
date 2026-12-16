@@ -62,7 +62,7 @@
             </ListBox.ItemTemplate>
           </ListBox>
         </StackPanel>
-        <Border Grid.Column="1" Classes="card" VerticalAlignment="Top"
+        <Border Grid.Column="1" Classes="panel" VerticalAlignment="Top"
                 IsVisible="{Binding HasSelectedProject}">
           <TabControl>
             <TabItem Header="Projet">

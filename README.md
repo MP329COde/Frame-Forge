@@ -65,9 +65,9 @@ Ces captures proviennent du **rendu Skia de l’application réelle dans les tes
 
 ![Accueil sombre de FrameForge, rendu isolé de test](docs/images/home-dark.png)
 
-![Catalogue clair de FrameForge, rendu isolé de test](docs/images/catalog-light.png)
+![Catalogue clair de FrameForge en liste dense avec volet de détail, rendu isolé de test](docs/images/catalog-light.png)
 
-![Paramètres sombres de FrameForge avec taille du texte et réduction des animations, rendu isolé de test](docs/images/settings-dark.png)
+![Paramètres sombres de FrameForge à sections (Apparence, Accessibilité, Comportement…), rendu isolé de test](docs/images/settings-dark.png)
 
 ## Construire et tester
 

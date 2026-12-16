@@ -62,27 +62,6 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="{StaticResource BorderRight1}" />
   </Style>
-  <Style Selector="Border.hero">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
-    <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-    <Setter Property="Padding" Value="{StaticResource Space24}" />
-  </Style>
-  <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
-    <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-    <Setter Property="Padding" Value="{StaticResource Space20}" />
-  </Style>
-  <Style Selector="Border.framework-card">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="{StaticResource BorderThickness1}" />
-    <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
-    <Setter Property="Padding" Value="{StaticResource Space20}" />
-  </Style>
   <Style Selector="Border.empty-state">
     <Setter Property="Background" Value="{DynamicResource SunkenBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
@@ -414,7 +393,7 @@
     <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
   </Style>
   <Style Selector="TextBlock.overline">
-    <Setter Property="FontSize" Value="{StaticResource FontSize11}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize12}" />
     <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}" />
     <Setter Property="LetterSpacing" Value="0.9" />
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
@@ -437,9 +416,6 @@
     <Setter Property="BorderThickness" Value="{StaticResource BorderBottom1}" />
     <Setter Property="MinHeight" Value="48" />
     <Setter Property="Padding" Value="{StaticResource Padding12x8}" />
-  </Style>
-  <Style Selector="Border.register-row:pointerover">
-    <Setter Property="Background" Value="{DynamicResource SelectBrush}" />
   </Style>
   <Style Selector="Border.register-row.selected">
     <Setter Property="Background" Value="{DynamicResource SelectBrush}" />
@@ -493,6 +469,9 @@
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="ListBox.register > ListBoxItem /template/ Rectangle#SelectionIndicator">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(UserControl).narrow Border.row-meta, :is(UserControl).narrow TextBlock.row-meta">
     <Setter Property="IsVisible" Value="False" />
   </Style>
   <Style Selector="Border.compare-bar">

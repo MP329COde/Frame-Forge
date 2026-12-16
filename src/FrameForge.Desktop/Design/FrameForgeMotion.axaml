@@ -56,22 +56,6 @@
     </Setter>
   </Style>
 
-  <!-- Cartes de catalogue : bordure, ombre et élévation de 1 px au survol. -->
-  <Style Selector="Window:not(.reduce-motion) Border.framework-card">
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="BorderBrush" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
-        <BoxShadowsTransition Property="BoxShadow" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
-        <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource DurationBase}" Easing="{StaticResource EaseStandard}"/>
-      </Transitions>
-    </Setter>
-  </Style>
-  <Style Selector="Window:not(.reduce-motion) Border.framework-card:pointerover">
-    <Setter Property="BorderBrush" Value="{DynamicResource StrongBorderBrush}"/>
-    <Setter Property="BoxShadow" Value="{DynamicResource TokenShadowShadowFloat}"/>
-    <Setter Property="RenderTransform" Value="translateY(-1px)"/>
-  </Style>
-
   <!-- Éléments de liste : fond au survol et à la sélection. -->
   <Style Selector="Window:not(.reduce-motion) ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Transitions">

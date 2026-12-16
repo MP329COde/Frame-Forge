@@ -5,12 +5,12 @@
              x:Class="FrameForge.Desktop.Views.FrameworkDraftView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Brouillon de framework — conservé en mémoire" Classes="section-title"/>
-        <TextBlock Text="Les chemins, contenus et valeurs des variables restent en mémoire. L’enregistrement et l’export ne créent qu’une recette JSON validée ; ils ne génèrent aucun fichier de projet et n’ajoutent rien au catalogue."
+        <TextBlock Text="Chemins, contenus et variables restent en mémoire. L’enregistrement et l’export ne créent qu’une recette JSON validée, sans fichier de projet."
                    Classes="muted" TextWrapping="Wrap"/>
-        <TextBlock Text="Choisissez explicitement une base .NET Web API, Avalonia ou React. Tous les fichiers texte sont conservés dans la recette et créés lors de son exécution, sans écrasement des fichiers de base. Les marqueurs {{nom_variable}} sont remplacés littéralement, sans échappement propre au langage ni exécution."
+        <TextBlock Text="Choisissez une base .NET Web API, Avalonia ou React. Les fichiers texte sont créés à l’exécution de la recette, sans écraser les fichiers de base ; les marqueurs {{nom_variable}} sont remplacés littéralement."
                    Classes="caption muted" TextWrapping="Wrap"/>
         <TextBlock Text="{Binding RecipeStatus}" Classes="caption muted" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Assertive"/>
@@ -27,7 +27,7 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap12}">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
           <TextBlock Text="Identité du framework" Classes="section-title"/>
@@ -73,7 +73,7 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap12}">
         <TextBlock Text="Fichiers du brouillon" Classes="section-title"/>
         <TextBlock Text="Seuls les chemins relatifs validés sont gardés en mémoire. Aucun fichier n’est créé sur le disque."
@@ -95,7 +95,7 @@
         <ItemsControl ItemsSource="{Binding Files}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+              <Border Classes="register-row">
                 <StackPanel Spacing="{StaticResource Gap8}">
                   <TextBlock Text="{Binding}" TextWrapping="Wrap"
                              AutomationProperties.Name="{Binding}"/>
@@ -133,7 +133,7 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card" IsVisible="{Binding HasSelectedFile}">
+    <Border Classes="panel" IsVisible="{Binding HasSelectedFile}">
       <StackPanel Spacing="{StaticResource Gap12}">
         <TextBlock Text="Contenu du fichier" Classes="section-title"/>
         <TextBlock Text="{Binding SelectedFilePath}" Classes="muted" TextWrapping="Wrap"
@@ -149,10 +149,10 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap12}">
         <TextBlock Text="Variables déclaratives" Classes="section-title"/>
-        <TextBlock Text="Insérez une variable dans le contenu avec la syntaxe {{nom_variable}}. Les noms commencent par une lettre ASCII ou « _ ». Les définitions peuvent être déclarées dans la recette ; leurs valeurs restent en mémoire et ne sont jamais exportées."
+        <TextBlock Text="Syntaxe {{nom_variable}} ; le nom commence par une lettre ASCII ou « _ ». Les valeurs restent en mémoire et ne sont jamais exportées."
                    Classes="muted" TextWrapping="Wrap"/>
         <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="{StaticResource Gap8}">
           <TextBox Text="{Binding VariableNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -195,7 +195,7 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap12}">
         <TextBlock Text="Aperçu du fichier sélectionné" Classes="section-title"/>
         <TextBlock Text="L’aperçu est calculé à partir du contenu exact sélectionné et des valeurs actuelles des variables. Aucun code ni script n’est exécuté."

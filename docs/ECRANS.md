@@ -1,6 +1,6 @@
 # Guide des écrans
 
-Chaque écran du menu de gauche, dans l’ordre : à quoi il sert, ce que vous pouvez y faire, ce qui est local ou non, et ses limites. Les mots techniques renvoient au [glossaire](GLOSSAIRE.md). Les écrans sont regroupés comme dans le menu : Créer, Gérer, Système.
+Chaque écran du menu de gauche, dans l’ordre : à quoi il sert, ce que vous pouvez y faire, ce qui est local ou non, et ses limites. Les mots techniques renvoient au [glossaire](GLOSSAIRE.md). Les écrans sont regroupés comme dans le menu : Travailler, Mon poste, Avancé ; Paramètres est épinglé en bas.
 
 ## Accueil
 
@@ -44,7 +44,7 @@ Sûreté : le brouillon reste en mémoire ; l’enregistrement et l’export ne 
 
 À quoi ils servent : explorer les 65 fiches de frameworks.
 
-Actions : rechercher, filtrer par catégorie et langage, trier, passer de la grille à la liste, ajouter aux favoris, ouvrir une fiche (idéal pour, points forts, à savoir, prérequis, structure, commandes), comparer jusqu’à trois frameworks.
+Actions : rechercher, filtrer par catégorie et langage (jetons retirables), trier, ajouter aux favoris, choisir une ligne pour voir son volet de détail et créer un projet, ouvrir la fiche complète (idéal pour, points forts, à savoir, prérequis, structure, commandes). Jusqu’à trois frameworks se comparent depuis la barre de comparaison qui apparaît dès le premier ajout.
 
 Local : le catalogue est embarqué. Les favoris sont enregistrés sur cet appareil.
 
@@ -86,11 +86,15 @@ Limite : seul Mailpit se pilote depuis l’écran ; PostgreSQL et Redis se déma
 
 ## Outils
 
+Onglet de **Préparer mon poste** (avec Installer, Diagnostic et Dépendances).
+
 À quoi il sert : voir les versions de Node.js, Python, .NET, fnm, uv et rustup visibles par FrameForge, et gérer une version de runtime via un gestionnaire déjà installé (fnm, uv, rustup).
 
 Sûreté : l’écran lit seulement ; une installation ou mise à jour montre un plan, demande confirmation et, si elle télécharge, un consentement réseau. Aucun fichier de projet, PATH ou profil n’est modifié. Voir [Outils](TOOLS.md).
 
 ## Diagnostic
+
+Onglet de **Préparer mon poste**.
 
 À quoi il sert : vérifier l’environnement (et un projet de l’historique, si vous en choisissez un) et proposer des corrections. Voir [Diagnostic](DIAGNOSTIC.md).
 

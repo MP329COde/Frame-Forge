@@ -729,7 +729,13 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                     var view = Assert.Single(window.GetVisualDescendants().OfType<FrameForge.Desktop.Views.CatalogView>());
                     var list = Assert.Single(view.GetVisualDescendants().OfType<ListBox>(),
                         candidate => AutomationProperties.GetName(candidate) == "Liste des frameworks");
+                    Assert.Equal(view.Bounds.Width < 860, view.Classes.Contains("narrow"));
                     var rows = list.GetVisualDescendants().OfType<ListBoxItem>().ToArray();
+                    if (view.Bounds.Width < 860)
+                    {
+                        Assert.DoesNotContain(list.GetVisualDescendants().OfType<Border>(),
+                            tag => tag.Classes.Contains("row-meta") && tag.IsEffectivelyVisible);
+                    }
                     Assert.True(rows.Length >= 8, "Au moins huit lignes doivent exister.");
                     var scroller = Assert.Single(window.GetVisualDescendants().OfType<ScrollViewer>(),
                         candidate => candidate.Name == "ContentScrollViewer");

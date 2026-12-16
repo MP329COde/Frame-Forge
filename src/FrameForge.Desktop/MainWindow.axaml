@@ -376,11 +376,8 @@
   </Grid>
   </LayoutTransformControl>
   <Window.Styles>
-    <Style Selector="Window.compact Border.card">
+    <Style Selector="Window.compact Border.panel">
       <Setter Property="Padding" Value="{StaticResource Space12}"/>
-    </Style>
-    <Style Selector="Window.compact Border.hero">
-      <Setter Property="Padding" Value="{StaticResource Space16}"/>
     </Style>
     <Style Selector="Window.compact Button.nav">
       <Setter Property="MinHeight" Value="{StaticResource ControlSmall}"/>

@@ -6,7 +6,7 @@
              x:Class="FrameForge.Desktop.Views.TerminalView"
              x:CompileBindings="False">
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
-    <TextBlock Text="Terminal FrameForge en lecture seule : catalogue, description et diagnostic. Les commandes de modification ne sont pas proposées ; aucun shell système n’est exécuté. Entrée et sortie restent en mémoire, sans historique sur disque."
+    <TextBlock Text="Terminal en lecture seule : catalogue, description et diagnostic. Aucune commande de modification, aucun shell système ; entrée et sortie restent en mémoire."
                Classes="muted" TextWrapping="Wrap"/>
     <TextBox Text="{Binding CommandLine, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              MaxLength="{x:Static services:FrameForgeReadOnlyTerminal.MaximumInputLength}"

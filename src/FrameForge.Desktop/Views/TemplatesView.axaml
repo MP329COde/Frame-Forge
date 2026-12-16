@@ -17,7 +17,7 @@
                           Message="Le stockage local des modèles n’est pas disponible sur cet appareil."/>
     <controls:StateNotice IsVisible="{Binding Shell.HasSavedProjectTemplateError}" Kind="Error"
                           Title="Lecture des modèles impossible" Message="{Binding Shell.SavedProjectTemplateError}"/>
-    <Border Classes="card">
+    <Border Classes="panel">
       <StackPanel Spacing="{StaticResource Gap8}">
         <TextBlock Text="Enregistrer la sélection actuelle" Classes="section-title"/>
         <TextBlock Text="Le framework et les modules sélectionnés dans Nouveau projet seront conservés."
@@ -42,7 +42,7 @@
     <ItemsControl motion:Motion.Stagger="True" ItemsSource="{Binding Presets}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="core:ProjectTemplatePreset">
-          <Border Classes="card" Margin="{StaticResource SpaceBelow8}">
+          <Border Classes="register-row">
             <StackPanel Spacing="{StaticResource Gap8}">
               <StackPanel Spacing="{StaticResource Gap4}">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>

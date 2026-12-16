@@ -7,7 +7,7 @@
              x:CompileBindings="False">
   <Grid IsVisible="{Binding IsActive}">
     <StackPanel Spacing="{StaticResource Gap16}">
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="Décrivez votre projet avec vos mots" Classes="section-title"/>
           <TextBox Text="{Binding ProjectDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -42,7 +42,7 @@
           </Grid>
         </StackPanel>
       </Border>
-      <Border Classes="card" IsVisible="{Binding CanRefineWithAi}">
+      <Border Classes="panel" IsVisible="{Binding CanRefineWithAi}">
         <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Affiner avec l’IA" Classes="section-title"/>
           <TextBlock Text="Optionnel. Seul le texte de la description est envoyé ; les réponses sont validées contre le catalogue local et rien n’est exécuté."
@@ -68,7 +68,7 @@
           </ItemsControl>
         </StackPanel>
       </Border>
-      <Border IsVisible="{Binding HasAnalysisMessage}" Classes="card">
+      <Border IsVisible="{Binding HasAnalysisMessage}" Classes="panel">
         <StackPanel Spacing="{StaticResource Gap12}">
           <TextBlock Text="Proposition locale" Classes="section-title"/>
           <TextBlock Text="{Binding AnalysisMessage}" TextWrapping="Wrap"/>
@@ -80,7 +80,7 @@
                         IsVisible="{Binding HasDescriptionRecommendations}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DescriptionRecommendationViewModel">
-                <Border Classes="card" Margin="{StaticResource InsetRecommendation}" Padding="{StaticResource Space12}">
+                <Border Classes="register-row">
                   <StackPanel Spacing="{StaticResource Gap8}">
                     <StackPanel Spacing="{StaticResource Gap4}">
                       <TextBlock Text="{Binding Framework.Name}" FontWeight="SemiBold"/>
@@ -131,7 +131,7 @@
         </StackPanel>
       </Border>
       <Grid IsVisible="{Binding HasAnalysisMessage}" ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Gap12}">
-        <Border Classes="card">
+        <Border Classes="panel">
           <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Mots compris" Classes="section-title"/>
             <TextBlock IsVisible="{Binding !HasRecognizedTerms}"
@@ -144,7 +144,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Classes="card" Padding="{StaticResource InsetSmallBadge}">
+                  <Border Classes="tag" Padding="{StaticResource InsetSmallBadge}">
                     <TextBlock Text="{Binding}" Classes="caption"/>
                   </Border>
                 </DataTemplate>
@@ -152,7 +152,7 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        <Border Grid.Column="1" Classes="card">
+        <Border Grid.Column="1" Classes="panel">
           <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Services à démarrer" Classes="section-title"/>
             <TextBlock IsVisible="{Binding !HasServicesToStart}"
@@ -170,7 +170,7 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        <Border Grid.Column="2" Classes="card">
+        <Border Grid.Column="2" Classes="panel">
           <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Prérequis sur la machine" Classes="section-title"/>
             <TextBlock Text="{Binding MachinePrerequisiteMessage}" Classes="caption muted"

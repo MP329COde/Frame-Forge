@@ -31,7 +31,7 @@
         </Button>
       </Grid>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="{StaticResource Gap10}">
           <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap16}">
             <controls:BrandBadge Size="64" IconKey="{Binding Shell.SelectedFramework.IconKey}"
@@ -53,7 +53,7 @@
       </Border>
 
       <UniformGrid Columns="3">
-        <Border Classes="card" Margin="{StaticResource InsetCardLeading}"
+        <Border Classes="panel" Margin="{StaticResource InsetCardLeading}"
                 IsVisible="{Binding HasSelectedFrameworkUseCases}">
           <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Idéal pour" Classes="section-title"/>
@@ -66,7 +66,7 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        <Border Classes="card" Margin="{StaticResource InsetCardCenter}"
+        <Border Classes="panel" Margin="{StaticResource InsetCardCenter}"
                 IsVisible="{Binding HasSelectedFrameworkStrengths}">
           <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="Points forts" Classes="section-title"/>
@@ -79,7 +79,7 @@
             </ItemsControl>
           </StackPanel>
         </Border>
-        <Border Classes="card" Margin="{StaticResource InsetCardTrailing}"
+        <Border Classes="panel" Margin="{StaticResource InsetCardTrailing}"
                 IsVisible="{Binding HasSelectedFrameworkLimitations}">
           <StackPanel Spacing="{StaticResource Gap8}">
             <TextBlock Text="À savoir" Classes="section-title"/>
@@ -94,7 +94,7 @@
         </Border>
       </UniformGrid>
 
-      <Border Classes="card" IsVisible="{Binding HasSelectedFrameworkAssociatedFrameworks}">
+      <Border Classes="panel" IsVisible="{Binding HasSelectedFrameworkAssociatedFrameworks}">
         <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Souvent associés" Classes="section-title"/>
           <ItemsControl ItemsSource="{Binding SelectedFrameworkAssociatedFrameworks}">
@@ -123,7 +123,7 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="{StaticResource Gap8}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
             <TextBlock Text="Prérequis" Classes="section-title"
@@ -163,7 +163,7 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="card">
+      <Border Classes="panel">
         <StackPanel Spacing="{StaticResource Gap8}">
           <TextBlock Text="Structure générée" Classes="section-title"/>
           <TextBlock Text="{Binding SelectedFrameworkStructureMessage}" Classes="caption muted"
@@ -194,7 +194,7 @@
           <ColumnDefinition Width="{StaticResource GridActionColumn}"/>
         </Grid.ColumnDefinitions>
         <StackPanel Spacing="{StaticResource Gap16}">
-          <Border Classes="card">
+          <Border Classes="panel">
             <StackPanel Spacing="{StaticResource Gap8}">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande officielle" Classes="section-title"
@@ -213,7 +213,7 @@
               </Border>
             </StackPanel>
           </Border>
-          <Border Classes="card" IsVisible="{Binding HasSelectedFrameworkFrameForgeCommand}">
+          <Border Classes="panel" IsVisible="{Binding HasSelectedFrameworkFrameForgeCommand}">
             <StackPanel Spacing="{StaticResource Gap8}">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Gap8}">
                 <TextBlock Text="Commande FrameForge" Classes="section-title"
@@ -232,7 +232,7 @@
               </Border>
             </StackPanel>
           </Border>
-          <Border Classes="card">
+          <Border Classes="panel">
             <StackPanel Spacing="{StaticResource Gap8}">
               <TextBlock Text="À propos du support" Classes="section-title"/>
               <TextBlock Text="{Binding SelectedFrameworkSupportDescription}"
@@ -241,7 +241,7 @@
           </Border>
         </StackPanel>
 
-        <Border Grid.Column="1" Classes="card">
+        <Border Grid.Column="1" Classes="panel">
           <StackPanel Spacing="{StaticResource Gap12}">
             <TextBlock Text="Actions" Classes="section-title"/>
             <Button Classes="primary" HorizontalAlignment="Stretch"

@@ -36,6 +36,10 @@ Les planches ne fournissent pas toutes un équivalent clair et sombre ; pour les
 
 Le catalogue Personnel est un état réel supplémentaire sans planche distincte. À 900 × 600, la navigation et le contenu défilent verticalement ; les filtres du catalogue repoussent les cartes sous le pli. La comparaison visuelle ne démontre pas à elle seule l'absence de débordement dans tous les états.
 
+## Mise à jour DSGN-DA-09
+
+Les lignes de la comparaison ci-dessus décrivent l'état avant la refonte. Depuis DSGN-DA-06 à 09 : le Catalogue est une liste dense de 52 px avec volet de détail et barre de comparaison (plus de cartes ni de grille), l'Assistant est en étapes verticales avec récapitulatif, Paramètres a une navigation de sections, Services est un tableau, Outils, Diagnostic et Dépendances sont des onglets de « Préparer mon poste », et la Documentation affiche sommaire et texte Markdown rendu en deux colonnes. Les états vide, chargement, erreur et hors ligne passent par `StateNotice` ; `ScreenStatesTests` vérifie un état réel par écran de la matrice DSGN-06 (surtout l'état vide, les autres états étant liés aux drapeaux réels mais non provoquables en Headless sans réseau ni processus). Limites inchangées : captures Headless macOS seulement, aucune comparaison au pixel, note d'audit non remesurée, aucun essai avec des utilisateurs extérieurs.
+
 ## Corrections et statut des cases
 
 - **DSGN-05 — partielle** : icônes repliées recentrées ; grille de comparaison répartie selon le nombre de fiches ; pagination du catalogue limitée à sept boutons avec accès aux première et dernière pages. Les actions des modèles, fichiers du brouillon et recommandations s'enroulent au lieu de comprimer leur contenu. Deux tailles extrêmes sont testées avec notamment chemins et noms longs, détails de projet et de dépendance peuplés ; les cartes et leurs actions mesurées restent dans le contenu. Grossissements, tailles intermédiaires et tous les contenus ne sont pas exhaustivement vérifiés.
