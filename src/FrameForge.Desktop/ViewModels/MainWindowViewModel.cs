@@ -649,7 +649,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string FrameworkCount => catalog?.Frameworks.Count.ToString(CultureInfo.InvariantCulture) ?? "—";
 
-    public string CurrentPageTitle => CurrentPage;
+    public string CurrentPageTitle => IsSetupSection ? SetupWizardViewModel.PageName : CurrentPage;
 
     public int GenerationTemplateCount => AvailableTemplates.Count;
 
@@ -1322,7 +1322,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool IsPageStatusVisible =>
         !string.IsNullOrWhiteSpace(StatusText)
-        && !string.Equals(StatusText, CurrentPageTitle, StringComparison.CurrentCultureIgnoreCase);
+        && !string.Equals(StatusText, CurrentPageTitle, StringComparison.CurrentCultureIgnoreCase)
+        && !string.Equals(StatusText, CurrentPage, StringComparison.CurrentCultureIgnoreCase);
 
     partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(IsPageStatusVisible));
 

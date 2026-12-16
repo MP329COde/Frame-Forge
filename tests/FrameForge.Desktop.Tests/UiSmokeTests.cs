@@ -215,7 +215,7 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                             window.ActualThemeVariant);
                         Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
                             text => text.IsEffectivelyVisible && text.Classes.Contains("page-title")
-                                && text.Text == shell.CurrentPage);
+                                && text.Text == shell.CurrentPageTitle);
                         var viewName = screen switch
                         {
                             "Accueil" => "HomeView",

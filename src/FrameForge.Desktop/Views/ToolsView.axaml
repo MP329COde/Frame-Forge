@@ -8,33 +8,6 @@
   <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap16}">
     <TextBlock Text="Versions visibles par FrameForge dans son environnement actuel. Le diagnostic est local et ne télécharge rien."
                Classes="muted" TextWrapping="Wrap"/>
-    <Border Classes="panel">
-      <StackPanel Spacing="{StaticResource Gap8}">
-        <TextBlock Text="Gérer une version de runtime" FontWeight="SemiBold"/>
-        <TextBlock Text="Mettre à jour installe la version exacte saisie, sans mettre à jour le gestionnaire ni épingler de fichier de projet. La désinstallation uv n’est pas proposée."
-                   TextWrapping="Wrap"/>
-        <Grid ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanEdit}">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="{StaticResource GridToolsWideColumn}"/>
-          </Grid.ColumnDefinitions>
-          <ComboBox ItemsSource="{Binding Managers}" SelectedItem="{Binding SelectedManager}" AutomationProperties.Name="Gestionnaire"/>
-          <ComboBox Grid.Column="1" ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction}" AutomationProperties.Name="Action runtime"/>
-          <TextBox Grid.Column="2" Text="{Binding Version, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                   PlaceholderText="Version exacte" AutomationProperties.Name="Version exacte"/>
-        </Grid>
-        <TextBlock Text="Exemples de format : 22.11.0, 3.13.2, 1.85.0-aarch64-apple-darwin. Rust exige une cible complète prise en charge."
-                   Classes="caption muted" TextWrapping="Wrap"/>
-        <TextBlock Text="{Binding OperationPreview}" TextWrapping="Wrap"/>
-        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
-          <Button Classes="secondary" Command="{Binding ManageCommand}">Vérifier et confirmer</Button>
-          <Button Classes="secondary" Command="{Binding StopCommand}">Arrêter</Button>
-        </StackPanel>
-        <TextBlock Text="{Binding ManagementStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Text="{Binding ManagementOutput}" TextWrapping="Wrap"/>
-      </StackPanel>
-    </Border>
     <Button Classes="secondary" Command="{Binding RefreshCommand}" HorizontalAlignment="Left">Actualiser le diagnostic</Button>
     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     <controls:StateNotice IsVisible="{Binding IsRefreshing}" Kind="Loading" Title="Diagnostic local en cours"
@@ -72,5 +45,34 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    <Expander Header="Gérer une version de runtime (avancé)" IsExpanded="False" HorizontalAlignment="Stretch">
+      <Border Classes="panel">
+        <StackPanel Spacing="{StaticResource Gap8}">
+                  <TextBlock Text="Mettre à jour installe la version exacte saisie, sans mettre à jour le gestionnaire ni épingler de fichier de projet. La désinstallation uv n’est pas proposée."
+                     TextWrapping="Wrap"/>
+          <Grid ColumnSpacing="{StaticResource Gap8}" IsEnabled="{Binding CanEdit}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="{StaticResource GridToolsWideColumn}"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding Managers}" SelectedItem="{Binding SelectedManager}" AutomationProperties.Name="Gestionnaire"/>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction}" AutomationProperties.Name="Action runtime"/>
+            <TextBox Grid.Column="2" Text="{Binding Version, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="Version exacte" AutomationProperties.Name="Version exacte"/>
+          </Grid>
+          <TextBlock Text="Exemples de format : 22.11.0, 3.13.2, 1.85.0-aarch64-apple-darwin. Pour Rust, ajoutez la plateforme après la version (exemple ci-dessus)."
+                     Classes="caption muted" TextWrapping="Wrap"/>
+          <TextBlock Text="Node.js est géré ici avec fnm. nvm, qui est une fonction du terminal, peut être installé et détecté par FrameForge mais n’est pas piloté depuis ce formulaire." Classes="caption muted" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding OperationPreview}" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}">
+            <Button Classes="secondary" Command="{Binding ManageCommand}">Vérifier et confirmer</Button>
+            <Button Classes="secondary" Command="{Binding StopCommand}">Arrêter</Button>
+          </StackPanel>
+          <TextBlock Text="{Binding ManagementStatus}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <TextBlock Text="{Binding ManagementOutput}" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+    </Expander>
   </StackPanel>
 </UserControl>

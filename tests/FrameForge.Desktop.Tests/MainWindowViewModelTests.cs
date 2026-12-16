@@ -469,6 +469,18 @@ public sealed class MainWindowViewModelTests
     }
 
     [Fact]
+    public void SetupSectionKeepsConstantPageTitleWhileTabsChange()
+    {
+        var viewModel = new MainWindowViewModel(CreateCatalog(), null, new FakeProjectGenerationService());
+
+        viewModel.NavigateToToolsCommand.Execute(null);
+
+        Assert.True(viewModel.IsToolsPage);
+        Assert.Equal("Préparer mon poste", viewModel.CurrentPageTitle);
+        Assert.False(viewModel.IsPageStatusVisible && viewModel.StatusText == "Outils");
+    }
+
+    [Fact]
     public async Task HomeGettingStartedProgressUsesActualDiagnosticFavoritesAndHistory()
     {
         var runner = new FakeDiagnosticCommandRunner(
