@@ -36,7 +36,7 @@ public sealed class AiService
             : OperatingSystem.IsLinux() ? new LinuxSecretServiceSecretStore()
             : throw new PlatformNotSupportedException("Aucun trousseau natif disponible.");
         return new AiService(store, AiHttpProvider.CreateHttpClient(),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FrameForge"));
+            FrameForgePaths.DataDirectory);
     }
 
     public AiProviderCatalog Catalog => catalog;

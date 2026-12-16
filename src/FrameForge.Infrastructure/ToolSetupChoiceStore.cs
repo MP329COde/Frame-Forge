@@ -16,8 +16,7 @@ public sealed class ToolSetupChoiceStore
 
     public ToolSetupChoiceStore(string? filePath = null)
     {
-        this.filePath = Path.GetFullPath(filePath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FrameForge", "setup-choices.json"));
+        this.filePath = Path.GetFullPath(filePath ?? FrameForgePaths.Combine("setup-choices.json"));
     }
 
     public ToolSetupChoices Load()

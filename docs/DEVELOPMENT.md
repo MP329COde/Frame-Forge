@@ -68,6 +68,10 @@ npm run test:browser
 
 L’installation des paquets et du navigateur nécessite un accès réseau. Le test démarre un serveur sur une adresse de boucle locale et un port libre, génère son propre site temporaire, puis ferme Chromium et le serveur. Il ne valide ni Safari ni Firefox.
 
+## Dossier de données et FRAMEFORGE_DATA_DIR
+
+Historique, préférences, modèles, recettes, activité, choix d'installation, journal d'installation et réglages IA sont stockés dans un seul dossier. Par défaut, c'est le dossier de données du système (`~/Library/Application Support/FrameForge` sur macOS). La variable d'environnement `FRAMEFORGE_DATA_DIR`, si elle est définie avec un chemin absolu, le remplace entièrement. Sur macOS, `HOME` n'a pas d'effet sur ce dossier : utilisez cette variable pour isoler une exécution. Tous les projets de test la redirigent vers un dossier temporaire.
+
 ## Modifier le code
 
 Lisez `AGENTS.md`, [le plan](PLAN.md) et [l’avancement](AVANCEMENT.md) avant de reprendre une tâche. Travaillez sur une branche dédiée, sans publier ni intégrer la branche principale.

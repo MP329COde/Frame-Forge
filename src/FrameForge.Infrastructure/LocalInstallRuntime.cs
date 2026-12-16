@@ -233,8 +233,7 @@ public sealed class FileInstallJournal : IInstallJournal
 
     public string FilePath => filePath;
 
-    public static string DefaultPath() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FrameForge", "setup-journal.jsonl");
+    public static string DefaultPath() => FrameForgePaths.Combine("setup-journal.jsonl");
 
     public void Append(InstallJournalEntry entry)
     {

@@ -20,10 +20,7 @@ public sealed class LocalProjectTemplateStore
 
     public LocalProjectTemplateStore(string? directoryPath = null)
     {
-        this.directoryPath = Path.GetFullPath(directoryPath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FrameForge",
-            "templates"));
+        this.directoryPath = Path.GetFullPath(directoryPath ?? FrameForgePaths.Combine("templates"));
     }
 
     public IReadOnlyList<ProjectTemplatePreset> List()

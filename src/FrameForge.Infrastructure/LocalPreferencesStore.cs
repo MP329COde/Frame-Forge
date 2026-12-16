@@ -85,8 +85,7 @@ public sealed class LocalPreferencesStore
 
     public LocalPreferencesStore(string? filePath = null)
     {
-        var defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        this.filePath = Path.GetFullPath(filePath ?? Path.Combine(defaultDirectory, "FrameForge", "preferences.json"));
+        this.filePath = Path.GetFullPath(filePath ?? FrameForgePaths.Combine("preferences.json"));
     }
 
     public async Task<LocalPreferences> LoadAsync(CancellationToken cancellationToken = default)

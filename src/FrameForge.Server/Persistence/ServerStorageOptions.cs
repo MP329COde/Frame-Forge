@@ -30,14 +30,14 @@ public sealed class ServerStorageOptions
                 throw new ArgumentException("Le répertoire de données ne peut pas être vide.");
             }
 
-            var localDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var localDirectory = FrameForge.Infrastructure.FrameForgePaths.DataDirectory;
             if (configuredDirectory is null && string.IsNullOrWhiteSpace(localDirectory))
             {
                 throw new ArgumentException("Le répertoire local de données est indisponible.");
             }
 
             DataDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(
-                configuredDirectory ?? Path.Combine(localDirectory, "FrameForge", "server"), contentRootPath));
+                configuredDirectory ?? Path.Combine(localDirectory, "server"), contentRootPath));
             if (Path.GetPathRoot(DataDirectory) == DataDirectory)
             {
                 throw new ArgumentException("La racine du système ne peut pas servir de répertoire de données.");

@@ -11,10 +11,7 @@ public sealed class LocalFrameworkRecipeStore
 
     public LocalFrameworkRecipeStore(string? directoryPath = null)
     {
-        this.directoryPath = Path.GetFullPath(directoryPath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FrameForge",
-            "recipes"));
+        this.directoryPath = Path.GetFullPath(directoryPath ?? FrameForgePaths.Combine("recipes"));
     }
 
     public string Save(RecipeDefinition recipe)

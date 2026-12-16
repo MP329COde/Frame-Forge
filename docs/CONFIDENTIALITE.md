@@ -18,6 +18,10 @@ FrameForge ne collecte rien, n’envoie rien sans votre accord explicite, et n�
 - Le diagnostic de l’environnement, l’inventaire des dépendances, la lecture de `.env` (noms seulement, valeurs masquées) et de Git : lecture locale.
 - Le terminal FrameForge : lecture seule, sans shell système, entrées et sorties en mémoire.
 
+## Dossier de données et FRAMEFORGE_DATA_DIR
+
+Historique, préférences, modèles, recettes, activité, choix d'installation, journal d'installation et réglages IA sont stockés dans un seul dossier. Par défaut, c'est le dossier de données du système (`~/Library/Application Support/FrameForge` sur macOS). La variable d'environnement `FRAMEFORGE_DATA_DIR`, si elle est définie avec un chemin absolu, le remplace entièrement. Sur macOS, `HOME` n'a pas d'effet sur ce dossier : utilisez cette variable pour isoler une exécution. Tous les projets de test la redirigent vers un dossier temporaire.
+
 ## Ce qui peut utiliser le réseau, et uniquement avec votre accord
 
 - Générer un projet React : télécharge le générateur Vite. Case « Autoriser explicitement l’accès réseau » ou `--allow-network`.

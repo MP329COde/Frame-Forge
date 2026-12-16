@@ -47,7 +47,7 @@ public sealed class InstanceClient
             : throw new PlatformNotSupportedException("Aucun trousseau natif disponible.");
         var handler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false };
         return new InstanceClient(secrets, new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) },
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FrameForge", "instance.json"));
+            FrameForgePaths.Combine("instance.json"));
     }
 
     public static Uri ValidateUrl(string url)

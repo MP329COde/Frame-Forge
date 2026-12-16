@@ -27,10 +27,7 @@ public sealed class LocalProjectHistoryStore : IProjectHistoryStore
 
     public LocalProjectHistoryStore(string? filePath = null)
     {
-        this.filePath = Path.GetFullPath(filePath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FrameForge",
-            "history.db"));
+        this.filePath = Path.GetFullPath(filePath ?? FrameForgePaths.Combine("history.db"));
     }
 
     public Task<IReadOnlyList<RecentProject>> LoadAsync(

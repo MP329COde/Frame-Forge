@@ -42,6 +42,30 @@ public sealed class CliCommandTests
     }
 
     [Fact]
+    public async Task GenerationWithDataDirVariableNeverTouchesRealUserData()
+    {
+        var realHistory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FrameForge", "history.db");
+        var before = File.Exists(realHistory) ? File.GetLastWriteTimeUtc(realHistory) : (DateTime?)null;
+        var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-isolation-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var profile = Path.Combine(root, "profile");
+            var result = await RunCliAsync(
+                ["new", "Isolated", "--template", "fastapi", "--dir", root, "--yes", "--non-interactive"], profile);
+            Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
+            Assert.True(File.Exists(Path.Combine(profile, "data", "history.db")));
+            var after = File.Exists(realHistory) ? File.GetLastWriteTimeUtc(realHistory) : (DateTime?)null;
+            Assert.Equal(before, after);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task NewDryRunShowsNuGetPackageAndCommandWithoutCreatingFiles()
     {
         var root = Path.Combine(Directory.GetCurrentDirectory(), $"cli-package-{Guid.NewGuid():N}");
@@ -300,6 +324,7 @@ public sealed class CliCommandTests
             {
                 startInfo.Environment[variable] = profileDirectory;
             }
+            startInfo.Environment["FRAMEFORGE_DATA_DIR"] = Path.Combine(profileDirectory, "data");
             if (gitDirectory is not null)
             {
                 startInfo.Environment["GIT_DIR"] = gitDirectory;

@@ -17,13 +17,20 @@ public sealed class ContainerServiceIdentityStore : IContainerServiceIdentitySto
 
     public ContainerServiceIdentityStore(string? profileDirectory = null)
     {
-        var profile = profileDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        if (string.IsNullOrWhiteSpace(profile) || !Path.IsPathFullyQualified(profile))
+        if (profileDirectory is null)
         {
-            throw new InvalidOperationException("Profil utilisateur local indisponible.");
+            directory = FrameForgePaths.DataDirectory;
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(profileDirectory) || !Path.IsPathFullyQualified(profileDirectory))
+            {
+                throw new InvalidOperationException("Profil utilisateur local indisponible.");
+            }
+
+            directory = Path.Combine(Path.GetFullPath(profileDirectory), "FrameForge");
         }
 
-        directory = Path.Combine(Path.GetFullPath(profile), "FrameForge");
         path = Path.Combine(directory, "service-owner-v2");
     }
 

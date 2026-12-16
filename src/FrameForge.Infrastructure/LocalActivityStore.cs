@@ -57,10 +57,7 @@ public sealed class LocalActivityStore : IActivityStore
 
     public LocalActivityStore(string? filePath = null)
     {
-        this.filePath = Path.GetFullPath(filePath ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FrameForge",
-            "activity.db"));
+        this.filePath = Path.GetFullPath(filePath ?? FrameForgePaths.Combine("activity.db"));
     }
 
     public async Task RecordAsync(ActivityEvent activityEvent, CancellationToken cancellationToken = default)
