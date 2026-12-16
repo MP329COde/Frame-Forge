@@ -100,7 +100,6 @@
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto"/>
                   <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="CatalogLanguage"/>
                   <ColumnDefinition Width="Auto" SharedSizeGroup="CatalogSupport"/>
                   <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
@@ -111,12 +110,12 @@
                              TextTrimming="CharacterEllipsis"/>
                   <TextBlock Text="{Binding Framework.Description}" Classes="caption muted"
                              TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Framework.Language}" Classes="caption muted"
+                             FontFamily="{StaticResource CodeFontFamily}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding Framework.Language}" Classes="caption muted row-meta"
-                           FontFamily="{StaticResource CodeFontFamily}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3" Text="{Binding SupportLabel}" Classes="caption row-meta"
+                <TextBlock Grid.Column="2" Text="{Binding SupportLabel}" Classes="caption row-meta"
                            VerticalAlignment="Center" ToolTip.Tip="{Binding SupportDescription}"/>
-                <Button Grid.Column="4" Classes="ghost" Width="{StaticResource ControlMedium}"
+                <Button Grid.Column="3" Classes="ghost" Width="{StaticResource ControlMedium}"
                         Padding="{StaticResource Space4}"
                         Command="{Binding $parent[Window].DataContext.ToggleFavoriteCommand}"
                         CommandParameter="{Binding}"
