@@ -4,7 +4,9 @@
              xmlns:controls="using:FrameForge.Desktop.Controls"
              x:Class="FrameForge.Desktop.Views.DocumentationView"
              x:CompileBindings="False">
-  <StackPanel IsVisible="{Binding IsActive}" Spacing="{StaticResource Gap12}">
+  <!-- La page ne défile pas : la navigation et le texte ont chacun leur propre défilement. -->
+  <Grid IsVisible="{Binding IsActive}" RowDefinitions="Auto,*" RowSpacing="{StaticResource Gap12}">
+  <StackPanel Spacing="{StaticResource Gap12}">
     <TextBlock Text="Aide intégrée, consultable sans réseau. Les commandes affichées ne sont jamais exécutées ici et les liens externes ne sont pas ouverts."
                Classes="muted" TextWrapping="Wrap"/>
     <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -15,8 +17,11 @@
     <controls:StateNotice IsVisible="{Binding HasNoDocuments}" Kind="Empty" Title="Aucun document embarqué"
                           Message="Cette version ne contient aucun document d’aide."
                           Icon="{StaticResource IconBookGeometry}"/>
-    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap24}">
-      <StackPanel Width="{StaticResource DocNavWidth}" Spacing="{StaticResource Gap8}" VerticalAlignment="Top">
+  </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Gap24}">
+      <ScrollViewer x:Name="NavigationScroll" HorizontalScrollBarVisibility="Disabled"
+                    AutomationProperties.Name="Documents et sections">
+      <StackPanel Width="{StaticResource DocNavWidth}" Spacing="{StaticResource Gap8}">
         <TextBlock Text="Documents" Classes="field-label"/>
         <ListBox Classes="register section-nav" ItemsSource="{Binding ListedDocuments}"
                  SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
@@ -37,7 +42,10 @@
           Afficher tout le document
         </Button>
       </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="{StaticResource Gap12}">
+      </ScrollViewer>
+      <ScrollViewer x:Name="ReaderScroll" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
+                    AutomationProperties.Name="Texte de la documentation">
+      <StackPanel Spacing="{StaticResource Gap12}">
         <StackPanel IsVisible="{Binding IsSearching}" Spacing="{StaticResource Gap4}">
           <TextBlock Text="{Binding SearchResults.Count, StringFormat='Sections trouvées : {0}'}"
                      Classes="field-label" AutomationProperties.LiveSetting="Polite"/>
@@ -54,11 +62,12 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
-        <Border Classes="panel">
+        <Border x:Name="ReaderPanel" Classes="panel">
           <controls:MarkdownText x:Name="Reader" Markdown="{Binding DisplayContent}"
                                  AutomationProperties.Name="Contenu de la documentation"/>
         </Border>
       </StackPanel>
+      </ScrollViewer>
     </Grid>
-  </StackPanel>
+  </Grid>
 </UserControl>

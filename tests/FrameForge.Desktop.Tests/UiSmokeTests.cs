@@ -261,9 +261,8 @@ public sealed class UiSmokeTests(ITestOutputHelper output)
                             var comparisonGrid = Assert.Single(view.GetVisualDescendants().OfType<UniformGrid>());
                             Assert.Equal(shell.CompareScreen.CompareCount, comparisonGrid.Columns);
                         }
-                        var screenHost = Assert.IsType<StackPanel>(view.Parent);
-                        Assert.Same(view, Assert.Single(screenHost.Children.OfType<UserControl>(),
-                            candidate => candidate.IsVisible));
+                        Assert.Same(view, Assert.Single(window.GetVisualDescendants().OfType<UserControl>(),
+                            candidate => candidate.Classes.Contains("screen") && candidate.IsVisible));
                         if (screen is "Catalogue" or "Personnel")
                         {
                             Assert.Contains(view.GetVisualDescendants().OfType<TextBox>(),

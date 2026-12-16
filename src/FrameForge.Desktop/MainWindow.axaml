@@ -220,8 +220,9 @@
       </Border>
 
       <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
-                    VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="{StaticResource InsetPageContent}" Spacing="{StaticResource Gap20}">
+                    Classes.fixed-page="{Binding IsDocumentationPage}">
+        <Grid Margin="{StaticResource InsetPageContent}" RowDefinitions="Auto,*" RowSpacing="{StaticResource Gap20}">
+        <StackPanel Spacing="{StaticResource Gap20}">
 
           <Border Classes="page-header" Margin="{StaticResource InsetPageHeadingBottom}">
             <StackPanel Spacing="{StaticResource Gap12}">
@@ -269,6 +270,8 @@
           <Border IsVisible="{Binding ProjectsScreen.HasProjectHistoryError}" Classes="error-card">
             <TextBlock Text="{Binding ProjectsScreen.ProjectHistoryError}" TextWrapping="Wrap"/>
           </Border>
+        </StackPanel>
+        <StackPanel Grid.Row="1">
 
           <views:ProjectsView Classes="screen" DataContext="{Binding ProjectsScreen}" IsVisible="{Binding IsActive}"/>
 
@@ -296,8 +299,6 @@
 
           <views:FrameworkDraftView Classes="screen" DataContext="{Binding FrameworkDraftScreen}" IsVisible="{Binding IsActive}"/>
 
-          <views:DocumentationView Classes="screen" DataContext="{Binding DocumentationScreen}" IsVisible="{Binding IsActive}"/>
-
           <views:TerminalView Classes="screen" DataContext="{Binding TerminalScreen}" IsVisible="{Binding IsActive}"/>
 
           <views:SetupWizardView Classes="screen" DataContext="{Binding SetupWizard}" IsVisible="{Binding IsActive}"/>
@@ -306,6 +307,9 @@
           <views:SettingsView Classes="screen" DataContext="{Binding SettingsScreen}" IsVisible="{Binding IsActive}"/>
 
         </StackPanel>
+        <!-- Hors de la pile : reçoit la hauteur disponible au lieu d'une hauteur illimitée. -->
+        <views:DocumentationView Grid.Row="1" Classes="screen" DataContext="{Binding DocumentationScreen}" IsVisible="{Binding IsActive}"/>
+        </Grid>
       </ScrollViewer>
 
       <views:FrameworkPreviewView Grid.Column="2"
@@ -376,6 +380,9 @@
   </Grid>
   </LayoutTransformControl>
   <Window.Styles>
+    <Style Selector="ScrollViewer.fixed-page">
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+    </Style>
     <Style Selector="Window.compact Border.panel">
       <Setter Property="Padding" Value="{StaticResource Space12}"/>
     </Style>

@@ -106,7 +106,7 @@ Limite : l’installation d’un outil absent, comme le SDK .NET, reste manuelle
 
 À quoi elle sert : l’aide que vous lisez. Elle est embarquée dans l’application et fonctionne sans réseau.
 
-Actions : choisir un parcours rapide (prise en main, glossaire, écrans, CLI, FAQ, dépannage, confidentialité), rechercher (sans tenir compte des accents ni de la casse), choisir un document et une section. Les icônes **?** des autres écrans ouvrent la section concernée.
+Actions : choisir un parcours rapide (prise en main, glossaire, écrans, CLI, FAQ, dépannage, confidentialité), rechercher (sans tenir compte des accents ni de la casse), choisir un document et une section. La liste (documents et sections) et le texte défilent séparément ; choisir une section remonte au début de son texte. Les icônes **?** des autres écrans ouvrent la section concernée.
 
 ## Terminal
 
