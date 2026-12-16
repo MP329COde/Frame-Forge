@@ -18,7 +18,7 @@ public sealed class ScreenStatesTests
     public static TheoryData<string> Screens =>
     [
         "Accueil", "Catalogue", "Comparer", "Fiche", "Décrire", "Assistant", "Modèles", "Brouillon",
-        "Documentation", "Paramètres"
+        "Documentation"
     ];
 
     [Theory]
@@ -91,9 +91,6 @@ public sealed class ScreenStatesTests
             case "Documentation":
                 shell.DocumentationScreen.SearchQuery = "zzzz-introuvable";
                 return (StateNoticeKind.Empty, "Aucun résultat");
-            case "Paramètres":
-                shell.SettingsScreen.SelectedSection = "Instance";
-                return (StateNoticeKind.Empty, "Aucune instance connectée");
             default:
                 throw new ArgumentOutOfRangeException(nameof(screen), screen, null);
         }

@@ -35,9 +35,6 @@ public static class HelpTopics
         new("setup", "Préparer mon poste",
             "Assistant facultatif qui détecte vos outils et propose de les installer par des méthodes officielles. Chaque installation exige votre confirmation et un accord réseau distinct ; vous pouvez tout refuser.",
             "PREPARER-MON-POSTE.md", "Préparer mon poste"),
-        new("instance", "Instance",
-            "Serveur FrameForge auto-hébergé, facultatif, qui partage des recettes en lecture seule. Les données reçues ne s’exécutent jamais automatiquement.",
-            "GLOSSAIRE.md", "Instance"),
     ];
 
     public static IReadOnlyList<HelpTopic> Topics => All;

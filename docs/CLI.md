@@ -4,6 +4,8 @@ La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Pr
 
 ## Commandes
 
+Les commandes `instance` sont expérimentales et reportées : l’application de bureau ne les propose pas, et la création de projets fonctionne uniquement en local. Aucune n’est nécessaire pour utiliser FrameForge.
+
 | Commande | Usage et comportement |
 | --- | --- |
 | `catalog list [--json]` | Liste les frameworks et recettes personnelles du catalogue local, ainsi que les fiches intégrées. |
@@ -48,10 +50,10 @@ La CLI `frameforge` expose les commandes raccordées dans `src/FrameForge.Cli/Pr
 | `instance login <url> [--stdin]` | URL HTTPS sauf boucle locale ; clé masquée ou lue sur stdin, jamais argument ni fichier de configuration. Le serveur doit exiger les clés. |
 | `instance status [--test] [--json]` | État du cache local ; `--test` vérifie réellement la connexion. |
 | `instance sync [--json]` | Synchronisation incrémentale bornée vers le cache local, sans import ni exécution des recettes reçues. |
-| `instance logout` | Retire le secret du trousseau natif et le cache de connexion. Voir [Instance](INSTANCE.md). |
+| `instance logout` | Retire le secret du trousseau natif et le cache de connexion. |
 | `instance recipes plan <id> --version <version> --name <nom> [--output <parent>]` | Plan JSON complet d’une recette inline du cache de l’instance configurée, origine/empreintes et contenus finaux compris ; aucune requête réseau. |
 | `instance recipes import <id> --version <version> --name <nom> [--output <parent>] [--dry-run] [--yes --expect-sha256 <empreinte>]` | Import Personnel explicitement confirmé dans un pin immuable, aucune adoption automatique après synchronisation. |
-| `instance recipes generate <pin> --name <nom> [--output <parent>] [--dry-run] [--yes --expect-sha256 <empreinte>]` | Nouvelle confirmation et revérification de la provenance/cache avant génération transactionnelle sans processus/réseau. Voir [Recettes distantes](REMOTE-RECIPES.md). |
+| `instance recipes generate <pin> --name <nom> [--output <parent>] [--dry-run] [--yes --expect-sha256 <empreinte>]` | Nouvelle confirmation et revérification de la provenance/cache avant génération transactionnelle sans processus/réseau. |
 | `completion <bash\|zsh\|fish>` | Écrit le script de complétion sur stdout ; ne l’installe pas. |
 
 Exemples locaux non destructifs :

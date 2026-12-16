@@ -30,7 +30,7 @@ Historique, préférences, modèles, recettes, activité, choix d'installation, 
 - Diagnostic, versions publiées : consultation de sources publiques fixes pour .NET, Node.js et npm. Aucun chemin, contenu de projet ni version locale n’est envoyé.
 - Services : téléchargement de l’image de conteneur, avec consentement même si elle est déjà présente. Voir [Services](SERVICES.md).
 - Outils : téléchargement d’une version par fnm, uv ou rustup, avec consentement.
-- Instance auto-hébergée, si vous la configurez : connexion à votre propre serveur, en HTTPS (HTTP uniquement en boucle locale), avec une clé que vous fournissez. Voir [Instance](INSTANCE.md).
+- Commandes `frameforge instance` seulement (fonction reportée, absente de l’application de bureau) : si vous les utilisez, connexion à votre propre serveur, en HTTPS (HTTP uniquement en boucle locale), avec une clé que vous fournissez.
 
 Chaque consentement ne vaut que pour l’opération en cours.
 
@@ -40,7 +40,7 @@ Chaque consentement ne vaut que pour l’opération en cours.
 - Les journaux de services peuvent contenir des informations privées : relisez-les avant de les partager.
 - Mailpit n’a pas d’authentification : les autres comptes locaux de la machine peuvent y accéder.
 - Les scripts d’un projet et les éditeurs peuvent exécuter le code du projet : n’ouvrez que des projets de confiance.
-- Le cache d’une instance peut contenir des données privées publiées sur le serveur : protégez votre profil.
+- Le cache créé par `frameforge instance` peut contenir des données privées publiées sur le serveur : protégez votre profil.
 
 ## Vérifier par vous-même
 

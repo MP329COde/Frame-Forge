@@ -9,21 +9,22 @@ namespace FrameForge.Desktop.Tests;
 public sealed class SettingsScreenViewModelTests
 {
     [Fact]
-    public void DependencyPoliciesAreVisibleAndNavigateWithoutEnablingNetwork()
+    public void OnlyAvailableSectionsAreListedAndRetiredOnesFallBackToAppearance()
     {
-        var viewModel = CreateViewModel();
-        var settings = viewModel.SettingsScreen;
-        settings.InstanceUrl = "https://example.invalid";
-        Assert.Contains("consentement explicite", settings.DependencyNetworkPolicy, StringComparison.Ordinal);
-        Assert.Contains("sans changement majeur", settings.DependencyUpdatePolicy, StringComparison.Ordinal);
-        Assert.Contains("sans mise à jour du verrou", settings.DependencyWritePolicy, StringComparison.Ordinal);
-        Assert.False(viewModel.DependenciesScreen.NetworkConsentGranted);
+        var settings = CreateViewModel().SettingsScreen;
 
-        settings.OpenDependenciesCommand.Execute(null);
+        Assert.Equal(
+            ["Apparence", "Accessibilité", "Comportement", "Éditeur et terminal", "Assistant IA", "Raccourcis",
+                "Configuration"],
+            settings.Sections);
+        foreach (var retired in new[] { "Dépendances", "Instance", "Sécurité" })
+        {
+            settings.SelectedSection = "Configuration";
+            settings.SelectedSection = retired;
+            Assert.Equal("Apparence", settings.SelectedSection);
+        }
 
-        Assert.True(viewModel.IsDependenciesPage);
-        Assert.False(viewModel.DependenciesScreen.NetworkConsentGranted);
-        Assert.Equal("https://example.invalid", settings.InstanceUrl);
+        Assert.Null(HelpTopics.Find("instance"));
     }
 
     [Fact]

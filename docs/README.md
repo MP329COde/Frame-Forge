@@ -16,7 +16,7 @@ Cet index classe les documents par besoin. Tous sont aussi consultables hors lig
 - [Guide de la ligne de commande](CLI.md)
 - [Dépannage](DEPANNAGE.md) : outil manquant, Docker arrêté, port occupé
 - [Diagnostic](DIAGNOSTIC.md), [Outils](TOOLS.md), [Services](SERVICES.md), [Dépendances](DEPENDENCY-UPDATES.md)
-- [Instance auto-hébergée](INSTANCE.md) et [recettes distantes](REMOTE-RECIPES.md)
+- Fonction reportée, absente de l’application de bureau : [instance auto-hébergée](INSTANCE.md) et [recettes distantes](REMOTE-RECIPES.md)
 
 ## J’écris des recettes
 

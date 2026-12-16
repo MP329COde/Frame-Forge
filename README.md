@@ -23,7 +23,7 @@ Principes : aucune télémétrie, aucun compte obligatoire, aucune commande simu
 L’application embarque toute la documentation (écran **Documentation**, sans réseau). Index complet : [docs/README.md](docs/README.md).
 
 - [Prise en main en 5 minutes](docs/DEMARRAGE.md)
-- [Glossaire](docs/GLOSSAIRE.md) : recette, module, plan, modèle, instance, service local, diagnostic…
+- [Glossaire](docs/GLOSSAIRE.md) : recette, module, plan, modèle, service local, diagnostic…
 - [Guide de chaque écran](docs/ECRANS.md)
 - [Guide de la ligne de commande](docs/CLI.md)
 - [Questions fréquentes](docs/FAQ.md) et [dépannage](docs/DEPANNAGE.md)
@@ -112,7 +112,7 @@ L’écran « Dépendances » et `deps check` inventorient localement NuGet, npm
 
 L’écran « Services » et `services list|up|down|logs` pilotent réellement Mailpit via Docker local : profil distinct, plan/consentements, ports loopback, conteneur non-root et messages éphémères. Journaux privés explicites, URL copiable et annulation sont disponibles ; PostgreSQL et Redis se démarrent, authentifiés, depuis la CLI (`frameforge services up postgresql|redis`), pas encore depuis l’écran. [Limites et validation des services](docs/SERVICES.md).
 
-Les Paramètres et `instance login|status|sync|logout` se connectent à un serveur auto-hébergé dont les lectures exigent une clé. Clé masquée/stdin et trousseau natif, HTTPS sauf loopback et cache incrémental borné ; les données synchronisées restent inertes, sans import ou exécution automatique. [Contrat et limites du client](docs/INSTANCE.md).
+La connexion à une instance est reportée et absente de l’application de bureau. Le code CLI est conservé : `instance login|status|sync|logout` se connectent à un serveur auto-hébergé dont les lectures exigent une clé. Clé masquée/stdin et trousseau natif, HTTPS sauf loopback et cache incrémental borné ; les données synchronisées restent inertes, sans import ou exécution automatique. [Contrat et limites du client](docs/INSTANCE.md).
 
 L’écran « Diagnostic » vérifie localement l’environnement et, si choisi, un projet de l’historique. Il présente les constats et corrections déclarées, avec exécutable/arguments copiables séparément. Une correction unitaire ou « Tout corriger » exige confirmation ; les commandes et leur éventuel réseau sont affichés puis revérifiés. L’installation d’un outil absent tel que le SDK .NET reste manuelle. Les consultations des registres/avis se font séparément dans Dépendances après consentement ; le diagnostic local ne connaît pas la dernière version publiée des outils.
 

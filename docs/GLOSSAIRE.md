@@ -50,12 +50,6 @@ Un contrôle de votre environnement : les outils nécessaires aux recettes sont-
 
 Où : écran Diagnostic ; commande `frameforge doctor`. Voir [Diagnostic](DIAGNOSTIC.md).
 
-## Instance
-
-Un serveur FrameForge auto-hébergé, facultatif, qui partage des recettes et des modèles déclaratifs. Vous vous y connectez avec une clé d’accès, conservée dans le trousseau de votre système. Les données reçues sont mises en cache en lecture seule : elles ne s’exécutent pas et ne s’ajoutent pas automatiquement à votre catalogue. Aucune instance n’est nécessaire pour utiliser FrameForge. Voir [Instance](INSTANCE.md).
-
-Où : Paramètres, « Instance auto-hébergée » ; commande `frameforge instance`.
-
 ## Dépendance
 
 Une bibliothèque dont un projet a besoin (paquet NuGet, npm, Python ou Cargo). L’écran Dépendances en dresse l’inventaire à partir des fichiers du projet, sans lancer d’outil.

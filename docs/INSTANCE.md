@@ -1,5 +1,7 @@
 # Instance auto-hébergée
 
+> Fonction reportée : non proposée dans l’application de bureau. La création de projets fonctionne uniquement en local. Ce document décrit le code CLI et serveur conservé.
+
 L’instance est facultative : aucune offre Cloud, télémétrie ni service distant n’est requis pour utiliser FrameForge. Les données synchronisées restent déclaratives et en lecture seule : elles ne sont ni exécutées à distance, ni importées automatiquement dans le générateur ou le catalogue local. Le serveur et ses droits sont décrits dans [SERVER-API.md](SERVER-API.md).
 
 ## Connexion

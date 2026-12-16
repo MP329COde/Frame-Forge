@@ -1,6 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="using:FrameForge.Desktop.Controls"
              xmlns:vm="using:FrameForge.Desktop.ViewModels"
              x:Name="SettingsRoot"
              x:Class="FrameForge.Desktop.Views.SettingsView"
@@ -166,16 +165,6 @@
                      Classes="caption muted" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Spacing="{StaticResource Gap4}"
-                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Dépendances}">
-          <TextBlock Text="Dépendances et mises à jour" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
-          <TextBlock Text="{Binding DependencyNetworkPolicy}" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding DependencyUpdatePolicy}" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding DependencyWritePolicy}" TextWrapping="Wrap"/>
-          <TextBlock Text="Ne transmettez pas de noms ou versions de paquets confidentiels aux sources publiques."
-                     Classes="caption muted" TextWrapping="Wrap"/>
-          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding OpenDependenciesCommand}">Ouvrir les dépendances</Button>
-        </StackPanel>
-        <StackPanel Spacing="{StaticResource Gap4}"
                     IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Assistant IA}">
           <TextBlock Text="Assistant IA" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
           <StackPanel Spacing="{StaticResource Gap8}" DataContext="{Binding Ai}">
@@ -225,48 +214,6 @@
           </StackPanel>
         </StackPanel>
         <StackPanel Spacing="{StaticResource Gap4}"
-                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Instance}">
-          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Gap8}" Margin="{StaticResource SpaceBelow8}">
-            <TextBlock Text="Instance auto-hébergée" Classes="panel-title"/>
-            <controls:HelpHint Topic="instance"/>
-          </StackPanel>
-          <StackPanel Spacing="{StaticResource Gap8}">
-            <TextBlock Text="HTTPS obligatoire sauf boucle locale. Les lectures du serveur doivent exiger une clé."
-                       TextWrapping="Wrap" Classes="muted"/>
-            <TextBox Text="{Binding InstanceUrl, Mode=TwoWay}" PlaceholderText="URL de l’instance"
-                     AutomationProperties.Name="URL de l’instance"/>
-            <TextBox Text="{Binding InstanceKey, Mode=TwoWay}" PasswordChar="●" PlaceholderText="Clé d’accès"
-                     AutomationProperties.Name="Clé d’accès à l’instance"/>
-            <WrapPanel ItemSpacing="{StaticResource Gap8}" LineSpacing="{StaticResource Gap8}">
-              <Button Classes="primary" Command="{Binding ConnectInstanceCommand}">Connecter</Button>
-              <Button Classes="secondary" Command="{Binding TestInstanceCommand}">Tester la connexion</Button>
-              <Button Classes="secondary" Command="{Binding SyncInstanceCommand}">Synchroniser</Button>
-              <Button Classes="ghost" Command="{Binding SyncInstanceCancelCommand}">Annuler la synchronisation</Button>
-              <Button Classes="ghost" Command="{Binding LogoutInstanceCommand}">Déconnecter</Button>
-            </WrapPanel>
-            <controls:StateNotice IsVisible="{Binding IsInstanceBusy}" Kind="Loading" Title="Opération d’instance en cours"
-                                  Message="Connexion, test ou synchronisation ; vous pouvez annuler la synchronisation."/>
-            <controls:StateNotice IsVisible="{Binding InstanceUrl, Converter={x:Static StringConverters.IsNullOrEmpty}}"
-                                  Kind="Empty" Title="Aucune instance connectée"
-                                  Message="FrameForge fonctionne sans instance ; renseignez une URL pour synchroniser des données déclaratives."/>
-            <TextBlock Text="{Binding InstanceStatus}" TextWrapping="Wrap" Classes="caption muted"
-                       AutomationProperties.LiveSetting="Polite"/>
-            <TextBlock Text="Lecture seule de données déclaratives vers un cache local borné ; aucune recette téléchargée n’est exécutée."
-                       TextWrapping="Wrap" Classes="caption muted"/>
-          </StackPanel>
-        </StackPanel>
-        <StackPanel Spacing="{StaticResource Gap4}"
-                    IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Sécurité}">
-          <TextBlock Text="Sécurité" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
-          <TextBlock Text="Les confirmations des actions destructives restent obligatoires ; aucun réglage ne permet de les désactiver."
-                     TextWrapping="Wrap"/>
-          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding ClearActivityJournalCommand}">
-            Effacer le journal d’activité…
-          </Button>
-          <TextBlock Text="{Binding JournalActionStatus}" Classes="caption muted" TextWrapping="Wrap"
-                     AutomationProperties.LiveSetting="Polite"/>
-        </StackPanel>
-        <StackPanel Spacing="{StaticResource Gap4}"
                     IsVisible="{Binding #SettingsRoot.DataContext.SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Raccourcis}">
           <TextBlock Text="Raccourcis clavier" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
           <ItemsControl ItemsSource="{Binding Shortcuts}">
@@ -295,6 +242,14 @@
             Exporter la configuration…
           </Button>
           <TextBlock Text="{Binding ExportStatus}" Classes="caption muted" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite"/>
+          <TextBlock Text="Journal d’activité" Classes="panel-title" Margin="{StaticResource SpaceBelow8}"/>
+          <TextBlock Text="Les confirmations des actions destructives restent obligatoires ; aucun réglage ne permet de les désactiver."
+                     TextWrapping="Wrap"/>
+          <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding ClearActivityJournalCommand}">
+            Effacer le journal d’activité…
+          </Button>
+          <TextBlock Text="{Binding JournalActionStatus}" Classes="caption muted" TextWrapping="Wrap"
                      AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
     </StackPanel>

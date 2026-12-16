@@ -120,8 +120,8 @@ Sûreté : aucun shell système n’est exécuté ; les commandes de modificatio
 
 ## Paramètres
 
-À quoi ils servent : apparence (thème Sombre, Clair, Contraste élevé ou Système, densité, navigation repliée), accessibilité (taille du texte, réduction des animations), comportement (page d’ouverture, notifications, démarrage avec la session, icône de barre système), éditeur et terminal externes, instance auto-hébergée, raccourcis clavier, export de la configuration.
+À quoi ils servent : apparence (thème Sombre, Clair, Contraste élevé ou Système, densité, navigation repliée), accessibilité (taille du texte, réduction des animations), comportement (page d’ouverture, notifications, démarrage avec la session, icône de barre système), éditeur et terminal externes, assistant IA facultatif, raccourcis clavier, configuration (export et effacement confirmé du journal d’activité).
 
 Raccourcis : Cmd/Ctrl+K ouvre la palette de commandes. La liste exacte est affichée dans Paramètres.
 
-Sûreté : les confirmations d’actions destructives ne se désactivent pas. L’export de configuration ne contient ni l’historique des projets ni les secrets. Voir [Instance](INSTANCE.md) pour la connexion à un serveur.
+Sûreté : les confirmations d’actions destructives ne se désactivent pas. L’export de configuration ne contient ni l’historique des projets ni les secrets.
