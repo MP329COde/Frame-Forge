@@ -56,6 +56,11 @@ public sealed class CliCommandTests
                 ["new", "Isolated", "--template", "fastapi", "--dir", root, "--yes", "--non-interactive"], profile);
             Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
             Assert.True(File.Exists(Path.Combine(profile, "data", "history.db")));
+            var activity = new FrameForge.Infrastructure.LocalActivityStore(Path.Combine(profile, "data", "activity.db"));
+            var page = await activity.LoadPageAsync(FrameForge.Infrastructure.ActivityFilter.All, 0, 10);
+            Assert.Equal(
+                [FrameForge.Infrastructure.ActivityEventKind.Started, FrameForge.Infrastructure.ActivityEventKind.Completed],
+                page.Items.Select(item => item.Kind).Order());
             var after = File.Exists(realHistory) ? File.GetLastWriteTimeUtc(realHistory) : (DateTime?)null;
             Assert.Equal(before, after);
         }

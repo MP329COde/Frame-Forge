@@ -1439,6 +1439,22 @@ internal static class Program
         }
     }
 
+    /// <summary>Journal d'activité local : type d'événement et date uniquement, jamais d'erreur bloquante.</summary>
+    private static async Task RecordActivityAsync(Guid operationId, ActivityEventKind kind)
+    {
+        try
+        {
+            await new LocalActivityStore().RecordAsync(
+                new ActivityEvent(operationId, kind, DateTimeOffset.UtcNow), CancellationToken.None);
+        }
+        catch (Exception exception) when (
+            exception is ActivityStoreException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            AnsiConsole.MarkupLine(
+                $"[yellow]Le journal d'activité local n'a pas été mis à jour : {Markup.Escape(exception.Message)}[/]");
+        }
+    }
+
     private static async Task RecordGeneratedProjectAsync(
         string projectName,
         string templateId,
@@ -1955,6 +1971,7 @@ internal static class Program
         }
 
         using var cancellationSource = new CancellationTokenSource();
+        var operationId = Guid.NewGuid();
         ConsoleCancelEventHandler cancelHandler = (_, eventArgs) =>
         {
             eventArgs.Cancel = true;
@@ -1966,7 +1983,9 @@ internal static class Program
         {
             AnsiConsole.MarkupLine("[yellow]Génération en cours ; les paquets ne sont pas restaurés automatiquement.[/]");
             var generator = new LocalProjectGenerator(Path.Combine(AppContext.BaseDirectory, "global.json"));
+            await RecordActivityAsync(operationId, ActivityEventKind.Started);
             var result = await generator.GenerateAsync(plan, allowNetwork, cancellationSource.Token);
+            await RecordActivityAsync(operationId, ActivityEventKind.Completed);
 
             if (!string.IsNullOrWhiteSpace(result.StandardOutput))
             {
@@ -1985,6 +2004,7 @@ internal static class Program
         }
         catch (OperationCanceledException)
         {
+            await RecordActivityAsync(operationId, ActivityEventKind.Cancelled);
             AnsiConsole.MarkupLine("[yellow]Génération annulée ; les fichiers temporaires ont été nettoyés.[/]");
             return 130;
         }
@@ -1997,6 +2017,7 @@ internal static class Program
                 or InvalidOperationException
                 or ProjectGenerationException)
         {
+            await RecordActivityAsync(operationId, ActivityEventKind.Failed);
             AnsiConsole.MarkupLine($"[red]Échec de la génération : {Markup.Escape(exception.Message)}[/]");
             if (exception is ProjectGenerationException generationException)
             {
