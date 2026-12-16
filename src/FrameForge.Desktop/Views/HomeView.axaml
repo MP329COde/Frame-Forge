@@ -20,11 +20,7 @@
         <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding Shell.SetupWizard.OpenCommand}">Préparer mon poste</Button>
       </StackPanel>
     </Border>
-      <Border Classes="hero" Padding="{StaticResource Space2}">
-        <Border.Background>
-          <Binding Path="Bounds" RelativeSource="{RelativeSource Self}"
-                   Converter="{StaticResource TokenGradientSpectrum}"/>
-        </Border.Background>
+      <Border>
         <Border Classes="card" CornerRadius="{StaticResource RadiusSmallCard}">
           <StackPanel Spacing="{StaticResource Gap12}">
             <TextBlock Text="Que voulez-vous construire ?" Classes="section-title"/>

@@ -12,11 +12,11 @@ namespace FrameForge.Desktop.Tests;
 public sealed class FrameForgeThemeTests
 {
     [Theory]
-    [InlineData("Dark", "#FF646B79", "#FF6C7384", "#FF0F1115", "#FF5AA9FF", "#FFFFFFFF")]
-    [InlineData("Light", "#FF9A9FA9", "#FF868B97", "#FF0F1115", "#FF1F6FD1", "#FF15171C")]
-    [InlineData("HighContrast", "#FF8B93A1", "#FFB4BBC8", "#FF000000", "#FF5AA9FF", "#FFFFFFFF")]
+    [InlineData("Dark", "#FF7C7769", "#FF8B867B", "#FF141311", "#FF86B6EE", "#FF9CC7FF", "#FFFFFFFF")]
+    [InlineData("Light", "#FF7C7567", "#FF7C7567", "#FFFFFFFF", "#FF1C5DA6", "#FF1C5DA6", "#FF15171C")]
+    [InlineData("HighContrast", "#FF9A968C", "#FFC9C5BB", "#FF000000", "#FF9CC7FF", "#FFFFFFFF", "#FFFFFFFF")]
     public void ThemeResourcesResolveForEachVariant(
-        string variantName, string disabled, string border, string onBrand, string info, string hover)
+        string variantName, string disabled, string border, string onBrand, string info, string focus, string hover)
     {
         UiTestApplication.OnUiThread(app =>
         {
@@ -31,7 +31,7 @@ public sealed class FrameForgeThemeTests
             AssertBrush(app, variant, "StrongBorderBrush", border);
             AssertBrush(app, variant, "AccentTextBrush", onBrand);
             AssertBrush(app, variant, "InfoBrush", info);
-            AssertBrush(app, variant, "FocusRingBrush", info);
+            AssertBrush(app, variant, "FocusRingBrush", focus);
             AssertBrush(app, variant, "StateHoverBrush", hover);
             Assert.True(app.Resources.TryGetResource("StateHoverBrush", variant, out var hoverBrush));
             Assert.Equal(0.05, Assert.IsType<SolidColorBrush>(hoverBrush).Opacity);
@@ -149,7 +149,7 @@ public sealed class FrameForgeThemeTests
             Assert.True(app.Resources.TryGetResource("ControlMedium", ThemeVariant.Dark, out var height));
             Assert.Equal(32d, height);
             Assert.True(app.Resources.TryGetResource("RadiusLarge", ThemeVariant.Dark, out var radius));
-            Assert.Equal(new CornerRadius(14), radius);
+            Assert.Equal(new CornerRadius(12), radius);
             Assert.True(app.Resources.TryGetResource("CodeFontFamily", ThemeVariant.Dark, out var font));
             Assert.Contains("JetBrains Mono", Assert.IsType<FontFamily>(font).Name);
         });

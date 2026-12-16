@@ -132,7 +132,7 @@ public sealed class TokenResources : ResourceDictionary
         Add("Padding12x4", new Thickness(space3, space1));
         Add("Padding12x8", new Thickness(space3, space2));
 
-        foreach (var category in new[] { "radius", "size", "stroke", "fontsize", "lineheight", "weight", "duration", "easing", "opacity", "layer", "gradient" })
+        foreach (var category in new[] { "radius", "size", "stroke", "fontsize", "lineheight", "weight", "duration", "easing", "opacity", "layer" })
         {
             foreach (var token in Tokens(root, category))
             {
@@ -147,7 +147,6 @@ public sealed class TokenResources : ResourceDictionary
                     "easing" => ParseEasing(value),
                     "opacity" => double.Parse(value, Invariant),
                     "layer" => int.Parse(value, Invariant),
-                    "gradient" => ParseGradient(value),
                     _ => throw new InvalidOperationException(category)
                 };
                 Add("Token" + Pascal(category) + Pascal(name), resource);
@@ -322,56 +321,4 @@ public sealed class TokenResources : ResourceDictionary
             Color = Color.FromArgb((byte)Math.Round(opacity * byte.MaxValue), color.R, color.G, color.B)
         });
     }
-
-    private static GradientToken ParseGradient(string value)
-    {
-        var match = Regex.Match(value, @"^linear-gradient\(([-\d.]+)deg, (.*)\)$");
-        if (!match.Success)
-        {
-            throw new FormatException($"Invalid gradient: {value}");
-        }
-        var angle = double.Parse(match.Groups[1].Value, Invariant);
-        var stops = new List<GradientStop>();
-        foreach (var stop in match.Groups[2].Value.Split(", ", StringSplitOptions.None))
-        {
-            var parts = stop.Split(' ');
-            if (parts.Length != 2)
-            {
-                throw new FormatException($"Invalid gradient stop: {stop}");
-            }
-            stops.Add(new GradientStop(Color.Parse(parts[0]), Number(parts[1], "%") / 100));
-        }
-        return new GradientToken(angle, stops);
-    }
-}
-
-public sealed class GradientToken(double angle, IReadOnlyList<GradientStop> stops) : IValueConverter
-{
-    public LinearGradientBrush CreateBrush(Size size)
-    {
-        var radians = angle * Math.PI / 180;
-        var x = Math.Sin(radians);
-        var y = -Math.Cos(radians);
-        var extent = (Math.Abs(size.Width * x) + Math.Abs(size.Height * y)) / 2;
-        var centerX = size.Width / 2;
-        var centerY = size.Height / 2;
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(centerX - x * extent, centerY - y * extent, RelativeUnit.Absolute),
-            EndPoint = new RelativePoint(centerX + x * extent, centerY + y * extent, RelativeUnit.Absolute)
-        };
-        foreach (var stop in stops)
-        {
-            brush.GradientStops.Add(new GradientStop(stop.Color, stop.Offset));
-        }
-        return brush;
-    }
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is Rect bounds && bounds.Width > 0 && bounds.Height > 0
-            ? CreateBrush(bounds.Size)
-            : AvaloniaProperty.UnsetValue;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        throw new NotSupportedException();
 }

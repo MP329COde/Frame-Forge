@@ -63,7 +63,7 @@ public sealed class DesignTokenGenerationTests
             "InsetCaptionRow", "InsetCardLeading", "InsetCardCenter",
             "InsetCardTrailing", "InsetDependencyRow", "InsetStatusCount", "InsetPaletteEmptyHint",
             "InsetCompactButton", "InsetSupportBadge", "InsetSmallBadge",
-            "InsetCompactButtonTight", "GridAccentStripeRow", "GridHeaderRow", "GridStatusRow",
+            "InsetCompactButtonTight", "GridHeaderRow", "GridStatusRow",
             "GridCatalogFilterColumn", "GridPanelPrimaryColumn", "GridPanelSecondaryColumn",
             "GridToolsWideColumn", "GridActionColumn"
         })
@@ -154,7 +154,7 @@ public sealed class DesignTokenGenerationTests
         using var document = JsonDocument.Parse(stream);
         var root = document.RootElement;
         Assert.Equal(
-            new[] { "color", "duration", "easing", "fontsize", "gradient", "grid", "inset", "layer", "lineheight", "opacity", "radius", "shadow", "size", "spacing", "stroke", "type", "weight" },
+            new[] { "color", "duration", "easing", "fontsize", "grid", "inset", "layer", "lineheight", "opacity", "radius", "shadow", "size", "spacing", "stroke", "type", "weight" },
             root.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object).Select(p => p.Name).Order(StringComparer.Ordinal));
         UiTestApplication.OnUiThread(app =>
         {
@@ -191,7 +191,7 @@ public sealed class DesignTokenGenerationTests
                 }
             }
 
-            foreach (var category in new[] { "spacing", "inset", "grid", "radius", "size", "stroke", "fontsize", "lineheight", "weight", "duration", "easing", "opacity", "layer", "gradient", "shadow" })
+            foreach (var category in new[] { "spacing", "inset", "grid", "radius", "size", "stroke", "fontsize", "lineheight", "weight", "duration", "easing", "opacity", "layer", "shadow" })
             {
                 foreach (var token in root.GetProperty(category).GetProperty("tokens").EnumerateArray())
                 {
@@ -249,25 +249,6 @@ public sealed class DesignTokenGenerationTests
                                 Assert.Equal(Color.FromArgb((byte)Math.Round(Number(match.Groups[8].Value) * 255),
                                     byte.Parse(match.Groups[5].Value), byte.Parse(match.Groups[6].Value), byte.Parse(match.Groups[7].Value)), shadow.Color);
                                 break;
-                            case "gradient":
-                                var gradientToken = Assert.IsType<GradientToken>(resource);
-                                var gradient = gradientToken.CreateBrush(new Size(300, 100));
-                                var degrees = Number(text["linear-gradient(".Length..text.IndexOf("deg", StringComparison.Ordinal)]);
-                                var radians = degrees * Math.PI / 180;
-                                var dx = Math.Sin(radians);
-                                var dy = -Math.Cos(radians);
-                                var length = Math.Abs(300 * dx) + Math.Abs(100 * dy);
-                                Assert.Equal(dx * length, gradient.EndPoint.Point.X - gradient.StartPoint.Point.X, 8);
-                                Assert.Equal(dy * length, gradient.EndPoint.Point.Y - gradient.StartPoint.Point.Y, 8);
-                                var stops = text[(text.IndexOf(", ", StringComparison.Ordinal) + 2)..^1].Split(", ");
-                                Assert.Equal(stops.Length, gradient.GradientStops.Count);
-                                for (var index = 0; index < stops.Length; index++)
-                                {
-                                    var parts = stops[index].Split(' ');
-                                    Assert.Equal(Color.Parse(parts[0]), gradient.GradientStops[index].Color);
-                                    Assert.Equal(Number(parts[1][..^1]) / 100, gradient.GradientStops[index].Offset);
-                                }
-                                break;
                         }
                     }
                 }
@@ -310,7 +291,7 @@ public sealed class DesignTokenGenerationTests
         spacing.First(t => t!["name"]!.GetValue<string>() == "space-2")!["value"] = "9px";
         using var document = JsonDocument.Parse(root.ToJsonString());
         var resources = new TokenResources(document.RootElement);
-        Assert.True(resources.TryGetResource("FocusRingBrush", ThemeVariant.Dark, out var brush));
+        Assert.True(resources.TryGetResource("InfoBrush", ThemeVariant.Dark, out var brush));
         Assert.Equal(Color.Parse("#123456"), Assert.IsType<SolidColorBrush>(brush).Color);
         Assert.Equal(new Thickness(9), resources["Space8"]);
         Assert.Equal(new Thickness(0, 0, 0, 9), resources["SpaceBelow8"]);
@@ -323,6 +304,7 @@ public sealed class DesignTokenGenerationTests
         var root = JsonNode.Parse(stream)!;
         var colors = root["color"]!["tokens"]!.AsArray();
         colors.First(t => t!["name"]!.GetValue<string>() == "info")!["value"]!["dark"] = "{focus-ring}";
+        colors.First(t => t!["name"]!.GetValue<string>() == "focus-ring")!["value"]!["dark"] = "{info}";
         using var document = JsonDocument.Parse(root.ToJsonString());
         Assert.Throws<FormatException>(() => new TokenResources(document.RootElement));
     }
